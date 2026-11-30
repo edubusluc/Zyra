@@ -142,6 +142,18 @@ class MyStatsApiTests(ClubDataMixin, TestCase):
         """Una temporada desconocida: 400."""
         self.assertEqual(self.get(self.token, season="1999-2000").status_code, 400)
 
+    def test_team_filter_counts_only_that_team(self):
+        """Con ``team`` válido ``me`` cuenta las fichas de ese equipo y la respuesta lo repite; uno ajeno es 400."""
+        base = self.get(self.token, season="all", match_type="todos").json()
+        scoped = self.get(self.token, season="all", match_type="todos", team=str(self.club.public_id)).json()
+        self.assertEqual(scoped["team"], str(self.club.public_id))
+        self.assertEqual(scoped["me"], base["me"])
+        self.assertEqual(scoped["players"], base["players"])
+        self.assertIsNone(base["team"])
+        stranger = create_club("Club Ajeno", "Gijón", User.objects.create_user("ajeno", password="pass-12345"))
+        self.assertEqual(self.get(self.token, team=str(stranger.public_id)).status_code, 400)
+        self.assertEqual(self.get(self.token, team="no-existe").status_code, 400)
+
 
 class PlayerStatsApiTests(ClubDataMixin, TestCase):
     """Ficha de un jugador de la plantilla: mismas cifras que la web, filtros por petición y acceso por equipo."""

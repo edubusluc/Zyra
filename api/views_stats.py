@@ -127,12 +127,13 @@ class MyStatsView(ApiView):
     """
     ``GET /api/v1/me/stats``: «Yo» (Mis estadísticas): lo de la persona en todas sus fichas, las de sus equipos actuales y las
     de equipos en los que ya no está. ``state`` es ``no_player`` sin ninguna ficha enlazada. Filtros ``season`` y ``match_type``
-    como en Equipo. Lleva ``ETag``.
+    como en Equipo. Con ``team`` (id público del equipo, uno de los de ``players``) ``me`` y ``charts`` cuentan solo las fichas de
+    ese equipo; ``players`` sigue con todas para poder elegir. Lleva ``ETag``.
     """
     etag = True
 
     def get(self, request):
-        """``filters``, ``state``, ``headline``, ``me`` (cifras de todas las fichas), ``players`` (una fila por ficha) y ``charts``."""
+        """``filters``, ``state``, ``headline``, ``me`` (cifras de las fichas contadas), ``players`` (una fila por ficha), ``team`` y ``charts``."""
         active, suspended = active_memberships(request.user)
         players = player_history(request.user, {m.club_id for m in active}, {c.id for c in suspended})
         clubs = [p.club for p in players]
@@ -159,6 +160,12 @@ class MyStatsView(ApiView):
                          "former": player.is_former, "kind": player.history_kind, "played": summary["played"],
                          "wins": summary["wins"], "losses": summary["losses"], "pct": round(summary["pct"]),
                          "calls": signup_summary(present, total)})
+        team = request.GET.get("team") or None
+        scope = [i for i, p in enumerate(players) if team is None or str(p.club.public_id) == team]
+        if not scope:
+            raise ApiError("invalid", _("Equipo no válido."), 400)
+        if team is not None:
+            all_log = [g for i in scope for g in logs[i]]
         me = summarize(all_log)
         teams = len({p.club_id for p in players if not p.is_former})
         data.update({
@@ -166,10 +173,11 @@ class MyStatsView(ApiView):
                                  me["played"]) % {"wins": me["wins"], "played": me["played"]} if me["played"] else None,
             "teams": teams,
             "single_player": rows[0]["player_id"] if len(rows) == 1 else None,
+            "team": team,
             "me": {key: me[key] for key in ("played", "wins", "losses", "pct", "form", "streak_type", "streak_len",
                                             "best_win_streak")},
             "players": rows,
-            "charts": players_charts(players, logs, season, kind),
+            "charts": players_charts([players[i] for i in scope], [logs[i] for i in scope], season, kind),
         })
         return json_ok(data)
 
