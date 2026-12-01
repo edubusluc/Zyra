@@ -84,6 +84,28 @@ class ReportDataTests(MonthlyBase):
     def test_no_games(self):
         self.assertEqual(build_monthly_report(self.bea, datetime.date(2026, 7, 1))["played"], 0)
 
+    def test_trend_and_snp_rank(self):
+        report = build_monthly_report(self.ana, MONTH)
+        self.assertEqual(len(report["trend"]), 6)
+        self.assertEqual(report["trend"][-1], (MONTH, 3, 67))
+        self.assertEqual(report["trend"][-2], (datetime.date(2026, 8, 1), 1, 100))
+        self.assertEqual(report["trend"][0][2], None)
+        self.assertIsNone(report["snp_rank"])
+        self.ana.snp_score = 100
+        self.ana.save()
+        self.assertEqual(build_monthly_report(self.ana, MONTH)["snp_rank"], 1)
+
+    def test_joint_pdf_renders_for_two_teams(self):
+        lapi = create_club("Club A LAPI", "Sevilla", self.captain, competition="lapi")
+        ana_lapi = Player.objects.create(club=lapi, name="Ana", last_name="López", user=self.user)
+        bea_lapi = Player.objects.create(club=lapi, name="Bea", last_name="Ruiz")
+        rival = Team.objects.create(club=lapi, name="Norte", location="X", in_group=True)
+        match = Match.objects.create(club=lapi, local=lapi.own_team, visiting=rival, start_date=MONTH.replace(day=12),
+                                     match_type="liga", draft_mode=False)
+        make_game(match, 1, ana_lapi, bea_lapi)
+        reports = [build_monthly_report(self.ana, MONTH), build_monthly_report(ana_lapi, MONTH)]
+        self.assertTrue(render_monthly_report(reports).startswith(b"%PDF"))
+
     def test_pdf_renders(self):
         pdf = render_monthly_report(build_monthly_report(self.ana, MONTH))
         self.assertTrue(pdf.startswith(b"%PDF"))
@@ -154,7 +176,7 @@ class CommandTests(MonthlyBase):
         self.run_command("--month", "2026-09")
         self.assertEqual(len(mail.outbox), 1)
 
-    def test_one_email_with_a_pdf_per_team(self):
+    def test_one_email_with_a_single_joint_pdf(self):
         lapi = create_club("Club A LAPI", "Sevilla", self.captain, competition="lapi")
         ana_lapi = Player.objects.create(club=lapi, name="Ana", last_name="López", user=self.user)
         bea_lapi = Player.objects.create(club=lapi, name="Bea", last_name="Ruiz")
@@ -165,11 +187,11 @@ class CommandTests(MonthlyBase):
         self.run_command("--month", "2026-09")
         self.assertEqual(len(mail.outbox), 1)
         message = mail.outbox[0]
-        self.assertEqual([a[0] for a in message.attachments],
-                         ["informe-mensual-2026-09-snp.pdf", "informe-mensual-2026-09-lapi.pdf"])
+        self.assertEqual([a[0] for a in message.attachments], ["informe-mensual-2026-09.pdf"])
+        self.assertTrue(message.attachments[0][1].startswith(b"%PDF"))
         self.assertIn("Club A (SNP)", message.body)
         self.assertIn("Club A LAPI (LAPI)", message.body)
-        # Un equipo sin partidos ese mes no lleva PDF.
+        # Un equipo sin partidos ese mes no entra en el informe.
         mail.outbox.clear()
         MonthlyReportDelivery.objects.all().delete()
         match.delete()

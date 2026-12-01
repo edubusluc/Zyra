@@ -253,7 +253,7 @@ ni se editan parejas (`edit_game_match`).
   activo) que jugó partidos ese mes; `monthly_scope` (`todos`/`competitivos`) filtra los amistosos. Idempotente por
   `MonthlyReportDelivery(user, month)`: se reserva antes de enviar y se borra si el correo falla. El correo lleva enlace de baja con token
   firmado sin caducidad (`core/unsubscribe.py`, vista `monthly_unsubscribe`: GET confirma, POST con CSRF desactiva; cabecera
-  `List-Unsubscribe`). El PDF (2 páginas) añade convocatorias del mes (`monthly_calls`: apuntado y alineado / apuntado sin jugar /
+  `List-Unsubscribe`). Una cuenta recibe **un solo correo con un solo PDF** (`informe-mensual-AAAA-MM.pdf`): con fichas en una competición es su informe; con SNP y LAPI es un informe conjunto (partidos sumados, forma/sets/convocatorias/parejas por competición, puntos SNP nunca sumados con LAPI). Añade puesto en el equipo (`snp_rank`) y % de victorias de los últimos 6 meses (`monthly_trend`). El PDF añade convocatorias del mes (`monthly_calls`: apuntado y alineado / apuntado sin jugar /
   no apuntado, solo cerradas), evolución de `SnpScoreHistory` del mes (`monthly_snp`) y el panel «Sets clutch» (`set_stats`).
   Envío manual: `send_monthly_reports --user EMAIL [--month]` (opciones del job en backoffice) se salta la idempotencia y la baja,
   respeta el alcance y suma `MonthlyReportDelivery.manual_sends`/`last_manual_at`. Necesita `SITE_URL`. Programado en `JOBS` (`0 9 1 * *`); sin `run_scheduler`, un cron mensual del host que

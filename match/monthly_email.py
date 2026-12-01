@@ -1,7 +1,7 @@
 """
 Envío del informe mensual: a cada cuenta enlazada a un jugador que jugó partidos el mes
 anterior se le manda por email un PDF con sus estadísticas (``send_monthly_reports``). Si la
-cuenta juega en varios equipos (SNP y LAPI), recibe un único correo con un PDF por equipo.
+cuenta juega en varios equipos (SNP y LAPI), recibe un único correo con un único PDF conjunto.
 
 Es idempotente: ``MonthlyReportDelivery`` guarda una fila por cuenta y mes, reservada antes
 de enviar. Si el correo falla se borra la reserva y la siguiente pasada lo reintenta; si ya
@@ -88,7 +88,7 @@ def _bodies(reports, unsubscribe_url):
     if several:
         lines.insert(0, _("Este es tu resumen de %(month)s en cada uno de tus equipos:")
                      % {"month": month_label(reports[0]["month"])})
-        attached = _("Te adjuntamos un informe en PDF por equipo con tus parejas, tus sets y el detalle de cada partido.")
+        attached = _("Te adjuntamos el informe conjunto en PDF con tus parejas, tus sets y el detalle de cada partido.")
     else:
         attached = _("Te adjuntamos el informe en PDF con tus parejas, tus sets y el detalle de cada partido.")
     regards = _("¡Nos vemos en pista!")
@@ -104,16 +104,14 @@ def _bodies(reports, unsubscribe_url):
 
 def build_message(reports, to, unsubscribe_url):
     """
-    Correo con un PDF adjunto por equipo y la cabecera List-Unsubscribe (los clientes de correo
-    muestran «Cancelar suscripción»). Con varios equipos, cada PDF lleva la competición en el nombre.
+    Correo con un único PDF adjunto (conjunto si la cuenta juega en varios equipos) y la cabecera
+    List-Unsubscribe (los clientes de correo muestran «Cancelar suscripción»).
     """
     subject = _("Tu informe de %(month)s · Zyra") % {"month": month_label(reports[0]["month"])}
     text, html = _bodies(reports, unsubscribe_url)
     email = build_email(subject, text, html, to=[to])
     email.extra_headers = {"List-Unsubscribe": f"<{unsubscribe_url}>"}
-    for report in reports:
-        email.attach(report_filename(report, with_competition=len(reports) > 1),
-                     render_monthly_report(report), "application/pdf")
+    email.attach(report_filename(reports[0]), render_monthly_report(reports), "application/pdf")
     return email
 
 
