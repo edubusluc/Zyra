@@ -125,7 +125,8 @@ Comportamiento visible para el usuario, explicado en lenguaje llano: `docs/funci
 ## Jugadores
 
 - [V] Un jugador pertenece siempre al equipo propio y hereda su categoría (`Player.save`, `Team.save`).
-- [V] Una cuenta es como mucho un jugador por club (restricción en BD). «Soy yo» (`link_player`) solo
+- [V] Una cuenta es como mucho un jugador por club (restricción en BD). Las reglas de elegir o crear jugador viven en
+  `players/claim.py` (web y API). «Soy yo» (`link_player`) solo
   enlaza jugadores sin cuenta; el capitán puede desenlazar (`unlink_player`). Tests: `players/test_own_player.py`.
 - [V] Solo se elimina a mano (`delete_player`) un jugador sin cuenta que nunca ha jugado un partido; antes se avisa
   de lo que se pierde (convocatorias, advertencias, historial SNP; plantilla `players/templates/confirm_delete.html`).

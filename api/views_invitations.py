@@ -66,7 +66,8 @@ class AcceptInvitationView(ApiView):
 
     def post(self, request, token):
         """
-        201 con ``club``, ``team`` y ``next_path`` (la página web donde elige quién es en la plantilla). 404 si el token no
+        201 con ``club`` (su ``id`` es el del equipo en ``teams/<id>/…``, para elegir ahí quién es en la plantilla), ``team``
+        y ``next_path`` (la bienvenida de la web). 404 si el token no
         existe; 409 ``invitation_error`` con el motivo de la web (usada, caducada, ya es miembro, ya tiene equipo en esa
         competición, email bloqueado, ficha de otra cuenta).
         """
@@ -78,7 +79,7 @@ class AcceptInvitationView(ApiView):
         club = membership.club
         send_welcome_email(request.user, club, site_url=request.build_absolute_uri("/"))
         return json_ok({
-            "club": {"name": club.name, "competition": club.competition},
+            "club": {"id": str(club.public_id), "name": club.name, "competition": club.competition},
             "team": team_summary(request.user), "next_path": reverse("member_welcome"),
         }, status=201)
 

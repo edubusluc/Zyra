@@ -63,7 +63,7 @@ class InvitationApiTests(TestCase):
         response = self.accept()
         self.assertEqual(response.status_code, 201, response.content)
         data = response.json()
-        self.assertEqual(data["club"], {"name": "Club Norte", "competition": "snp"})
+        self.assertEqual(data["club"], {"id": str(self.club.public_id), "name": "Club Norte", "competition": "snp"})
         self.assertEqual(data["team"]["name"], "Club Norte")
         self.assertEqual(data["next_path"], reverse("member_welcome"))
         membership = Membership.objects.get(user=self.player, club=self.club)

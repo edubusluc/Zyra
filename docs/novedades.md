@@ -3,6 +3,10 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 01/12/2026 · API de la app iOS: elegir tu jugador (#490)
+
+- `GET` y `POST /api/v1/teams/<id>/me/player` y `POST …/me/player/link`: la app enseña la plantilla, enlaza «Soy yo» o crea tu jugador con las mismas reglas que la web (`players/claim.py`). Aceptar una invitación devuelve el id del equipo. Sin cambios en la web.
+
 ## 28/11/2026 · RGPD: «Descargar mis datos»
 
 - Nuevo botón en «Mi perfil» (`/profile/export/`) y `GET /api/v1/me/export`: JSON con la cuenta, preferencias, equipos y rol, fichas de jugador (también las anteriores) con su histórico SNP, informes mensuales y dispositivos de la app. Sin contraseña ni tokens ni datos de otras personas; 5 descargas por hora. Lógica en `core/data_export.py`.
