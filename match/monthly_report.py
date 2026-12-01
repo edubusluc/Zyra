@@ -15,12 +15,14 @@ from core.models import REPORT_SCOPE_COMPETITIVE
 from data_analyse.pairs import COMPETITIVE, _current_run, match_type_lookup
 from data_analyse.sets import filled_of, own_sets, set_stats
 from call.models import Call
+from data_analyse.player_card import snp_rank
 from match.models import Game
 from players.models import SnpScoreHistory, joined_by, proper_name
 
 CALL_PLAYED, CALL_BENCHED, CALL_ABSENT = "played", "benched", "absent"
 
 MAX_GAME_ROWS = 14  # filas del detalle de partidos en el PDF; el resto se cuenta
+TREND_MONTHS = 6  # meses de la gráfica de % de victorias
 MAX_CALL_ROWS = 10  # filas del listado de convocatorias en el PDF; el resto se cuenta
 
 
@@ -91,6 +93,39 @@ def monthly_snp(player, start, end):
                 .order_by("date").values_list("date", "score"))
 
 
+def monthly_trend(player, month, scope=None, months=TREND_MONTHS):
+    """
+    Evolución del % de victorias de ``player`` en los ``months`` últimos meses hasta ``month``
+    (incluido): ``[(primer día del mes, jugados, % victorias o None si no jugó)]``, el más antiguo primero.
+    Hace una sola consulta para todo el periodo.
+    """
+    firsts = []
+    cursor = month
+    for _ in range(months):
+        firsts.append(cursor)
+        cursor = (cursor - datetime.timedelta(days=1)).replace(day=1)
+    firsts.reverse()
+    games = (
+        Game.objects
+        .filter(Q(player_1_local=player) | Q(player_2_local=player)
+                | Q(player_1_visiting=player) | Q(player_2_visiting=player),
+                match__club=player.club, match__start_date__range=(firsts[0], month_range(month)[1]),
+                match__draft_mode=False, draft_mode=False, winner__in=outcomes.WINNERS)
+        .filter(**match_type_lookup(COMPETITIVE if scope == REPORT_SCOPE_COMPETITIVE else None, "match__"))
+        .select_related("match")
+    )
+    counts = {first: [0, 0] for first in firsts}
+    for g in games:
+        _name, _partner, is_local = _partner_and_side(g, player)
+        if is_local is None:
+            continue
+        entry = counts[g.match.start_date.replace(day=1)]
+        entry[0] += 1
+        entry[1] += (g.winner == outcomes.WINNER_LOCAL) == is_local
+    return [(first, played, round(wins / played * 100) if played else None)
+            for first, (played, wins) in counts.items()]
+
+
 def build_monthly_report(player, month, scope=None):
     """
     Estadísticas de ``player`` en el mes que empieza en ``month``.
@@ -102,7 +137,8 @@ def build_monthly_report(player, month, scope=None):
     victorias, la mejor primero), ``form`` (resultados, el último al final), ``streak`` y
     ``matches`` (enfrentamientos distintos en los que jugó), ``calls`` (convocatorias del mes
     con su estado, ver ``monthly_calls``), ``call_counts`` (cuántas por estado) y ``snp``
-    (puntos SNP del mes, ver ``monthly_snp``). Con ``played == 0`` no hay informe.
+    (puntos SNP del mes, ver ``monthly_snp``), ``snp_rank`` (puesto en el equipo por puntos SNP, o None)
+    y ``trend`` (% de victorias de los últimos meses, ver ``monthly_trend``). Con ``played == 0`` no hay informe.
     """
     start, end = month_range(month)
     games = (
@@ -155,4 +191,6 @@ def build_monthly_report(player, month, scope=None):
         "calls": calls,
         "call_counts": {s: sum(c["status"] == s for c in calls) for s in (CALL_PLAYED, CALL_BENCHED, CALL_ABSENT)},
         "snp": monthly_snp(player, start, end),
+        "snp_rank": snp_rank(player) if player.club.rules.has_snp else None,
+        "trend": monthly_trend(player, month, scope),
     }
