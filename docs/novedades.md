@@ -7,6 +7,10 @@ añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la docume
 
 - El **informe mensual** es ahora un solo PDF por persona: si solo juegas en SNP o solo en LAPI, tu informe de siempre; si juegas en ambos, un informe conjunto con los partidos sumados y el resto repartido por competición (los puntos SNP no se suman con LAPI). Añade tu puesto en el equipo por puntos SNP y una gráfica con el % de victorias de los últimos 6 meses.
 
+## 01/12/2026 · Informe mensual: nuevo diseño
+
+- Cada competición del **informe mensual** lleva una cabecera de color sólida (SNP lima, LAPI azul) con el club, y el mismo color en todos sus gráficos. El % de victorias se muestra con un aro por competición y una gráfica de líneas con el valor de cada mes; la forma reciente son círculos grandes V/D con la racha. Convocatorias, parejas y partidos van en una sola tarjeta con una sección por competición, y «Tus partidos» ya no queda suelto al final de una página.
+
 ## 25/11/2026 · Tarjeta «Sets»: «Sin datos suficientes» en las situaciones sin casos
 
 - En las situaciones de set (Equipo, Jugador y Pareja), las que no tienen ningún caso ya no desaparecen dejando la tarjeta descuadrada: salen atenuadas con «Sin datos suficientes» en lugar de barra y %. Si no hay ninguna, sigue el mensaje «Todavía no hay resultados set a set». Un 0 % con casos (p. ej. «0 de 4 sets») sigue siendo un dato real.
