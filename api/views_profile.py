@@ -15,14 +15,15 @@ from core.forms import EmailChangeForm
 from core.models import REPORT_SCOPES, Membership, UserPreference
 from core.services import CaptaincyError, eligible_successors, transfer_captaincy
 from core.views import email_needs_confirmation
-from players.forms import OwnPlayerForm
+from players import claim
+from players.forms import NewOwnPlayerForm, OwnPlayerForm
 from players.models import Player
 
 from . import tokens
 from .errors import ApiError
 from .fields import invalid, text_field
 from .responses import json_ok
-from .teams import active_memberships
+from .teams import active_memberships, membership_for_team
 from .views_base import ApiView
 from .views_home import _team
 
@@ -46,16 +47,27 @@ def _preferences(user, is_captain):
     return prefs
 
 
+def _sheet(player):
+    """La ficha enlazada de la cuenta como la ven «Mi perfil» y «Mi jugador»."""
+    return {"id": str(player.public_id), "name": player.full_name,
+            "photo": player.photo.url if player.photo else None,
+            "position": player.position, "hand": player.skillfull_hand}
+
+
+def _candidate(player, linked, previous):
+    """Un jugador de la plantilla en «¿Quién eres en el equipo?»: sin datos de la cuenta que lo tenga."""
+    return {"id": str(player.public_id), "name": player.full_name,
+            "photo": player.photo.url if player.photo else None,
+            "position": player.position, "taken": linked, "previous": previous}
+
+
 def _sheets(user, memberships):
     """Una ficha por equipo de la cuenta: el jugador enlazado (o ``None``) en cada uno."""
     players = {p.club_id: p for p in Player.objects.filter(club__in=[m.club for m in memberships], user=user)}
     out = []
     for m in memberships:
         player = players.get(m.club_id)
-        out.append({"team": _team(m),
-                    "player": {"id": str(player.public_id), "name": player.full_name,
-                               "photo": player.photo.url if player.photo else None,
-                               "position": player.position, "hand": player.skillfull_hand} if player else None})
+        out.append({"team": _team(m), "player": _sheet(player) if player else None})
     return out
 
 
@@ -216,7 +228,52 @@ class TransferCaptaincyView(ApiView):
 
 
 class OwnPlayerView(ApiView):
-    """``PATCH /api/v1/teams/<id>/me/player``: la persona edita su propia ficha (posición, mano hábil y foto)."""
+    """
+    ``/api/v1/teams/<id>/me/player``: el jugador de la cuenta en ese equipo. ``GET`` dice quién es o con quién puede
+    enlazarse, ``POST`` crea el suyo y ``PATCH`` edita posición, mano hábil y foto.
+    """
+
+    def get(self, request, team_id):
+        """
+        ``team``, ``player`` (la ficha enlazada o ``null``), ``previous`` (la ficha que dejó en el equipo, para preguntar
+        «¿Eres tú?», o ``null``) y ``candidates`` (la plantilla: ``id``, ``name``, ``photo``, ``position``, ``taken`` y
+        ``previous``; vacía si ya tiene ficha). 404 si la cuenta no está en ese equipo.
+        """
+        membership = membership_for_team(request.user, team_id)
+        club = membership.club
+        player = claim.own_player(request.user, club)
+        previous = None if player else claim.previous_sheet(request.user, club)
+        return json_ok({
+            "team": _team(membership),
+            "player": _sheet(player) if player else None,
+            "previous": _candidate(previous, False, True) if previous else None,
+            "candidates": [] if player else [_candidate(p, p.linked, p.previous)
+                                             for p in claim.candidates(request.user, club)],
+        })
+
+    def post(self, request, team_id):
+        """
+        Crea el jugador de quien no está en la lista. Cuerpo ``{"name", "last_name", "position"?, "hand"?, "photo"?}``
+        con las reglas de ``NewOwnPlayerForm``. 201 ``{"player"}``; 400 ``validation_error`` con ``fields`` (``__all__`` si
+        ya hay un jugador con ese nombre); 409 ``already_linked``.
+        """
+        membership = membership_for_team(request.user, team_id)
+        club = membership.club
+        body = self.json_body(request)
+        data = {"name": text_field(body, "name", required=False), "last_name": text_field(body, "last_name", required=False),
+                "position": body.get("position", "NONE"), "skillfull_hand": body.get("hand", "NONE")}
+        photo = decode_photo(body.get("photo"))
+        if claim.own_player(request.user, club):
+            raise _claim_error(claim.already_linked())
+        form = NewOwnPlayerForm(data, {"photo": photo} if photo else {}, club=club)
+        form.uploader = request.user
+        if not form.is_valid():
+            raise _form_error(form)
+        try:
+            player = claim.create(request.user, club, form)
+        except claim.ClaimError as exc:
+            raise _claim_error(exc)
+        return json_ok({"player": _sheet(player)}, status=201)
 
     def patch(self, request, team_id):
         """
@@ -242,14 +299,41 @@ class OwnPlayerView(ApiView):
         form = OwnPlayerForm(data, files, instance=player)
         form.uploader = request.user
         if not form.is_valid():
-            raise ApiError("validation_error", _("Revisa los datos del formulario."), 400,
-                           extra={"fields": {("hand" if f == "skillfull_hand" else f): [str(e) for e in errs]
-                                             for f, errs in form.errors.items()}})
+            raise _form_error(form)
         form.save()
         if remove and not files:
             player.photo = None
             player.save(update_fields=["photo"])
         return json_ok({"player": _sheets(request.user, [membership])[0]["player"]})
+
+
+class LinkPlayerView(ApiView):
+    """``POST /api/v1/teams/<id>/me/player/link``: «Soy yo», enlaza la cuenta con un jugador de la plantilla."""
+
+    def post(self, request, team_id):
+        """
+        Cuerpo ``{"player"}`` con el ``id`` de ``candidates``. Devuelve ``{"player"}``. 404 si el equipo o el jugador no son
+        de la cuenta; 409 ``already_linked`` o ``player_taken`` con el motivo de la web.
+        """
+        membership = membership_for_team(request.user, team_id)
+        player_id = text_field(self.json_body(request), "player")
+        try:
+            player = claim.link(request.user, membership.club, player_id)
+        except claim.ClaimError as exc:
+            raise _claim_error(exc)
+        return json_ok({"player": _sheet(player)})
+
+
+def _claim_error(error):
+    """409 con el código y el motivo de ``players.claim``."""
+    return ApiError(error.code, str(error), 409)
+
+
+def _form_error(form):
+    """400 ``validation_error`` con los errores del formulario por campo (``hand`` en lugar de ``skillfull_hand``)."""
+    return ApiError("validation_error", _("Revisa los datos del formulario."), 400,
+                    extra={"fields": {("hand" if f == "skillfull_hand" else f): [str(e) for e in errs]
+                                      for f, errs in form.errors.items()}})
 
 
 def _photo_error(message):

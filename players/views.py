@@ -13,10 +13,10 @@ from django.http import JsonResponse
 from django.views.decorators.http import require_GET, require_POST
 from django.urls import reverse
 from django.db import transaction
-from django.db.models import BooleanField, ExpressionWrapper, Q
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext as _, gettext_lazy, ngettext
-from . import copy as player_copy, snp_import, snp_requests, snp_service
+from . import claim, copy as player_copy, snp_import, snp_requests, snp_service
 from .scraper import SnpScrapeError
 from core import similarity
 
@@ -624,7 +624,7 @@ WELCOME_PARAM = "bienvenida"
 
 def own_player(request):
     """Jugador enlazado a la cuenta del usuario en el club activo (o None)."""
-    return Player.objects.filter(club=request.club, user=request.user).first()
+    return claim.own_player(request.user, request.club)
 
 
 @spaces.follow_space
@@ -650,35 +650,25 @@ def my_player(request):
     new_form = NewOwnPlayerForm(request.POST or None, request.FILES or None, club=request.club)
     new_form.uploader = request.user
     if request.method == "POST" and new_form.is_valid():
-        with transaction.atomic():
-            if own_player(request):  # se ha enlazado en otra pestaña mientras tanto
-                return redirect("my_player")
-            player = new_form.save(commit=False)
-            player.club = request.club
-            player.team = request.club.own_team
-            player.user = request.user
-            player.save()
+        try:
+            player = claim.create(request.user, request.club, new_form)
+        except claim.ClaimError:  # se ha enlazado en otra pestaña mientras tanto
+            return redirect("my_player")
         messages.success(request, _("Jugador creado y enlazado a tu cuenta."))
         return redirect(player_sheet_url(player))
 
     # Quien vuelve al club y tuvo una única ficha en él: se le pregunta si es esa antes de enseñar la lista
     # (``todos=1`` es «No soy yo»). El enlace sigue siendo «Soy yo» (``link_player``): un alta de vuelta.
     if request.method == "GET" and not request.GET.get("q") and not request.GET.get("todos"):
-        previous = list(Player.objects.filter(club=request.club, user__isnull=True, past_user=request.user)[:2])
-        if len(previous) == 1:
-            return render(request, "confirm_previous_sheet.html", {"player": previous[0]})
+        previous = claim.previous_sheet(request.user, request.club)
+        if previous:
+            return render(request, "confirm_previous_sheet.html", {"player": previous})
 
     # Todos los jugadores del club: primero los que se pueden elegir (sin cuenta, se ven en
     # lima) y después los ya enlazados (apagados). El buscador filtra la lista mientras se
     # escribe; ``q`` queda para quien navega sin JavaScript.
     search = request.GET.get("q", "").strip()
-    candidates = (
-        Player.objects.filter(club=request.club)
-        .annotate(linked=ExpressionWrapper(Q(user__isnull=False) | (Q(past_user__isnull=False) & ~Q(past_user=request.user)),
-                                           output_field=BooleanField()),
-                  previous=ExpressionWrapper(Q(past_user=request.user), output_field=BooleanField()))
-        .order_by("linked", "-previous", "-in_team", "name", "last_name")
-    )
+    candidates = claim.candidates(request.user, request.club)
     if search:
         candidates = candidates.filter(Q(name__icontains=search) | Q(last_name__icontains=search))
     return render(request, "link_player.html", {
@@ -694,24 +684,12 @@ def my_player(request):
 @require_POST
 def link_player(request, player_id):
     """«Soy yo»: enlaza la cuenta con un jugador del club que aún no tiene cuenta."""
-    with transaction.atomic():
-        player = get_object_or_404(Player.objects.select_for_update(), public_id=player_id, club=request.club)
-        if own_player(request):
-            messages.info(request, _("Tu cuenta ya está enlazada a un jugador."))
-        elif not player.is_claimable_by(request.user):
-            messages.error(request, _("Ese jugador ya está enlazado a otra cuenta. Si eres tú, habla con tu capitán."))
-            return redirect("my_player")
-        else:
-            # Volver a su ficha anterior (salió o lo dieron de baja) es un alta: vuelve a la plantilla.
-            returning = player.past_user_id == request.user.id and not player.in_team
-            player.user = request.user
-            player.in_team = player.in_team or returning
-            player.save(update_fields=["user", "in_team"])
-            # Quien se registró con SNP no escribió su nombre: la cuenta toma el del jugador.
-            if not (request.user.first_name or request.user.last_name):
-                request.user.first_name, request.user.last_name = player.name, player.last_name
-                request.user.save(update_fields=["first_name", "last_name"])
-            messages.success(request, _("Tu cuenta está enlazada a %(player)s.") % {"player": player.short_name})
+    try:
+        player = claim.link(request.user, request.club, player_id)
+    except claim.ClaimError as exc:
+        (messages.info if exc.code == claim.ALREADY_LINKED else messages.error)(request, str(exc))
+    else:
+        messages.success(request, _("Tu cuenta está enlazada a %(player)s.") % {"player": player.short_name})
     return redirect("my_player")
 
 
