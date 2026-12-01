@@ -106,6 +106,14 @@ class ReportDataTests(MonthlyBase):
         reports = [build_monthly_report(self.ana, MONTH), build_monthly_report(ana_lapi, MONTH)]
         self.assertTrue(render_monthly_report(reports).startswith(b"%PDF"))
 
+    def test_pdf_renders_with_no_wins_and_only_wins(self):
+        for winner in ("Visitante", "Local"):
+            Game.objects.all().delete()
+            make_game(self.match, 1, self.ana, self.bea, winner=winner)
+            report = build_monthly_report(self.ana, MONTH)
+            self.assertEqual(report["pct"], 100 if winner == "Local" else 0)
+            self.assertTrue(render_monthly_report(report).startswith(b"%PDF"))
+
     def test_pdf_renders(self):
         pdf = render_monthly_report(build_monthly_report(self.ana, MONTH))
         self.assertTrue(pdf.startswith(b"%PDF"))
