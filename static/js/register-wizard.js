@@ -124,6 +124,11 @@
         })
         .catch(() => '');
     }
+    function warnIfTaken() {
+      usernameTaken().then((message) => {
+        if (message && usernameField.value.trim()) forms.setError(controlFor(usernameField), message);
+      }).catch(() => {});
+    }
     function next() {
       const result = validate(steps[current]);
       showSummary(result);
@@ -328,7 +333,7 @@
     form.addEventListener('focusout', (e) => {
       const el = nativeOf(e.target);
       if (el && el.type !== 'radio' && fieldsOf(form).includes(el) && (el.value || el.dataset.touched)) {
-        if (!check(el) && el === usernameField) usernameTaken().then((message) => { if (message && usernameField.value.trim()) forms.setError(controlFor(el), message); });
+        if (!check(el) && el === usernameField) warnIfTaken();
       }
       if (el) el.dataset.touched = '1';
     });

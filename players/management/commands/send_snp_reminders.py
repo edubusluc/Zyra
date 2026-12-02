@@ -66,8 +66,11 @@ class Command(BaseCommand):
         path = f"{reverse('snp_account')}?en={club.public_id}&edit=1"
         url = settings.SITE_URL.rstrip("/") + path
         second = team_import.reminders_sent == 1
-        results = [send_snp_reminder_email(admin, club, url, second=second) for admin in admins]
-        if not any(results):
+        delivered = False
+        for admin in admins:
+            if send_snp_reminder_email(admin, club, url, second=second):
+                delivered = True
+        if not delivered:
             return False
         team_import.reminders_sent += 1
         team_import.save(update_fields=["reminders_sent"])
