@@ -107,11 +107,39 @@
         window.scrollBy(0, -80);
       }
     }
+    // Usuario ya cogido: se avisa al pasar de «Tu cuenta» y al salir del campo, antes de llegar a SNP.
+    const usernameUrl = form.dataset.usernameCheck;
+    const usernameField = form.querySelector('[name=username]');
+    const takenCache = {};
+    function usernameTaken() {
+      const name = usernameField && usernameField.value.trim();
+      if (!usernameUrl || !name) return Promise.resolve('');
+      if (Object.prototype.hasOwnProperty.call(takenCache, name)) return Promise.resolve(takenCache[name]);
+      return fetch(usernameUrl + '?username=' + encodeURIComponent(name), { headers: { Accept: 'application/json' } })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((res) => {
+          const message = res && res.taken ? res.message : '';
+          if (res) takenCache[name] = message;
+          return message;
+        })
+        .catch(() => '');
+    }
     function next() {
       const result = validate(steps[current]);
       showSummary(result);
       if (result.bad.length) { forms.focusControl(result.bad[0]); return; }
-      go(current + 1, true);
+      if (!usernameField || !steps[current].contains(usernameField)) { go(current + 1, true); return; }
+      const from = current;
+      usernameTaken().then((message) => {
+        if (current !== from) return;
+        if (message) {
+          forms.setError(controlFor(usernameField), message);
+          showSummary({ bad: [usernameField], allRequired: false });
+          forms.focusControl(controlFor(usernameField));
+          return;
+        }
+        go(current + 1, true);
+      });
     }
 
     form.addEventListener('click', (e) => {
@@ -138,8 +166,92 @@
         }
         steps[i].hidden = wasHidden;
       }
+      if (snpNeedsCheck()) { e.preventDefault(); verifySnp(e.submitter); return; }
       try { sessionStorage.removeItem(DRAFT_KEY); } catch (err) { /* sin almacenamiento */ }
     });
+
+    // --- Comprobación de la cuenta SNP antes de crear el club --------------------------------
+    // Solo ayuda: si SNP no responde o está apagado se puede crear el equipo igualmente.
+    const snpBox = form.querySelector('[data-snp-check]');
+    const snpPanel = form.querySelector('[data-mode-panel="snp"]');
+    const snpUser = form.querySelector('[name=snp-username]');
+    const snpPass = form.querySelector('[name=snp-password]');
+    let snpRun = 0;
+    function snpKey() { return snpUser.value.trim() + '\n' + snpPass.value; }
+    function snpNeedsCheck() {
+      if (!snpBox || !snpPanel || snpPanel.hidden || !snpUser || !snpPass || !form.dataset.snpCheckUrl) return false;
+      return form.dataset.snpChecked !== snpKey() && form.dataset.snpSkip !== snpKey();
+    }
+    function snpShow(message, skipLabel) {
+      snpBox.hidden = !message;
+      snpBox.textContent = message || '';
+      if (skipLabel) {
+        const skip = document.createElement('button');
+        skip.type = 'button';
+        skip.className = 'btn btn-secondary btn-sm ms-2';
+        skip.textContent = skipLabel;
+        skip.addEventListener('click', () => {
+          form.dataset.snpSkip = snpKey();
+          snpShow('');
+          form.requestSubmit();
+        });
+        snpBox.appendChild(skip);
+      }
+    }
+    function snpFinish(submitter, status) {
+      const button = submitter || form.querySelector('button[type=submit]');
+      if (button) button.disabled = false;
+      if (status === 'ok') {
+        form.dataset.snpChecked = snpKey();
+        snpShow(gettext('Cuenta de SNP correcta. Creando tu equipo…'));
+        try { sessionStorage.removeItem(DRAFT_KEY); } catch (err) { /* sin almacenamiento */ }
+        form.requestSubmit(button);
+      } else if (status === 'rejected') {
+        snpShow('');
+        forms.setError(snpPass, gettext('El usuario o la contraseña de SNP no son correctos.'));
+        showSummary({ bad: [snpPass], allRequired: false });
+        forms.focusControl(snpPass);
+      } else if (status === 'limited') {
+        snpShow(gettext('Has comprobado la cuenta demasiadas veces. Espera unos minutos o crea el equipo sin comprobar.'),
+          gettext('Crear el equipo sin comprobar'));
+      } else {
+        snpShow(gettext('SNP no responde ahora mismo, así que no hemos podido comprobar tus datos. Puedes crear el equipo igualmente y traer tus jugadores más tarde.'),
+          gettext('Crear el equipo sin comprobar'));
+      }
+    }
+    function verifySnp(submitter) {
+      const run = (snpRun += 1);
+      const button = submitter || form.querySelector('button[type=submit]');
+      if (button) button.disabled = true;
+      snpShow(gettext('Comprobando tu cuenta de SNP… Suele tardar unos segundos.'));
+      const body = new FormData();
+      body.append('username', snpUser.value.trim());
+      body.append('password', snpPass.value);
+      const token = form.querySelector('[name=csrfmiddlewaretoken]');
+      fetch(form.dataset.snpCheckUrl, { method: 'POST', body, headers: { 'X-CSRFToken': token ? token.value : '' } })
+        .then((r) => r.json().catch(() => ({ status: 'down' })))
+        .then((res) => {
+          if (run !== snpRun) return null;
+          if (res.status === 'skipped') { form.dataset.snpSkip = snpKey(); snpShow(''); if (button) button.disabled = false; form.requestSubmit(button); return null; }
+          if (res.status === 'ok' || res.status === 'rejected') { snpFinish(button, res.status); return null; }
+          if (res.status !== 'pending' || !res.id) { snpFinish(button, res.status === 'limited' ? 'limited' : 'down'); return null; }
+          const url = form.dataset.snpCheckStatus.replace('SLC000000000000', res.id);
+          const started = Date.now();
+          const poll = () => {
+            fetch(url, { headers: { Accept: 'application/json' } })
+              .then((r) => r.json())
+              .then((data) => {
+                if (run !== snpRun) return;
+                if (data.status === 'pending' && Date.now() - started < 80000) { setTimeout(poll, 1500); return; }
+                snpFinish(button, data.status === 'pending' ? 'down' : data.status);
+              })
+              .catch(() => { if (run === snpRun) snpFinish(button, 'down'); });
+          };
+          setTimeout(poll, 1500);
+          return null;
+        })
+        .catch(() => { if (run === snpRun) snpFinish(button, 'down'); });
+    }
 
     // Validación al salir de un campo y al corregirlo
     function nativeOf(target) {
@@ -148,7 +260,9 @@
     }
     form.addEventListener('focusout', (e) => {
       const el = nativeOf(e.target);
-      if (el && el.type !== 'radio' && fieldsOf(form).indexOf(el) !== -1 && (el.value || el.dataset.touched)) check(el);
+      if (el && el.type !== 'radio' && fieldsOf(form).indexOf(el) !== -1 && (el.value || el.dataset.touched)) {
+        if (!check(el) && el === usernameField) usernameTaken().then((message) => { if (message && usernameField.value.trim()) forms.setError(controlFor(el), message); });
+      }
       if (el) el.dataset.touched = '1';
     });
     form.addEventListener('input', (e) => {

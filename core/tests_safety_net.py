@@ -48,6 +48,8 @@ EXEMPT = {
     "dismiss_snp_update_tip": "preferencia de la cuenta", "my_profile": "datos de la cuenta",
     "logout_everywhere": "cuenta", "resend_verification": "cuenta", "delete_account": "cuenta (pide contraseña)",
     "password_check": "comprobación sin escribir",
+    "username_check": "comprobación sin escribir",
+    "snp_login_check": "comprobación de la cuenta SNP en el registro, sin equipo ni datos que escribir",
     "delete_penalty": "ids públicos de advertencias; las de otros clubes se ignoran",
     "link_related_sheet": "ficha propia de la cuenta (id de la ficha)", "reject_related_sheet": "ficha propia de la cuenta",
     "respond_copy_invitation": "token de invitación",

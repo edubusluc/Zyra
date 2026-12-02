@@ -12,8 +12,8 @@ from django.utils import timezone
 from core.services import create_club
 from core.testing import TeamClient
 
-from . import snp_import
-from .models import SnpAccount, SnpTeamImport
+from . import snp_import, snp_login
+from .models import SnpAccount, SnpLoginCheck, SnpTeamImport
 from .scraper import ACCOUNT_REJECTED_MESSAGE, SnpScrapeError, SnpTemporaryError
 
 User = get_user_model()
@@ -97,19 +97,12 @@ class FailureScreenTests(RecoveryBase):
         self.assertContains(page, reverse("snp_account"))
         self.assertContains(page, 'value="capitan"')
         self.assertNotContains(page, "mala")  # la contraseña guardada nunca sale en la página
-        self.assertContains(page, "Pedir ayuda a Zyra")
+        self.assertNotContains(page, "Pedir ayuda a Zyra")
         self.assertContains(page, "Seguir sin SNP")
 
-    def test_home_notice_uses_the_plain_message_and_offers_help(self):
+    def test_home_notice_uses_the_plain_message(self):
         page = self.client.get(reverse("home"))
         self.assertContains(page, "El usuario o la contraseña de SNP no son correctos")
-        self.assertContains(page, "Pedir ayuda a Zyra")
-
-    def test_asking_for_help_creates_the_request_and_the_screen_shows_it(self):
-        response = self.client.post(reverse("snp_update_request"), {"team": self.club.public_id, "from": "home"})
-        self.assertRedirects(response, reverse("home"), fetch_redirect_response=False)
-        page = self.client.get(reverse("complete_team_welcome", args=[self.failed.public_id]))
-        self.assertContains(page, "Petición enviada")
         self.assertNotContains(page, "Pedir ayuda a Zyra")
 
     def test_snp_down_gets_its_own_message_and_a_retry(self):
@@ -206,3 +199,99 @@ class ReminderTests(RecoveryBase):
         self.age(timedelta(hours=25))
         with mock.patch("backoffice.metrics.email_quota", return_value={"remaining": 0}):
             self.assertEqual(self.run_command(), [])
+
+
+@override_settings(FIELD_ENCRYPTION_KEY="", SNP_IMPORT_INLINE=True)
+class LoginCheckTests(TestCase):
+    """Comprobación de la cuenta SNP al registrar el club, sin crear nada antes."""
+
+    def post(self, **data):
+        return self.client.post(reverse("snp_login_check"), {"username": "capi", "password": "clave", **data})
+
+    def check(self, side_effect=None):
+        with mock.patch("players.snp_login.check_login", side_effect=side_effect):
+            response = self.post()
+        return response, response.json()
+
+    def test_accepted_account(self):
+        response, data = self.check()
+        self.assertEqual(data["status"], "ok")
+        status = self.client.get(reverse("snp_login_check_status", args=[data["id"]]))
+        self.assertEqual(status.json(), {"status": "ok"})
+
+    def test_rejected_account(self):
+        _response, data = self.check(REJECTED)
+        self.assertEqual(data["status"], "rejected")
+
+    def test_snp_down_is_not_a_rejection(self):
+        _response, data = self.check(SnpTemporaryError("Tiempo agotado"))
+        self.assertEqual(data["status"], "down")
+
+    def test_credentials_are_erased_once_checked(self):
+        self.check(REJECTED)
+        check = SnpLoginCheck.objects.get()
+        self.assertEqual((check.username_encrypted, check.password_encrypted), ("", ""))
+
+    def test_credentials_are_encrypted_while_waiting(self):
+        with override_settings(SNP_IMPORT_INLINE=False), mock.patch("players.snp_import._wake_queue"):
+            data = self.post().json()
+        self.assertEqual(data["status"], "pending")
+        check = SnpLoginCheck.objects.get()
+        self.assertNotIn("clave", check.password_encrypted + check.username_encrypted)
+        with mock.patch("players.snp_login.check_login") as scrape:
+            self.assertEqual(snp_login.process_pending(), 1)
+        self.assertEqual(scrape.call_args.args, ("capi", "clave"))
+
+    def test_a_check_nobody_picked_up_expires_as_down(self):
+        with override_settings(SNP_IMPORT_INLINE=False), mock.patch("players.snp_import._wake_queue"):
+            data = self.post().json()
+        SnpLoginCheck.objects.update(created_at=timezone.now() - timedelta(minutes=5))
+        status = self.client.get(reverse("snp_login_check_status", args=[data["id"]]))
+        self.assertEqual(status.json(), {"status": "down"})
+        self.assertEqual(SnpLoginCheck.objects.get().password_encrypted, "")
+
+    def test_needs_both_fields(self):
+        self.assertEqual(self.post(password="").status_code, 400)
+        self.assertEqual(SnpLoginCheck.objects.count(), 0)
+
+    def test_service_off_skips_the_check(self):
+        with mock.patch("players.snp_service.is_enabled", return_value=False):
+            self.assertEqual(self.post().json(), {"status": "skipped"})
+        self.assertEqual(SnpLoginCheck.objects.count(), 0)
+
+    @override_settings(RATE_LIMITS_ENABLED=True)
+    def test_rate_limited(self):
+        from django.core.cache import cache
+        from players.views import SNP_CHECK_LIMIT
+        cache.clear()
+        with mock.patch("players.snp_login.check_login"):
+            for _ in range(SNP_CHECK_LIMIT):
+                self.post()
+            response = self.post()
+        self.assertEqual(response.status_code, 429)
+        self.assertEqual(response.json()["status"], "limited")
+
+    def test_get_is_not_allowed(self):
+        self.assertEqual(self.client.get(reverse("snp_login_check")).status_code, 405)
+
+    def test_registration_page_carries_the_check_urls(self):
+        page = self.client.get(reverse("register_club"))
+        self.assertContains(page, reverse("snp_login_check"))
+        self.assertContains(page, reverse("username_check"))
+        self.assertContains(page, "Sede")
+        self.assertNotContains(page, "Localización")
+
+
+class UsernameCheckTests(TestCase):
+    """Aviso de usuario ya cogido antes de pasar a los datos de SNP."""
+
+    def test_taken_and_free(self):
+        User.objects.create_user("Alberto", password=PASSWORD)
+        taken = self.client.get(reverse("username_check"), {"username": "alberto"}).json()
+        self.assertTrue(taken["taken"])
+        self.assertIn("ya existe", taken["message"].lower())
+        self.assertEqual(self.client.get(reverse("username_check"), {"username": "otro"}).json(), {"taken": False, "message": ""})
+        self.assertEqual(self.client.get(reverse("username_check")).json()["taken"], False)
+
+    def test_post_is_not_allowed(self):
+        self.assertEqual(self.client.post(reverse("username_check")).status_code, 405)

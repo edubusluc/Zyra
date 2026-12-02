@@ -6,7 +6,7 @@ from core.models import Club, Invitation, UserPreference
 from .forms import NewOwnPlayerForm, OwnPlayerForm, PlayerEditForm, PlayerForm, SnpAccountForm, with_placeholder
 from django.contrib import messages
 from match.models import Game
-from players.models import Player, SnpAccount, SnpTeamImport
+from players.models import Player, SnpAccount, SnpLoginCheck, SnpTeamImport
 from core.crypto import DecryptionError
 from core.services import AltaError, RemovalError, alta_blocker, dar_de_alta, dar_de_baja, open_matches_with, removal_blocker
 from django.http import JsonResponse
@@ -16,7 +16,7 @@ from django.db import transaction
 from django.db.models import BooleanField, ExpressionWrapper, Q
 from django.utils import timezone
 from django.utils.translation import gettext as _, gettext_lazy, ngettext
-from . import copy as player_copy, snp_import, snp_requests, snp_service
+from . import copy as player_copy, snp_import, snp_login, snp_requests, snp_service
 from .scraper import SnpScrapeError
 from core import similarity
 
@@ -432,6 +432,37 @@ def snp_account_delete(request):
     return redirect("snp_account")
 
 
+# ---------- Comprobar la cuenta SNP antes de crear el club ----------
+
+SNP_CHECK_LIMIT, SNP_CHECK_WINDOW = 6, 10 * 60
+
+
+@require_POST
+def snp_login_check(request):
+    """
+    Pide comprobar el usuario y la contraseña de SNP del formulario de registro (abierto a quien aún no tiene
+    cuenta). Responde ``{"status": ...}``: ``pending`` con el ``id`` por el que preguntar, ``skipped`` si SNP está apagado
+    (no hay nada que comprobar) o ``limited`` (429) si se pide demasiado desde la misma IP. No guarda nada salvo la
+    cola cifrada de ``SnpLoginCheck`` (se borra al atenderla).
+    """
+    username, password = request.POST.get("username", "").strip(), request.POST.get("password", "")
+    if not username or not password:
+        return JsonResponse({"status": "invalid"}, status=400)
+    if not snp_service.is_enabled():
+        return JsonResponse({"status": "skipped"})
+    if ratelimit.too_many(request, "snp-login-check", SNP_CHECK_LIMIT, SNP_CHECK_WINDOW):
+        return JsonResponse({"status": "limited"}, status=429)
+    check = snp_login.start(username, password)
+    return JsonResponse({"status": check.status, "id": check.public_id})
+
+
+@require_GET
+def snp_login_check_status(request, check_id):
+    """Resultado de una comprobación pedida con ``snp_login_check``: ``pending``, ``ok``, ``rejected`` o ``down``."""
+    check = get_object_or_404(SnpLoginCheck, public_id=check_id)
+    return JsonResponse({"status": snp_login.current(check).status})
+
+
 # ---------- «Completar equipo» con los jugadores de SNP ----------
 
 # Aviso tras traer jugadores de SNP: llegan sin posición en pista.
@@ -652,7 +683,6 @@ def complete_team_welcome(request, import_id):
         "failure_text": snp_import.friendly_message(kind, team_import.message) if team_import.status == SnpTeamImport.ERROR else "",
         "account_form": account_form,
         "can_retry": can_retry and kind == SnpScrapeError.DOWN,
-        "help_requested": bool(snp_requests.open_request(request.club)),
     })
 
 

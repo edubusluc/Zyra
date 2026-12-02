@@ -20,7 +20,7 @@
         </header>
         {% include 'includes/competition_stage.html' %}
         <div class="z-auth-main">
-        <form method="post" enctype="multipart/form-data" novalidate data-wizard data-loading-text="{% translate 'Creando tu equipo…' %}">
+        <form method="post" enctype="multipart/form-data" novalidate data-wizard data-username-check="{% url 'username_check' %}" data-snp-check-url="{% url 'snp_login_check' %}" data-snp-check-status="{% url 'snp_login_check_status' 'SLC000000000000' %}" data-loading-text="{% translate 'Creando tu equipo…' %}">
             {% csrf_token %}
             <nav class="z-wizard-progress" data-wizard-progress aria-label="{% translate 'Progreso del registro' %}" hidden></nav>
             <div class="z-wizard-summary" data-wizard-summary role="alert" tabindex="-1" hidden></div>
@@ -127,6 +127,7 @@
                     </p>
                     {% endif %}{% endfor %}
                     <p class="small"><a href="https://snpgalaxy.com/usuario/login" target="_blank" rel="noopener noreferrer">{% translate "¿No recuerdas tu contraseña? Recupérala en SNP" %}</a></p>
+                    <div class="alert alert-info small" data-snp-check role="status" aria-live="polite" hidden></div>
                 </div>
                 <div data-mode-panel="manual">
                 {% if google_missing_name %}

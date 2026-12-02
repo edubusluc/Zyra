@@ -235,17 +235,6 @@
         {% endif %}
         {% if snp_sync.team_fix_url %}<a class="btn btn-secondary btn-sm" href="{{ snp_sync.team_fix_url }}">{% translate "Editar mi equipo" %}</a>{% endif %}
         <a class="btn btn-secondary btn-sm" href="{% url 'snp_account' %}?edit=1">{% translate "Revisar cuenta SNP" %}</a>
-        {% if snp_sync.state == 'failed' %}
-        {% if snp_sync.help_requested %}<span class="small text-muted">{% translate "Petición enviada" %}</span>
-        {% else %}
-        <form method="post" action="{% url 'snp_update_request' %}" data-loading-text="{% translate 'Enviando la petición…' %}">
-            {% csrf_token %}
-            <input type="hidden" name="team" value="{{ request.club.public_id }}">
-            <input type="hidden" name="from" value="home">
-            <button type="submit" class="btn btn-secondary btn-sm">{% translate "Pedir ayuda a Zyra" %}</button>
-        </form>
-        {% endif %}
-        {% endif %}
         {% endif %}
     </div>
 </section>

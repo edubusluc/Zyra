@@ -25,9 +25,10 @@ el club activo: lo de otro club da 404. Sin permiso, la página «Sin permiso» 
   Su jugador se crea de una de dos formas: **conectando su cuenta de SNP**, que guarda la cuenta, trae
   todo el equipo con sus puntos y al terminar le pide elegir cuál de esos jugadores es él («Soy yo»); o
   escribiendo su nombre y apellidos (como en SNP; con Google se rellenan del perfil y, si no vienen, se
-  avisa de que hay que escribirlos). Si SNP rechaza la cuenta, la pantalla del fallo corrige los datos y reintenta
-  en el mismo sitio (al guardar se vuelve a buscar el equipo sola), con mensajes llanos, «Pedir ayuda a Zyra» y un
-  correo de recuperación a las 24 horas y a los 5 días
+  avisa de que hay que escribirlos). Antes de crear el club se comprueba la cuenta de SNP (error en el mismo formulario
+  sin crear nada; si SNP no responde se puede crear igualmente) y se avisa si el usuario ya existe. Si aun así falla la
+  búsqueda, la pantalla del fallo corrige los datos y reintenta en el mismo sitio (al guardar se vuelve a buscar el
+  equipo sola), con mensajes llanos y un correo de recuperación a las 24 horas y a los 5 días
   ([`core.views.register_club`](referencia/core/views.md), [`core.services`](referencia/core/services.md)).
 - **Entrar con Google**: si el email ya existe, entra en esa cuenta y no crea otra
   ([`core.adapters`](referencia/core/adapters.md)).

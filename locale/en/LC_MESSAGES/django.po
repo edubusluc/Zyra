@@ -17285,11 +17285,7 @@ msgstr "Fix my SNP account"
 msgid "Si prefieres no conectar SNP por ahora, puedes seguir usando Zyra y añadir a tus jugadores a mano."
 msgstr "If you prefer not to connect SNP for now, you can keep using Zyra and add your players by hand."
 
-msgid "Petición enviada"
-msgstr "Request sent"
 
-msgid "Pedir ayuda a Zyra"
-msgstr "Ask Zyra for help"
 
 msgid "Es el mismo usuario o correo y la misma contraseña con los que entras en snpgalaxy.com. Se guardan cifrados y solo se usan para leer tu equipo."
 msgstr "It is the same username or email and password you use to sign in to snpgalaxy.com. They are stored encrypted and only used to read your team."
@@ -17315,8 +17311,6 @@ msgstr "Fix and try again"
 msgid "Tu club ya está creado. Puedes volver a intentarlo cuando quieras desde Inicio."
 msgstr "Your club is already created. You can try again whenever you want from Home."
 
-msgid "Petición enviada: Zyra te ayudará en cuanto pueda."
-msgstr "Request sent: Zyra will help you as soon as possible."
 
 msgid "Seguir sin SNP: crear mi jugador"
 msgstr "Continue without SNP: create my player"
@@ -17336,3 +17330,9 @@ msgstr "The SNP username or password is not correct"
 
 msgid "SNP no responde ahora mismo"
 msgstr "SNP is not responding right now"
+
+msgid "Rechazada por SNP"
+msgstr "Rejected by SNP"
+
+msgid "SNP no responde"
+msgstr "SNP not responding"

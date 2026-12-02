@@ -422,3 +422,21 @@ msgstr "%(n)s gm."
 #: static/js/photo-crop.js
 msgid "Editar foto"
 msgstr "Edit photo"
+
+msgid "Cuenta de SNP correcta. Creando tu equipo…"
+msgstr "SNP account correct. Creating your team…"
+
+msgid "El usuario o la contraseña de SNP no son correctos."
+msgstr "The SNP username or password is not correct."
+
+msgid "Has comprobado la cuenta demasiadas veces. Espera unos minutos o crea el equipo sin comprobar."
+msgstr "You have checked the account too many times. Wait a few minutes or create the team without checking."
+
+msgid "Crear el equipo sin comprobar"
+msgstr "Create the team without checking"
+
+msgid "SNP no responde ahora mismo, así que no hemos podido comprobar tus datos. Puedes crear el equipo igualmente y traer tus jugadores más tarde."
+msgstr "SNP is not responding right now, so we could not check your details. You can still create the team and bring your players later."
+
+msgid "Comprobando tu cuenta de SNP… Suele tardar unos segundos."
+msgstr "Checking your SNP account… It usually takes a few seconds."

@@ -88,6 +88,7 @@ LOGIN_MAX_FAILURES_PER_ACCOUNT = 30
 REGISTER_LIMIT, REGISTER_WINDOW = 5, 60 * 60
 INVITE_SIGNUP_LIMIT, INVITE_SIGNUP_WINDOW = 10, 60 * 60
 PASSWORD_CHECK_LIMIT, PASSWORD_CHECK_WINDOW = 60, 60
+USERNAME_CHECK_LIMIT, USERNAME_CHECK_WINDOW = 30, 60
 RESEND_LIMIT, RESEND_WINDOW = 5, 60 * 60
 DELETE_ACCOUNT_LIMIT, DELETE_ACCOUNT_WINDOW = 5, 60 * 60
 
@@ -239,8 +240,10 @@ def home(request):
         'manager_welcome': request.membership.is_manager and request.membership.manager_welcome_pending,
         # Aviso al capitán sobre el rol de gestor, hasta que lo cierre.
         # Solo si el equipo no tiene ya un gestor, y el aviso dice de qué equipo habla.
+        # Tampoco tiene sentido ofrecerlo hasta que haya otro jugador a quien nombrar (con uno solo, el capitán).
         'manager_tip': (request.membership.is_admin and UserPreference.manager_tip_pending(request.user)
-                        and not Membership.objects.filter(club=club, role=Membership.MANAGER).exists()),
+                        and not Membership.objects.filter(club=club, role=Membership.MANAGER).exists()
+                        and Player.objects.filter(club=club, in_team=True).count() >= 2),
         'onboarding_done': sum(step["done"] for step in onboarding) if onboarding else 0,
         'onboarding_percent': round(100 * sum(step["done"] for step in onboarding) / len(onboarding)) if onboarding else 0,
         'onboarding_next': next((step for step in onboarding if not step["done"]), None) if onboarding else None,
@@ -791,6 +794,19 @@ def password_check(request):
         "similar": "password_too_similar" not in codes,
         "common": "password_too_common" not in codes,
     })
+
+
+@require_safe
+def username_check(request):
+    """
+    Dice si un nombre de usuario ya está cogido, para avisar en el registro antes de pasar al siguiente
+    paso. Solo responde sí/no (con el texto del aviso) y con límite de uso por IP.
+    """
+    if ratelimit.too_many(request, "username-check", USERNAME_CHECK_LIMIT, USERNAME_CHECK_WINDOW):
+        return JsonResponse({"error": "rate_limited"}, status=429)
+    name = request.GET.get("username", "").strip()
+    taken = bool(name) and User.objects.filter(username__iexact=name).exists()
+    return JsonResponse({"taken": taken, "message": str(SignUpForm.USERNAME_TAKEN) if taken else ""})
 
 
 def _join(request, invitation, user):

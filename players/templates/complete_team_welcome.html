@@ -82,16 +82,6 @@
         {% endif %}
         {% endif %}
         <div class="d-flex flex-wrap gap-3 justify-content-center mt-3 small">
-            {% if help_requested %}
-            <span class="text-muted">{% translate "Petición enviada: Zyra te ayudará en cuanto pueda." %}</span>
-            {% else %}
-            <form method="post" action="{% url 'snp_update_request' %}" data-loading-text="{% translate 'Enviando la petición…' %}">
-                {% csrf_token %}
-                <input type="hidden" name="team" value="{{ request.club.public_id }}">
-                <input type="hidden" name="from" value="home">
-                <button type="submit" class="btn btn-link btn-sm p-0">{% translate "Pedir ayuda a Zyra" %}</button>
-            </form>
-            {% endif %}
             <a href="{% url 'my_player' %}">{% translate "Seguir sin SNP: crear mi jugador" %}</a>
         </div>
         {% endif %}

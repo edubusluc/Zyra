@@ -470,8 +470,7 @@ def sync_task(club, this_season=False):
     same_account = account_unchanged_after_failure(club)
     own = club.own_team
     team_fix_url = reverse("edit_team", args=[own.public_id]) if failed and failed.error_kind == SnpScrapeError.TEAM and own else ""
-    from . import snp_requests
-    return {"team_fix_url": team_fix_url, "help_requested": bool(snp_requests.open_request(club)),
+    return {"team_fix_url": team_fix_url,
         "state": state, "message": message, "import": active or failed, "blocked": blocked, "wait": wait,
         "service_off": service_off, "same_account": same_account,
         "can_retry": not (blocked or wait or service_off or same_account),
@@ -663,7 +662,9 @@ def process_queue(max_items=10, log=None):
     """
     log = log or (lambda message: None)
     done = 0
+    from . import snp_login
     while done < max_items:
+        snp_login.process_pending()  # las comprobaciones del registro, a las que hay alguien esperando, van primero
         team_import = claim_next()
         if team_import is None:
             break
