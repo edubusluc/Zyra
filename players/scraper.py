@@ -66,6 +66,8 @@ class SnpScrapeError(Exception):
     retryable = False
     ACCOUNT = "account"
     TEAM = "team"
+    # SNP no responde (caído, lento, en mantenimiento): no es culpa del capitán ni de su cuenta.
+    DOWN = "down"
     kind = ""
 
     def __init__(self, message="", kind=None):
@@ -84,6 +86,8 @@ class SnpBlockedError(SnpTemporaryError):
     """SNP limita o rechaza nuestras peticiones: hay que parar y dejarle descansar."""
 
 
+# Texto con el que ``_login`` avisa de que SNP rechazó la cuenta; ``snp_import.friendly_message`` lo reconoce.
+ACCOUNT_REJECTED_MESSAGE = "SNP no ha aceptado el usuario o la contraseña."
 SNP_TIMEOUT_MESSAGE = ("La web de SNP no responde o tarda demasiado en cargar. No es un fallo de Zyra ni de tu cuenta: "
                        "inténtalo de nuevo más tarde.")
 SNP_BROWSER_MESSAGE = ("No hemos podido leer la web de SNP: ha fallado al cargar o está en mantenimiento. "
@@ -171,7 +175,7 @@ def _login(page, username, password):
     page.wait_for_timeout(2000)
     still_on_login = "/usuario/login" in page.url and page.query_selector('input[type="password"]')
     if still_on_login:
-        raise SnpScrapeError("SNP no ha aceptado el usuario o la contraseña.", kind=SnpScrapeError.ACCOUNT)
+        raise SnpScrapeError(ACCOUNT_REJECTED_MESSAGE, kind=SnpScrapeError.ACCOUNT)
 
 
 def _frame_label(frame, page):

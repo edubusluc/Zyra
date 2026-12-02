@@ -48,21 +48,52 @@
             })();
         </script>
         {% else %}
-        <h1>{% translate "No hemos podido traer tu equipo" %}</h1>
-        <p class="text-danger">{{ team_import.message|default:_("La búsqueda se ha cancelado.") }}</p>
-        {% if team_fix_url %}
+        <h1>{{ failure_title }}</h1>
+        <p class="text-danger" role="alert">{{ failure_text|default:_("La búsqueda se ha cancelado.") }}</p>
+        {% if account_form %}
+        {# Corregir y reintentar sin salir de aquí: al guardar se vuelve a buscar el equipo. #}
+        {% translate "Es el mismo usuario o correo y la misma contraseña con los que entras en snpgalaxy.com. Se guardan cifrados y solo se usan para leer tu equipo." as snp_tip %}
+        <form method="post" action="{% url 'snp_account' %}" class="z-snp-retry text-start" autocomplete="off" data-loading-text="{% translate 'Comprobando la cuenta SNP…' %}">
+            {% csrf_token %}
+            <input type="hidden" name="team" value="{{ request.club.public_id }}">
+            {% for field in account_form %}
+            <div class="mb-3">
+                <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}{% if field.name == 'username' %} {% include 'includes/stat_tip.html' with tip=snp_tip %}{% endif %}</label>
+                {{ field.as_widget }}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary w-100">{% translate "Corregir y reintentar" %}</button>
+            <p class="small text-center mt-2 mb-0"><a href="https://snpgalaxy.com/usuario/login" target="_blank" rel="noopener noreferrer">{% translate "¿No recuerdas tu contraseña? Recupérala en SNP" %}</a></p>
+        </form>
+        {% elif team_fix_url %}
         <p class="text-muted">{% translate "Tu club ya está creado. Corrige la nacionalidad de tu equipo y vuelve a intentarlo desde Inicio con «Sincronizar datos», o crea tu jugador a mano." %}</p>
         <div class="d-flex flex-wrap gap-2 justify-content-center">
             <a href="{{ team_fix_url }}" class="btn btn-primary">{% translate "Editar mi equipo" %}</a>
-            <a href="{% url 'my_player' %}" class="btn btn-outline-secondary">{% translate "Crear mi jugador" %}</a>
         </div>
         {% else %}
-        <p class="text-muted">{% translate "Tu club ya está creado. Revisa tu cuenta de SNP y vuelve a intentarlo desde Inicio con «Sincronizar datos», o crea tu jugador a mano." %}</p>
-        <div class="d-flex flex-wrap gap-2 justify-content-center">
-            <a href="{% url 'snp_account' %}?edit=1" class="btn btn-primary">{% translate "Revisar cuenta SNP" %}</a>
-            <a href="{% url 'my_player' %}" class="btn btn-outline-secondary">{% translate "Crear mi jugador" %}</a>
-        </div>
+        <p class="text-muted">{% translate "Tu club ya está creado. Puedes volver a intentarlo cuando quieras desde Inicio." %}</p>
+        {% if can_retry %}
+        <form method="post" action="{% url 'complete_team_start' %}" data-loading-text="{% translate 'Buscando jugadores en SNP…' %}">
+            {% csrf_token %}
+            <input type="hidden" name="team" value="{{ request.club.public_id }}">
+            <input type="hidden" name="from" value="home">
+            <button type="submit" class="btn btn-primary">{% translate "Reintentar" %}</button>
+        </form>
         {% endif %}
+        {% endif %}
+        <div class="d-flex flex-wrap gap-3 justify-content-center mt-3 small">
+            {% if help_requested %}
+            <span class="text-muted">{% translate "Petición enviada: Zyra te ayudará en cuanto pueda." %}</span>
+            {% else %}
+            <form method="post" action="{% url 'snp_update_request' %}" data-loading-text="{% translate 'Enviando la petición…' %}">
+                {% csrf_token %}
+                <input type="hidden" name="team" value="{{ request.club.public_id }}">
+                <input type="hidden" name="from" value="home">
+                <button type="submit" class="btn btn-link btn-sm p-0">{% translate "Pedir ayuda a Zyra" %}</button>
+            </form>
+            {% endif %}
+            <a href="{% url 'my_player' %}">{% translate "Seguir sin SNP: crear mi jugador" %}</a>
+        </div>
         {% endif %}
     </div>
 </div>

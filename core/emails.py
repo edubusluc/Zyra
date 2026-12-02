@@ -258,3 +258,28 @@ def send_unverified_account_email(user, confirm_url, deadline):
         logger.exception("No se pudo enviar el aviso de cuenta sin confirmar a %s", user.email)
         return False
     return True
+
+
+def send_snp_reminder_email(user, club, account_url, second=False):
+    """
+    Correo de recuperación al capitán cuya cuenta SNP rechazó SNP y no ha corregido: enlace directo al formulario
+    (nunca lleva contraseñas). ``second`` es el segundo y último aviso. Un fallo al enviar se registra y
+    devuelve False.
+    """
+    if not user.email:
+        return False
+    context = {"user": user, "club": club, "account_url": account_url, "second": second}
+    subject = (_("Tu equipo %(club)s sigue sin sus jugadores de SNP") if second
+               else _("Tu equipo %(club)s está a un paso de traer sus jugadores de SNP")) % {"club": club.name}
+    email = build_email(
+        subject,
+        render_to_string("emails/snp_reminder.txt", context),
+        render_to_string("emails/snp_reminder.html", context),
+        to=[user.email],
+    )
+    try:
+        email.send(fail_silently=False)
+    except Exception:
+        logger.exception("No se pudo enviar el recordatorio de SNP a %s", user.email)
+        return False
+    return True

@@ -1,0 +1,208 @@
+"""Pruebas de la recuperación tras un fallo de la cuenta SNP: reintento al corregirla, mensajes, ayuda y correos."""
+from datetime import timedelta
+from unittest import mock
+
+from django.contrib.auth import get_user_model
+from django.core import mail
+from django.core.management import call_command
+from django.test import TestCase, override_settings
+from django.urls import reverse
+from django.utils import timezone
+
+from core.services import create_club
+from core.testing import TeamClient
+
+from . import snp_import
+from .models import SnpAccount, SnpTeamImport
+from .scraper import ACCOUNT_REJECTED_MESSAGE, SnpScrapeError, SnpTemporaryError
+
+User = get_user_model()
+PASSWORD = "pass-12345"
+REJECTED = SnpScrapeError(ACCOUNT_REJECTED_MESSAGE, kind=SnpScrapeError.ACCOUNT)
+
+
+@override_settings(FIELD_ENCRYPTION_KEY="", SNP_IMPORT_INLINE=True)
+class RecoveryBase(TestCase):
+    """Club con cuenta SNP y una primera búsqueda rechazada por SNP (la del registro)."""
+    client_class = TeamClient
+
+    def setUp(self):
+        self.admin = User.objects.create_user("admin", password=PASSWORD, email="cap@example.com")
+        self.club = create_club("Club A", "Sevilla", self.admin)
+        account = SnpAccount(club=self.club)
+        account.username, account.password = "capitan", "mala"
+        account.save()
+        self.client.login(username="admin", password=PASSWORD)
+        with mock.patch("players.snp_import.scrape_scores", side_effect=REJECTED):
+            self.failed = snp_import.start_search(self.club, self.admin, auto_confirm=True)
+
+    def fix_account(self, password="buena", username="capitan", scrape=None):
+        scrape = scrape or mock.Mock(side_effect=SnpScrapeError("Sin jugadores", kind=SnpScrapeError.TEAM))
+        with mock.patch("players.snp_import.scrape_scores", scrape):
+            return self.client.post(reverse("snp_account"), {"team": self.club.public_id, "username": username, "password": password})
+
+
+class FixAccountRetriesTests(RecoveryBase):
+    """P1: corregir la cuenta rechazada vuelve a buscar el equipo sin que el capitán lo pida."""
+
+    def test_fixing_the_account_relaunches_the_search_and_waits_for_it(self):
+        response = self.fix_account()
+        searches = SnpTeamImport.objects.order_by("created_at")
+        self.assertEqual(searches.count(), 2)
+        self.assertTrue(searches.last().auto_confirm)
+        self.assertRedirects(response, reverse("complete_team_welcome", args=[searches.last().public_id]), fetch_redirect_response=False)
+
+    def test_not_confirmed_search_goes_back_to_players(self):
+        SnpTeamImport.objects.filter(pk=self.failed.pk).update(auto_confirm=False)
+        self.assertRedirects(self.fix_account(), reverse("list_players"), fetch_redirect_response=False)
+
+    def test_password_cannot_be_left_empty_after_a_rejection(self):
+        response = self.fix_account(password="")
+        self.assertContains(response, "Escribe la contraseña de SNP.")
+        self.assertEqual(SnpTeamImport.objects.count(), 1)
+
+    def test_the_same_rejected_password_is_refused(self):
+        response = self.fix_account(password="mala")
+        self.assertContains(response, "Es la misma contraseña que SNP no aceptó")
+        self.assertEqual(SnpTeamImport.objects.count(), 1)
+
+    def test_form_does_not_offer_to_keep_the_rejected_password(self):
+        page = self.client.get(reverse("snp_account") + "?edit=1")
+        self.assertNotContains(page, "Déjala vacía")
+
+    def test_editing_without_a_rejection_keeps_the_usual_behaviour(self):
+        SnpTeamImport.objects.all().delete()
+        response = self.fix_account(username="otro", password="")
+        self.assertRedirects(response, reverse("snp_account"), fetch_redirect_response=False)
+        self.assertEqual(SnpTeamImport.objects.count(), 0)
+        self.assertContains(self.client.get(reverse("snp_account") + "?edit=1"), "Déjala vacía")
+
+    def test_when_the_wait_is_not_over_it_says_when(self):
+        SnpTeamImport.objects.all().update(created_at=timezone.now())
+        with mock.patch("players.snp_import.search_limit", return_value=timezone.now() + timedelta(minutes=1)):
+            response = self.fix_account()
+        self.assertRedirects(response, reverse("home"), fetch_redirect_response=False)
+        self.assertEqual(SnpTeamImport.objects.count(), 1)
+        self.assertContains(self.client.get(reverse("home")), "Podrás volver a buscar tu equipo")
+
+
+class FailureScreenTests(RecoveryBase):
+    """P2, P3 y P4: la pantalla de fallo se corrige y se reintenta aquí, con mensajes llanos y ayuda."""
+
+    def test_welcome_failure_has_an_inline_form_and_plain_messages(self):
+        page = self.client.get(reverse("complete_team_welcome", args=[self.failed.public_id]))
+        self.assertContains(page, "El usuario o la contraseña de SNP no son correctos")
+        self.assertNotContains(page, ACCOUNT_REJECTED_MESSAGE)
+        self.assertContains(page, "Corregir y reintentar")
+        self.assertContains(page, reverse("snp_account"))
+        self.assertContains(page, 'value="capitan"')
+        self.assertNotContains(page, "mala")  # la contraseña guardada nunca sale en la página
+        self.assertContains(page, "Pedir ayuda a Zyra")
+        self.assertContains(page, "Seguir sin SNP")
+
+    def test_home_notice_uses_the_plain_message_and_offers_help(self):
+        page = self.client.get(reverse("home"))
+        self.assertContains(page, "El usuario o la contraseña de SNP no son correctos")
+        self.assertContains(page, "Pedir ayuda a Zyra")
+
+    def test_asking_for_help_creates_the_request_and_the_screen_shows_it(self):
+        response = self.client.post(reverse("snp_update_request"), {"team": self.club.public_id, "from": "home"})
+        self.assertRedirects(response, reverse("home"), fetch_redirect_response=False)
+        page = self.client.get(reverse("complete_team_welcome", args=[self.failed.public_id]))
+        self.assertContains(page, "Petición enviada")
+        self.assertNotContains(page, "Pedir ayuda a Zyra")
+
+    def test_snp_down_gets_its_own_message_and_a_retry(self):
+        SnpTeamImport.objects.all().delete()
+        with mock.patch("players.snp_import.scrape_scores", side_effect=SnpTemporaryError("Tiempo agotado")):
+            down = snp_import.start_search(self.club, self.admin, auto_confirm=True)
+        self.assertEqual(down.error_kind, SnpScrapeError.DOWN)
+        SnpTeamImport.objects.filter(pk=down.pk).update(created_at=timezone.now() - timedelta(hours=1))
+        page = self.client.get(reverse("complete_team_welcome", args=[down.public_id]))
+        self.assertContains(page, "SNP no responde ahora mismo")
+        self.assertContains(page, reverse("complete_team_start"))
+        self.assertNotContains(page, "Corregir y reintentar")
+
+
+class SnpDownDoesNotCountTests(RecoveryBase):
+    """P5: un fallo de SNP (caído o lento) no suma al bloqueo del club."""
+
+    def test_snp_down_failures_do_not_add_up(self):
+        self.club.refresh_from_db()
+        before = self.club.snp_import_failures
+        for _ in range(snp_import.MAX_FAILED_SEARCHES + 1):
+            with mock.patch("players.snp_import.scrape_scores", side_effect=SnpTemporaryError("Tiempo agotado")):
+                snp_import.start_search(self.club, self.admin)
+        self.club.refresh_from_db()
+        self.assertEqual(self.club.snp_import_failures, before)
+        self.assertFalse(snp_import.web_blocked(self.club))
+
+    def test_rejections_still_count(self):
+        self.club.refresh_from_db()
+        self.assertEqual(self.club.snp_import_failures, 1)
+
+    def test_friendly_messages(self):
+        self.assertIn("no son correctos", snp_import.friendly_message(SnpScrapeError.ACCOUNT, ACCOUNT_REJECTED_MESSAGE))
+        self.assertIn("no responde", snp_import.friendly_message(SnpScrapeError.DOWN, "x"))
+        self.assertEqual(snp_import.friendly_message(SnpScrapeError.TEAM, "Texto propio"), "Texto propio")
+
+
+@override_settings(FIELD_ENCRYPTION_KEY="", SITE_URL="https://zyra.test")
+class ReminderTests(RecoveryBase):
+    """P6: correo de recuperación a las 24 h y a los 5 días, sin repetir y sin molestar a quien ya lo arregló."""
+
+    def age(self, delta):
+        SnpTeamImport.objects.filter(pk=self.failed.pk).update(finished_at=timezone.now() - delta)
+
+    def run_command(self):
+        mail.outbox.clear()
+        call_command("send_snp_reminders", stdout=mock.MagicMock())
+        return [m for m in mail.outbox if "SNP" in m.subject]
+
+    def test_nothing_before_24_hours(self):
+        self.age(timedelta(hours=3))
+        self.assertEqual(self.run_command(), [])
+
+    def test_first_reminder_after_24_hours_with_a_link_and_no_password(self):
+        self.age(timedelta(hours=25))
+        sent = self.run_command()
+        self.assertEqual(len(sent), 1)
+        self.assertEqual(sent[0].to, ["cap@example.com"])
+        body = sent[0].body
+        self.assertIn(f"https://zyra.test{reverse('snp_account')}?en={self.club.public_id}&edit=1", body)
+        self.assertNotIn("mala", body)
+        self.failed.refresh_from_db()
+        self.assertEqual(self.failed.reminders_sent, 1)
+
+    def test_second_one_after_five_days_and_never_a_third(self):
+        self.age(timedelta(hours=25))
+        self.run_command()
+        self.assertEqual(self.run_command(), [])  # el mismo día no se repite
+        self.age(timedelta(days=6))
+        self.assertEqual(len(self.run_command()), 1)
+        self.age(timedelta(days=9))
+        self.assertEqual(self.run_command(), [])
+        self.failed.refresh_from_db()
+        self.assertEqual(self.failed.reminders_sent, 2)
+
+    def test_no_reminder_once_the_account_was_corrected(self):
+        self.age(timedelta(hours=25))
+        account = SnpAccount.objects.get(club=self.club)
+        account.password = "otra"
+        account.save()
+        self.assertEqual(self.run_command(), [])
+
+    def test_no_reminder_when_the_team_was_already_brought(self):
+        self.age(timedelta(hours=25))
+        SnpTeamImport.objects.create(club=self.club, source=SnpTeamImport.WEB, status=SnpTeamImport.DONE)
+        self.assertEqual(self.run_command(), [])
+
+    def test_no_reminder_for_other_failures(self):
+        self.age(timedelta(hours=25))
+        SnpTeamImport.objects.filter(pk=self.failed.pk).update(error_kind=SnpScrapeError.DOWN)
+        self.assertEqual(self.run_command(), [])
+
+    def test_respects_the_daily_email_quota(self):
+        self.age(timedelta(hours=25))
+        with mock.patch("backoffice.metrics.email_quota", return_value={"remaining": 0}):
+            self.assertEqual(self.run_command(), [])

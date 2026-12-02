@@ -32,7 +32,7 @@ from core.crypto import DecryptionError
 
 from .models import Player, SnpAccount, SnpScoreHistory, SnpTeamImport, current_season
 from . import snp_service
-from .scraper import SnpScrapeError, scrape_scores
+from .scraper import ACCOUNT_REJECTED_MESSAGE, SnpScrapeError, scrape_scores
 from core.similarity import is_same_team, same_name
 
 from .snp import team_options, match_scores, save_score, split_category
@@ -225,6 +225,8 @@ def search(team_import, scraper=None, **scrape_options):
         scores, group_teams = result if isinstance(result, tuple) else (result, [])
     except (SnpScrapeError, DecryptionError) as exc:
         kind = exc.kind if isinstance(exc, SnpScrapeError) else SnpScrapeError.ACCOUNT
+        if not kind and getattr(exc, "retryable", False):
+            kind = SnpScrapeError.DOWN  # SNP caído o lento: no cuenta como fallo del club
         changes = {"status": SnpTeamImport.ERROR, "message": str(exc), "error_kind": kind, "finished_at": timezone.now()}
         if getattr(exc, "retryable", False):
             snp_service.report_failure(str(exc))
@@ -428,6 +430,18 @@ def failed_web_import(club):
     return None
 
 
+def friendly_message(kind, message):
+    """
+    Texto del fallo de una búsqueda en lenguaje llano para el capitán: SNP rechazó la cuenta, SNP no responde, o
+    el mensaje tal cual (los de equipo ya explican qué cambiar).
+    """
+    if kind == SnpScrapeError.ACCOUNT and message == ACCOUNT_REJECTED_MESSAGE:
+        return _("El usuario o la contraseña de SNP no son correctos. Escríbelos de nuevo y volvemos a buscar tu equipo.")
+    if kind == SnpScrapeError.DOWN:
+        return _("SNP no responde ahora mismo. No es un fallo tuyo ni de Zyra: vuelve a intentarlo en unos minutos.")
+    return message
+
+
 def sync_task(club, this_season=False):
     """
     La tarea «Sincronizar datos» de la portada del capitán: hasta que «Completar equipo» haya devuelto
@@ -449,18 +463,42 @@ def sync_task(club, this_season=False):
     if active:
         state, message = ("running" if active.status == SnpTeamImport.RUNNING else "ready"), ""
     elif failed:
-        state, message = "failed", failed.message
+        state, message = "failed", friendly_message(failed.error_kind, failed.message)
     else:
         state, message = "idle", ""
     blocked, wait, service_off = web_blocked(club), search_limit(club), not snp_service.is_enabled()
     same_account = account_unchanged_after_failure(club)
     own = club.own_team
     team_fix_url = reverse("edit_team", args=[own.public_id]) if failed and failed.error_kind == SnpScrapeError.TEAM and own else ""
-    return {"team_fix_url": team_fix_url,
+    from . import snp_requests
+    return {"team_fix_url": team_fix_url, "help_requested": bool(snp_requests.open_request(club)),
         "state": state, "message": message, "import": active or failed, "blocked": blocked, "wait": wait,
         "service_off": service_off, "same_account": same_account,
         "can_retry": not (blocked or wait or service_off or same_account),
     }
+
+
+def latest_web_import(club):
+    """La búsqueda web más reciente del club (la haya terminado o no), o None."""
+    return SnpTeamImport.objects.filter(club=club, source=SnpTeamImport.WEB).order_by("-created_at").first()
+
+
+def retry_after_account_fix(club, user):
+    """
+    Tras corregir la cuenta SNP que SNP había rechazado, lanza sola la búsqueda que falló (con su misma
+    confirmación automática) para que el capitán no tenga que volver a pedirla. Devuelve la búsqueda o,
+    si no se puede ahora (servicio apagado, ya hecha o en curso, bloqueada o con espera), ``(None, motivo)``
+    con el momento en que podrá reintentar (``wait``) si es por el límite.
+    """
+    latest = latest_web_import(club)
+    if latest is None or latest.status != SnpTeamImport.ERROR or latest.error_kind != SnpScrapeError.ACCOUNT:
+        return None, None
+    if not snp_service.is_enabled() or web_import_done(club) or web_blocked(club) or active_import(club):
+        return None, None
+    wait = search_limit(club)
+    if wait:
+        return None, wait
+    return start_search(club, user, auto_confirm=latest.auto_confirm), None
 
 
 def account_unchanged_after_failure(club):
@@ -486,7 +524,7 @@ def _register_failure(team_import, service_off):
     bloqueo en la auditoría y avisa por correo al personal para que revise el proceso.
     """
     from core.models import Club
-    if team_import.source != SnpTeamImport.WEB or service_off:
+    if team_import.source != SnpTeamImport.WEB or service_off or team_import.error_kind == SnpScrapeError.DOWN:
         return
     Club.objects.filter(pk=team_import.club_id).update(snp_import_failures=F("snp_import_failures") + 1)
     club = Club.objects.get(pk=team_import.club_id)

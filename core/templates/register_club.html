@@ -120,12 +120,13 @@
                     <div class="alert alert-info" role="note">{% translate "Usa el usuario y la contraseña con los que entras en SNP. Traeremos a todos los jugadores de tu equipo con sus puntos; al terminar, eliges cuál de ellos eres tú." %}</div>
                     {% for field in snp_form %}{% if field.name != 'mode' %}
                     <p>
-                        <label for="{{ field.id_for_label }}">{{ field.label }}:</label>
+                        <label for="{{ field.id_for_label }}">{{ field.label }}:{% if field.name == 'username' %}{% translate "Es el mismo usuario o correo y la misma contraseña con los que entras en snpgalaxy.com. Se guardan cifrados y solo se usan para leer tu equipo." as snp_tip %} {% include 'includes/stat_tip.html' with tip=snp_tip %}{% endif %}</label>
                         {{ field }}
                         {% if field.help_text %}<span class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</span>{% endif %}
                         {% for error in field.errors %}<span class="errorlist d-block text-danger small">{{ error }}</span>{% endfor %}
                     </p>
                     {% endif %}{% endfor %}
+                    <p class="small"><a href="https://snpgalaxy.com/usuario/login" target="_blank" rel="noopener noreferrer">{% translate "¿No recuerdas tu contraseña? Recupérala en SNP" %}</a></p>
                 </div>
                 <div data-mode-panel="manual">
                 {% if google_missing_name %}

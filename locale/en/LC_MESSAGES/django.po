@@ -17250,3 +17250,89 @@ msgstr[1] "It has %(n)s matches (%(played)s played). If you deleted it, its resu
 
 msgid "Dando de baja el equipo…"
 msgstr "Removing the team from your group…"
+
+msgid "Recuerda por correo al capitán que corrija su cuenta SNP cuando SNP la rechazó: a las 24 horas y a los 5 días del fallo (máximo dos correos), solo si nadie la ha corregido."
+msgstr "Reminds the captain by email to fix their SNP account when SNP rejected it: 24 hours and 5 days after the failure (two emails at most), only if nobody has fixed it."
+
+#, python-format
+msgid "Tu equipo %(club)s sigue sin sus jugadores de SNP"
+msgstr "Your team %(club)s still has no players from SNP"
+
+#, python-format
+msgid "Tu equipo %(club)s está a un paso de traer sus jugadores de SNP"
+msgstr "Your team %(club)s is one step away from getting its SNP players"
+
+msgid "Usuario o correo de SNP"
+msgstr "SNP username or email"
+
+msgid "Tu equipo está a un paso"
+msgstr "Your team is one step away"
+
+#, python-format
+msgid "Tu equipo <strong>%(club)s</strong> ya está creado en Zyra, pero SNP no aceptó el usuario o la contraseña que escribiste, así que todavía no hemos podido traer a tus jugadores con sus puntos."
+msgstr "Your team <strong>%(club)s</strong> is already created in Zyra, but SNP did not accept the username or password you entered, so we could not bring your players and their points yet."
+
+#, python-format
+msgid "Tu equipo %(club)s ya está creado en Zyra, pero SNP no aceptó el usuario o la contraseña que escribiste, así que todavía no hemos podido traer a tus jugadores con sus puntos."
+msgstr "Your team %(club)s is already created in Zyra, but SNP did not accept the username or password you entered, so we could not bring your players and their points yet."
+
+msgid "Corregirlo lleva un minuto: escribe de nuevo tus datos de SNP y volvemos a buscar tu equipo automáticamente."
+msgstr "Fixing it takes a minute: enter your SNP details again and we will search for your team automatically."
+
+msgid "Corregir mi cuenta SNP"
+msgstr "Fix my SNP account"
+
+msgid "Si prefieres no conectar SNP por ahora, puedes seguir usando Zyra y añadir a tus jugadores a mano."
+msgstr "If you prefer not to connect SNP for now, you can keep using Zyra and add your players by hand."
+
+msgid "Petición enviada"
+msgstr "Request sent"
+
+msgid "Pedir ayuda a Zyra"
+msgstr "Ask Zyra for help"
+
+msgid "Es el mismo usuario o correo y la misma contraseña con los que entras en snpgalaxy.com. Se guardan cifrados y solo se usan para leer tu equipo."
+msgstr "It is the same username or email and password you use to sign in to snpgalaxy.com. They are stored encrypted and only used to read your team."
+
+msgid "¿No recuerdas tu contraseña? Recupérala en SNP"
+msgstr "Forgot your password? Recover it on SNP"
+
+msgid "Se guarda cifrada."
+msgstr "It is stored encrypted."
+
+msgid "El usuario o la contraseña de SNP no son correctos. Escríbelos de nuevo y volvemos a buscar tu equipo."
+msgstr "The SNP username or password is not correct. Enter them again and we will search for your team again."
+
+msgid "SNP no responde ahora mismo. No es un fallo tuyo ni de Zyra: vuelve a intentarlo en unos minutos."
+msgstr "SNP is not responding right now. It is not your fault or Zyra's: try again in a few minutes."
+
+msgid "Comprobando la cuenta SNP…"
+msgstr "Checking the SNP account…"
+
+msgid "Corregir y reintentar"
+msgstr "Fix and try again"
+
+msgid "Tu club ya está creado. Puedes volver a intentarlo cuando quieras desde Inicio."
+msgstr "Your club is already created. You can try again whenever you want from Home."
+
+msgid "Petición enviada: Zyra te ayudará en cuanto pueda."
+msgstr "Request sent: Zyra will help you as soon as possible."
+
+msgid "Seguir sin SNP: crear mi jugador"
+msgstr "Continue without SNP: create my player"
+
+msgid "Es la misma contraseña que SNP no aceptó. Escribe la correcta."
+msgstr "This is the same password SNP did not accept. Enter the correct one."
+
+msgid "Cuenta SNP guardada. Estamos comprobándola con SNP y trayendo tu equipo."
+msgstr "SNP account saved. We are checking it with SNP and bringing your team."
+
+#, python-format
+msgid "Cuenta SNP guardada. Podrás volver a buscar tu equipo a partir del %(date)s."
+msgstr "SNP account saved. You will be able to search for your team again from %(date)s."
+
+msgid "El usuario o la contraseña de SNP no son correctos"
+msgstr "The SNP username or password is not correct"
+
+msgid "SNP no responde ahora mismo"
+msgstr "SNP is not responding right now"
