@@ -5,7 +5,7 @@ añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la docume
 
 ## 02/12/2026 · Conectar SNP: corregir un error ya no te deja a medias
 
-- Si SNP no acepta tu usuario o contraseña, la pantalla del fallo te deja **corregir y reintentar** ahí mismo, sin recorrer otras páginas, y al guardar la cuenta **se vuelve a buscar tu equipo sola**. La contraseña hay que escribirla de nuevo (ya no se puede «mantener» la que falló) y no vale repetir la misma. Los mensajes son llanos («El usuario o la contraseña de SNP no son correctos», «SNP no responde ahora mismo»), un fallo de SNP ya no cuenta como fallo de tu club, y puedes **pedir ayuda a Zyra** o seguir sin SNP. Los campos de SNP explican en el «i» qué datos usar y enlazan a la recuperación de contraseña de SNP. Si no lo corriges, recibes un correo a las 24 horas y otro a los 5 días con el enlace directo.
+- Si SNP no acepta tu usuario o contraseña, la pantalla del fallo te deja **corregir y reintentar** ahí mismo, sin recorrer otras páginas, y al guardar la cuenta **se vuelve a buscar tu equipo sola**. La contraseña hay que escribirla de nuevo (ya no se puede «mantener» la que falló) y no vale repetir la misma. Los mensajes son llanos («El usuario o la contraseña de SNP no son correctos», «SNP no responde ahora mismo»), un fallo de SNP ya no cuenta como fallo de tu club, y puedes **pedir ayuda a Zyra** o seguir sin SNP. Los campos de SNP explican en el «i» qué datos usar y enlazan a la recuperación de contraseña de SNP. Si no lo corriges, recibes un correo a las 24 horas y otro a los 5 días con el enlace directo (#491).
 
 ## 01/12/2026 · Informe mensual unificado
 
