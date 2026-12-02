@@ -54,13 +54,21 @@ class Command(BaseCommand):
         sent = 0
         for team_import in due_imports():
             admins = [a for a in club_admins(team_import.club) if a.email]
-            if not admins or room < len(admins):
-                continue
-            url = f"{settings.SITE_URL.rstrip('/')}{reverse('snp_account')}?en={team_import.club.public_id}&edit=1"
-            ok = [send_snp_reminder_email(a, team_import.club, url, second=team_import.reminders_sent == 1) for a in admins]
-            if any(ok):
-                team_import.reminders_sent += 1
-                team_import.save(update_fields=["reminders_sent"])
+            if admins and room >= len(admins) and self.remind(team_import, admins):
                 sent += 1
                 room -= len(admins)
         self.stdout.write(f"Recordatorios enviados: {sent}." if sent else "Sin recordatorios que enviar.")
+
+    @staticmethod
+    def remind(team_import, admins):
+        """Envía el recordatorio a los capitanes y, si salió a alguno, lo anota; devuelve si salió."""
+        club = team_import.club
+        path = f"{reverse('snp_account')}?en={club.public_id}&edit=1"
+        url = settings.SITE_URL.rstrip("/") + path
+        second = team_import.reminders_sent == 1
+        results = [send_snp_reminder_email(admin, club, url, second=second) for admin in admins]
+        if not any(results):
+            return False
+        team_import.reminders_sent += 1
+        team_import.save(update_fields=["reminders_sent"])
+        return True

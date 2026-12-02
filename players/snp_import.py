@@ -204,6 +204,14 @@ def _save_progress(pk, percent, text):
     worker.join()
 
 
+def _failure_kind(exc):
+    """Dónde puede arreglar el fallo el capitán (``SnpScrapeError.kind``); ``DOWN`` si es SNP caído o lento (reintentable sin tipo)."""
+    kind = exc.kind if isinstance(exc, SnpScrapeError) else SnpScrapeError.ACCOUNT
+    if not kind and getattr(exc, "retryable", False):
+        return SnpScrapeError.DOWN
+    return kind
+
+
 def search(team_import, scraper=None, **scrape_options):
     """Descarga el equipo de SNP y guarda en ``team_import`` qué se añadiría. Nunca lanza."""
     account = getattr(team_import.club, "snp_account", None)
@@ -224,10 +232,8 @@ def search(team_import, scraper=None, **scrape_options):
         # Un scraper sin equipos del grupo devuelve solo los jugadores.
         scores, group_teams = result if isinstance(result, tuple) else (result, [])
     except (SnpScrapeError, DecryptionError) as exc:
-        kind = exc.kind if isinstance(exc, SnpScrapeError) else SnpScrapeError.ACCOUNT
-        if not kind and getattr(exc, "retryable", False):
-            kind = SnpScrapeError.DOWN  # SNP caído o lento: no cuenta como fallo del club
-        changes = {"status": SnpTeamImport.ERROR, "message": str(exc), "error_kind": kind, "finished_at": timezone.now()}
+        changes = {"status": SnpTeamImport.ERROR, "message": str(exc), "error_kind": _failure_kind(exc),
+                   "finished_at": timezone.now()}
         if getattr(exc, "retryable", False):
             snp_service.report_failure(str(exc))
     else:

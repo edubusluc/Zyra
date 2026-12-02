@@ -423,8 +423,8 @@ msgstr "%(n)s gm."
 msgid "Editar foto"
 msgstr "Edit photo"
 
-msgid "Cuenta de SNP correcta. Creando tu equipo…"
-msgstr "SNP account correct. Creating your team…"
+msgid "Cuenta de SNP correcta."
+msgstr "SNP account correct."
 
 msgid "El usuario o la contraseña de SNP no son correctos."
 msgstr "The SNP username or password is not correct."
@@ -440,3 +440,6 @@ msgstr "SNP is not responding right now, so we could not check your details. You
 
 msgid "Comprobando tu cuenta de SNP… Suele tardar unos segundos."
 msgstr "Checking your SNP account… It usually takes a few seconds."
+
+msgid "Comprobando tu cuenta de SNP…"
+msgstr "Checking your SNP account…"

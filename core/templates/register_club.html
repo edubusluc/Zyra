@@ -88,6 +88,7 @@
                     <button type="button" class="btn btn-primary btn-lg" data-wizard-next hidden>{% translate "Siguiente" %}</button>
                     <button type="button" class="btn btn-secondary" data-wizard-back hidden>{% translate "Atrás" %}</button>
                 </div>
+                <div class="alert alert-info small mt-3" data-snp-check aria-live="polite" hidden></div>
             </section>
 
             {% if user_form %}
@@ -127,7 +128,6 @@
                     </p>
                     {% endif %}{% endfor %}
                     <p class="small"><a href="https://snpgalaxy.com/usuario/login" target="_blank" rel="noopener noreferrer">{% translate "¿No recuerdas tu contraseña? Recupérala en SNP" %}</a></p>
-                    <div class="alert alert-info small" data-snp-check role="status" aria-live="polite" hidden></div>
                 </div>
                 <div data-mode-panel="manual">
                 {% if google_missing_name %}
