@@ -799,14 +799,17 @@ def password_check(request):
 @require_safe
 def username_check(request):
     """
-    Dice si un nombre de usuario ya está cogido, para avisar en el registro antes de pasar al siguiente
+    Dice si un nombre de usuario o un email ya están cogidos, para avisar en el registro antes de pasar al siguiente
     paso. Solo responde sí/no (con el texto del aviso) y con límite de uso por IP.
     """
     if ratelimit.too_many(request, "username-check", USERNAME_CHECK_LIMIT, USERNAME_CHECK_WINDOW):
         return JsonResponse({"error": "rate_limited"}, status=429)
     name = request.GET.get("username", "").strip()
+    email = request.GET.get("email", "").strip()
     taken = bool(name) and User.objects.filter(username__iexact=name).exists()
-    return JsonResponse({"taken": taken, "message": str(SignUpForm.USERNAME_TAKEN) if taken else ""})
+    email_taken = bool(email) and User.objects.filter(email__iexact=email).exists()
+    return JsonResponse({"taken": taken, "message": str(SignUpForm.USERNAME_TAKEN) if taken else "",
+                         "email_taken": email_taken, "email_message": str(SignUpForm.EMAIL_TAKEN) if email_taken else ""})
 
 
 def _join(request, invitation, user):

@@ -290,8 +290,17 @@ class UsernameCheckTests(TestCase):
         taken = self.client.get(reverse("username_check"), {"username": "alberto"}).json()
         self.assertTrue(taken["taken"])
         self.assertIn("ya existe", taken["message"].lower())
-        self.assertEqual(self.client.get(reverse("username_check"), {"username": "otro"}).json(), {"taken": False, "message": ""})
+        self.assertEqual(self.client.get(reverse("username_check"), {"username": "otro"}).json()["taken"], False)
         self.assertEqual(self.client.get(reverse("username_check")).json()["taken"], False)
+
+    def test_email_taken_and_free(self):
+        """El email ya registrado también se avisa, sin distinguir mayúsculas."""
+        User.objects.create_user("Alberto", "alberto@example.com", PASSWORD)
+        taken = self.client.get(reverse("username_check"), {"email": "ALBERTO@example.com"}).json()
+        self.assertTrue(taken["email_taken"])
+        self.assertIn("email", taken["email_message"].lower())
+        free = self.client.get(reverse("username_check"), {"email": "otro@example.com"}).json()
+        self.assertEqual((free["email_taken"], free["email_message"]), (False, ""))
 
     def test_post_is_not_allowed(self):
         self.assertEqual(self.client.post(reverse("username_check")).status_code, 405)

@@ -101,32 +101,50 @@
       steps.forEach((step, i) => { step.hidden = i !== current; });
       renderProgress();
       if (focusTop) {
+        // Arriba del todo y con el cursor en el primer campo del paso, listo para escribir.
+        window.scrollTo(0, 0);
+        const first = [...steps[current].querySelectorAll('input, textarea')]
+          .find((el) => !['hidden', 'radio', 'checkbox', 'file', 'button', 'submit'].includes(el.type) && el.offsetParent !== null);
         const heading = steps[current].querySelector('h2');
-        if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
-        form.closest('.z-auth-card').scrollIntoView({ block: 'start', behavior: 'auto' });
-        window.scrollBy(0, -80);
+        if (first) first.focus({ preventScroll: true });
+        else if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
       }
     }
-    // Usuario ya cogido: se avisa al pasar de «Tu cuenta» y al salir del campo, antes de llegar a SNP.
+    // Usuario o email ya cogidos: se avisa al pasar de «Tu cuenta» y al salir del campo, antes de llegar a SNP.
     const usernameUrl = form.dataset.usernameCheck;
     const usernameField = form.querySelector('[name=username]');
+    const emailField = form.querySelector('[name=email]');
     const takenCache = {};
-    function usernameTaken() {
-      const name = usernameField?.value.trim();
-      if (!usernameUrl || !name) return Promise.resolve('');
-      if (Object.hasOwn(takenCache, name)) return Promise.resolve(takenCache[name]);
-      return fetch(usernameUrl + '?username=' + encodeURIComponent(name), { headers: { Accept: 'application/json' } })
+    // Devuelve {username, email}: el aviso de cada campo (vacío si está libre).
+    function accountTaken() {
+      const name = usernameField?.value.trim() || '';
+      const email = emailField?.value.trim() || '';
+      const none = { username: '', email: '' };
+      if (!usernameUrl || (!name && !email)) return Promise.resolve(none);
+      const key = name + '\n' + email;
+      if (Object.hasOwn(takenCache, key)) return Promise.resolve(takenCache[key]);
+      return fetch(usernameUrl + '?username=' + encodeURIComponent(name) + '&email=' + encodeURIComponent(email), { headers: { Accept: 'application/json' } })
         .then((r) => (r.ok ? r.json() : null))
         .then((res) => {
-          const message = res?.taken ? res.message : '';
-          if (res) takenCache[name] = message;
-          return message;
+          if (!res) return none;
+          const result = { username: res.taken ? res.message : '', email: res.email_taken ? res.email_message : '' };
+          takenCache[key] = result;
+          return result;
         })
-        .catch(() => '');
+        .catch(() => none);
+    }
+    // Pinta los avisos de ``taken`` y devuelve el primer campo con aviso (o null).
+    function showTaken(taken) {
+      const fields = [[usernameField, taken.username], [emailField, taken.email]].filter(([field, message]) => field && message);
+      fields.forEach(([field, message]) => forms.setError(controlFor(field), message));
+      if (!fields.length) return null;
+      showSummary({ bad: fields.map(([field]) => field), allRequired: false });
+      return fields[0][0];
     }
     function warnIfTaken() {
-      usernameTaken().then((message) => {
-        if (message && usernameField.value.trim()) forms.setError(controlFor(usernameField), message);
+      accountTaken().then((taken) => {
+        if (usernameField?.value.trim() && taken.username) forms.setError(controlFor(usernameField), taken.username);
+        if (emailField?.value.trim() && taken.email) forms.setError(controlFor(emailField), taken.email);
       }).catch(() => {});
     }
     function next() {
@@ -135,14 +153,10 @@
       if (result.bad.length) { forms.focusControl(result.bad[0]); return; }
       if (!usernameField || !steps[current].contains(usernameField)) { go(current + 1, true); return; }
       const from = current;
-      usernameTaken().then((message) => {
+      accountTaken().then((taken) => {
         if (current !== from) return;
-        if (message) {
-          forms.setError(controlFor(usernameField), message);
-          showSummary({ bad: [usernameField], allRequired: false });
-          forms.focusControl(controlFor(usernameField));
-          return;
-        }
+        const first = showTaken(taken);
+        if (first) { forms.focusControl(controlFor(first)); return; }
         go(current + 1, true);
       }).catch(() => {});
     }
@@ -171,20 +185,21 @@
         }
         steps[i].hidden = wasHidden;
       }
-      const typed = usernameField?.value.trim();
-      if (usernameUrl && typed && !Object.hasOwn(takenCache, typed)) {
-        e.preventDefault();
-        const submitter = e.submitter;
-        usernameTaken().then(() => form.requestSubmit(submitter)).catch(() => {});
-        return;
-      }
-      if (typed && takenCache[typed]) {
-        e.preventDefault();
-        go(steps.findIndex((step) => step.contains(usernameField)), false);
-        forms.setError(controlFor(usernameField), takenCache[typed]);
-        showSummary({ bad: [usernameField], allRequired: false });
-        forms.focusControl(controlFor(usernameField));
-        return;
+      if (usernameUrl && usernameField) {
+        const key = (usernameField.value.trim() || '') + '\n' + (emailField?.value.trim() || '');
+        if (!Object.hasOwn(takenCache, key)) {
+          e.preventDefault();
+          const submitter = e.submitter;
+          accountTaken().then(() => form.requestSubmit(submitter)).catch(() => {});
+          return;
+        }
+        const first = showTaken(takenCache[key]);
+        if (first) {
+          e.preventDefault();
+          go(steps.findIndex((step) => step.contains(first)), false);
+          forms.focusControl(controlFor(first));
+          return;
+        }
       }
       if (snpNeedsCheck()) { e.preventDefault(); verifySnp(e.submitter); return; }
       try { sessionStorage.removeItem(DRAFT_KEY); } catch (err) { /* sin almacenamiento */ }
@@ -333,7 +348,7 @@
     form.addEventListener('focusout', (e) => {
       const el = nativeOf(e.target);
       if (el && el.type !== 'radio' && fieldsOf(form).includes(el) && (el.value || el.dataset.touched)) {
-        if (!check(el) && el === usernameField) warnIfTaken();
+        if (!check(el) && (el === usernameField || el === emailField)) warnIfTaken();
       }
       if (el) el.dataset.touched = '1';
     });
