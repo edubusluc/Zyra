@@ -6,7 +6,7 @@ from core.models import Club, Invitation, UserPreference
 from .forms import NewOwnPlayerForm, OwnPlayerForm, PlayerEditForm, PlayerForm, SnpAccountForm, with_placeholder
 from django.contrib import messages
 from match.models import Game
-from players.models import Player, SnpAccount, SnpTeamImport
+from players.models import Player, SnpAccount, SnpLoginCheck, SnpTeamImport
 from core.crypto import DecryptionError
 from core.services import AltaError, RemovalError, alta_blocker, dar_de_alta, dar_de_baja, open_matches_with, removal_blocker
 from django.http import JsonResponse
@@ -16,7 +16,7 @@ from django.db import transaction
 from django.db.models import BooleanField, ExpressionWrapper, Q
 from django.utils import timezone
 from django.utils.translation import gettext as _, gettext_lazy, ngettext
-from . import copy as player_copy, snp_import, snp_requests, snp_service
+from . import copy as player_copy, snp_import, snp_login, snp_requests, snp_service
 from .scraper import SnpScrapeError
 from core import similarity
 
@@ -354,31 +354,52 @@ def snp_account(request):
         except DecryptionError:
             if request.method != "POST":
                 messages.error(request, _("No se ha podido leer la cuenta guardada (¿ha cambiado la clave de cifrado?). Vuelve a introducirla."))
+    # SNP rechazó esta cuenta y no se ha tocado desde entonces: hay que escribir la contraseña de nuevo
+    # (dejarla vacía mantendría la que SNP no aceptó) y, al guardar, se vuelve a buscar el equipo sola.
+    must_retype = account is not None and snp_import.account_unchanged_after_failure(request.club)
     if request.method == "POST":
         stale = _stale_team_form(request, "snp_account")
         if stale:
             return stale
-        form = SnpAccountForm(request.POST, has_password=account is not None)
+        form = SnpAccountForm(request.POST, has_password=account is not None and not must_retype)
         if form.is_valid():
             account = account or SnpAccount(club=request.club)
             new_password = form.cleaned_data["password"]
-            if account.pk and not account.team_id and username == form.cleaned_data["username"] and (not new_password or _same_password(account, new_password)):
+            unchanged = bool(account.pk and not account.team_id and username == form.cleaned_data["username"]
+                             and (not new_password or _same_password(account, new_password)))
+            if unchanged and must_retype:
+                form.add_error("password", _("Es la misma contraseña que SNP no aceptó. Escribe la correcta."))
+            elif unchanged:
                 messages.info(request, _("No has cambiado ningún dato de la cuenta SNP."))
                 return redirect("snp_account")
-            account.username = form.cleaned_data["username"]
-            if new_password:
-                account.password = new_password
-            # El equipo ya no se pide: si la cuenta tiene varios, se elige por el nombre del equipo del club.
-            account.team_id = ""
-            account.updated_by = request.user
-            account.save()
-            # Datos corregidos: el capitán vuelve a poder lanzar «Sincronizar datos» aunque hubiera fallado varias veces.
-            Club.objects.filter(pk=request.club.pk).update(snp_import_failures=0)
-            messages.success(request, _("Cuenta SNP guardada. Los puntos se actualizarán los lunes, martes y miércoles por la mañana."))
-            return redirect("snp_account")
+            else:
+                account.username = form.cleaned_data["username"]
+                if new_password:
+                    account.password = new_password
+                # El equipo ya no se pide: si la cuenta tiene varios, se elige por el nombre del equipo del club.
+                account.team_id = ""
+                account.updated_by = request.user
+                account.save()
+                # Datos corregidos: el capitán vuelve a poder lanzar «Sincronizar datos» aunque hubiera fallado varias veces.
+                Club.objects.filter(pk=request.club.pk).update(snp_import_failures=0)
+                if must_retype:
+                    team_import, wait = snp_import.retry_after_account_fix(request.club, request.user)
+                    if team_import:
+                        messages.success(request, _("Cuenta SNP guardada. Estamos comprobándola con SNP y trayendo tu equipo."))
+                        if team_import.auto_confirm:
+                            return redirect("complete_team_welcome", import_id=team_import.public_id)
+                        return redirect("list_players")
+                    if wait:
+                        messages.success(request, _("Cuenta SNP guardada. Podrás volver a buscar tu equipo a partir del %(date)s.")
+                                         % {"date": f"{timezone.localtime(wait):%d/%m/%Y %H:%M}"})
+                        return redirect("home")
+                    messages.success(request, _("Cuenta SNP guardada."))
+                    return redirect("home")
+                messages.success(request, _("Cuenta SNP guardada. Los puntos se actualizarán los lunes, martes y miércoles por la mañana."))
+                return redirect("snp_account")
     else:
         initial = {"username": username} if account else {}
-        form = SnpAccountForm(initial=initial, has_password=account is not None)
+        form = SnpAccountForm(initial=initial, has_password=account is not None and not must_retype)
     editing = account is None or username is None or request.method == "POST" or request.GET.get("edit") == "1"
     return render(request, "snp_account.html", {
         "form": form, "account": account, "username": username, "editing": editing,
@@ -409,6 +430,37 @@ def snp_account_delete(request):
     SnpAccount.objects.filter(club=request.club).delete()
     messages.success(request, _("Cuenta SNP borrada."))
     return redirect("snp_account")
+
+
+# ---------- Comprobar la cuenta SNP antes de crear el club ----------
+
+SNP_CHECK_LIMIT, SNP_CHECK_WINDOW = 6, 10 * 60
+
+
+@require_POST
+def snp_login_check(request):
+    """
+    Pide comprobar el usuario y la contraseña de SNP del formulario de registro (abierto a quien aún no tiene
+    cuenta). Responde ``{"status": ...}``: ``pending`` con el ``id`` por el que preguntar, ``skipped`` si SNP está apagado
+    (no hay nada que comprobar) o ``limited`` (429) si se pide demasiado desde la misma IP. No guarda nada salvo la
+    cola cifrada de ``SnpLoginCheck`` (se borra al atenderla).
+    """
+    username, password = request.POST.get("username", "").strip(), request.POST.get("password", "")
+    if not username or not password:
+        return JsonResponse({"status": "invalid"}, status=400)
+    if not snp_service.is_enabled():
+        return JsonResponse({"status": "skipped"})
+    if ratelimit.too_many(request, "snp-login-check", SNP_CHECK_LIMIT, SNP_CHECK_WINDOW):
+        return JsonResponse({"status": "limited"}, status=429)
+    check = snp_login.start(username, password)
+    return JsonResponse({"status": check.status, "id": check.public_id})
+
+
+@require_GET
+def snp_login_check_status(request, check_id):
+    """Resultado de una comprobación pedida con ``snp_login_check``: ``pending``, ``ok``, ``rejected`` o ``down``."""
+    check = get_object_or_404(SnpLoginCheck, public_id=check_id)
+    return JsonResponse({"status": snp_login.current(check).status})
 
 
 # ---------- «Completar equipo» con los jugadores de SNP ----------
@@ -543,7 +595,7 @@ def complete_team_failed(request, import_id):
     encuentran jugadores. Solo capitanes.
     """
     team_import = get_object_or_404(SnpTeamImport, public_id=import_id, club=request.club, status=SnpTeamImport.ERROR)
-    reason = _("No se ha podido leer el equipo de SNP: %(message)s") % {"message": team_import.message}
+    reason = _("No se ha podido leer el equipo de SNP: %(message)s") % {"message": snp_import.friendly_message(team_import.error_kind, team_import.message)}
     own = request.club.own_team
     if team_import.error_kind == SnpScrapeError.TEAM and own:
         hint = _("Comprueba que la configuración de tu equipo es correcta, sobre todo la nacionalidad: decide en qué país de SNP se buscan tus jugadores.")
@@ -611,9 +663,26 @@ def complete_team_welcome(request, import_id):
         return redirect(reverse("my_player") + f"?{WELCOME_PARAM}=1")
     own = request.club.own_team
     fix_team = team_import.error_kind == SnpScrapeError.TEAM and own
+    kind = team_import.error_kind
+    account_form = None
+    if kind == SnpScrapeError.ACCOUNT and SnpAccount.objects.filter(club=request.club).exists():
+        # El usuario se corrige aquí mismo: la contraseña siempre se escribe de nuevo.
+        try:
+            username = request.club.snp_account.username
+        except DecryptionError:
+            username = ""
+        account_form = SnpAccountForm(initial={"username": username}, has_password=False)
+    titles = {SnpScrapeError.ACCOUNT: _("El usuario o la contraseña de SNP no son correctos"),
+              SnpScrapeError.DOWN: _("SNP no responde ahora mismo")}
+    can_retry = not (snp_import.web_blocked(request.club) or snp_import.search_limit(request.club)
+                     or not snp_service.is_enabled() or snp_import.account_unchanged_after_failure(request.club))
     return render(request, "complete_team_welcome.html", {
         "team_import": team_import,
         "team_fix_url": reverse("edit_team", args=[own.public_id]) if fix_team else "",
+        "failure_title": titles.get(kind, _("No hemos podido traer tu equipo")),
+        "failure_text": snp_import.friendly_message(kind, team_import.message) if team_import.status == SnpTeamImport.ERROR else "",
+        "account_form": account_form,
+        "can_retry": can_retry and kind == SnpScrapeError.DOWN,
     })
 
 

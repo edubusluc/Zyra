@@ -44,4 +44,5 @@ urlpatterns = (
     path('invite/<str:token>/', views.invitation, name='invitation'),
     path('invite/<str:token>/respond/', views.respond_copy_invitation, name='respond_copy_invitation'),
     path('password-check/', views.password_check, name='password_check'),
+    path('username-check/', views.username_check, name='username_check'),
 )

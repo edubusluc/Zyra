@@ -3,6 +3,11 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 02/12/2026 · Conectar SNP: corregir un error ya no te deja a medias
+
+- Al crear el equipo, **Zyra comprueba tu usuario y contraseña de SNP antes de crearlo**: si no son correctos lo ves en el mismo formulario, con todo lo escrito intacto; si SNP no responde puedes crear el equipo igualmente. Si el nombre de usuario o el email ya existen, el aviso sale al pasar de «Tu cuenta», antes de llegar a SNP. Al avanzar de paso la página sube y el cursor queda en el primer campo. El campo «Localización» (y «Ubicación» al editar el equipo) pasa a llamarse **Sede** y el aviso «Añade un gestor» espera a que haya al menos 2 jugadores.
+- Si SNP no acepta tu usuario o contraseña, la pantalla del fallo te deja **corregir y reintentar** ahí mismo, sin recorrer otras páginas, y al guardar la cuenta **se vuelve a buscar tu equipo sola**. La contraseña hay que escribirla de nuevo (ya no se puede «mantener» la que falló) y no vale repetir la misma. Los mensajes son llanos («El usuario o la contraseña de SNP no son correctos», «SNP no responde ahora mismo»), un fallo de SNP ya no cuenta como fallo de tu club, y puedes seguir sin SNP. Los campos de SNP explican en el «i» qué datos usar y enlazan a la recuperación de contraseña de SNP. Si no lo corriges, recibes un correo a las 24 horas y otro a los 5 días con el enlace directo (#491).
+
 ## 01/12/2026 · Informe mensual unificado
 
 - El **informe mensual** es ahora un solo PDF por persona: si solo juegas en SNP o solo en LAPI, tu informe de siempre; si juegas en ambos, un informe conjunto con los partidos sumados y el resto repartido por competición (los puntos SNP no se suman con LAPI). Añade tu puesto en el equipo por puntos SNP y una gráfica con el % de victorias de los últimos 6 meses.

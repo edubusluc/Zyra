@@ -122,6 +122,13 @@ JOBS = [
         idle_output=("Sin envíos masivos pendientes.",),
     ),
     JobSpec(
+        name="send_snp_reminders",
+        description=_("Recuerda por correo al capitán que corrija su cuenta SNP cuando SNP la rechazó: a las 24 horas y a los 5 días del fallo (máximo dos correos), solo si nadie la ha corregido."),
+        command="send_snp_reminders",
+        schedule="0 11 * * *",
+        idle_output=("Sin recordatorios que enviar.",),
+    ),
+    JobSpec(
         name="clear_sessions",
         description=_("Borra de la base de datos las sesiones de usuario caducadas."),
         command="clearsessions",

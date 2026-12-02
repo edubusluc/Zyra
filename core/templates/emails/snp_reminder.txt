@@ -1,0 +1,12 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate with username=user.username %}Hola, {{ username }}:{% endblocktranslate %}
+
+{% blocktranslate trimmed with club=club.name %}Tu equipo {{ club }} ya está creado en Zyra, pero SNP no aceptó el usuario o la contraseña que escribiste, así que todavía no hemos podido traer a tus jugadores con sus puntos.{% endblocktranslate %}
+
+{% translate "Corregirlo lleva un minuto: escribe de nuevo tus datos de SNP y volvemos a buscar tu equipo automáticamente." %}
+
+{{ account_url }}
+
+{% translate "Si prefieres no conectar SNP por ahora, puedes seguir usando Zyra y añadir a tus jugadores a mano." %}
+
+{% translate "Un saludo," %}
+{% translate "El equipo de Zyra" %}{% endautoescape %}

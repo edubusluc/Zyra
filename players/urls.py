@@ -1,7 +1,7 @@
 """URLs de jugadores, cuenta SNP, «Completar equipo» y perfil propio."""
 from django.urls import path
 from .views import (create_player, list_players, edit_player, delete_player, show_player, manage_roster, snp_account, snp_account_delete,
-                    complete_team_start, snp_update_request, dismiss_snp_update_tip, complete_team_status, sync_status, complete_team_failed, complete_team_confirm, complete_team_cancel, complete_team_welcome,
+                    complete_team_start, snp_login_check, snp_login_check_status, snp_update_request, dismiss_snp_update_tip, complete_team_status, sync_status, complete_team_failed, complete_team_confirm, complete_team_cancel, complete_team_welcome,
                     my_player, link_player, unlink_player, release_player, toggle_player_emails, copy_players)
 
 urlpatterns = (
@@ -12,6 +12,8 @@ urlpatterns = (
     path("player_details/<pid:player_id>/",show_player, name = 'show_player' ),
     path("snp/", snp_account, name="snp_account"),
     path("snp/delete/", snp_account_delete, name="snp_account_delete"),
+    path("snp/check/", snp_login_check, name="snp_login_check"),
+    path("snp/check/<pid:check_id>/", snp_login_check_status, name="snp_login_check_status"),
     path("complete_team/", complete_team_start, name="complete_team_start"),
     path("snp-update-request/", snp_update_request, name="snp_update_request"),
     path("snp-update-request/cerrar/", dismiss_snp_update_tip, name="dismiss_snp_update_tip"),

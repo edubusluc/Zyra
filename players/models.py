@@ -288,6 +288,34 @@ class SnpScoreHistory(PublicIdModel):
         return f"{self.player}: {self.score:g} ({self.date})"
 
 
+class SnpLoginCheck(PublicIdModel):
+    """
+    Comprobación del usuario y la contraseña de SNP antes de crear el club (registro): la pide el formulario, la atiende
+    el proceso ``process_snp_imports`` (un solo Chromium) y el formulario va preguntando el resultado. Las credenciales
+    se guardan cifradas solo hasta que se atiende y se borran al terminar, sea cual sea el resultado.
+    """
+    PUBLIC_ID_PREFIX = "SLC"
+    PENDING = "pending"
+    OK = "ok"
+    REJECTED = "rejected"
+    DOWN = "down"
+    STATUSES = [(PENDING, _("Pendiente")), (OK, _("Correcta")), (REJECTED, _("Rechazada por SNP")), (DOWN, _("SNP no responde"))]
+
+    username_encrypted = models.TextField(blank=True)
+    password_encrypted = models.TextField(blank=True)
+    status = models.CharField(max_length=10, choices=STATUSES, default=PENDING)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    # Cuándo la cogió el proceso; mientras es None sigue en cola.
+    started_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        """Estado de la comprobación."""
+        return f"{self.public_id} · {self.get_status_display()}"
+
+
 class SnpTeamImport(PublicIdModel):
     """
     «Completar equipo»: alta de los jugadores que aparecen en el equipo de SNP del club y
@@ -334,6 +362,8 @@ class SnpTeamImport(PublicIdModel):
     # Si ha fallado, dónde puede arreglarlo el capitán (SnpScrapeError.kind): "account" en la
     # cuenta SNP, "team" en los datos de su equipo, o vacío.
     error_kind = models.CharField(max_length=10, blank=True, default="")
+    # Correos de recuperación enviados por este fallo (``send_snp_reminders``): 0, 1 o 2.
+    reminders_sent = models.PositiveSmallIntegerField(default=0)
     # Avance de la búsqueda (0-100) y paso en curso: los pinta la barra de progreso de toda la web.
     progress = models.PositiveSmallIntegerField(default=0)
     stage = models.CharField(max_length=120, blank=True, default="")

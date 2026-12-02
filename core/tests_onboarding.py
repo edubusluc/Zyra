@@ -305,7 +305,20 @@ class ManagerTipTests(TestCase):
         self.club = create_club("Club A", "Sevilla", self.captain)
         self.client.force_login(self.captain)
 
+    def add_players(self, n):
+        from players.models import Player
+        for i in range(n):
+            Player.objects.create(club=self.club, name=f"Jugador{i}", last_name="Prueba", in_team=True)
+
+    def test_hidden_until_there_is_someone_to_appoint(self):
+        self.assertNotContains(self.client.get(reverse("home")), "Añade un gestor")
+        self.add_players(1)
+        self.assertNotContains(self.client.get(reverse("home")), "Añade un gestor")
+        self.add_players(1)
+        self.assertContains(self.client.get(reverse("home")), "Añade un gestor")
+
     def test_captain_sees_it_until_dismissed(self):
+        self.add_players(2)
         self.assertContains(self.client.get(reverse("home")), "Añade un gestor")
         self.client.post(reverse("dismiss_manager_tip"))
         self.assertNotContains(self.client.get(reverse("home")), "Añade un gestor")

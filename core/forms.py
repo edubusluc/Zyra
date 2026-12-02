@@ -56,7 +56,7 @@ class ClubForm(forms.Form):
                                     help_text=_("Cada competición lleva su propio equipo, con sus jugadores, rivales y "
                                                 "enfrentamientos. Puedes tener un equipo en cada competición."))
     name = forms.CharField(label=_("Nombre del equipo"), max_length=100)
-    location = forms.CharField(label=_("Localización"), max_length=100)
+    location = forms.CharField(label=_("Sede"), max_length=100)
     # Categoría y nacionalidad vienen rellenas con lo más habitual (Masculino, España); la división la elige el usuario.
     gender = forms.ChoiceField(label=_("Categoría"), choices=[("", _("Elige una opción"))] + Team.GENDERS,
                                initial=Team.MALE, help_text=_("Los jugadores del club tendrán esta categoría."))
@@ -155,7 +155,7 @@ class CaptainSnpForm(forms.Form):
     ]
     mode = forms.ChoiceField(label=_("¿Cómo quieres empezar?"), choices=MODES, initial=SNP,
                              required=False, widget=forms.RadioSelect)
-    username = forms.CharField(label=_("Usuario de SNP"), max_length=150, required=False)
+    username = forms.CharField(label=_("Usuario o correo de SNP"), max_length=150, required=False)
     password = forms.CharField(
         label=_("Contraseña de SNP"), required=False, widget=forms.PasswordInput(render_value=False),
         help_text=_("Se guarda cifrada. Con ella actualizamos los puntos SNP de tu equipo cada semana."),
