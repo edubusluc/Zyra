@@ -3,7 +3,7 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
-## 03/12/2026 · API de la app iOS: «Falta 1 apuntado»
+## 03/12/2026 · API de la app iOS: «Falta 1 apuntado» (#494)
 
 - El motivo para no poder cerrar la convocatoria usa el singular cuando falta una persona, y tiene traducción al inglés.
 
