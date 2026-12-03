@@ -99,7 +99,8 @@ def _primary(match, phase, can_manage, call=None):
                 "enabled": True, "reason": None}
     if phase.action == CLOSE_CALL:
         blocked = phase.blocked_by_min
-        reason = (_("Faltan %(n)s apuntados") % {"n": phase.missing_players}) if blocked else None
+        reason = (ngettext("Falta %(n)s apuntado", "Faltan %(n)s apuntados", phase.missing_players)
+                  % {"n": phase.missing_players}) if blocked else None
         return {"key": "close_call", "label": _("Cerrar convocatoria"), "web_path": ficha, "enabled": not blocked,
                 "reason": reason, "confirm": None if blocked else _close_confirm(match, phase, call)}
     if phase.action == CREATE_GAMES:

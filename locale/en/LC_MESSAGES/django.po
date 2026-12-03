@@ -17326,3 +17326,10 @@ msgid ""
 msgstr ""
 "A file with the personal data Zyra keeps about your account: profile, "
 "preferences, teams, player sheets and devices."
+
+#: api/views_match.py
+#, python-format
+msgid "Falta %(n)s apuntado"
+msgid_plural "Faltan %(n)s apuntados"
+msgstr[0] "%(n)s player still needed"
+msgstr[1] "%(n)s players still needed"
