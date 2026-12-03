@@ -964,6 +964,16 @@ class MatchActionsApiTests(TestCase):
         """Quitar un «No presentado» que no existe es 409."""
         self.assertEqual(self.post("api_match_undo_no_show").status_code, 409)
 
+    def test_closed_match_locks_call_pairs_and_results(self):
+        """Con el acta cerrada, convocatoria, parejas y resultados salen bloqueados y dicen que hay que reabrirla."""
+        Call.objects.create(match=self.match, draft_mode=False)
+        Game.objects.create(match=self.match, n_game=1)
+        Match.objects.filter(pk=self.match.pk).update(draft_mode=False)
+        actions = {a["key"]: a for a in self.get(self.captain_token).json()["actions"]}
+        for key in ("edit_call", "edit_games", "enter_results"):
+            self.assertTrue(actions[key]["locked"], key)
+            self.assertIn("reábrela", actions[key]["reason"], key)
+
     def test_actions_list_offers_reopen_for_closed_match(self):
         """La ficha de un acta cerrada ofrece «Reabrir acta» en las acciones."""
         Match.objects.filter(pk=self.match.pk).update(draft_mode=False)
