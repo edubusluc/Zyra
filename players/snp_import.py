@@ -146,14 +146,14 @@ def plan_group_teams(club, group_teams):
 
 def _create_group_teams(club, teams_to_add, teams_existing):
     """
-    Crea los equipos del grupo que faltan (género, nacionalidad, división y sede del equipo
-    propio) y da de alta en el grupo los que ya existían fuera de él. Si el club no tiene equipo
+    Crea los equipos del grupo que faltan (género, nacionalidad y división del equipo propio; la
+    sede queda vacía, porque SNP no la dice y no es la nuestra) y da de alta en el grupo los que ya existían fuera de él. Si el club no tiene equipo
     propio, el que SNP marca como propio lo será. Devuelve los nombres de los equipos creados.
     """
     from team.models import Team
 
     own = club.own_team
-    base = {f: getattr(own, f) for f in ("gender", "country", "division", "location")} if own else {"location": ""}
+    base = {f: getattr(own, f) for f in ("gender", "country", "division")} if own else {}
     has_own = own is not None
     created = []
     for entry in teams_to_add:
@@ -162,7 +162,7 @@ def _create_group_teams(club, teams_to_add, teams_existing):
         if any(same_name(entry["name"], t.name) for t in clash):
             continue  # creado mientras tanto, o repetido en la división
         make_own = bool(entry.get("own")) and not has_own
-        Team.objects.create(club=club, name=entry["name"], in_group=True, is_own=make_own, **base)
+        Team.objects.create(club=club, name=entry["name"], location="", in_group=True, is_own=make_own, **base)
         has_own = has_own or make_own
         created.append(entry["name"])
     for entry in teams_existing:

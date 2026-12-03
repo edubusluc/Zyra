@@ -72,6 +72,12 @@ class RivalWriteApiTests(NoticesBase):
         self.assertTrue(data["options"]["divisions"])
         self.assertIsNone(self.client.get(self.url, HTTP_AUTHORIZATION=f"Bearer {self.token}").json()["options"])
 
+    def test_rival_venue_is_optional(self):
+        """Un rival se puede crear y editar sin sede."""
+        r = self.send("post", self.url, {"name": "Sin Sede", "location": ""})
+        self.assertEqual(r.status_code, 201, r.content)
+        self.assertEqual(Team.objects.get(club=self.club, name="Sin Sede").location, "")
+
     def test_create_in_group_copies_own_team(self):
         """Un rival del grupo toma categoría, país y división del equipo propio."""
         r = self.send("post", self.url, {"name": "Norte B", "location": "Avilés"})
