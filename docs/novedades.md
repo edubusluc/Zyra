@@ -3,6 +3,11 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 03/12/2026 · Rivales sin sede
+
+- Al completar el equipo desde SNP, los equipos del grupo se crean **sin sede** (antes copiaban la tuya).
+- La sede de un equipo rival ya no es obligatoria, ni en la web ni en la app.
+
 ## 03/12/2026 · API de la app iOS: comprobar la cuenta SNP en el alta
 
 - Nuevos `POST /api/v1/club/snp-check` y `GET /api/v1/club/snp-check/<id>`: la app puede avisar de un usuario o contraseña de SNP incorrectos antes de crear el equipo, como la web.

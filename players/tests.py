@@ -1302,6 +1302,15 @@ class CompleteTeamGroupTests(TestCase):
         self.assertEqual(Team.objects.filter(club=self.club).count(), 1)
         self.assertEqual(Player.objects.filter(club=self.club, name="Ana").count(), 1)
 
+    def test_imported_rivals_have_no_venue(self):
+        """La sede propia no se copia a los equipos del grupo traídos de SNP."""
+        from . import snp_import
+        Team.objects.filter(club=self.club, is_own=True).update(location="Pista propia")
+        to_add, existing = snp_import.plan_group_teams(self.club, GROUP_TEAMS)
+        created = snp_import._create_group_teams(self.club, to_add, existing)
+        self.assertTrue(created)
+        self.assertEqual(set(Team.objects.filter(club=self.club, name__in=created).values_list("location", flat=True)), {""})
+
     def test_marks_snp_own_team_when_club_has_none(self):
         from . import snp_import
         Team.objects.filter(club=self.club).update(is_own=False, name="Otro nombre")
