@@ -319,8 +319,8 @@ class RolesAndClubSwitchTests(TestCase):
         error = SnpScrapeError("SNP no ha aceptado el usuario o la contraseña.", kind=SnpScrapeError.ACCOUNT)
         with mock.patch("players.snp_import.scrape_scores", side_effect=error):
             response = self.client.post(reverse("register_club"), data, follow=True)
-        self.assertContains(response, "No hemos podido traer tu equipo")
-        self.assertContains(response, "no ha aceptado el usuario")
+        self.assertContains(response, "El usuario o la contraseña de SNP no son correctos")
+        self.assertContains(response, "Corregir y reintentar")
 
 
 class HomeTests(TestCase):

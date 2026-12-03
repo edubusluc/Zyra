@@ -137,7 +137,7 @@ class SnpAccountForm(forms.Form):
     Cuenta SNP del capitán. La contraseña solo es obligatoria si todavía no hay una guardada.
     No se pide el equipo: si la cuenta tiene varios, se lee el que se llama como el del club.
     """
-    username = forms.CharField(label=_("Usuario de SNP"), max_length=150)
+    username = forms.CharField(label=_("Usuario o correo de SNP"), max_length=150)
     password = forms.CharField(
         label=_("Contraseña de SNP"), required=False, widget=forms.PasswordInput(render_value=False),
         help_text=_("Se guarda cifrada. Déjala vacía para mantener la actual."),
@@ -151,6 +151,8 @@ class SnpAccountForm(forms.Form):
             f.widget.attrs["class"] = "form-control"
         self.fields["username"].widget.attrs["autocomplete"] = "off"
         self.fields["password"].widget.attrs["autocomplete"] = "new-password"
+        if not has_password:
+            self.fields["password"].help_text = _("Se guarda cifrada.")
 
     def clean_password(self):
         """Obligatoria solo si no hay una guardada; vacía significa mantener la actual."""

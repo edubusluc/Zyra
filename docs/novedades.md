@@ -11,9 +11,22 @@ añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la docume
 
 - La ficha de un enfrentamiento envía «Editar convocatoria», «Editar parejas» y «Poner resultados» bloqueadas cuando el acta está cerrada, con el motivo: antes se podían abrir y fallaban al guardar.
 
+## 02/12/2026 · Conectar SNP: corregir un error ya no te deja a medias
+
+- Al crear el equipo, **Zyra comprueba tu usuario y contraseña de SNP antes de crearlo**: si no son correctos lo ves en el mismo formulario, con todo lo escrito intacto; si SNP no responde puedes crear el equipo igualmente. Si el nombre de usuario o el email ya existen, el aviso sale al pasar de «Tu cuenta», antes de llegar a SNP. Al avanzar de paso la página sube y el cursor queda en el primer campo. El campo «Localización» (y «Ubicación» al editar el equipo) pasa a llamarse **Sede** y el aviso «Añade un gestor» espera a que haya al menos 2 jugadores.
+- Si SNP no acepta tu usuario o contraseña, la pantalla del fallo te deja **corregir y reintentar** ahí mismo, sin recorrer otras páginas, y al guardar la cuenta **se vuelve a buscar tu equipo sola**. La contraseña hay que escribirla de nuevo (ya no se puede «mantener» la que falló) y no vale repetir la misma. Los mensajes son llanos («El usuario o la contraseña de SNP no son correctos», «SNP no responde ahora mismo»), un fallo de SNP ya no cuenta como fallo de tu club, y puedes seguir sin SNP. Los campos de SNP explican en el «i» qué datos usar y enlazan a la recuperación de contraseña de SNP. Si no lo corriges, recibes un correo a las 24 horas y otro a los 5 días con el enlace directo (#491).
+
 ## 01/12/2026 · API de la app iOS: elegir tu jugador (#490)
 
 - `GET` y `POST /api/v1/teams/<id>/me/player` y `POST …/me/player/link`: la app enseña la plantilla, enlaza «Soy yo» o crea tu jugador con las mismas reglas que la web (`players/claim.py`). Aceptar una invitación devuelve el id del equipo. Sin cambios en la web.
+
+## 01/12/2026 · Informe mensual unificado
+
+- El **informe mensual** es ahora un solo PDF por persona: si solo juegas en SNP o solo en LAPI, tu informe de siempre; si juegas en ambos, un informe conjunto con los partidos sumados y el resto repartido por competición (los puntos SNP no se suman con LAPI). Añade tu puesto en el equipo por puntos SNP y una gráfica con el % de victorias de los últimos 6 meses.
+
+## 01/12/2026 · Informe mensual: nuevo diseño
+
+- Cada competición del **informe mensual** lleva una cabecera de color sólida (SNP lima, LAPI azul) con el club, y el mismo color en todos sus gráficos. El % de victorias se muestra con un aro por competición y una gráfica de líneas con el valor de cada mes; la forma reciente son círculos grandes V/D con la racha. Convocatorias, parejas y partidos van en una sola tarjeta con una sección por competición, y «Tus partidos» ya no queda suelto al final de una página.
 
 ## 28/11/2026 · RGPD: «Descargar mis datos»
 
@@ -33,6 +46,18 @@ añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la docume
 
 - **Jugadores**: en la tabla de plantilla, el orden por % de victorias ya no pone primero a quien ha ganado su único partido. Encabezan quienes han jugado 3 partidos o más; el resto sale detrás y apagado, con su % visible. Parejas sigue con su propio mínimo (2).
 - **API**: `roster.min_games` dice el mínimo y cada fila trae `enough`.
+
+## 25/11/2026 · Tarjeta «Sets»: «Sin datos suficientes» en las situaciones sin casos
+
+- En las situaciones de set (Equipo, Jugador y Pareja), las que no tienen ningún caso ya no desaparecen dejando la tarjeta descuadrada: salen atenuadas con «Sin datos suficientes» en lugar de barra y %. Si no hay ninguna, sigue el mensaje «Todavía no hay resultados set a set». Un 0 % con casos (p. ej. «0 de 4 sets») sigue siendo un dato real.
+
+## 25/11/2026 · Eliminar un equipo rival
+
+- En «Editar equipo» de un rival, capitanes y gestores tienen «Eliminar equipo». Si el rival no tiene enfrentamientos, un popup pide confirmar el borrado. Si los tiene (jugados o abiertos), no se puede eliminar: el popup explica que se perderían resultados, estadísticas y hojas, y ofrece «Dar de baja», que conserva todo el historial y se puede revertir. El equipo propio no se puede eliminar.
+
+## 24/11/2026 · Derrota en rojo en las tarjetas de «Partidos»
+
+- En cada partido de la ficha, si gana el rival ya no se marca en verde su fila: se marca en rojo nuestra pareja (barra lateral, fondo y sets), y la victoria sigue en verde en nuestra fila. Un texto oculto «Victoria» / «Derrota» lo anuncia a los lectores de pantalla. La imagen de «Compartir resultado» pinta también en rojo la pareja y los sets de los partidos perdidos.
 
 ## 23/11/2026 · API de la app iOS: estadísticas de «Yo» y de Equipo
 
@@ -100,6 +125,7 @@ Nueva respuesta `GET /api/v1/me` con la cuenta, sus equipos y el rol en cada uno
 ## 20/11/2026 · API de la app iOS: próximo enfrentamiento en el Inicio
 
 - `GET /api/v1/home` incluye `upcoming`: los enfrentamientos de la semana del más cercano con fecha, hora, lugar, lados y el estado del jugador en la convocatoria, con las mismas reglas que el Inicio de la web. Solo lectura.
+
 ## 24/11/2026 · «Frente a la plantilla»: «Sin datos suficientes» en lugar de filas que desaparecen
 
 - La tarjeta muestra siempre las mismas medidas. Si una no se puede calcular (al jugador le faltan partidos o convocatorias, o menos de 3 jugadores tienen datos), sale atenuada con «Sin datos suficientes» en vez de desaparecer. Si ninguna se puede calcular, la tarjeta sigue sin dibujarse.

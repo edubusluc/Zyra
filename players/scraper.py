@@ -66,6 +66,8 @@ class SnpScrapeError(Exception):
     retryable = False
     ACCOUNT = "account"
     TEAM = "team"
+    # SNP no responde (caído, lento, en mantenimiento): no es culpa del capitán ni de su cuenta.
+    DOWN = "down"
     kind = ""
 
     def __init__(self, message="", kind=None):
@@ -84,6 +86,8 @@ class SnpBlockedError(SnpTemporaryError):
     """SNP limita o rechaza nuestras peticiones: hay que parar y dejarle descansar."""
 
 
+# Texto con el que ``_login`` avisa de que SNP rechazó la cuenta; ``snp_import.friendly_message`` lo reconoce.
+ACCOUNT_REJECTED_MESSAGE = "SNP no ha aceptado el usuario o la contraseña."
 SNP_TIMEOUT_MESSAGE = ("La web de SNP no responde o tarda demasiado en cargar. No es un fallo de Zyra ni de tu cuenta: "
                        "inténtalo de nuevo más tarde.")
 SNP_BROWSER_MESSAGE = ("No hemos podido leer la web de SNP: ha fallado al cargar o está en mantenimiento. "
@@ -171,7 +175,7 @@ def _login(page, username, password):
     page.wait_for_timeout(2000)
     still_on_login = "/usuario/login" in page.url and page.query_selector('input[type="password"]')
     if still_on_login:
-        raise SnpScrapeError("SNP no ha aceptado el usuario o la contraseña.", kind=SnpScrapeError.ACCOUNT)
+        raise SnpScrapeError(ACCOUNT_REJECTED_MESSAGE, kind=SnpScrapeError.ACCOUNT)
 
 
 def _frame_label(frame, page):
@@ -447,6 +451,41 @@ def scrape_scores(username, password, team_id=None, headed=False, log=None, brow
         with SnpBrowser(headed=headed) as own:
             return own.run(_scrape, username, password, team_id, log, own, country, team_name, with_group_teams, group_only, progress)
     return browser.run(_scrape, username, password, team_id, log, browser, country, team_name, with_group_teams, group_only, progress)
+
+
+def _check_login(username, password, browser):
+    """Comprobación en el hilo del navegador: solo abre la página de acceso de SNP e inicia sesión (no lee nada más)."""
+    context = None
+    blocked = []
+    try:
+        context = browser.new_context()
+        page = context.new_page()
+        page.on("response", lambda r: blocked.append(r.status) if _is_blocked(r) else None)
+        _login(page, username, password)
+    except (SnpScrapeError, PlaywrightError) as exc:
+        if blocked and not isinstance(exc, SnpBlockedError):
+            raise SnpBlockedError(f"SNP ha respondido {blocked[-1]}: está limitando o rechazando nuestras peticiones.") from exc
+        if isinstance(exc, PlaywrightError):
+            raise SnpTemporaryError(friendly_browser_error(exc)) from exc
+        raise
+    finally:
+        if context is not None:
+            try:
+                context.close()
+            except PlaywrightError:
+                pass
+
+
+def check_login(username, password, browser=None):
+    """
+    Comprueba que SNP acepta el usuario y la contraseña, sin leer el equipo. No devuelve nada: lanza
+    ``SnpScrapeError`` (``kind=ACCOUNT``) si SNP los rechaza y ``SnpTemporaryError`` si SNP no responde.
+    ``browser`` es un SnpBrowser ya abierto; si no, se abre y se cierra uno.
+    """
+    if browser is None:
+        with SnpBrowser() as own:
+            return own.run(_check_login, username, password, own)
+    return browser.run(_check_login, username, password, browser)
 
 
 def parse_group_teams(cells):

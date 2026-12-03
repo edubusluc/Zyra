@@ -596,7 +596,7 @@ class CompleteTeamTests(TestCase):
         self.assertEqual(status["redirect"], reverse("complete_team_failed", args=[team_import.public_id]))
         response = self.client.get(status["redirect"], follow=True)
         self.assertRedirects(response, reverse("snp_account") + "?edit=1")
-        self.assertContains(response, "no ha aceptado el usuario")
+        self.assertContains(response, "no son correctos")
         self.assertContains(response, 'name="username"')  # el formulario, no la tarjeta
 
     def test_no_players_found_leads_to_editing_the_own_team(self):
@@ -698,7 +698,7 @@ class CompleteTeamTests(TestCase):
         self.assertTrue(snp_import.account_unchanged_after_failure(self.club))
         home = self.client.get(reverse("home"))
         self.assertContains(home, "Cambia el usuario o la contraseña")
-        self.assertNotContains(home, 'name="from" value="home"')
+        self.assertNotContains(home, reverse("complete_team_start"))
         response = self.client.post(reverse("complete_team_start"), {"from": "home", "team": self.club.public_id})
         self.assertRedirects(response, reverse("snp_account"), fetch_redirect_response=False)
         self.assertEqual(SnpTeamImport.objects.count(), 1)
@@ -710,9 +710,11 @@ class CompleteTeamTests(TestCase):
         self.assertEqual(account.updated_at, before)
         self.assertTrue(snp_import.account_unchanged_after_failure(self.club))
         # Con otra contraseña sí se puede reintentar.
-        self.client.post(reverse("snp_account"), {"team": self.club.public_id, "username": account.username, "password": "otra-clave"})
+        # (al corregirla se vuelve a buscar sola, aquí con una lectura que falla de otra forma)
+        with mock.patch("players.snp_import.scrape_scores", side_effect=SnpScrapeError("No se encontraron jugadores.", kind=SnpScrapeError.TEAM)):
+            self.client.post(reverse("snp_account"), {"team": self.club.public_id, "username": account.username, "password": "otra-clave"})
         self.assertFalse(snp_import.account_unchanged_after_failure(self.club))
-        self.assertContains(self.client.get(reverse("home")), 'name="from" value="home"')
+        self.assertEqual(SnpTeamImport.objects.count(), 2)
 
     def test_staff_alert_failure_does_not_hide_the_real_error(self):
         """Al llegar al máximo de fallos, un fallo del aviso al personal no cambia el motivo por «Error inesperado»."""
@@ -779,7 +781,7 @@ class CompleteTeamTests(TestCase):
             self.client.post(reverse("complete_team_start"), {"team": self.club.public_id})
         home = self.client.get(reverse("home"))
         self.assertContains(home, "Podrás reintentarlo a partir del")
-        self.assertNotContains(home, 'name="from" value="home"')
+        self.assertNotContains(home, reverse("complete_team_start"))
 
     def test_repeated_failures_hide_the_option_and_notify_staff(self):
         from django.core import mail
