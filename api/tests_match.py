@@ -964,6 +964,17 @@ class MatchActionsApiTests(TestCase):
         """Quitar un «No presentado» que no existe es 409."""
         self.assertEqual(self.post("api_match_undo_no_show").status_code, 409)
 
+    def test_missing_players_reason_has_singular(self):
+        """Con un solo apuntado por debajo del mínimo (LAPI, que no deja cerrar corta), el motivo va en singular."""
+        self.club.competition = "lapi"
+        self.club.save()
+        call = Call.objects.create(match=self.match)
+        short = self.club.rules.min_call_players - 1
+        call.players.add(*[Player.objects.create(club=self.club, name=f"J{i}", last_name="Prueba", in_team=True)
+                           for i in range(short)])
+        primary = self.get(self.captain_token).json()["primary"]
+        self.assertEqual((primary["enabled"], primary["reason"]), (False, "Falta 1 apuntado"))
+
     def test_closed_match_locks_call_pairs_and_results(self):
         """Con el acta cerrada, convocatoria, parejas y resultados salen bloqueados y dicen que hay que reabrirla."""
         Call.objects.create(match=self.match, draft_mode=False)
