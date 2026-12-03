@@ -11,6 +11,8 @@ PUBLIC_ROUTES = {
     "api_google": "aún no hay token: se obtiene aquí con el id_token de Google (404 si no está configurado)",
     "api_club_options": "datos del formulario de alta (competiciones, países...): igual que en la web pública",
     "api_club_register": "alta de club y cuenta nueva: aún no hay token, se obtiene aquí (límite por IP como el de la web)",
+    "api_club_snp_check": "comprobación de la cuenta SNP durante el alta, aún sin token (límite por IP como el de la web)",
+    "api_club_snp_check_status": "resultado de esa comprobación por su identificador aleatorio: solo dice el estado",
     "api_register": "alta de cuenta sin club (jugador): aún no hay token, se obtiene aquí (mismo límite que register_account)",
     "api_password_reset": "recuperar contraseña sin sesión: mismos frenos por IP y email que la web, respuesta siempre igual",
     "api_not_found": "404 en JSON para lo desconocido",

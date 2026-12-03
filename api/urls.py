@@ -11,6 +11,8 @@ urlpatterns = [
     re_path(r"^club/options/?$", views_club.ClubOptionsView.as_view(), name="api_club_options"),
     re_path(r"^club/register/?$", views_club.RegisterClubView.as_view(), name="api_club_register"),
     re_path(r"^club/create/?$", views_club.CreateClubView.as_view(), name="api_club_create"),
+    re_path(r"^club/snp-check/?$", views_club.SnpCheckView.as_view(), name="api_club_snp_check"),
+    re_path(r"^club/snp-check/(?P<check_id>[A-Za-z0-9]+)/?$", views_club.SnpCheckStatusView.as_view(), name="api_club_snp_check_status"),
     re_path(r"^auth/password-reset/?$", views_auth.PasswordResetView.as_view(), name="api_password_reset"),
     re_path(r"^auth/register/?$", views_auth.RegisterAccountView.as_view(), name="api_register"),
     re_path(r"^invitations/(?P<token>[\w-]+)/accept/?$", views_invitations.AcceptInvitationView.as_view(),

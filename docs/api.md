@@ -68,6 +68,7 @@ va autenticada con un **token de dispositivo**. El código está en `api/`; las 
 | `POST /auth/google` | sí | `id_token` de Google → token (desactivado hasta configurarlo) |
 | `GET /club/options` | sí | Competiciones, divisiones, países y categorías del alta de club |
 | `POST /club/register` | sí | Crea cuenta (o usa Google) y club en una llamada → token |
+| `POST /club/snp-check`, `GET /club/snp-check/<id>` | sí | Comprueba la cuenta de SNP antes de crear el club |
 | `POST /auth/logout` | no | Revoca el token usado |
 | `POST /auth/web-session` | no | URL de un solo uso para abrir la web ya con la sesión iniciada |
 | `POST /devices` | no | Registra o actualiza el token de APNs de este dispositivo |
@@ -247,6 +248,10 @@ Alta de club desde la app, con las mismas reglas que la web. Cuerpo:
 - Con éxito, 201 como el login, más `club` (`name`, `competition`) y, con SNP, `next_path`: la página web donde se elige qué jugador es el capitán (se abre con `/auth/web-session`); si SNP está apagado, `snp_unavailable: true`.
 - `400 validation_error` con `fields`: errores por campo con clave `seccion.campo` (`team.name`, `captain.snp_username`, `account.email`, `account.password`, `team.crest`…), cada uno una lista de textos.
 - `409 space_taken`: la cuenta ya tiene equipo en esa competición (como capitán, gestor o jugador); `detail` nombra el club y el papel y `taken` trae `{competition, club, role}`. `403 email_blocked`. `429 rate_limited`: 5 altas por hora y por IP (el mismo límite que la web). Errores de Google como en `/auth/google`.
+
+### `POST /club/snp-check` y `GET /club/snp-check/<id>`
+
+Comprueba el usuario y la contraseña de SNP **antes** de crear el club, como el alta web. Es una ayuda, no una barrera: `club/register` y `club/create` no la exigen. `POST` con `{"username", "password"}` responde `{"status", "id"}` (`pending`, `ok` o `rejected`) o `{"status": "skipped"}` si la lectura de SNP está apagada; `400 invalid_field` si falta un dato y `429 rate_limited` (6 cada 10 minutos por IP, compartido con la web). Mientras sea `pending`, `GET /club/snp-check/<id>` responde `{"status"}`: `pending`, `ok`, `rejected` o `down` (SNP no responde, o nadie la ha atendido en 90 s). Pregunta cada 3 s: las llamadas sin token tienen límite por minuto. Las credenciales se guardan cifradas solo mientras esperan.
 
 ### `GET /invitations/<token>` y `POST /invitations/<token>/accept`
 
