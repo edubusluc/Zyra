@@ -168,23 +168,34 @@ def _actions(match, call, games, membership):
     ficha = reverse("call_for_match", args=[match.public_id])
     has_results = any(g.result is not None for g in games)
     all_results = bool(games) and all(g.result is not None for g in games)
+    # Con el acta cerrada no se cambia nada de la convocatoria, las parejas ni los resultados: el guardado daría 409.
+    closed = not match.draft_mode
     out = []
     if call is not None:
-        locked = has_results
+        reason = None
+        if closed:
+            reason = _("El acta está cerrada: reábrela para cambiar la convocatoria.")
+        elif has_results:
+            reason = _("Hay resultados guardados: no se puede cambiar la convocatoria. "
+                       "Borra el resultado del partido para poder hacerlo.")
         out.append(_action("edit_call", _("Editar convocatoria"), "call", reverse("edit_call", args=[call.public_id]),
-                           locked=locked, reason=_("Hay resultados guardados: no se puede cambiar la convocatoria. "
-                                                   "Borra el resultado del partido para poder hacerlo.") if locked else None))
+                           locked=reason is not None, reason=reason))
         if not call.draft_mode:
             blocked = bool(games)
             out.append(_action("reopen_call", _("Reabrir convocatoria"), "call", ficha, locked=blocked,
                                reason=_("Hay parejas alineadas: no se puede reabrir la convocatoria.") if blocked else None))
         out.append(_action("call_log", _("Advertencias"), "call", reverse("view_call_log", args=[call.public_id])))
     if games:
+        reason = None
+        if closed:
+            reason = _("El acta está cerrada: reábrela para cambiar las parejas.")
+        elif all_results:
+            reason = _("Todos los partidos tienen resultado: no se pueden cambiar las parejas. "
+                       "Borra el resultado del partido para poder hacerlo.")
         out.append(_action("edit_games", _("Editar parejas"), "pairs", reverse("edit_games_match", args=[match.public_id]),
-                           locked=all_results,
-                           reason=_("Todos los partidos tienen resultado: no se pueden cambiar las parejas. "
-                                    "Borra el resultado del partido para poder hacerlo.") if all_results else None))
-        out.append(_action("enter_results", _("Poner resultados"), "pairs", reverse("enter_results", args=[match.public_id])))
+                           locked=reason is not None, reason=reason))
+        out.append(_action("enter_results", _("Poner resultados"), "pairs", reverse("enter_results", args=[match.public_id]),
+                           locked=closed, reason=_("El acta está cerrada: reábrela para cambiar los resultados.") if closed else None))
         if match.draft_mode:
             can_close, close_reason = valid_close_match(games, match)
             out.append(_action("close_match", _("Cerrar acta"), "pairs", ficha, locked=not can_close,
