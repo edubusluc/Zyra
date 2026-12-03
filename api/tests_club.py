@@ -18,7 +18,9 @@ from api.tests_google import CLIENT_ID, NONCE, make_token, jwks
 from core.models import BlockedEmail, Club, Membership
 from core.moderation import Moderation
 from core.models import PhotoCheck
-from players.models import Player, SnpAccount, SnpTeamImport
+from players.models import Player, SnpAccount, SnpLoginCheck, SnpTeamImport
+from players.scraper import SnpScrapeError
+from players.views import SNP_CHECK_LIMIT
 
 User = get_user_model()
 
@@ -273,3 +275,46 @@ class RegisterWithGoogleTests(ClubTestCase):
     def test_disabled(self):
         """Sin Google configurado, 404."""
         self.assertEqual(self.post(self.google()).status_code, 404)
+
+
+@override_settings(FIELD_ENCRYPTION_KEY="", SNP_IMPORT_INLINE=True)
+class SnpCheckTests(ClubTestCase):
+    """Comprobación de la cuenta SNP desde la app antes de crear el club."""
+
+    def check(self, side_effect=None, **data):
+        """Pide la comprobación con SNP simulado."""
+        with mock.patch("players.snp_login.check_login", side_effect=side_effect):
+            return self.client.post(reverse("api_club_snp_check"), json.dumps({"username": "capi", "password": "clave", **data}),
+                                    content_type="application/json")
+
+    def test_accepted_and_rejected(self):
+        """La respuesta y la consulta posterior dicen el mismo estado; las credenciales se borran."""
+        for side_effect, expected in ((None, "ok"), (SnpScrapeError("No", kind=SnpScrapeError.ACCOUNT), "rejected")):
+            data = self.check(side_effect).json()
+            self.assertEqual(data["status"], expected)
+            status = self.client.get(reverse("api_club_snp_check_status", args=[data["id"]]))
+            self.assertEqual(status.json(), {"status": expected})
+        self.assertFalse(SnpLoginCheck.objects.exclude(password_encrypted="").exists())
+
+    def test_needs_both_fields(self):
+        """Sin usuario o contraseña no se encola nada."""
+        self.assertEqual(self.check(password="").status_code, 400)
+        self.assertFalse(SnpLoginCheck.objects.exists())
+
+    def test_service_off_skips(self):
+        """Con SNP apagado no hay nada que comprobar."""
+        with mock.patch("players.snp_service.is_enabled", return_value=False):
+            self.assertEqual(self.check().json(), {"status": "skipped"})
+
+    @override_settings(RATE_LIMITS_ENABLED=True)
+    def test_rate_limited(self):
+        """Mismo límite por IP que la web."""
+        for _ in range(SNP_CHECK_LIMIT):
+            self.check()
+        response = self.check()
+        self.assertEqual((response.status_code, response.json()["error"]), (429, "rate_limited"))
+
+    def test_unknown_id(self):
+        """Un identificador que no existe es 404."""
+        self.assertEqual(self.client.get(reverse("api_club_snp_check_status", args=["SLCnoexiste"])).status_code, 404)
+

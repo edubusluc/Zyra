@@ -10,6 +10,7 @@ from allauth.account.adapter import get_adapter
 from django.contrib.auth.models import AnonymousUser
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError, transaction
+from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
@@ -20,8 +21,9 @@ from core.emails import send_welcome_email
 from core.forms import CaptainPlayerForm, CaptainSnpForm, ClubForm, SignUpForm
 from core.services import SpaceTaken, create_club, ensure_space_free, role_space_message, taken_spaces
 from core.views import REGISTER_LIMIT, REGISTER_WINDOW
-from players import snp_service
-from players.models import SnpAccount
+from players import snp_login, snp_service
+from players.models import SnpAccount, SnpLoginCheck
+from players.views import SNP_CHECK_LIMIT, SNP_CHECK_WINDOW
 from team.models import Team
 
 from . import google, google_accounts
@@ -107,6 +109,37 @@ def _collect(errors, prefix, form, rename=None):
         name = (rename or {}).get(field, field)
         key = prefix if field == "__all__" else f"{prefix}.{name}"
         errors.setdefault(key, []).extend(str(m) for m in messages)
+
+
+class SnpCheckView(ApiView):
+    """``POST /api/v1/club/snp-check``: pide comprobar la cuenta de SNP antes de crear el club, como el alta web."""
+    public = True
+
+    def post(self, request):
+        """
+        Cuerpo ``{"username", "password"}``. Responde ``{"status"}``: ``pending`` (con el ``id`` por el que preguntar), ``ok`` o
+        ``rejected`` si ya se sabe, o ``skipped`` si la lectura de SNP está apagada. 429 ``rate_limited`` (mismo límite por IP
+        que la web). Las credenciales solo se guardan cifradas mientras esperan en la cola.
+        """
+        body = self.json_body(request)
+        username = text_field(body, "username", max_length=254).strip()
+        password = text_field(body, "password", max_length=254)
+        if not snp_service.is_enabled():
+            return json_ok({"status": "skipped"})
+        if ratelimit.too_many(request, "snp-login-check", SNP_CHECK_LIMIT, SNP_CHECK_WINDOW):
+            raise ApiError("rate_limited", _("Demasiados intentos. Inténtalo más tarde."), 429)
+        check = snp_login.start(username, password)
+        return json_ok({"status": check.status, "id": check.public_id})
+
+
+class SnpCheckStatusView(ApiView):
+    """``GET /api/v1/club/snp-check/<id>``: ``pending``, ``ok``, ``rejected`` o ``down``."""
+    public = True
+
+    def get(self, request, check_id):
+        """Resultado de la comprobación pedida con ``SnpCheckView`` (404 si no existe o ya se borró)."""
+        check = get_object_or_404(SnpLoginCheck, public_id=check_id)
+        return json_ok({"status": snp_login.current(check).status})
 
 
 class RegisterClubView(ApiView):

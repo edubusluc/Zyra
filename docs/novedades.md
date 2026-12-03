@@ -3,6 +3,10 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 03/12/2026 · API de la app iOS: comprobar la cuenta SNP en el alta
+
+- Nuevos `POST /api/v1/club/snp-check` y `GET /api/v1/club/snp-check/<id>`: la app puede avisar de un usuario o contraseña de SNP incorrectos antes de crear el equipo, como la web.
+
 ## 03/12/2026 · API de la app iOS: «Falta 1 apuntado» (#494)
 
 - El motivo para no poder cerrar la convocatoria usa el singular cuando falta una persona, y tiene traducción al inglés.
