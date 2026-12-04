@@ -92,7 +92,19 @@ class SnpImportApiTests(SnpBase):
 
     def test_no_import(self):
         """Sin búsquedas, ``import`` es nulo."""
-        self.assertEqual(self.call("get", "api_snp_import").json(), {"import": None})
+        self.assertEqual(self.call("get", "api_snp_import").json(), {"import": None, "closed": None})
+
+    def test_closed_when_done_this_season(self):
+        """Con un «Completar equipo» web correcto esta temporada, ``closed`` es ``done``."""
+        SnpTeamImport.objects.create(club=self.club, source=SnpTeamImport.WEB, status=SnpTeamImport.DONE)
+        self.assertEqual(self.call("get", "api_snp_import").json()["closed"], "done")
+
+    def test_closed_when_blocked(self):
+        """Tras demasiados fallos, ``closed`` es ``blocked``; un club sin límites nunca queda cerrado."""
+        type(self.club).objects.filter(pk=self.club.pk).update(snp_import_failures=3)
+        self.assertEqual(self.call("get", "api_snp_import").json()["closed"], "blocked")
+        type(self.club).objects.filter(pk=self.club.pk).update(snp_unlimited=True)
+        self.assertIsNone(self.call("get", "api_snp_import").json()["closed"])
 
     def test_ready_state(self):
         """Lista: enseña lo que se crearía, lo que se actualiza y los jugadores elegibles para «es el mismo»."""

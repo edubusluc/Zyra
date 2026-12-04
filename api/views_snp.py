@@ -129,10 +129,21 @@ class SnpImportView(ApiView):
     """``GET /api/v1/teams/<id>/snp-import``: la última búsqueda de «Completar equipo» del equipo (solo capitán)."""
 
     def get(self, request, team_id):
-        """``{"import": null}`` si no hay ninguna; si no, ``{"import": {...}}`` con su estado y, si está lista, lo que cambiaría."""
+        """
+        ``{"import": null}`` si no hay ninguna; si no, ``{"import": {...}}`` con su estado y, si está lista, lo que cambiaría.
+        Además ``closed``: por qué ya no se puede lanzar otra búsqueda (``"done"``: ya se completó el equipo esta temporada;
+        ``"blocked"``: ha fallado demasiadas veces) o ``null`` si se puede. Es lo mismo que comprueba ``POST …/snp-sync``
+        (409 ``closed``), para que la app no ofrezca una búsqueda que el servidor va a rechazar.
+        """
         club = membership_for_team(request.user, team_id, admin=True).club
         latest = SnpTeamImport.objects.filter(club=club, source=SnpTeamImport.WEB).order_by("-created_at", "-pk").first()
-        return json_ok({"import": _import_json(latest, club) if latest else None})
+        if snp_import.web_import_done(club):
+            closed = "done"
+        elif snp_import.web_blocked(club):
+            closed = "blocked"
+        else:
+            closed = None
+        return json_ok({"import": _import_json(latest, club) if latest else None, "closed": closed})
 
 
 class SnpImportConfirmView(ApiView):
