@@ -60,6 +60,15 @@ def signup_by_player(club, players, season=None, match_type=None, side=SIDE_ALL)
     return out
 
 
+def matches_in_log(log, side=SIDE_ALL):
+    """
+    Enfrentamientos distintos del ``log`` (``club_game_log``, ya filtrado por temporada y tipo) con los mismos criterios de
+    ``side`` que ``roster_rows``: es el total sobre el que se calcula el % de partidos jugados de cada jugador.
+    """
+    return len({g["match_id"] for g in log
+                if side == SIDE_ALL or not (g.get("neutral") or g["local"] != (side == SIDE_LOCAL))})
+
+
 def roster_rows(players, log, signup, side=SIDE_ALL, sort=DEFAULT_SORT, snp=None):
     """
     Filas de la tabla de plantilla. ``log`` es ``club_game_log`` (ya filtrado por temporada y tipo), ``signup``
