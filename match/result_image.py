@@ -182,8 +182,9 @@ def _team(canvas, draw, cx, top, name, side, own, team=None):
 
 def _rows(canvas, draw, match, games, own_is_local, rules):
     """Panel con una fila por partido, siempre «Pareja - Resultado»: nº, pareja propia con nombres completos,
-    sets (en orden local-visitante) y, si la competición lo pide, los puntos. Pareja y sets van en lima si
-    la pareja propia ganó el partido."""
+    sets (en orden local-visitante) y, si la competición lo pide, los puntos. Los nombres van siempre en el
+    color de texto normal; solo el resultado (sets) se pinta en lima si la pareja propia ganó el partido y en
+    rojo si lo perdió."""
     n = max(len(games), 1)
     row_h = 112 if n > 3 else 128
     top = 620
@@ -204,7 +205,7 @@ def _rows(canvas, draw, match, games, own_is_local, rules):
         for j, name in enumerate(pair):
             fname = "Archivo-ExtraBold.ttf" if own_won else "Archivo-Bold.ttf"
             _text(draw, (x_pair, cy + (j - 0.5) * 36), name, _fit(draw, name, fname, 30, pair_width, 18),
-                  LIME if own_won else DANGER if own_lost else MUTED, "lm")
+                  TEXT, "lm")
         sets = _sets(game)
         # «No presentada»: a la altura de la pareja que faltó (propia o ambas) o de los sets (rival).
         if game.no_show:

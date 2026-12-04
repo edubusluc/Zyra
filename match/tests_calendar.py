@@ -126,7 +126,7 @@ class ResultImageTests(ClosedMatchBase):
         self.assertEqual(response["Content-Type"], "image/jpeg")
         self.assertEqual(Image.open(BytesIO(response.content)).size, (1080, 1350))
 
-    def test_rows_show_full_names_pair_first_and_winner_in_lime(self):
+    def test_rows_show_full_names_pair_first_and_only_result_colored(self):
         from unittest import mock
         from match import result_image
         match = self.closed_match()
@@ -152,11 +152,13 @@ class ResultImageTests(ClosedMatchBase):
             self.assertIn(text, by_text)
         pair_x, sets_x = by_text[names[0]][0][0], by_text[sets][0][0]
         self.assertLess(pair_x, sets_x)  # primero la pareja, después el resultado
-        fills = {by_text[names[0]][1], by_text[sets][1]}
+        # Los nombres van siempre en el color normal; solo el resultado indica si la pareja ganó (lima) o perdió (rojo).
+        self.assertEqual(by_text[names[0]][1], result_image.TEXT)
+        self.assertEqual(by_text[names[1]][1], result_image.TEXT)
         if own_won:
-            self.assertEqual(fills, {result_image.LIME})
+            self.assertEqual(by_text[sets][1], result_image.LIME)
         else:
-            self.assertNotIn(result_image.LIME, fills)
+            self.assertNotEqual(by_text[sets][1], result_image.LIME)
 
     def test_open_match_has_no_image(self):
         match = self.match()
