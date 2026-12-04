@@ -38,12 +38,17 @@ def _invitation(request, invitation, club):
     }
 
 
-def _member(membership, me, successors, managers_full, *, admin):
-    """Un miembro. El capitán ve además su email y qué puede hacer con él; el resto, solo usuario y rol."""
+def _member(membership, me, successors, managers_full, *, admin, players=None):
+    """
+    Un miembro. El capitán ve además su email, la ficha de jugador a la que está enlazada su cuenta (``player``: ``id`` y
+    ``name``, o ``null`` si no tiene) y qué puede hacer con él; el resto, solo usuario y rol.
+    """
     data = {"id": str(membership.public_id), "username": membership.user.username,
             "role": ROLE_NAMES.get(membership.role, "member"), "is_me": membership.pk == me.pk}
     if admin:
         data["email"] = membership.user.email or None
+        linked = (players or {}).get(membership.user_id)
+        data["player"] = {"id": str(linked.public_id), "name": linked.full_name} if linked else None
         data["can_make_manager"] = not membership.is_admin and not membership.is_manager and not managers_full
         data["can_remove_manager"] = membership.is_manager
         data["can_transfer"] = membership.pk in successors
@@ -76,11 +81,16 @@ class MembersView(ApiView):
         admin = me.is_admin
         managers = sum(m.is_manager for m in members)
         successors = set(eligible_successors(club).values_list("pk", flat=True)) if admin else set()
+        # Ficha enlazada a cada cuenta (la que sigue en la plantilla si hubiera varias).
+        players = {}
+        if admin:
+            for player in club.players.filter(user__isnull=False).order_by("in_team", "id"):
+                players[player.user_id] = player
         data = {
             "team": {"id": str(club.public_id), "name": club.name, "competition": club.competition,
                      "competition_name": club.rules.name},
             "role": ROLE_NAMES.get(me.role, "member"), "is_captain": admin,
-            "members": [_member(m, me, successors, managers >= Membership.MAX_MANAGERS, admin=admin) for m in members],
+            "members": [_member(m, me, successors, managers >= Membership.MAX_MANAGERS, admin=admin, players=players) for m in members],
         }
         if admin:
             pending = list(club.invitations.pending().order_by("-created_at", "-id"))

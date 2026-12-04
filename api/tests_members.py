@@ -46,6 +46,9 @@ class MembersApiTests(TestCase):
         self.assertTrue(data["is_captain"])
         by_name = {m["username"]: m for m in data["members"]}
         self.assertEqual(by_name["jug"]["email"], "jug@example.com")
+        # La ficha de jugador enlazada a cada cuenta; sin ficha, ``null``.
+        self.assertEqual(by_name["jug"]["player"]["name"], "Luis Gil")
+        self.assertIsNone(by_name["otro"]["player"])
         self.assertTrue(by_name["jug"]["can_transfer"])
         self.assertFalse(by_name["otro"]["can_transfer"])
         self.assertFalse(by_name["capi"]["can_remove"])
@@ -56,6 +59,7 @@ class MembersApiTests(TestCase):
         data = self.call("get", "api_members", self.user_token).json()
         self.assertFalse(data["is_captain"])
         self.assertNotIn("email", data["members"][0])
+        self.assertNotIn("player", data["members"][0])
         self.assertNotIn("invitations", data)
 
     def test_foreign_account_is_404(self):
