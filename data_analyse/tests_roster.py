@@ -48,6 +48,14 @@ class RosterRowsTests(ClubDataMixin, TestCase):
         away = self._rows(side="visitante")
         self.assertEqual((away["C"]["played"], away["C"]["wins"]), (1, 1))
 
+    def test_matches_in_log_is_the_total_for_the_played_percentage(self):
+        """Total de enfrentamientos con partidos jugados, con el mismo criterio de lado que las filas."""
+        log = pair_stats.club_game_log(self.club)
+        self.assertEqual(roster_table.matches_in_log(log), 2)
+        self.assertEqual(roster_table.matches_in_log(log, "local"), 1)
+        self.assertEqual(roster_table.matches_in_log(log, "visitante"), 1)
+        self.assertEqual(roster_table.matches_in_log([]), 0)
+
     def test_below_the_minimum_goes_after_in_the_pct_order(self):
         """Con el mínimo en 2, A-D (2 partidos) encabezan y E (0) va detrás; con el de verdad (3) nadie llega."""
         squad = list(Player.objects.filter(club=self.club, in_team=True))

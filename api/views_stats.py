@@ -73,6 +73,7 @@ def _roster(club, log, season, kind, params, snp):
     snp_rows = {r["player"].id: r for r in (snp or {}).get("rows", [])}
     rows = roster_table.roster_rows(squad, log, signup, side, sort, snp_rows)
     return {"side": side, "sort": sort, "has_snp": has_snp, "min_games": roster_table.MIN_RANKED_GAMES,
+            "matches": roster_table.matches_in_log(log, side),
             "rows": [{**{k: v for k, v in r.items() if k != "player"}, "player": _player(r["player"])} for r in rows]}
 
 
