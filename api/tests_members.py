@@ -54,6 +54,18 @@ class MembersApiTests(TestCase):
         self.assertFalse(by_name["capi"]["can_remove"])
         self.assertEqual(data["invitations"], [])
 
+    def test_manager_sees_emails_and_player_but_no_actions(self):
+        """Un gestor ve correo y jugador enlazado de cada miembro, pero no las acciones ni las invitaciones del capitán."""
+        self.member.role = Membership.MANAGER
+        self.member.save()
+        data = self.call("get", "api_members", self.user_token).json()
+        by_name = {m["username"]: m for m in data["members"]}
+        self.assertEqual(by_name["otro"]["email"], "otro@example.com")
+        self.assertEqual(by_name["jug"]["player"]["name"], "Luis Gil")
+        self.assertIsNone(by_name["otro"]["player"])
+        self.assertNotIn("can_transfer", by_name["otro"])
+        self.assertNotIn("invitations", data)
+
     def test_member_sees_only_names_and_roles(self):
         """Un miembro ve usuarios y roles, sin emails ni invitaciones."""
         data = self.call("get", "api_members", self.user_token).json()
