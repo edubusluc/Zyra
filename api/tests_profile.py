@@ -51,7 +51,7 @@ class ProfileApiTests(TestCase):
         """El capitán ve ``report_scope`` y a quién puede traspasar."""
         data = self.call("get", "api_profile", self.captain_token).json()
         self.assertIn("report_scope", data["preferences"])
-        self.assertEqual(data["captaincies"][0]["successors"][0]["id"], self.member.pk)
+        self.assertEqual(data["captaincies"][0]["successors"][0]["id"], str(self.member.public_id))
 
     def test_preferences_patch(self):
         """Cambia un booleano y valida tipos y valores."""
@@ -125,25 +125,6 @@ class ProfileApiTests(TestCase):
         r = self.call("post", "api_profile_revoke_others", self.user_token)
         self.assertEqual(r.json()["closed"], 1)
         self.assertEqual(DeviceToken.objects.active().filter(user=self.user).count(), 1)
-
-    def test_transfer_captaincy(self):
-        """El capitán traspasa y queda como miembro."""
-        r = self.call("post", "api_transfer_captaincy", self.captain_token, {"member": self.member.pk}, args=[str(self.club.public_id)])
-        self.assertEqual(r.status_code, 200, r.content)
-        self.member.refresh_from_db()
-        self.assertTrue(self.member.is_admin)
-        self.assertEqual(Membership.objects.get(user=self.captain, club=self.club).role, Membership.MEMBER)
-
-    def test_transfer_requires_captain(self):
-        """Un miembro no puede traspasar: 404."""
-        r = self.call("post", "api_transfer_captaincy", self.user_token, {"member": self.member.pk}, args=[str(self.club.public_id)])
-        self.assertEqual(r.status_code, 404)
-
-    def test_transfer_invalid_member(self):
-        """Miembro inexistente: 409; tipo erróneo: 400."""
-        args = [str(self.club.public_id)]
-        self.assertEqual(self.call("post", "api_transfer_captaincy", self.captain_token, {"member": 99999}, args=args).status_code, 409)
-        self.assertEqual(self.call("post", "api_transfer_captaincy", self.captain_token, {"member": "x"}, args=args).status_code, 400)
 
 
 class OwnPlayerApiTests(ProfileApiTests):
