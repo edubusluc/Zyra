@@ -114,8 +114,6 @@ urlpatterns = [
     re_path(r"^players/(?P<player_id>[\w-]+)/?$", views_roster.PlayerView.as_view(), name="api_player"),
     re_path(r"^teams/(?P<team_id>[\w-]+)/me/player/?$", views_profile.OwnPlayerView.as_view(), name="api_own_player"),
     re_path(r"^teams/(?P<team_id>[\w-]+)/me/player/link/?$", views_profile.LinkPlayerView.as_view(), name="api_link_player"),
-    re_path(r"^teams/(?P<team_id>[\w-]+)/transfer-captaincy/?$", views_profile.TransferCaptaincyView.as_view(),
-            name="api_transfer_captaincy"),
     re_path(r"^me/stats/?$", views_stats.MyStatsView.as_view(), name="api_my_stats"),
     re_path(r"^me/?$", views.MeView.as_view(), name="api_me"),
     re_path(r"^ping/?$", views.PingView.as_view(), name="api_ping"),

@@ -12,8 +12,8 @@ from django.utils.translation import gettext as _, ngettext
 from core import email_verification, ratelimit, sessions
 from core.data_export import EXPORT_LIMIT, EXPORT_WINDOW, export_user_data
 from core.forms import EmailChangeForm
-from core.models import REPORT_SCOPES, Membership, UserPreference
-from core.services import CaptaincyError, eligible_successors, transfer_captaincy
+from core.models import REPORT_SCOPES, UserPreference
+from core.services import eligible_successors
 from core.views import email_needs_confirmation
 from players import claim
 from players.forms import NewOwnPlayerForm, OwnPlayerForm
@@ -74,7 +74,7 @@ def _sheets(user, memberships):
 def _captaincies(memberships):
     """Equipos que capitanea la cuenta, con los miembros a quienes se puede traspasar la capitanía."""
     return [{"team": str(m.club.public_id), "name": m.club.name,
-             "successors": [{"id": s.pk, "name": s.user.get_full_name() or s.user.get_username()}
+             "successors": [{"id": str(s.public_id), "name": s.user.get_full_name() or s.user.get_username()}
                             for s in eligible_successors(m.club)]}
             for m in memberships if m.is_admin]
 
@@ -199,32 +199,6 @@ class RevokeOthersView(ApiView):
     def post(self, request):
         """Devuelve ``{"closed": n}``: sesiones web y dispositivos de la app cerrados (no este)."""
         return json_ok({"closed": _close_other_sessions(request.user, request.device_token)})
-
-
-class TransferCaptaincyView(ApiView):
-    """``POST /api/v1/teams/<id>/transfer-captaincy``: traspasa la capitanía a otro miembro."""
-
-    def post(self, request, team_id):
-        """
-        Cuerpo ``{"member"}`` con el ``id`` de ``captaincies[].successors``. Solo el capitán (404 si no lo es de ese
-        equipo); 409 ``cannot_transfer`` con el motivo de la web. El anterior capitán queda como miembro.
-        """
-        member = self.json_body(request).get("member")
-        if not isinstance(member, int) or isinstance(member, bool):
-            raise invalid("member")
-        active, _suspended = active_memberships(request.user)
-        current = next((m for m in active if m.is_admin and str(m.club.public_id) == team_id), None)
-        if current is None:
-            raise ApiError("not_found", _("No encontrado."), 404)
-        target = Membership.objects.filter(pk=member, club=current.club).first()
-        if target is None:
-            raise ApiError("cannot_transfer", _("Elige a otro miembro del club."), 409)
-        try:
-            with transaction.atomic():
-                transfer_captaincy(current.club, current, target)
-        except CaptaincyError as exc:
-            raise ApiError("cannot_transfer", str(exc), 409)
-        return json_ok({"transferred": True})
 
 
 class OwnPlayerView(ApiView):

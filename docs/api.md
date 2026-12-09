@@ -34,7 +34,6 @@ va autenticada con un **token de dispositivo**. El código está en `api/`; las 
 | `POST /me/password` | no | Cambia o añade la contraseña (`new_password`, `current_password` si ya hay; 403 `wrong_password`, 400 `weak_password`); revoca los demás dispositivos y deja este |
 | `POST /me/sessions/revoke-others` | no | Cierra la sesión en los demás dispositivos: `{"closed": n}` |
 | `PATCH /teams/<id>/me/player` | no | La persona edita su ficha: `position`, `hand`, `photo` (base64) y `remove_photo`; mismas reglas y moderación de foto que la web. 404 sin ficha enlazada; 400 `validation_error` con `fields` |
-| `POST /teams/<id>/transfer-captaincy` | no | El capitán traspasa la capitanía (`{"member": id}` de `captaincies[].successors`); él queda como miembro; 409 `cannot_transfer` |
 | `GET /teams/<id>/roster` | no | Plantilla del equipo: `team` (con `max_roster`), `can_manage`, `in_team`, `can_copy` y `players` (nombre, foto, posición, mano, `role`, `linked`, `in_team`). Quien gestiona ve también las bajas |
 | `GET`/`POST /teams/<id>/copy` | no | Copiar jugadores desde el equipo de otra competición (SNP ↔ LAPI; capitán o gestor en los dos). GET (`?from=`): `target`, `source`, `sources`, `in_team`, `max_roster` y `candidates` (`status`: `copy`, `invite`, `member`, `already`, `other_team`; `match`). POST `{from, players: [ids]}`: copia y devuelve `copied`, `invited`, `skipped`, `in_team` y `over_limit`; 404 sin otro equipo del que copiar |
 | `GET /teams/<id>/members` | no | Miembros del equipo con `role` (`captain`, `manager`, `member`). Capitán y gestores ven además `email` y `player` (la ficha de jugador enlazada a la cuenta: `id` y `name`; `null` si no tiene). El capitán ve además las acciones posibles (`can_make_manager`, `can_remove_manager`, `can_transfer`, `can_remove`), `managers_full`, `invitations` (pendientes, con `url` y `share_text`) y `link` (enlace compartido vigente); el resto, solo usuario y rol |
@@ -42,7 +41,7 @@ va autenticada con un **token de dispositivo**. El código está en `api/`; las 
 | `POST /teams/<id>/invitations/link` | no | Genera el enlace compartido (capitán); el anterior deja de valer (`replaced`) |
 | `POST /teams/<id>/invitations/<id>/revoke` | no | Anula una invitación pendiente (capitán) |
 | `POST /teams/<id>/members/<id>/manager` | no | `{enable}`: hace gestor o devuelve a miembro (capitán); 409 `cannot_change` (máximo dos gestores) |
-| `POST /teams/<id>/members/<id>/transfer` | no | Traspasa la capitanía a ese miembro (capitán); 409 `cannot_transfer` |
+| `POST /teams/<id>/members/<id>/transfer` | no | Traspasa la capitanía a ese miembro (capitán; el `id` es el de `members[]` o el de `captaincies[].successors` de `/me/profile`, el mismo); él queda como miembro; 409 `cannot_transfer` |
 | `POST /teams/<id>/members/<id>/remove` | no | Da de baja a un miembro y le avisa por correo (capitán); 409 `cannot_remove` |
 | `POST /teams/<id>/leave` | no | Abandona el equipo; el capitán con más miembros: 409 `cannot_leave`; el único miembro cierra el equipo con `{confirm_name}` (409 `confirm_name`) |
 | `GET /legal` | no | Documentos legales: `privacy`, `terms` y `cookies` |
