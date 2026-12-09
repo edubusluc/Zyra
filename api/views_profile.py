@@ -12,7 +12,7 @@ from django.utils.translation import gettext as _, ngettext
 from core import email_verification, ratelimit, sessions
 from core.data_export import EXPORT_LIMIT, EXPORT_WINDOW, export_user_data
 from core.forms import EmailChangeForm
-from core.models import REPORT_SCOPES, Membership, UserPreference
+from core.models import REPORT_SCOPES, UserPreference
 from core.services import eligible_successors
 from core.views import email_needs_confirmation
 from players import claim
