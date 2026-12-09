@@ -1501,16 +1501,19 @@ def close_preview(match):
     "tiebreak", "recipients"}``: ``outcome`` es «V», «D» o «E» desde el punto de vista del club (None si no se puede
     cerrar); ``own_missing`` y ``rival_missing`` cuentan las parejas no presentadas de cada equipo; ``tiebreak``
     es True si el empate a puntos lo decide el partido de desempate (Reto y Play Off); ``recipients`` es a
-    cuántas cuentas llegaría el correo del resultado (0 si no se envía).
+    cuántas cuentas llegaría el correo del resultado (0 si no se envía); ``note`` explica la regla de parejas no
+    presentadas que cambia el marcador (cadena vacía si no aplica).
     """
     games = list(match.games.prefetch_related("results"))
     valid, reason = valid_close_match(games, match)
     data = {"can_close": bool(valid), "reason": "" if valid else str(reason), "outcome": None, "own_points": None,
-            "rival_points": None, "own_missing": 0, "rival_missing": 0, "tiebreak": False, "recipients": 0}
+            "rival_points": None, "own_missing": 0, "rival_missing": 0, "tiebreak": False, "recipients": 0, "note": ""}
     if not valid:
         return data
     competition = competition_for(match)
     forced = pair_no_show.apply(match, games, competition) if competition.pair_no_show else None
+    if competition.pair_no_show:
+        data["note"] = pair_no_show.explain(match, games)
     points_local, points_visiting = calculate_points(games)
     result = forced or determine_match_result(points_local, points_visiting, match, games)
     own_local = match.own_is_local

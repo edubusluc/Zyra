@@ -832,6 +832,46 @@ class MatchResultsApiTests(TestCase):
                             content_type="application/json", **self.auth(self.captain_token))
         data = self.preview().json()
         self.assertEqual((data["outcome"], data["own_points"], data["rival_points"], data["own_missing"]), ("D", 0, 12, 2))
+        self.assertIn("0-12", data["note"])
+
+    def mark(self, game, side):
+        """Marca la pareja ``side`` como no presentada en ``game``."""
+        response = self.client.post(reverse("api_game_no_show", args=[self.match.public_id, game.public_id]),
+                                    {"side": side}, content_type="application/json", **self.auth(self.captain_token))
+        self.assertEqual(response.status_code, 200, response.content)
+
+    def test_close_preview_note_follows_the_rule_applied(self):
+        """La explicación sigue las mismas ramas que el reparto de puntos."""
+        games = self.lined_up()
+        for game in games:
+            self.put(game, {"sets": [[6, 3], [6, 4]]})
+        self.assertEqual(self.preview().json()["note"], "")
+        self.mark(games[4], "own")
+        self.assertIn("el rival se lleva 6 puntos", self.preview().json()["note"])
+        self.mark(games[3], "rival")
+        self.assertIn("pareja distinta", self.preview().json()["note"])
+        self.mark(games[2], "own")
+        self.assertIn("0-12", self.preview().json()["note"])
+
+    def test_close_preview_note_when_the_same_pair_is_missing_in_both_teams(self):
+        """Con la misma pareja ausente en los dos equipos el partido se anula y así se explica."""
+        games = self.lined_up()
+        for game in games[:4]:
+            self.put(game, {"sets": [[6, 3], [6, 4]]})
+        # La API solo marca un lado cada vez; «los dos» llega desde la web.
+        type(games[4]).objects.filter(pk=games[4].pk).update(no_show=type(games[4]).NO_SHOW_BOTH)
+        self.assertIn("La misma pareja", self.preview().json()["note"])
+
+    def test_match_detail_lists_no_show_games_apart(self):
+        """La ficha no pierde los partidos sin pareja: van en ``no_show_games`` con la explicación."""
+        games = self.lined_up()
+        self.mark(games[3], "own")
+        self.mark(games[4], "rival")
+        data = self.client.get(reverse("api_match", args=[self.match.public_id]),
+                               **self.auth(self.captain_token)).json()
+        self.assertEqual([g["n"] for g in data["games"]], [1, 2, 3])
+        self.assertEqual(data["no_show_games"], [{"n": 4, "side": "own"}, {"n": 5, "side": "rival"}])
+        self.assertIn("SNP 20.2", data["no_show_note"])
 
 
 class MatchLineupImageApiTests(TestCase):
