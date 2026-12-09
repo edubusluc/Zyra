@@ -832,46 +832,31 @@ class MatchResultsApiTests(TestCase):
                             content_type="application/json", **self.auth(self.captain_token))
         data = self.preview().json()
         self.assertEqual((data["outcome"], data["own_points"], data["rival_points"], data["own_missing"]), ("D", 0, 12, 2))
-        self.assertIn("0-12", data["note"])
+        self.assertEqual(data["rule"], "own_heavy")
 
-    def mark(self, game, side):
-        """Marca la pareja ``side`` como no presentada en ``game``."""
-        response = self.client.post(reverse("api_game_no_show", args=[self.match.public_id, game.public_id]),
-                                    {"side": side}, content_type="application/json", **self.auth(self.captain_token))
-        self.assertEqual(response.status_code, 200, response.content)
-
-    def test_close_preview_note_follows_the_rule_applied(self):
-        """La explicación sigue las mismas ramas que el reparto de puntos."""
+    def test_close_preview_rule_with_three_own_and_one_rival_missing_is_still_a_defeat(self):
+        """Con dos parejas propias o más sin presentar la regla es siempre ``own_heavy``, falte o no una del rival."""
         games = self.lined_up()
-        for game in games:
+        for game in games[:2]:
             self.put(game, {"sets": [[6, 3], [6, 4]]})
-        self.assertEqual(self.preview().json()["note"], "")
-        self.mark(games[4], "own")
-        self.assertIn("el rival se lleva 6 puntos", self.preview().json()["note"])
-        self.mark(games[3], "rival")
-        self.assertIn("pareja distinta", self.preview().json()["note"])
-        self.mark(games[2], "own")
-        self.assertIn("0-12", self.preview().json()["note"])
-
-    def test_close_preview_note_when_the_same_pair_is_missing_in_both_teams(self):
-        """Con la misma pareja ausente en los dos equipos el partido se anula y así se explica."""
-        games = self.lined_up()
-        for game in games[:4]:
-            self.put(game, {"sets": [[6, 3], [6, 4]]})
-        # La API solo marca un lado cada vez; «los dos» llega desde la web.
-        type(games[4]).objects.filter(pk=games[4].pk).update(no_show=type(games[4]).NO_SHOW_BOTH)
-        self.assertIn("La misma pareja", self.preview().json()["note"])
+        url = "api_game_no_show"
+        for game, side in ((games[2], "own"), (games[3], "own"), (games[4], "rival")):
+            self.client.post(reverse(url, args=[self.match.public_id, game.public_id]), {"side": side},
+                             content_type="application/json", **self.auth(self.captain_token))
+        data = self.preview().json()
+        self.assertEqual((data["outcome"], data["own_points"], data["rival_points"], data["rule"]), ("D", 0, 12, "own_heavy"))
 
     def test_match_detail_lists_no_show_games_apart(self):
-        """La ficha no pierde los partidos sin pareja: van en ``no_show_games`` con la explicación."""
+        """La ficha no pierde los partidos sin pareja: van en ``no_show_games`` con el caso de la regla."""
         games = self.lined_up()
-        self.mark(games[3], "own")
-        self.mark(games[4], "rival")
+        for game, side in ((games[3], "own"), (games[4], "rival")):
+            self.client.post(reverse("api_game_no_show", args=[self.match.public_id, game.public_id]), {"side": side},
+                             content_type="application/json", **self.auth(self.captain_token))
         data = self.client.get(reverse("api_match", args=[self.match.public_id]),
                                **self.auth(self.captain_token)).json()
         self.assertEqual([g["n"] for g in data["games"]], [1, 2, 3])
         self.assertEqual(data["no_show_games"], [{"n": 4, "side": "own"}, {"n": 5, "side": "rival"}])
-        self.assertIn("SNP 20.2", data["no_show_note"])
+        self.assertEqual(data["no_show_rule"], "each_one")
 
 
 class MatchLineupImageApiTests(TestCase):
