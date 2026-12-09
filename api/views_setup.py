@@ -59,6 +59,8 @@ def _sync(club, sync):
         "blocked": bool(sync["blocked"]), "service_off": bool(sync["service_off"]),
         "same_account": bool(sync["same_account"]),
         "attempted_at": timezone.localtime(sync["import"].created_at).isoformat() if sync.get("import") else None,
+        # Porcentaje (0-100) de la búsqueda en curso; la app lo enseña bajo el saludo. None si no hay búsqueda.
+        "progress": int(sync["import"].progress or 0) if sync["state"] == "running" and sync.get("import") else None,
         "wait_label": f"{timezone.localtime(wait):%d/%m/%Y %H:%M}" if wait else None,
         "team_fix_path": _web(sync["team_fix_url"], club) or None,
     }

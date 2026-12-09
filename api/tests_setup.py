@@ -194,10 +194,12 @@ class SnpSyncTests(SetupBase):
             self.assertEqual(self.act("api_setup_snp_sync", {}).json()["started"], True)
             start.assert_called_once()
             self.assertTrue(start.call_args.kwargs["auto_confirm"])
-        SnpTeamImport.objects.create(club=self.club, source=SnpTeamImport.WEB, status=SnpTeamImport.RUNNING)
+        SnpTeamImport.objects.create(club=self.club, source=SnpTeamImport.WEB, status=SnpTeamImport.RUNNING, progress=40)
         with mock.patch("players.snp_service.is_enabled", return_value=True):
             self.assertEqual(self.act("api_setup_snp_sync", {}).json()["started"], False)
-        self.assertEqual(self.block()["snp_sync"]["state"], "running")
+        sync = self.block()["snp_sync"]
+        self.assertEqual(sync["state"], "running")
+        self.assertEqual(sync["progress"], 40)  # la app dibuja la barra bajo el saludo
 
     def test_failed_state(self):
         """Un fallo se ve con su mensaje y reintento posible."""
