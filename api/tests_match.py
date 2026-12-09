@@ -832,6 +832,19 @@ class MatchResultsApiTests(TestCase):
                             content_type="application/json", **self.auth(self.captain_token))
         data = self.preview().json()
         self.assertEqual((data["outcome"], data["own_points"], data["rival_points"], data["own_missing"]), ("D", 0, 12, 2))
+        self.assertEqual(data["rule"], "own_heavy")
+
+    def test_close_preview_rule_with_three_own_and_one_rival_missing_is_still_a_defeat(self):
+        """Con dos parejas propias o más sin presentar la regla es siempre ``own_heavy``, falte o no una del rival."""
+        games = self.lined_up()
+        for game in games[:2]:
+            self.put(game, {"sets": [[6, 3], [6, 4]]})
+        url = "api_game_no_show"
+        for game, side in ((games[2], "own"), (games[3], "own"), (games[4], "rival")):
+            self.client.post(reverse(url, args=[self.match.public_id, game.public_id]), {"side": side},
+                             content_type="application/json", **self.auth(self.captain_token))
+        data = self.preview().json()
+        self.assertEqual((data["outcome"], data["own_points"], data["rival_points"], data["rule"]), ("D", 0, 12, "own_heavy"))
 
 
 class MatchLineupImageApiTests(TestCase):

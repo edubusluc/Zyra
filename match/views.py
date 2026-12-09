@@ -1498,15 +1498,16 @@ def close_preview(match):
     Marcador con el que se cerraría el acta de ``match``, sin guardar nada (lo usa la hoja «Cerrar acta» de la app).
 
     Devuelve ``{"can_close", "reason", "outcome", "own_points", "rival_points", "own_missing", "rival_missing",
-    "tiebreak", "recipients"}``: ``outcome`` es «V», «D» o «E» desde el punto de vista del club (None si no se puede
+    "tiebreak", "rule", "recipients"}``: ``outcome`` es «V», «D» o «E» desde el punto de vista del club (None si no se puede
     cerrar); ``own_missing`` y ``rival_missing`` cuentan las parejas no presentadas de cada equipo; ``tiebreak``
     es True si el empate a puntos lo decide el partido de desempate (Reto y Play Off); ``recipients`` es a
-    cuántas cuentas llegaría el correo del resultado (0 si no se envía).
+    cuántas cuentas llegaría el correo del resultado (0 si no se envía). ``rule`` dice qué caso de la SNP 20.2 se aplica
+    (``pair_no_show.rule_kind``; ``""`` si no hay parejas sin presentar) para que la app lo explique.
     """
     games = list(match.games.prefetch_related("results"))
     valid, reason = valid_close_match(games, match)
     data = {"can_close": bool(valid), "reason": "" if valid else str(reason), "outcome": None, "own_points": None,
-            "rival_points": None, "own_missing": 0, "rival_missing": 0, "tiebreak": False, "recipients": 0}
+            "rival_points": None, "own_missing": 0, "rival_missing": 0, "tiebreak": False, "rule": "", "recipients": 0}
     if not valid:
         return data
     competition = competition_for(match)
@@ -1525,7 +1526,8 @@ def close_preview(match):
         outcome=outcome, own_points=own_points, rival_points=rival_points,
         own_missing=sum(1 for g in games if g.no_show in (Game.NO_SHOW_OWN, Game.NO_SHOW_BOTH)),
         rival_missing=sum(1 for g in games if g.no_show in (Game.NO_SHOW_RIVAL, Game.NO_SHOW_BOTH)),
-        tiebreak=bool(match.no_draw and points_local == points_visiting and not forced))
+        tiebreak=bool(match.no_draw and points_local == points_visiting and not forced),
+        rule=pair_no_show.rule_kind(games) if competition.pair_no_show else "")
     notifies = match.reopened_at is None and not is_old_match(match)
     data["recipients"] = len(result_recipients(match)) if notifies else 0
     return data
