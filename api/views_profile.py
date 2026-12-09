@@ -58,7 +58,7 @@ def _candidate(player, linked, previous):
     """Un jugador de la plantilla en «¿Quién eres en el equipo?»: sin datos de la cuenta que lo tenga."""
     return {"id": str(player.public_id), "name": player.full_name,
             "photo": player.photo.url if player.photo else None,
-            "position": player.position, "taken": linked, "previous": previous}
+            "position": player.position, "taken": bool(linked), "previous": bool(previous)}
 
 
 def _sheets(user, memberships):

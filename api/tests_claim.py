@@ -51,6 +51,8 @@ class ClaimPlayerApiTests(MediaMixin, TestCase):
         self.assertEqual([(c["name"], c["taken"]) for c in data["candidates"]],
                          [("Ana Ruiz", False), ("Carla Sol", True), ("Luis Gil", True)])
         self.assertEqual(set(data["candidates"][0]), {"id", "name", "photo", "position", "taken", "previous"})
+        # Siempre booleanos (nunca null): la app los decodifica como Bool.
+        self.assertTrue(all(isinstance(c["taken"], bool) and isinstance(c["previous"], bool) for c in data["candidates"]))
 
     def test_link_takes_the_name_and_shows_the_sheet(self):
         """Enlazar devuelve la ficha, da nombre a la cuenta y deja de ofrecer la plantilla."""
