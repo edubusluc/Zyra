@@ -14,6 +14,8 @@ enfrentamiento cuando alguna pareja no se presentó a su partido (``Game.no_show
 ``apply`` deja en cada ``Game`` los puntos (``score``) y el ganador (``winner``) que le tocan,
 así las estadísticas que suman ``score`` (mayor victoria, por ejemplo) cuadran con el marcador.
 """
+from django.utils.translation import gettext as _
+
 from . import outcomes
 from .models import Game
 
@@ -22,6 +24,41 @@ def _side(own, match):
     """``WINNER_LOCAL`` o ``WINNER_VISITING`` del equipo propio (``own`` True) o del rival."""
     local = own == match.own_is_local
     return outcomes.WINNER_LOCAL if local else outcomes.WINNER_VISITING
+
+
+def explain(match, games):
+    """
+    Explicación de la regla 20.2 que cambia el marcador de ``match``, con las mismas ramas que ``apply``. Cadena
+    vacía si no falta ninguna pareja. La app la pinta tal cual (ficha y hoja «Cerrar acta»).
+    """
+    own = sum(g.no_show in (Game.NO_SHOW_OWN, Game.NO_SHOW_BOTH) for g in games)
+    rival = sum(g.no_show in (Game.NO_SHOW_RIVAL, Game.NO_SHOW_BOTH) for g in games)
+    if not own and not rival:
+        return ""
+    if own >= 2 and rival >= 2:
+        return _("Los dos equipos tienen dos o más parejas sin presentar: ningún partido suma puntos (SNP 20.2).")
+    if own >= 2:
+        return _("%(n)s partidos sin pareja del equipo. Con dos o más parejas sin presentar se pierde el "
+                 "enfrentamiento 0-12 (SNP 20.2), aunque se hayan ganado los demás.") % {"n": own}
+    if rival >= 2:
+        return _("El rival no presentó %(n)s parejas: se gana el enfrentamiento 12-0 (SNP 20.2).") % {"n": rival}
+    if any(g.no_show == Game.NO_SHOW_BOTH for g in games):
+        return _("La misma pareja falta en los dos equipos: ese partido se anula y el resto puntúa con "
+                 "normalidad (SNP 20.2).")
+    if own and rival:
+        return _("Falta una pareja distinta en cada equipo: cada uno pierde la suya con sus puntos normales "
+                 "(SNP 20.2).")
+    if own:
+        text = _("Una pareja del equipo sin presentar: el rival se lleva 6 puntos y los 4 partidos jugados reparten "
+                 "2, 2, 1 y 1 (SNP 20.2).")
+    else:
+        text = _("Una pareja del rival sin presentar: el equipo se lleva 6 puntos y los 4 partidos jugados reparten "
+                 "2, 2, 1 y 1 (SNP 20.2).")
+    played = [g for g in games if not g.no_show]
+    infractor = _side(bool(own), match)
+    if len(played) == 4 and all(g.winner == infractor for g in played):
+        text += " " + _("Con empate a 6, gana quien ganó los 4 partidos jugados.")
+    return text
 
 
 def apply(match, games, rules):

@@ -16,7 +16,7 @@
         <span class="z-f2f-form" role="img" aria-label="{% for o in preview.form %}{% if o == 'V' %}{% translate 'ganado' %}{% elif o == 'D' %}{% translate 'perdido' %}{% else %}{% translate 'empatado' %}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}">{% for o in preview.form %}<i class="{% if o == 'V' %}is-win{% elif o == 'D' %}is-loss{% endif %}"></i>{% endfor %}</span></p>
       {% endif %}
       {% if preview.points_for or preview.points_against %}
-      <p class="z-f2f-row"><span>{% translate "Partidos" %}</span><b><em class="is-win">{{ preview.points_for }}</em> · <em class="is-loss">{{ preview.points_against }}</em></b></p>
+      <p class="z-f2f-row"><span>{% translate "Puntos" %}</span><b><em class="is-win">{{ preview.points_for }}</em> · <em class="is-loss">{{ preview.points_against }}</em></b></p>
       {% endif %}
       {% if match.club.rules.league_type and preview.league_points %}
       <p class="z-f2f-row"><span>{% translate "Puntos de liga" %}</span><b>{{ preview.league_points }}</b></p>
