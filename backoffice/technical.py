@@ -1,0 +1,103 @@
+"""
+Salud técnica (página «Salud técnica»): errores y velocidad de cada endpoint (de ``RouteStat``), reparto de tiempos, últimos
+errores y lentas (``ErrorEvent``) e importaciones SNP fallidas. Solo agregados.
+"""
+import datetime
+
+from django.db.models import Count
+from django.utils import timezone
+from django.utils.translation import gettext as _
+
+from players.models import SnpLoginCheck, SnpTeamImport
+
+from .models import ErrorEvent, RouteStat
+from .routestats import BUCKET_LIMITS, BUCKETS, percentile
+
+PERIODS = (1, 7, 30)
+PLATFORMS = ("all", "web", "app")
+ORDERS = ("err", "p95", "req")
+# Un endpoint cuenta como «lento» si su p95 pasa de esto (ms) con al menos MIN_REQUESTS peticiones (con pocas, el p95 es ruido).
+SLOW_MS = 1000
+MIN_REQUESTS = 10
+ROWS = 20
+
+
+def _limit_label(ms):
+    """Etiqueta corta de una cota de tiempo: ``750`` o ``1,5 s``."""
+    return f"{ms} ms" if ms < 1000 else f"{str(ms / 1000).replace('.0', '').replace('.', ',')} s"
+
+
+def _sort_key(order):
+    """Clave de orden de las filas: más errores (5xx pesan más), más lentos o más usados."""
+    if order == "p95":
+        return lambda r: -r["p95"]
+    if order == "req":
+        return lambda r: -r["requests"]
+    return lambda r: (-r["errors_5xx"], -r["error_pct"])
+
+
+def endpoint_health(days=7, platform="all", order="err", today=None):
+    """
+    Salud de los endpoints de los últimos ``days`` días (hoy incluido): una fila por endpoint (peticiones, 4xx, 5xx, % de error, p50
+    y p95), cifras globales, el histograma global de tiempos y cuántos endpoints son lentos. ``platform`` filtra web o app.
+    """
+    today = today or timezone.localdate()
+    rows = RouteStat.objects.filter(date__gte=today - datetime.timedelta(days=days - 1), date__lte=today)
+    if platform != "all":
+        rows = rows.filter(platform=platform)
+    merged = {}
+    for row in rows:
+        item = merged.setdefault(row.route, {"route": row.route, "requests": 0, "errors_4xx": 0, "errors_5xx": 0,
+                                             "buckets": [0] * BUCKETS})
+        for key in ("requests", "errors_4xx", "errors_5xx"):
+            item[key] += getattr(row, key)
+        item["buckets"] = [a + b for a, b in zip(item["buckets"], row.buckets)]
+    total = {"requests": 0, "errors_4xx": 0, "errors_5xx": 0, "buckets": [0] * BUCKETS}
+    for item in merged.values():
+        n = item["requests"]
+        item["error_pct"] = round(100 * (item["errors_4xx"] + item["errors_5xx"]) / n, 1) if n else 0
+        item["p50"], item["p95"] = percentile(item["buckets"], 0.5), percentile(item["buckets"], 0.95)
+        item["slow"] = n >= MIN_REQUESTS and item["p95"] > SLOW_MS
+        for key in ("requests", "errors_4xx", "errors_5xx"):
+            total[key] += item[key]
+        total["buckets"] = [a + b for a, b in zip(total["buckets"], item["buckets"])]
+    n = total["requests"]
+    peak = max(total["buckets"], default=0) or 1
+    labels = [_limit_label(ms) for ms in BUCKET_LIMITS] + [">" + _limit_label(BUCKET_LIMITS[-1])]
+    return {
+        "days": days, "platform": platform, "order": order,
+        "rows": sorted(merged.values(), key=_sort_key(order))[:ROWS],
+        "endpoints": len(merged), "slow": sum(1 for item in merged.values() if item["slow"]),
+        "requests": n, "errors_4xx": total["errors_4xx"], "errors_5xx": total["errors_5xx"],
+        "pct_4xx": round(100 * total["errors_4xx"] / n, 1) if n else 0, "pct_5xx": round(100 * total["errors_5xx"] / n, 2) if n else 0,
+        "p50": percentile(total["buckets"], 0.5), "p95": percentile(total["buckets"], 0.95),
+        "histogram": [{"label": label, "n": count, "pct": round(100 * count / peak),
+                       "tone": "bad" if index >= 8 else "warn" if index >= 6 else "ok"}
+                      for index, (label, count) in enumerate(zip(labels, total["buckets"]))],
+    }
+
+
+def recent_events(days=7, limit=5):
+    """Últimos errores 5xx y peticiones lentas guardados (``ErrorEvent``) de los últimos ``days`` días."""
+    since = timezone.now() - datetime.timedelta(days=days)
+    return list(ErrorEvent.objects.filter(created_at__gte=since).order_by("-created_at")[:limit])
+
+
+def snp_failures(days=7):
+    """
+    Importaciones SNP fallidas de los últimos ``days`` días agrupadas por motivo: ``(texto, cuántas)``, las más frecuentes primero.
+    Une las búsquedas de equipo con error (por tipo de fallo) y las comprobaciones de cuenta que SNP rechaza o no responde.
+    """
+    since = timezone.now() - datetime.timedelta(days=days)
+    reasons = {"account": _("Cuenta rechazada por SNP"), "down": _("SNP no responde"), "team": _("Equipo no encontrado o con datos que corregir")}
+    counts = {}
+    for kind, n in SnpTeamImport.objects.filter(status=SnpTeamImport.ERROR, created_at__gte=since) \
+            .values_list("error_kind").annotate(n=Count("pk")).order_by():
+        label = reasons.get(kind, _("Otro fallo"))
+        counts[label] = counts.get(label, 0) + n
+    for status, n in SnpLoginCheck.objects.filter(status__in=(SnpLoginCheck.REJECTED, SnpLoginCheck.DOWN), created_at__gte=since) \
+            .values_list("status").annotate(n=Count("pk")).order_by():
+        label = (_("Cuenta rechazada al comprobarla en el alta") if status == SnpLoginCheck.REJECTED
+                 else _("SNP no responde al comprobar la cuenta"))
+        counts[label] = counts.get(label, 0) + n
+    return sorted(counts.items(), key=lambda item: -item[1])

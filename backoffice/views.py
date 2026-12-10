@@ -37,7 +37,7 @@ from core.services import CaptaincyError, delete_account, eligible_successors
 from players import snp_import, snp_requests, snp_service
 from players.models import Player, SnpAccount, SnpTeamImport, SnpUpdateRequest
 
-from . import features, importer, sql, views_crm
+from . import features, importer, sql, technical, views_crm
 from .audit import audit
 from .csvsafe import csv_safe
 from .decorators import staff_required, superuser_required
@@ -124,6 +124,27 @@ def feature_usage(request):
 def privacy_page(request):
     """Privacidad (solo personal): cuentas borradas y descargas de datos por mes y estado de las cuentas, sin datos personales."""
     return render(request, "backoffice/privacy.html", {"section": "privacy", "privacy": privacy_summary()})
+
+
+@staff_required
+def technical_health(request):
+    """Salud técnica (solo personal): errores y tiempos de cada endpoint, últimos errores e importaciones SNP fallidas."""
+    flush_metrics()
+
+    def choice(name, allowed, default):
+        """Valor de ``?name=`` si es uno de los permitidos (los números llegan como texto); si no, el de por defecto."""
+        value = request.GET.get(name, "")
+        value = int(value) if value.isdigit() else value
+        return value if value in allowed else default
+
+    days = choice("d", technical.PERIODS, 7)
+    platform = choice("plat", technical.PLATFORMS, "all")
+    order = choice("o", technical.ORDERS, "err")
+    return render(request, "backoffice/technical.html", {
+        "section": "technical", "health": technical.endpoint_health(days, platform, order), "days": days, "platform": platform,
+        "order": order, "periods": technical.PERIODS, "platforms": technical.PLATFORMS, "orders": technical.ORDERS,
+        "events": technical.recent_events(days), "snp": technical.snp_failures(days), "slow_ms": technical.SLOW_MS,
+    })
 
 
 @staff_required
