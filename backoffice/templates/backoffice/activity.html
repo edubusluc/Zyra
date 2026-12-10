@@ -1,6 +1,20 @@
 {% extends 'backoffice/base.html' %}
 {% load i18n l10n %}
 {% block title %}{% translate "Actividad web y app" %}
+<div class="bo-grid">
+    <section class="z-panel">
+        <h2 class="h5">{% translate "Altas por método y plataforma" %}</h2>
+        <p class="text-muted small">{% blocktranslate with n=signups.days total=signups.total %}Cuentas nuevas en los últimos {{ n }} días: {{ total }}.{% endblocktranslate %}</p>
+        {% include 'backoffice/includes/platform_table.html' with rows=signups.rows %}
+        <p class="text-muted small mt-2 mb-0">{% translate "Las cuentas anteriores a que se guardara el alta salen como «sin clasificar»; su método se deduce de su cuenta de Google o Apple." %}</p>
+    </section>
+    <section class="z-panel">
+        <h2 class="h5">{% blocktranslate with n=activation.days %}Activación de las cuentas nuevas ({{ n }} días){% endblocktranslate %}</h2>
+        <p class="text-muted small">{% translate "Cuántas cuentas nuevas llegan a cada paso, por plataforma de alta." %}</p>
+        {% include 'backoffice/includes/platform_table.html' with rows=activation.steps %}
+    </section>
+</div>
+
 <section class="z-panel">
     <h2 class="h5">{% translate "Versiones de la app" %}</h2>
     <p class="text-muted small">{% blocktranslate trimmed count n=clients.total with days=clients.days %}{{ n }} dispositivo con la app en uso en los últimos {{ days }} días.{% plural %}{{ n }} dispositivos con la app en uso en los últimos {{ days }} días.{% endblocktranslate %}</p>

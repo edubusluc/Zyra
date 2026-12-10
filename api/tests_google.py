@@ -146,6 +146,7 @@ class GoogleEndpointTests(GoogleTestCase):
         self.assertEqual((account.user, account.provider, account.uid), (user, "google", "google-sub-1"))
         self.assertEqual(response.json()["user"]["email"], "ana@example.com")
         self.assertTrue(DeviceToken.objects.filter(user=user, device_name="iPhone").exists())
+        self.assertEqual((user.signup_info.method, user.signup_info.platform), ("google", "app"))
 
     def test_second_login_uses_the_linked_account(self):
         """Volver a entrar (otro token) usa la misma cuenta, aunque el token ya no traiga el email."""

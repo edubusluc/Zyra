@@ -1,0 +1,8 @@
+{% load i18n %}<table class="table table-sm align-middle mb-0">
+    <thead><tr><td></td><th scope="col" class="text-end">{% translate "Web" %}</th><th scope="col" class="text-end">{% translate "App" %}</th><th scope="col" class="text-end">{% translate "Sin clasificar" %}</th><th scope="col" class="text-end">{% translate "Total" %}</th></tr></thead>
+    <tbody>
+        {% for row in rows %}
+        <tr><th scope="row" class="fw-normal">{{ row.label }}</th>{% for n in row.cells %}<td class="text-end">{{ n }}</td>{% endfor %}<td class="text-end fw-bold">{{ row.total }}{% if row.pct_prev is not None %} <small class="text-muted">({{ row.pct_prev }} %)</small>{% endif %}</td></tr>
+        {% endfor %}
+    </tbody>
+</table>

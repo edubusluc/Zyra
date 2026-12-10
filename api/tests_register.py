@@ -1,8 +1,11 @@
 """Tests de ``/api/v1/auth/register`` y ``/api/v1/club/create``: cuenta de jugador sin club y alta de su club."""
+from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from core.models import Membership
+
+User = get_user_model()
 
 
 class RegisterAccountTests(TestCase):
@@ -30,6 +33,12 @@ class RegisterAccountTests(TestCase):
         self.assertIsNone(data["team"])
         self.assertEqual(data["user"], {"username": "marta", "email": "marta@example.com"})
         self.assertFalse(Membership.objects.filter(user__username="marta").exists())
+
+    def test_signup_is_recorded_as_password_from_the_app(self):
+        """El alta anota método «contraseña» y plataforma «app» (petición de ``/api/``)."""
+        self.assertEqual(self.register().status_code, 201)
+        info = User.objects.get(username="marta").signup_info
+        self.assertEqual((info.method, info.platform), ("password", "app"))
 
     def test_username_is_optional_and_generated_from_email(self):
         """Sin usuario (o vacío) se crea uno libre a partir del email; con dos emails iguales antes de la @ no chocan."""

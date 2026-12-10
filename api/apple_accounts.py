@@ -8,6 +8,7 @@ from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.utils.translation import gettext as _
 
+from backoffice import signup
 from core import email_verification
 from core.blocklist import is_blocked
 
@@ -66,6 +67,7 @@ def create_user(email, first_name, last_name, fallback="apple"):
     username = get_adapter().generate_unique_username([f"{first_name} {last_name}".strip(), email.split("@")[0], fallback])
     user = User(username=username, email=email, first_name=first_name[:150], last_name=last_name[:150])
     user.set_unusable_password()
-    user.save()
+    with signup.via(fallback):
+        user.save()
     EmailAddress.objects.create(user=user, email=email, verified=True, primary=True)
     return user

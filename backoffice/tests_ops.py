@@ -606,6 +606,37 @@ class MetricsTests(StaffTestCase):
         self.assertEqual({r["label"]: r["n"] for r in result["ios"]}, {"17.6": 1, None: 1})
         self.assertContains(self.client.get(reverse("backoffice:activity")), "Versiones de la app")
 
+    def test_signup_info_records_method_and_platform(self):
+        from . import signup
+        token = signup.set_platform("app")
+        try:
+            with signup.via("google"):
+                google = User.objects.create_user("g1", "g1@example.com")
+            plain = User.objects.create_user("p1", "p1@example.com")
+        finally:
+            signup.reset_platform(token)
+        self.assertEqual((google.signup_info.method, google.signup_info.platform), ("google", "app"))
+        self.assertEqual((plain.signup_info.method, plain.signup_info.platform), ("password", "app"))
+        self.assertEqual(signup.current(), ("password", "unknown"))
+
+    def test_signups_by_method_deduces_old_accounts(self):
+        from allauth.socialaccount.models import SocialAccount
+        from .metrics import signups_by_method
+        old = User.objects.create_user("old", "old@example.com")
+        old.signup_info.delete()
+        SocialAccount.objects.create(user=old, provider="google", uid="1")
+        rows = {r["label"]: r for r in signups_by_method()["rows"]}
+        self.assertEqual(rows["Google"]["cells"], [0, 0, 1])
+        self.assertGreaterEqual(rows["Contraseña"]["total"], 1)  # las cuentas de la preparación
+
+    def test_activation_funnel_counts_users_by_step(self):
+        from .metrics import activation_funnel
+        steps = {s["label"]: s for s in activation_funnel()["steps"]}
+        self.assertEqual(steps["Alta"]["total"], steps["En un equipo"]["total"])
+        self.assertEqual(steps["Su club tiene un enfrentamiento"]["total"], 0)
+        self.assertEqual(steps["Alta"]["cells"], [0, 0, steps["Alta"]["total"]])
+        self.assertContains(self.client.get(reverse("backoffice:activity")), "Altas por método y plataforma")
+
     def test_snapshot_command_and_trend(self):
         DailyActivity.objects.create(user=self.captain, date=timezone.localdate())
         call_command("snapshot_daily_metrics")

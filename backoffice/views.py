@@ -42,8 +42,8 @@ from .audit import audit
 from .csvsafe import csv_safe
 from .decorators import staff_required, superuser_required
 from .metrics import (
-    AT_RISK_DAYS, ONLINE_MINUTES, accounts_without_club, active_by_platform, app_clients, activity_summary, activity_trend, annotate_clubs, attention_counts, attention_items, daily_trend, dashboard_kpis, email_quota,
-    error_summary, funnel, google_user_ids, health_metrics, load_metrics, online_users, usage_metrics,
+    AT_RISK_DAYS, ONLINE_MINUTES, accounts_without_club, activation_funnel, active_by_platform, app_clients, activity_summary, activity_trend, annotate_clubs, attention_counts, attention_items, daily_trend, dashboard_kpis, email_quota,
+    error_summary, funnel, google_user_ids, health_metrics, load_metrics, online_users, signups_by_method, usage_metrics,
 )
 from .middleware import SLOW_MS, flush_metrics
 from .models import AccountNoticeLog, ClubCrm, EmailLog, ImportJob, JobRun, QueryLog, SavedQuery, ScheduledJob
@@ -99,6 +99,7 @@ def activity(request):
     return render(request, "backoffice/activity.html", {
         "section": "activity", "summary": summary, "trend": activity_trend(summary["period"]),
         "windows": [(days, active_by_platform(days)) for days in (1, 7, 30)], "clients": app_clients(),
+        "signups": signups_by_method(), "activation": activation_funnel(),
     })
 
 
