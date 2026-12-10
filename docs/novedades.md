@@ -3,6 +3,11 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 10/12/2026 · Back-office: correos y rebotes en Salud técnica
+
+- *Salud técnica* muestra el bloque «Correos»: enviados por Zyra, entregados, rebotes definitivos y temporales, bloqueados, spam y bajas (hoy, 7 o 30 días) y los envíos que fallaron al entregarlos a Brevo.
+- Los datos llegan por un webhook de Brevo (`/backoffice/webhooks/brevo/`, protegido por `BREVO_WEBHOOK_TOKEN`; sin la variable no existe). Se guardan contadores diarios por evento (`EmailEventStat`), nunca direcciones; no se cuentan aperturas ni clics.
+
 ## 10/12/2026 · Back-office: inicios de sesión en Salud técnica
 
 - *Salud técnica* muestra ahora el inicio de sesión por método (contraseña, Google, Apple) y plataforma: intentos, correctos, datos incorrectos, bloqueados por el freno de intentos, fallos de Google/Apple, % de fallo y fallos por día.

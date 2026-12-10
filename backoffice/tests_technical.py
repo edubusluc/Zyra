@@ -1,8 +1,9 @@
 """Tests de «Salud técnica» (``backoffice.technical``): salud por endpoint desde RouteStat, últimos eventos y fallos de SNP."""
 import datetime
+import json
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -11,7 +12,7 @@ from core.services import create_club
 from players.models import SnpLoginCheck, SnpTeamImport
 
 from . import logins, technical
-from .models import ErrorEvent, LoginStat, RouteStat
+from .models import EmailEventStat, EmailLog, ErrorEvent, LoginStat, RouteStat
 
 User = get_user_model()
 PASSWORD = "pass-12345"
@@ -177,3 +178,63 @@ class LoginHealthTests(TestCase):
         self.assertEqual(technical.login_health(30)["attempts"], 19)
         self.assertEqual(len(technical.login_health(30)["daily"]), 14)
         self.assertIsNone(technical.login_health(7, "web")["rows"][2]["fail_pct"])
+
+
+@override_settings(BREVO_WEBHOOK_TOKEN="clave-de-prueba")
+class BrevoWebhookTests(TestCase):
+    """Webhook de Brevo: clave, eventos que cuenta, listas y resumen en la página."""
+
+    url = "/backoffice/webhooks/brevo/"
+
+    def post(self, payload, **kwargs):
+        """POST en JSON al webhook, con la clave en la URL salvo que se indique otra cosa."""
+        kwargs.setdefault("QUERY_STRING", "token=clave-de-prueba")
+        return self.client.post(self.url, data=json.dumps(payload), content_type="application/json", **kwargs)
+
+    def test_counts_known_events_and_ignores_the_rest(self):
+        """Cuenta entregas, rebotes, bloqueos (también inválidos), spam y bajas; ignora aperturas y clics; sin guardar direcciones."""
+        for event in ("delivered", "delivered", "hard_bounce", "soft_bounce", "invalid_email", "blocked", "spam", "unsubscribed",
+                      "opened", "click"):
+            self.assertEqual(self.post({"event": event, "email": "a@example.com"}).status_code, 200)
+        counts = dict(EmailEventStat.objects.values_list("event", "count"))
+        self.assertEqual(counts, {"delivered": 2, "hard_bounce": 1, "soft_bounce": 1, "blocked": 2, "spam": 1, "unsubscribed": 1})
+        self.assertEqual(self.post([{"event": "delivered"}, {"event": "opened"}, "raro"]).json(), {"counted": 1})
+
+    def test_authentication_by_query_or_bearer_header(self):
+        """Sin clave o con otra: 401; vale la clave en ``?token=`` o en ``Authorization: Bearer``."""
+        self.assertEqual(self.post({"event": "delivered"}, QUERY_STRING="").status_code, 401)
+        self.assertEqual(self.post({"event": "delivered"}, QUERY_STRING="token=otra").status_code, 401)
+        self.assertEqual(self.post({"event": "delivered"}, QUERY_STRING="", HTTP_AUTHORIZATION="Bearer clave-de-prueba").status_code, 200)
+        self.assertEqual(EmailEventStat.objects.get().count, 1)
+
+    def test_bad_body_and_method(self):
+        """Un cuerpo que no es JSON da 400 y un GET no está permitido."""
+        response = self.client.post(self.url + "?token=clave-de-prueba", data="no json", content_type="application/json")
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(self.client.get(self.url + "?token=clave-de-prueba").status_code, 405)
+
+    @override_settings(BREVO_WEBHOOK_TOKEN="")
+    def test_without_configured_token_the_webhook_does_not_exist(self):
+        """Sin ``BREVO_WEBHOOK_TOKEN`` responde 404 aunque se mande una clave vacía."""
+        self.assertEqual(self.post({"event": "delivered"}, QUERY_STRING="token=").status_code, 404)
+
+    def test_email_health_and_page(self):
+        """El resumen une lo enviado (EmailLog) con lo informado por Brevo; sin eventos, la página avisa de que falta configurar."""
+        User.objects.create_user("staff", password=PASSWORD, is_staff=True)
+        self.client.login(username="staff", password=PASSWORD)
+        self.assertContains(self.client.get(reverse("backoffice:technical")), "Brevo aún no ha enviado eventos")
+        EmailLog.objects.create(to="a@example.com", subject="x", status=EmailLog.SENT)
+        EmailLog.objects.create(to="b@example.com", subject="x", status=EmailLog.FAILED)
+        today = timezone.localdate()
+        EmailEventStat.objects.create(date=today, event="delivered", count=8)
+        EmailEventStat.objects.create(date=today, event="hard_bounce", count=1)
+        EmailEventStat.objects.create(date=today, event="soft_bounce", count=1)
+        EmailEventStat.objects.create(date=today - datetime.timedelta(days=20), event="spam", count=4)
+        health = technical.email_health(7)
+        self.assertEqual((health["sent"], health["failed"], health["delivered"], health["bounces"], health["spam"], health["total"]),
+                         (1, 1, 8, 2, 0, 10))
+        self.assertEqual(health["rows"][0]["pct"], 80.0)
+        self.assertEqual(technical.email_health(30)["spam"], 4)
+        response = self.client.get(reverse("backoffice:technical"))
+        self.assertContains(response, "Rebotes (def.+temp.)")
+        self.assertNotContains(response, "Brevo aún no ha enviado eventos")

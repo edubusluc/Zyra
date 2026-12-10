@@ -107,6 +107,31 @@
     </ul>
 </section>
 
+<section class="z-panel">
+    <h2 class="h5">{% translate "Correos" %}</h2>
+    <p class="text-muted small">{% translate "Lo que Zyra envía y lo que Brevo informa después. Solo números por tipo de evento: nunca direcciones." %}</p>
+    {% if emails.configured %}
+    <section class="bo-kpis" aria-label="{% translate 'Correos' %}">
+        <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Enviados por Zyra" %}</span><b>{{ emails.sent }}</b></div>
+        <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Entregados" %}</span><b>{{ emails.delivered }}</b></div>
+        <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Rebotes (def.+temp.)" %}</span><b>{{ emails.bounces }}</b></div>
+        <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Spam" %}</span><b class="{% if emails.spam %}bo-tone-bad{% endif %}">{{ emails.spam }}</b></div>
+    </section>
+    <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+        <thead><tr><th scope="col">{% translate "Resultado" %}</th><th scope="col" class="text-end">{% translate "Correos" %}</th><th scope="col" class="text-end">{% translate "% de los informados" %}</th></tr></thead>
+        <tbody>
+            {% for r in emails.rows %}
+            <tr><th scope="row" class="fw-normal">{{ r.label }}</th><td class="text-end {% if r.n and r.event == 'hard_bounce' or r.n and r.event == 'spam' %}bo-tone-bad{% endif %}">{{ r.n }}</td><td class="text-end">{{ r.pct }} %</td></tr>
+            {% endfor %}
+        </tbody>
+    </table></div>
+    <p class="text-muted small mt-2 mb-0">{% translate "Rebote definitivo: la dirección no existe o rechaza para siempre. Rebote temporal: buzón lleno o servidor caído, Brevo reintenta. Bloqueado: Brevo no lo envía (lista de bloqueo o dirección inválida). Spam: alguien lo marcó como no deseado. Más de un 2 % de rebotes definitivos o cualquier aviso de spam daña la reputación del remitente." %}</p>
+    {% else %}
+    <p class="mb-0">{% translate "Brevo aún no ha enviado eventos. Configura el webhook (pasos en el Readme) para ver entregas y rebotes." %}</p>
+    {% endif %}
+    <div class="bo-row mt-2"><span>{% translate "Fallidos al enviar desde Zyra" %}</span><b class="{% if emails.failed %}bo-tone-warn{% endif %}">{{ emails.failed }}</b></div>
+</section>
+
 <div class="bo-grid">
     <section class="z-panel">
         <h2 class="h5">{% translate "Importaciones SNP fallidas" %}</h2>
@@ -119,7 +144,6 @@
 
     <section class="z-panel">
         <h2 class="h5">{% translate "Próximamente" %}</h2>
-        <div class="bo-row"><span>{% translate "Correos rebotados (Brevo)" %}</span><small class="text-muted">H6c</small></div>
         <div class="bo-row"><span>{% translate "Cierres de la app y errores del servidor (Sentry)" %}</span><small class="text-muted">H6d</small></div>
     </section>
 </div>

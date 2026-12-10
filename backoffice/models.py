@@ -643,3 +643,25 @@ class LoginStat(models.Model):
     def __str__(self):
         """Día, plataforma, método, resultado y cifra."""
         return f"{self.date} {self.platform} {self.method} {self.outcome}: {self.count}"
+
+
+class EmailEventStat(models.Model):
+    """
+    Contador diario de lo que Brevo informa de los correos (entregados, rebotes, bloqueados, spam, bajas), por tipo de evento.
+    Es un agregado: no guarda direcciones, asuntos ni aperturas o clics.
+    """
+    EVENTS = [("delivered", _("Entregado")), ("hard_bounce", _("Rebote definitivo")), ("soft_bounce", _("Rebote temporal")),
+              ("blocked", _("Bloqueado")), ("spam", _("Spam")), ("unsubscribed", _("Baja"))]
+
+    date = models.DateField(db_index=True)
+    event = models.CharField(max_length=15, choices=EVENTS)
+    count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["date", "event"], name="unique_email_event_stat")]
+        verbose_name = _("contador de eventos de correo")
+        verbose_name_plural = _("contadores de eventos de correo")
+
+    def __str__(self):
+        """Día, evento y cifra."""
+        return f"{self.date} {self.event}: {self.count}"

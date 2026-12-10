@@ -471,6 +471,11 @@ La página *Salud técnica* (`/backoffice/technical/`, `backoffice/technical.py`
 histograma global), `ErrorEvent` (últimos 5xx y lentas) y los fallos de `SnpTeamImport`/`SnpLoginCheck`. Los inicios de sesión salen de `LoginStat`, que suman `backoffice.logins.record(...)` (login web y API con contraseña, Google y Apple de la app, y la
 entrada correcta con Google/Apple en la web) sin guardar usuario, correo ni IP.
 
+Los correos entregados y rebotados llegan por el webhook de Brevo (`backoffice/brevo.py`). Para activarlo: pon `BREVO_WEBHOOK_TOKEN`
+(cadena larga al azar) en el `.env` y, en Brevo → Transaccional → Ajustes → Webhooks, crea uno a
+`https://<tu dominio>/backoffice/webhooks/brevo/?token=<la clave>` con los eventos entregado, rebote definitivo, rebote temporal,
+bloqueado, spam y baja (vale también `Authorization: Bearer <clave>`). Solo se cuentan por día y tipo; no se guardan direcciones.
+
 La página *Privacidad* (`/backoffice/privacy/`) usa `PrivacyStat`: contadores mensuales por plataforma de cuentas borradas
 (`core.views.delete_account` y `api.views_account`), descargas de datos y descargas frenadas por el límite. Se suman con
 `backoffice.privacy.record(...)` al ocurrir y no guardan usuario, correo ni IP.

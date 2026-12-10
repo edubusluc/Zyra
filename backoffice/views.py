@@ -7,6 +7,7 @@ datos, solo para superusuarios (superuser_required).
 """
 import csv
 import datetime
+import json
 import re
 from urllib.parse import urlencode
 
@@ -24,6 +25,7 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.text import slugify
 from django.utils.translation import gettext as _, ngettext
+from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from core import blocklist, email_verification, moderation
@@ -37,7 +39,7 @@ from core.services import CaptaincyError, delete_account, eligible_successors
 from players import snp_import, snp_requests, snp_service
 from players.models import Player, SnpAccount, SnpTeamImport, SnpUpdateRequest
 
-from . import features, importer, sql, technical, views_crm
+from . import brevo, features, importer, sql, technical, views_crm
 from .audit import audit
 from .csvsafe import csv_safe
 from .decorators import staff_required, superuser_required
@@ -143,8 +145,23 @@ def technical_health(request):
     return render(request, "backoffice/technical.html", {
         "section": "technical", "health": technical.endpoint_health(days, platform, order), "days": days, "platform": platform,
         "order": order, "periods": technical.PERIODS, "platforms": technical.PLATFORMS, "orders": technical.ORDERS,
-        "events": technical.recent_events(days), "logins": technical.login_health(days, platform), "snp": technical.snp_failures(days), "slow_ms": technical.SLOW_MS,
+        "events": technical.recent_events(days), "logins": technical.login_health(days, platform), "emails": technical.email_health(days), "snp": technical.snp_failures(days), "slow_ms": technical.SLOW_MS,
     })
+
+
+@csrf_exempt
+@require_POST
+def brevo_webhook(request):
+    """Webhook de Brevo (sin sesión: lo protege la clave ``BREVO_WEBHOOK_TOKEN``). Cuenta entregas, rebotes, spam y bajas."""
+    if not settings.BREVO_WEBHOOK_TOKEN:
+        raise Http404
+    if not brevo.token_ok(request):
+        return HttpResponse(status=401)
+    try:
+        payload = json.loads(request.body or b"null")
+    except ValueError:
+        return HttpResponse(status=400)
+    return JsonResponse({"counted": brevo.handle(payload)})
 
 
 @staff_required

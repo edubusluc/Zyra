@@ -472,6 +472,8 @@ EMAIL_MAX_PER_RUN = config('EMAIL_MAX_PER_RUN', default=100, cast=int)
 # (control del back-office: se cuentan los destinatarios de EmailLog enviados hoy).
 EMAIL_DAILY_LIMIT = config('EMAIL_DAILY_LIMIT', default=300, cast=int)
 EMAIL_DAILY_WARN_REMAINING = config('EMAIL_DAILY_WARN_REMAINING', default=60, cast=int)
+# Clave del webhook con el que Brevo avisa de entregas y rebotes (back-office → Salud técnica). Vacía = el webhook no existe (404).
+BREVO_WEBHOOK_TOKEN = config('BREVO_WEBHOOK_TOKEN', default='')
 # Correos del cupo diario que un envío masivo nunca gasta: se reservan para los de la web (convocatorias, avisos, restablecer contraseña).
 EMAIL_MASS_RESERVE = config('EMAIL_MASS_RESERVE', default=60, cast=int)
 
