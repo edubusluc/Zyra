@@ -325,6 +325,27 @@ class DailyActivity(models.Model):
         return f"{self.user} {self.date} {self.platform}"
 
 
+class SignupInfo(models.Model):
+    """
+    Cómo y desde dónde se dio de alta una cuenta (la guarda la señal de ``backoffice.signals`` al crear el usuario). Las
+    cuentas anteriores no la tienen: el método se deduce de su cuenta de Google o Apple y la plataforma es «sin clasificar».
+    """
+    METHODS = [("password", _("Contraseña")), ("google", "Google"), ("apple", "Apple")]
+    PLATFORMS = [("web", _("Web")), ("app", _("App")), ("unknown", _("Sin clasificar"))]
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="signup_info")
+    method = models.CharField(max_length=10, choices=METHODS, default="password")
+    platform = models.CharField(max_length=7, choices=PLATFORMS, default="unknown")
+
+    class Meta:
+        verbose_name = _("alta de usuario")
+        verbose_name_plural = _("altas de usuarios")
+
+    def __str__(self):
+        """Usuario, método y plataforma."""
+        return f"{self.user} {self.method} {self.platform}"
+
+
 class DailyMetric(models.Model):
     """Resumen de un día (lo guarda ``snapshot_daily_metrics`` cada noche) para ver tendencias sin recalcular."""
     date = models.DateField(unique=True)

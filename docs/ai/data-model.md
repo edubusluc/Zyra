@@ -116,7 +116,7 @@ entero sigue siendo la clave de los FK. Excepciones sin `public_id`: `backoffice
 proceso de `backoffice/jobs.py`, `running_since`, `heartbeat_at`), `JobRun` (salida y estado de cada
 ejecución), `SavedQuery`, `QueryLog`, `ImportJob` (permite deshacer importaciones), `SchedulerState` (último paso del lanzador),
 `AuditLog` (quién del personal hizo qué; se escribe con `backoffice.audit.audit()`), `DailyActivity` (usuario, día y plataforma `web`/`app`/`unknown`,
-fuente de DAU/WAU/MAU), `DailyMetric` (resumen diario, con DAU/WAU/MAU por plataforma y solapamiento), `ErrorEvent` (500 y peticiones de más de 3 s),
+fuente de DAU/WAU/MAU), `SignupInfo` (método y plataforma de alta de cada cuenta, `backoffice/signup.py`), `DailyMetric` (resumen diario, con DAU/WAU/MAU por plataforma y solapamiento), `ErrorEvent` (500 y peticiones de más de 3 s),
 `ClubCrm`/`ClubNote`/`FollowUpTask` (seguimiento comercial de clubes), `EmailLog` (cada correo, vía
 `LoggingEmailBackend`) y `AlertState` (para avisar una sola vez).
 

@@ -14,6 +14,7 @@ from django.db.models import F
 from django.db.models.functions import Greatest
 from django.utils import timezone
 
+from . import signup
 from .models import DailyActivity, ErrorEvent, RequestMetric, UserActivity
 
 # Cada cuánto se guarda la actividad de un mismo usuario.
@@ -181,8 +182,12 @@ class ActivityMiddleware:
 
         start = time.monotonic()
         db_timer = _DbTimer()
-        with connection.execute_wrapper(db_timer):
-            response = self.get_response(request)
+        platform_token = signup.set_platform(request_platform(request))
+        try:
+            with connection.execute_wrapper(db_timer):
+                response = self.get_response(request)
+        finally:
+            signup.reset_platform(platform_token)
         ms = int((time.monotonic() - start) * 1000)
         now = timezone.now()
 

@@ -13,6 +13,8 @@ from django.db.models import Count
 from django.template import TemplateDoesNotExist
 from django.template.loader import render_to_string
 
+from backoffice import signup
+
 # Marca en la sesión que el último inicio de sesión con Google ha creado una cuenta
 # nueva (y no ha entrado en una que ya existía con ese email).
 GOOGLE_NEW_ACCOUNT_KEY = "google_new_account"
@@ -97,7 +99,8 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
         Crea la cuenta nueva y lo marca en la sesión (GOOGLE_NEW_ACCOUNT_KEY).
         Solo se llama cuando Google crea una cuenta nueva.
         """
-        user = super().save_user(request, sociallogin, form)
+        with signup.via(signup.GOOGLE):
+            user = super().save_user(request, sociallogin, form)
         request.session[GOOGLE_NEW_ACCOUNT_KEY] = True
         return user
 

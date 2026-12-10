@@ -11,7 +11,7 @@ from django.db.models.functions import TruncHour, TruncWeek
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from api.models import DeviceToken
+from api.models import AppleIdentity, DeviceToken
 from call.models import Call, ReportDelivery
 from core import email_verification
 from core.competitions import CHOICES as COMPETITION_CHOICES
@@ -21,7 +21,7 @@ from players.models import Player, SnpAccount, SnpUpdateRequest
 
 from .models import (
     AccountNoticeLog, DailyActivity, DailyMetric, EmailLog, ErrorEvent, FollowUpTask, JobRun, RequestMetric, ScheduledJob,
-    UserActivity,
+    SignupInfo, UserActivity,
 )
 from .scheduler import scheduler_status
 
@@ -169,6 +169,76 @@ def active_users(days, today=None):
     today = today or timezone.localdate()
     since = today - datetime.timedelta(days=days - 1)
     return DailyActivity.objects.filter(date__gte=since, date__lte=today).values("user").distinct().count()
+
+
+METHOD_ORDER = ("password", "google", "apple")
+PLATFORM_ORDER = ("web", "app", "unknown")
+
+
+def signup_method_by_user(users):
+    """
+    ``{id de usuario: (método, plataforma)}`` de ``users``. Las cuentas anteriores a ``SignupInfo`` se deducen: Google si tienen
+    cuenta de Google enlazada, Apple si tienen identidad de Apple y contraseña en el resto; su plataforma es «unknown».
+    """
+    ids = list(users.values_list("pk", flat=True))
+    stored = {user_id: (method, platform) for user_id, method, platform
+              in SignupInfo.objects.filter(user__in=ids).values_list("user_id", "method", "platform")}
+    google = set(google_user_ids().filter(user_id__in=ids).values_list("user_id", flat=True))
+    apple = set(AppleIdentity.objects.filter(user__in=ids).values_list("user_id", flat=True))
+    return {
+        pk: stored.get(pk) or (("google" if pk in google else "apple" if pk in apple else "password"), "unknown")
+        for pk in ids
+    }
+
+
+def signups_by_method(days=30):
+    """
+    Altas de los últimos ``days`` días (sin el personal) por método y plataforma: una fila por método con su cifra en cada
+    plataforma y el total, más el total de cada plataforma.
+    """
+    since = timezone.now() - datetime.timedelta(days=days)
+    methods = signup_method_by_user(User.objects.filter(date_joined__gte=since, is_staff=False))
+    counts = {(m, p): 0 for m in METHOD_ORDER for p in PLATFORM_ORDER}
+    for method, platform in methods.values():
+        counts[(method, platform)] += 1
+    labels = {"password": _("Contraseña"), "google": "Google", "apple": "Apple"}
+    rows = [{"label": labels[m], "cells": [counts[(m, p)] for p in PLATFORM_ORDER], "total": sum(counts[(m, p)] for p in PLATFORM_ORDER)}
+            for m in METHOD_ORDER]
+    return {"days": days, "platforms": PLATFORM_ORDER, "rows": rows,
+            "totals": [sum(counts[(m, p)] for m in METHOD_ORDER) for p in PLATFORM_ORDER], "total": len(methods)}
+
+
+def activation_funnel(days=90):
+    """
+    Embudo de activación de las cuentas nuevas de los últimos ``days`` días: alta, en un equipo (miembro de un club o con ficha
+    de jugador), su club con un enfrentamiento y su club con resultados. Cada paso lleva el total, el porcentaje sobre el paso
+    anterior y las cifras por plataforma de alta.
+    """
+    since = timezone.now() - datetime.timedelta(days=days)
+    new = User.objects.filter(date_joined__gte=since, is_staff=False)
+    platform = {pk: info[1] for pk, info in signup_method_by_user(new).items()}
+    clubs = {}
+    for user_id, club_id in (list(Membership.objects.filter(user__in=platform).values_list("user_id", "club_id"))
+                             + list(Player.objects.filter(user__in=platform).values_list("user_id", "club_id"))):
+        clubs.setdefault(user_id, set()).add(club_id)
+    all_clubs = set().union(*clubs.values()) if clubs else set()
+    with_matches = set(Match.objects.filter(club__in=all_clubs).values_list("club_id", flat=True))
+    with_results = set(Result.objects.filter(game__match__club__in=all_clubs).values_list("game__match__club_id", flat=True))
+    steps = [
+        (_("Alta"), set(platform)),
+        (_("En un equipo"), set(clubs)),
+        (_("Su club tiene un enfrentamiento"), {u for u, c in clubs.items() if c & with_matches}),
+        (_("Su club tiene resultados"), {u for u, c in clubs.items() if c & with_results}),
+    ]
+    out, previous = [], None
+    for label, ids in steps:
+        out.append({
+            "label": label, "total": len(ids), "pct_prev": round(100 * len(ids) / previous) if previous else None,
+            "pct": round(100 * len(ids) / len(platform)) if platform else 0,
+            "cells": [sum(1 for u in ids if platform[u] == p) for p in PLATFORM_ORDER],
+        })
+        previous = len(ids)
+    return {"days": days, "platforms": PLATFORM_ORDER, "steps": out}
 
 
 def active_by_platform(days, today=None):

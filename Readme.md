@@ -459,6 +459,10 @@ lleva el User-Agent `ZyraApp/`, también la web abierta dentro de la app; `web` 
 para los días anteriores a guardar la plataforma). El resumen nocturno (`snapshot_daily_metrics`)
 guarda DAU/WAU/MAU de web, app y ambas en `DailyMetric`.
 
+Cada cuenta nueva guarda cómo se dio de alta en `SignupInfo` (método: contraseña, Google o Apple; plataforma: web o app).
+No hay que tocar cada camino de alta: `ActivityMiddleware` apunta la plataforma de la petición y la señal `post_save`
+del usuario (`backoffice/signals.py`) crea la fila; los alta de Google y Apple se envuelven en `backoffice.signup.via()`.
+
 Las métricas de más de 30 días las borra cada noche el proceso programado
 `purge_request_metrics`.
 

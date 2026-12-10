@@ -17624,3 +17624,36 @@ msgid "%(n)s dispositivo con la app en uso en los últimos %(days)s días."
 msgid_plural "%(n)s dispositivos con la app en uso en los últimos %(days)s días."
 msgstr[0] "%(n)s device using the app in the last %(days)s days."
 msgstr[1] "%(n)s devices using the app in the last %(days)s days."
+
+msgid "Altas por método y plataforma"
+msgstr "Sign-ups by method and platform"
+
+msgid "Total"
+msgstr "Total"
+
+msgid "Las cuentas anteriores a que se guardara el alta salen como «sin clasificar»; su método se deduce de su cuenta de Google o Apple."
+msgstr "Accounts created before sign-ups were recorded show as “unclassified”; their method is deduced from their Google or Apple account."
+
+msgid "Cuántas cuentas nuevas llegan a cada paso, por plataforma de alta."
+msgstr "How many new accounts reach each step, by sign-up platform."
+
+msgid "En un equipo"
+msgstr "In a team"
+
+msgid "Su club tiene un enfrentamiento"
+msgstr "Their club has a match"
+
+msgid "Su club tiene resultados"
+msgstr "Their club has results"
+
+msgid "Cuentas nuevas en los últimos %(n)s días: %(total)s."
+msgstr "New accounts in the last %(n)s days: %(total)s."
+
+msgid "Activación de las cuentas nuevas (%(n)s días)"
+msgstr "New account activation (%(n)s days)"
+
+msgid "alta de usuario"
+msgstr "user sign-up"
+
+msgid "altas de usuarios"
+msgstr "user sign-ups"

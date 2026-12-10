@@ -3,6 +3,11 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 10/12/2026 · Back-office: altas por método y plataforma
+
+- Cada cuenta nueva guarda cómo se dio de alta (contraseña, Google o Apple) y desde dónde (web o app), sea cual sea el camino de alta (`SignupInfo`).
+- *Actividad web y app* suma dos tablas: altas por método y plataforma (30 días) y activación de las cuentas nuevas (alta, en un equipo, su club con enfrentamiento, su club con resultados) por plataforma de alta (90 días). Las cuentas anteriores salen como «sin clasificar» y su método se deduce de su cuenta de Google o Apple.
+
 ## 10/12/2026 · Back-office: versión de la app y de iOS
 
 - La app envía su versión, build y versión de iOS en el User-Agent (`ZyraApp/1.2 (build 34; iOS 17.6; iPhone)`); el servidor lo guarda en cada dispositivo (`DeviceToken.app_version`, `app_build`, `os_version`) solo cuando cambia.
