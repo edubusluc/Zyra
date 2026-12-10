@@ -88,12 +88,12 @@
     <h2 class="h5">{% translate "Total de la plataforma" %}</h2>
     <p class="text-muted small">{% translate "Las personas que usan web y app cuentan en las dos filas y una sola vez en el total único." %}</p>
     <table class="table table-sm align-middle mb-0">
-        <thead><tr><th></th><th class="text-end">{% translate "Hoy" %}</th><th class="text-end">{% translate "7 días" %}</th><th class="text-end">{% translate "30 días" %}</th></tr></thead>
+        <thead><tr><td></td><th scope="col" class="text-end">{% translate "Hoy" %}</th><th scope="col" class="text-end">{% translate "7 días" %}</th><th scope="col" class="text-end">{% translate "30 días" %}</th></tr></thead>
         <tbody>
-            <tr><td>{% translate "Web" %}</td>{% for days, w in windows %}<td class="text-end">{{ w.web }}</td>{% endfor %}</tr>
-            <tr><td>{% translate "App" %}</td>{% for days, w in windows %}<td class="text-end">{{ w.app }}</td>{% endfor %}</tr>
-            <tr><td>{% translate "Ambas" %}</td>{% for days, w in windows %}<td class="text-end">{{ w.both }}</td>{% endfor %}</tr>
-            <tr><th>{% translate "Total único" %}</th>{% for days, w in windows %}<th class="text-end">{{ w.total }}</th>{% endfor %}</tr>
+            <tr><th scope="row" class="fw-normal">{% translate "Web" %}</th>{% for days, w in windows %}<td class="text-end">{{ w.web }}</td>{% endfor %}</tr>
+            <tr><th scope="row" class="fw-normal">{% translate "App" %}</th>{% for days, w in windows %}<td class="text-end">{{ w.app }}</td>{% endfor %}</tr>
+            <tr><th scope="row" class="fw-normal">{% translate "Ambas" %}</th>{% for days, w in windows %}<td class="text-end">{{ w.both }}</td>{% endfor %}</tr>
+            <tr><th scope="row">{% translate "Total único" %}</th>{% for days, w in windows %}<td class="text-end fw-bold">{{ w.total }}</td>{% endfor %}</tr>
         </tbody>
     </table>
 </section>
