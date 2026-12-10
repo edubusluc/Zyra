@@ -3,6 +3,12 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 10/12/2026 · Back-office: modo mantenimiento
+
+- Nueva página *Back-office → Mantenimiento* (solo superusuarios): activar el modo ahora durante 15 min, 1 h, 3 h o hasta terminarlo a mano, programar un periodo, cambiar el mensaje, terminarlo y ver el historial. Una franja roja avisa en todo el back-office mientras está activo, y cada cambio queda en Auditoría.
+- Mientras dura, solo el personal (sesión en la web o token en la API) puede usar Zyra: el resto ve «No disponible» (503 con `Retry-After`; en la API, JSON `{"error": "maintenance", "detail", "ends_at"}`). Siguen abiertos los estáticos, `/healthz/`, el webhook de Brevo y el inicio de sesión, para que el personal pueda entrar. Las peticiones rechazadas no cuentan en las métricas.
+- El estado está en la base de datos (`MaintenanceWindow`, migración 0013) y cada proceso lo consulta como mucho cada 5 s; termina solo al llegar la hora de fin.
+
 ## 10/12/2026 · Back-office: Sentry y cierres de la app en Salud técnica
 
 - *Salud técnica* muestra el estado de Sentry (activo o sin configurar, entorno, versión, errores 5xx del periodo y botón «Abrir en Sentry» con `SENTRY_PROJECT_URL`) y dónde ver los cierres de la app (Xcode Organizer; guía en `docs/guia-cierres-app.md`).

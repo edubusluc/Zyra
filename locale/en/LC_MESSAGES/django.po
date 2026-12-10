@@ -18155,3 +18155,150 @@ msgstr "Step-by-step guide"
 
 msgid "Decidido: sin Sentry en iOS por ahora. Se reconsidera al publicar en la App Store."
 msgstr "Decided: no Sentry on iOS for now. To be reconsidered when publishing on the App Store."
+
+msgid "Activando…"
+msgstr "Activating…"
+
+msgid "Programando…"
+msgstr "Scheduling…"
+
+msgid "Terminando…"
+msgstr "Ending…"
+
+msgid "Cancelando…"
+msgstr "Cancelling…"
+
+msgid "Mantenimiento"
+msgstr "Maintenance"
+
+msgid "Modo mantenimiento"
+msgstr "Maintenance mode"
+
+msgid "Modo mantenimiento activo"
+msgstr "Maintenance mode active"
+
+msgid "hasta las %(t)s."
+msgstr "until %(t)s."
+
+msgid "hasta que alguien lo termine."
+msgstr "until someone ends it."
+
+msgid "Solo el personal puede usar Zyra."
+msgstr "Only staff can use Zyra."
+
+msgid "Gestionar"
+msgstr "Manage"
+
+msgid "Mientras está activo, solo el personal del back-office puede usar Zyra; el resto ve «No disponible». Siguen funcionando los estáticos, la comprobación de salud, el webhook de Brevo y el inicio de sesión (para que el personal pueda entrar)."
+msgstr "While active, only back-office staff can use Zyra; everyone else sees “Unavailable”. Static files, the health check, the Brevo webhook and login (so staff can get in) keep working."
+
+msgid "Desde"
+msgstr "From"
+
+msgid "Hasta"
+msgstr "Until"
+
+msgid "hasta terminarlo a mano"
+msgstr "until ended by hand"
+
+msgid "Mensaje que ven los usuarios"
+msgstr "Message users see"
+
+msgid "Texto opcional bajo «No disponible». Si el mantenimiento tiene hora de fin, se muestra también la hora de vuelta."
+msgstr "Optional text under “Unavailable”. If the maintenance has an end time, the return time is shown too."
+
+msgid "Guardar mensaje"
+msgstr "Save message"
+
+msgid "Terminar mantenimiento ahora"
+msgstr "End maintenance now"
+
+msgid "Activar ahora"
+msgstr "Activate now"
+
+msgid "Los usuarios con sesión abierta verán «No disponible» en su siguiente petición. Tú y el resto del personal seguís entrando."
+msgstr "Users with an open session will see “Unavailable” on their next request. You and the rest of the staff can still get in."
+
+msgid "15 min"
+msgstr "15 min"
+
+msgid "1 hora"
+msgstr "1 hour"
+
+msgid "3 horas"
+msgstr "3 hours"
+
+msgid "Hasta terminarlo a mano"
+msgstr "Until ended by hand"
+
+msgid "Mensaje para los usuarios (opcional)"
+msgstr "Message for users (optional)"
+
+msgid "Activar mantenimiento"
+msgstr "Activate maintenance"
+
+msgid "Programar un periodo"
+msgstr "Schedule a period"
+
+msgid "Empieza y termina solo. Horas en la zona horaria del servidor (Europe/Madrid)."
+msgstr "Starts and ends by itself. Times in the server time zone (Europe/Madrid)."
+
+msgid "Programar"
+msgstr "Schedule"
+
+msgid "Programados"
+msgstr "Scheduled"
+
+msgid "terminado %(t)s"
+msgstr "ended %(t)s"
+
+msgid "programado"
+msgstr "scheduled"
+
+msgid "terminado"
+msgstr "ended"
+
+msgid "Todavía no se ha activado nunca el modo mantenimiento."
+msgstr "Maintenance mode has never been activated."
+
+msgid "No disponible"
+msgstr "Unavailable"
+
+msgid "Volvemos sobre las %(t)s"
+msgstr "We'll be back around %(t)s"
+
+msgid "El personal de Zyra puede"
+msgstr "Zyra staff can"
+
+msgid "iniciar sesión"
+msgstr "log in"
+
+msgid "para entrar."
+msgstr "to get in."
+
+msgid "Estamos actualizando Zyra. Volvemos enseguida."
+msgstr "We are updating Zyra. Back shortly."
+
+msgid "Modo mantenimiento activado: solo el personal puede usar Zyra."
+msgstr "Maintenance mode on: only staff can use Zyra."
+
+msgid "Las fechas no valen: el fin debe ser posterior al inicio y futuro."
+msgstr "Invalid dates: the end must be after the start and in the future."
+
+msgid "Mantenimiento programado."
+msgstr "Maintenance scheduled."
+
+msgid "Modo mantenimiento terminado: Zyra vuelve a estar disponible."
+msgstr "Maintenance mode ended: Zyra is available again."
+
+msgid "Mantenimiento programado cancelado."
+msgstr "Scheduled maintenance cancelled."
+
+msgid "Mensaje guardado."
+msgstr "Message saved."
+
+msgid "periodo de mantenimiento"
+msgstr "maintenance period"
+
+msgid "periodos de mantenimiento"
+msgstr "maintenance periods"

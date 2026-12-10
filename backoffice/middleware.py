@@ -205,6 +205,8 @@ class ActivityMiddleware:
                 response = self.get_response(request)
         finally:
             signup.reset_platform(platform_token)
+        if getattr(response, "zyra_maintenance", False):  # rechazada por el modo mantenimiento: no ensucia las métricas
+            return response
         ms = int((time.monotonic() - start) * 1000)
         now = timezone.now()
 

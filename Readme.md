@@ -477,6 +477,10 @@ La página *Salud técnica* (`/backoffice/technical/`, `backoffice/technical.py`
 histograma global), `ErrorEvent` (últimos 5xx y lentas) y los fallos de `SnpTeamImport`/`SnpLoginCheck`. Los inicios de sesión salen de `LoginStat`, que suman `backoffice.logins.record(...)` (login web y API con contraseña, Google y Apple de la app, y la
 entrada correcta con Google/Apple en la web) sin guardar usuario, correo ni IP.
 
+El **modo mantenimiento** (`/backoffice/maintenance/`, solo superusuarios, `backoffice/maintenance.py`) responde 503 «No disponible» a todo el
+que no sea del personal durante un periodo (`MaintenanceWindow`). Pasan siempre `/healthz/`, los estáticos, el webhook de Brevo y el inicio
+de sesión (web y API). Úsalo antes de desplegar o migrar. La app recibe `503` con `{"error": "maintenance"}` y `ends_at`.
+
 Los correos entregados y rebotados llegan por el webhook de Brevo (`backoffice/brevo.py`). Para activarlo: pon `BREVO_WEBHOOK_TOKEN`
 (cadena larga al azar) en el `.env` y, en Brevo → Transaccional → Ajustes → Webhooks, crea uno a
 `https://<tu dominio>/backoffice/webhooks/brevo/?token=<la clave>` con los eventos entregado, rebote definitivo, rebote temporal,
