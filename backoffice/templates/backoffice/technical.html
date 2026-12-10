@@ -75,6 +75,38 @@
     </section>
 </div>
 
+<section class="z-panel">
+    <h2 class="h5">{% translate "Inicio de sesión por método" %}</h2>
+    <p class="text-muted small">{% translate "Intentos y fallos de cada forma de entrar. Contadores diarios sin usuario, correo ni IP." %}</p>
+    <section class="bo-kpis" aria-label="{% translate 'Inicio de sesión' %}">
+        <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Intentos" %}</span><b>{{ logins.attempts }}</b></div>
+        <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Correctos" %}</span><b>{{ logins.ok }}</b></div>
+        <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Fallos" %}</span><b class="{% if logins.fail_pct and logins.fail_pct > 10 %}bo-tone-bad{% endif %}">{{ logins.failed }}</b>{% if logins.fail_pct is not None %}<small>{% blocktranslate with n=logins.fail_pct %}{{ n }} % de los intentos{% endblocktranslate %}</small>{% endif %}</div>
+        <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Bloqueados por intentos" %}</span><b class="{% if logins.locked %}bo-tone-warn{% endif %}">{{ logins.locked }}</b></div>
+    </section>
+    <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+        <thead><tr><th scope="col">{% translate "Método" %}</th><th scope="col" class="text-end">{% translate "Intentos" %}</th><th scope="col" class="text-end">{% translate "Correctos" %}</th><th scope="col" class="text-end">{% translate "Datos incorrectos" %}</th><th scope="col" class="text-end">{% translate "Bloqueados por intentos" %}</th><th scope="col" class="text-end">{% translate "Fallo de Google/Apple" %}</th><th scope="col" class="text-end">{% translate "% fallo" %}</th></tr></thead>
+        <tbody>
+            {% for r in logins.rows %}
+            <tr>
+                <th scope="row" class="fw-normal">{% if r.method == 'password' %}{% translate "Contraseña" %}{% elif r.method == 'google' %}Google{% else %}Apple{% endif %}</th>
+                <td class="text-end">{{ r.attempts }}</td>
+                <td class="text-end">{{ r.ok }}</td>
+                <td class="text-end">{% if r.method == 'password' %}{{ r.invalid }}{% else %}–{% endif %}</td>
+                <td class="text-end {% if r.locked %}bo-tone-warn{% endif %}">{% if r.method == 'password' %}{{ r.locked }}{% else %}–{% endif %}</td>
+                <td class="text-end">{% if r.method == 'password' %}–{% else %}{{ r.provider }}{% endif %}</td>
+                <td class="text-end {% if r.fail_pct and r.fail_pct > 10 %}bo-tone-bad{% endif %}">{% if r.fail_pct is None %}–{% else %}{{ r.fail_pct }} %{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table></div>
+    <p class="text-muted small mt-2 mb-0">{% translate "«Bloqueados»: el freno de 5 fallos seguidos; un pico suele ser un ataque de fuerza bruta. «Fallo de Google/Apple»: token no válido, email sin verificar, cuenta sin confirmar o el proveedor no responde. De Google en la web solo se cuentan las entradas correctas." %}</p>
+    <h3 class="h6 mt-3">{% translate "Fallos por día" %}</h3>
+    <ul class="bo-hist" aria-label="{% translate 'Fallos por día' %}">
+        {% for d in logins.daily %}<li class="{% if d.pct >= 80 and d.n %}warn{% endif %}" title="{{ d.day|date:'j M' }}: {{ d.n }}" style="--h: {{ d.pct|unlocalize }}%"><small>{{ d.day|date:"j" }}</small></li>{% endfor %}
+    </ul>
+</section>
+
 <div class="bo-grid">
     <section class="z-panel">
         <h2 class="h5">{% translate "Importaciones SNP fallidas" %}</h2>
@@ -87,7 +119,6 @@
 
     <section class="z-panel">
         <h2 class="h5">{% translate "Próximamente" %}</h2>
-        <div class="bo-row"><span>{% translate "Fallos de inicio de sesión por método" %}</span><small class="text-muted">H6b</small></div>
         <div class="bo-row"><span>{% translate "Correos rebotados (Brevo)" %}</span><small class="text-muted">H6c</small></div>
         <div class="bo-row"><span>{% translate "Cierres de la app y errores del servidor (Sentry)" %}</span><small class="text-muted">H6d</small></div>
     </section>

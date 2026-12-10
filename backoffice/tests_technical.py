@@ -6,11 +6,12 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from api.errors import ApiError
 from core.services import create_club
 from players.models import SnpLoginCheck, SnpTeamImport
 
-from . import technical
-from .models import ErrorEvent, RouteStat
+from . import logins, technical
+from .models import ErrorEvent, LoginStat, RouteStat
 
 User = get_user_model()
 PASSWORD = "pass-12345"
@@ -117,3 +118,62 @@ class TechnicalPageTests(TestCase):
         self.assertContains(response, "api_home")
         self.assertContains(response, "Boom")
         self.assertContains(response, "Endpoints lentos")
+        self.assertContains(response, "Inicio de sesión por método")
+
+
+class LoginHealthTests(TestCase):
+    """Contadores de inicio de sesión: se suman en cada camino y la página los resume."""
+
+    def count(self, method, outcome, platform=None):
+        """Cuenta guardada hoy (de la plataforma, o de todas)."""
+        stats = LoginStat.objects.filter(method=method, outcome=outcome)
+        if platform:
+            stats = stats.filter(platform=platform)
+        return sum(s.count for s in stats)
+
+    def test_web_password_login_counts_invalid_ok_and_locked(self):
+        """El login de la web suma datos incorrectos, correctos y bloqueados (de plataforma web)."""
+        User.objects.create_user("ana", password=PASSWORD)
+        self.client.post(reverse("login"), {"username": "ana", "password": "mala"})
+        self.client.post(reverse("login"), {"username": "ana", "password": PASSWORD})
+        self.assertEqual((self.count("password", "invalid", "web"), self.count("password", "ok", "web")), (1, 1))
+        for _ in range(6):
+            self.client.post(reverse("login"), {"username": "bob", "password": "x"})
+        self.assertGreaterEqual(self.count("password", "locked", "web"), 1)
+
+    def test_api_login_counts_as_app(self):
+        """El login de la API (UA de la app) suma a la plataforma app, con datos incorrectos y correcto."""
+        User.objects.create_user("ana", password=PASSWORD)
+        headers = {"HTTP_USER_AGENT": "ZyraApp/1.0", "content_type": "application/json"}
+        url = "/api/v1/auth/login"
+        self.client.post(url, {"login": "ana", "password": "mala"}, **headers)
+        self.client.post(url, {"login": "ana", "password": PASSWORD}, **headers)
+        self.assertEqual((self.count("password", "invalid", "app"), self.count("password", "ok", "app")), (1, 1))
+
+    def test_tracking_counts_ok_and_provider_failure(self):
+        """``tracking`` cuenta correcto al terminar y fallo del proveedor si salta ApiError (que se relanza)."""
+        with logins.tracking("google"):
+            pass
+        with self.assertRaises(ApiError):
+            with logins.tracking("apple"):
+                raise ApiError("invalid_apple_token", "x", 401)
+        self.assertEqual((self.count("google", "ok"), self.count("apple", "provider")), (1, 1))
+
+    def test_login_health_summary_and_filters(self):
+        """Resume por método, % de fallo, bloqueados y fallos por día; filtra por plataforma y periodo."""
+        today = timezone.localdate()
+        LoginStat.objects.create(date=today, platform="web", method="password", outcome="ok", count=8)
+        LoginStat.objects.create(date=today, platform="web", method="password", outcome="invalid", count=1)
+        LoginStat.objects.create(date=today, platform="web", method="password", outcome="locked", count=1)
+        LoginStat.objects.create(date=today, platform="app", method="google", outcome="provider", count=2)
+        LoginStat.objects.create(date=today, platform="app", method="google", outcome="ok", count=2)
+        LoginStat.objects.create(date=today - datetime.timedelta(days=20), platform="web", method="apple", outcome="ok", count=5)
+        health = technical.login_health(7)
+        self.assertEqual((health["attempts"], health["ok"], health["failed"], health["locked"]), (14, 10, 4, 1))
+        by = {r["method"]: r for r in health["rows"]}
+        self.assertEqual((by["password"]["fail_pct"], by["google"]["fail_pct"], by["apple"]["fail_pct"]), (20.0, 50.0, None))
+        self.assertEqual((health["daily"][-1]["n"], health["daily"][-1]["pct"], len(health["daily"])), (4, 100, 7))
+        self.assertEqual(technical.login_health(7, "app")["attempts"], 4)
+        self.assertEqual(technical.login_health(30)["attempts"], 19)
+        self.assertEqual(len(technical.login_health(30)["daily"]), 14)
+        self.assertIsNone(technical.login_health(7, "web")["rows"][2]["fail_pct"])

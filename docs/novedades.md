@@ -3,6 +3,11 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 10/12/2026 · Back-office: inicios de sesión en Salud técnica
+
+- *Salud técnica* muestra ahora el inicio de sesión por método (contraseña, Google, Apple) y plataforma: intentos, correctos, datos incorrectos, bloqueados por el freno de intentos, fallos de Google/Apple, % de fallo y fallos por día.
+- Son contadores diarios (`LoginStat`): día, plataforma, método, resultado y número; nunca usuario, correo ni IP. De Google en la web solo se cuentan las entradas correctas.
+
 ## 10/12/2026 · Back-office: salud técnica
 
 - Nueva página *Back-office → Salud técnica* (hoy, 7 o 30 días; todas las plataformas, web o app; orden por errores, lentitud o uso): peticiones, errores 4xx y 5xx con su porcentaje, tiempo p50 y p95, endpoints lentos (p95 de más de 1 s con al menos 10 peticiones), reparto de tiempos, últimos errores 5xx y lentitudes e importaciones SNP fallidas por motivo.

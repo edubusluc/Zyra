@@ -12,6 +12,8 @@ from django.utils.translation import gettext as _
 
 from django.db import IntegrityError, transaction
 
+from backoffice import logins, signup
+from backoffice.models import LoginStat
 from core import email_verification, login_throttle, ratelimit
 from core.forms import SignUpForm, ZyraResetPasswordForm
 from core.views import REGISTER_LIMIT, REGISTER_WINDOW
@@ -63,13 +65,16 @@ class LoginView(ApiView):
         password = text_field(body, "password", max_length=MAX_PASSWORD_LENGTH)
         device_name = text_field(body, "device_name", required=False, max_length=100)
         if login_throttle.is_locked(request, login):
+            logins.record(signup.PASSWORD, LoginStat.LOCKED)
             raise ApiError("login_locked", _("Demasiados intentos fallidos. Espera 15 minutos y vuelve a intentarlo."),
                            429, {"Retry-After": str(login_throttle.LOGIN_LOCKOUT_SECONDS)})
         user = authenticate(request, username=login, password=password)
         if user is None:
             login_throttle.record_failure(request, login)
+            logins.record(signup.PASSWORD, LoginStat.INVALID)
             raise ApiError("invalid_credentials", _("Usuario o contraseña incorrectos."), 401)
         login_throttle.record_success(request, login, user)
+        logins.record(signup.PASSWORD, LoginStat.OK)
         return token_response(user, device_name)
 
 

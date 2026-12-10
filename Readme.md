@@ -468,7 +468,8 @@ API en pantallas (`SCREENS`) y suma las peticiones de `RouteStat`; las funciones
 invitaciones...) salen de los datos de cada una. Para que una pantalla nueva cuente, añade su nombre de URL a `SCREENS`.
 
 La página *Salud técnica* (`/backoffice/technical/`, `backoffice/technical.py`) lee `RouteStat` (errores y p50/p95 por endpoint,
-histograma global), `ErrorEvent` (últimos 5xx y lentas) y los fallos de `SnpTeamImport`/`SnpLoginCheck`. No guarda nada nuevo.
+histograma global), `ErrorEvent` (últimos 5xx y lentas) y los fallos de `SnpTeamImport`/`SnpLoginCheck`. Los inicios de sesión salen de `LoginStat`, que suman `backoffice.logins.record(...)` (login web y API con contraseña, Google y Apple de la app, y la
+entrada correcta con Google/Apple en la web) sin guardar usuario, correo ni IP.
 
 La página *Privacidad* (`/backoffice/privacy/`) usa `PrivacyStat`: contadores mensuales por plataforma de cuentas borradas
 (`core.views.delete_account` y `api.views_account`), descargas de datos y descargas frenadas por el límite. Se suman con

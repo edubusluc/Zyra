@@ -616,3 +616,30 @@ class MassEmailRecipient(models.Model):
     def __str__(self):
         """Destinatario y estado."""
         return f"{self.email} ({self.get_status_display()})"
+
+
+class LoginStat(models.Model):
+    """
+    Contador diario de inicios de sesión por método y plataforma: correctos, con datos incorrectos, bloqueados por el freno
+    de intentos y fallos de Google o Apple. Es un agregado: no guarda usuario, correo ni IP.
+    """
+    OK, INVALID, LOCKED, PROVIDER = "ok", "invalid", "locked", "provider"
+    OUTCOMES = [(OK, _("Correcto")), (INVALID, _("Datos incorrectos")), (LOCKED, _("Bloqueado por intentos")),
+                (PROVIDER, _("Fallo de Google o Apple"))]
+    METHODS = [("password", _("Contraseña")), ("google", "Google"), ("apple", "Apple")]
+    PLATFORMS = [("web", _("Web")), ("app", _("App")), ("unknown", _("Sin clasificar"))]
+
+    date = models.DateField(db_index=True)
+    platform = models.CharField(max_length=7, choices=PLATFORMS)
+    method = models.CharField(max_length=10, choices=METHODS)
+    outcome = models.CharField(max_length=10, choices=OUTCOMES)
+    count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["date", "platform", "method", "outcome"], name="unique_login_stat")]
+        verbose_name = _("contador de inicios de sesión")
+        verbose_name_plural = _("contadores de inicios de sesión")
+
+    def __str__(self):
+        """Día, plataforma, método, resultado y cifra."""
+        return f"{self.date} {self.platform} {self.method} {self.outcome}: {self.count}"

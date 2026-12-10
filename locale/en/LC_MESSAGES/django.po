@@ -18011,3 +18011,54 @@ msgstr "Account rejected when checked at sign-up"
 
 msgid "SNP no responde al comprobar la cuenta"
 msgstr "SNP not responding when checking the account"
+
+msgid "Inicio de sesión por método"
+msgstr "Login by method"
+
+msgid "Intentos y fallos de cada forma de entrar. Contadores diarios sin usuario, correo ni IP."
+msgstr "Attempts and failures of each way to sign in. Daily counters with no user, email or IP."
+
+msgid "Inicio de sesión"
+msgstr "Login"
+
+msgid "Correctos"
+msgstr "Successful"
+
+msgid "Fallos"
+msgstr "Failures"
+
+msgid "%(n)s %% de los intentos"
+msgstr "%(n)s %% of attempts"
+
+msgid "Bloqueados por intentos"
+msgstr "Blocked by attempts"
+
+msgid "Método"
+msgstr "Method"
+
+msgid "Datos incorrectos"
+msgstr "Wrong details"
+
+msgid "Fallo de Google/Apple"
+msgstr "Google/Apple failure"
+
+msgid "«Bloqueados»: el freno de 5 fallos seguidos; un pico suele ser un ataque de fuerza bruta. «Fallo de Google/Apple»: token no válido, email sin verificar, cuenta sin confirmar o el proveedor no responde. De Google en la web solo se cuentan las entradas correctas."
+msgstr "“Blocked”: the limit of 5 failures in a row; a spike is usually a brute-force attack. “Google/Apple failure”: invalid token, unverified email, unconfirmed account or the provider not responding. For Google on the web only successful sign-ins are counted."
+
+msgid "Fallos por día"
+msgstr "Failures per day"
+
+msgid "Correcto"
+msgstr "Successful"
+
+msgid "Bloqueado por intentos"
+msgstr "Blocked by attempts"
+
+msgid "Fallo de Google o Apple"
+msgstr "Google or Apple failure"
+
+msgid "contador de inicios de sesión"
+msgstr "login counter"
+
+msgid "contadores de inicios de sesión"
+msgstr "login counters"

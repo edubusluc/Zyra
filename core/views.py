@@ -46,7 +46,8 @@ from .emails import send_invitation_email, send_welcome_email
 from . import guides, season_prep, spaces
 from .forms import CaptainPlayerForm, CaptainSnpForm, ClubForm, EmailChangeForm, InviteMemberForm, SignUpForm
 from .middleware import SESSION_KEY
-from backoffice import privacy
+from backoffice import logins, privacy, signup
+from backoffice.models import LoginStat
 from .data_export import EXPORT_LIMIT, EXPORT_WINDOW, export_user_data
 from .models import REPORT_SCOPES, Club, Invitation, Membership, UserPreference
 from .onboarding import onboarding_for
@@ -321,6 +322,7 @@ class ThrottledLoginView(LoginView):
     def post(self, request, *args, **kwargs):
         """Con demasiados fallos seguidos (de esa IP o contra esa cuenta) responde 429 sin comprobar la contraseña."""
         if login_throttle.is_locked(request, self._typed()):
+            logins.record(signup.PASSWORD, LoginStat.LOCKED)
             # Sin validar el formulario: validarlo comprobaría la contraseña.
             form = self.get_form()
             form._errors, form.cleaned_data = ErrorDict(), {}
@@ -331,11 +333,13 @@ class ThrottledLoginView(LoginView):
     def form_invalid(self, form):
         """Suma un fallo a los contadores de IP y de cuenta."""
         login_throttle.record_failure(self.request, self._typed())
+        logins.record(signup.PASSWORD, LoginStat.INVALID)
         return super().form_invalid(form)
 
     def form_valid(self, form):
         """Inicio de sesión correcto: pone a cero el contador de fallos."""
         login_throttle.record_success(self.request, self._typed(), form.get_user())
+        logins.record(signup.PASSWORD, LoginStat.OK)
         response = super().form_valid(form)
         sessions.apply_login_expiry(self.request, form.get_user(), self.request.POST.get("remember") == "on")
         return response
