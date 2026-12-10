@@ -42,7 +42,7 @@ from .audit import audit
 from .csvsafe import csv_safe
 from .decorators import staff_required, superuser_required
 from .metrics import (
-    AT_RISK_DAYS, ONLINE_MINUTES, accounts_without_club, active_by_platform, activity_summary, activity_trend, annotate_clubs, attention_counts, attention_items, daily_trend, dashboard_kpis, email_quota,
+    AT_RISK_DAYS, ONLINE_MINUTES, accounts_without_club, active_by_platform, app_clients, activity_summary, activity_trend, annotate_clubs, attention_counts, attention_items, daily_trend, dashboard_kpis, email_quota,
     error_summary, funnel, google_user_ids, health_metrics, load_metrics, online_users, usage_metrics,
 )
 from .middleware import SLOW_MS, flush_metrics
@@ -98,7 +98,7 @@ def activity(request):
     summary = activity_summary(period)
     return render(request, "backoffice/activity.html", {
         "section": "activity", "summary": summary, "trend": activity_trend(summary["period"]),
-        "windows": [(days, active_by_platform(days)) for days in (1, 7, 30)],
+        "windows": [(days, active_by_platform(days)) for days in (1, 7, 30)], "clients": app_clients(),
     })
 
 

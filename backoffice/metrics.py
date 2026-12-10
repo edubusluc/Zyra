@@ -11,6 +11,7 @@ from django.db.models.functions import TruncHour, TruncWeek
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from api.models import DeviceToken
 from call.models import Call, ReportDelivery
 from core import email_verification
 from core.competitions import CHOICES as COMPETITION_CHOICES
@@ -211,6 +212,23 @@ def activity_summary(period="day", today=None):
         "diff": {k: now[k] - before[k] for k in ("web", "app", "both", "total")},
         "split": [{"key": k, "n": n, "pct": round(100 * n / total) if total else 0} for k, n in split],
     }
+
+
+def app_clients(days=30):
+    """
+    Versiones de la app y de iOS de los dispositivos con la app en uso en los últimos ``days`` días (tokens activos de la API).
+    Cada reparto lleva ``label``, ``n`` y ``pct``; los dispositivos que aún no han informado salen como ``None`` (desconocida).
+    """
+    since = timezone.now() - datetime.timedelta(days=days)
+    devices = DeviceToken.objects.active().filter(last_used_at__gte=since)
+    total = devices.count()
+
+    def split(field):
+        """Reparto de los dispositivos por el valor de ``field`` (el más usado primero; vacío = desconocido)."""
+        rows = devices.order_by().values(field).annotate(n=Count("pk")).order_by("-n", field)
+        return [{"label": row[field] or None, "n": row["n"], "pct": round(100 * row["n"] / total)} for row in rows]
+
+    return {"days": days, "total": total, "app": split("app_version"), "ios": split("os_version")}
 
 
 def activity_trend(period="day", days=30):

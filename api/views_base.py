@@ -18,6 +18,7 @@ from core.ratelimit import client_ip
 
 from . import throttle
 from .auth import authenticate
+from .client_info import record_client
 from .errors import ApiError
 from .responses import json_error
 
@@ -84,6 +85,7 @@ class ApiView(View):
             raise
         if throttle.hit("token", device.pk) > settings.API_RATE_LIMIT_PER_MINUTE:
             raise _too_many()
+        record_client(device, request.META.get("HTTP_USER_AGENT", ""))
         request.device_token = device
         request.user = device.user
 

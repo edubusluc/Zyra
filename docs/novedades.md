@@ -3,6 +3,11 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 10/12/2026 · Back-office: versión de la app y de iOS
+
+- La app envía su versión, build y versión de iOS en el User-Agent (`ZyraApp/1.2 (build 34; iOS 17.6; iPhone)`); el servidor lo guarda en cada dispositivo (`DeviceToken.app_version`, `app_build`, `os_version`) solo cuando cambia.
+- *Actividad web y app* muestra el reparto de versiones de la app y de iOS entre los dispositivos activos en 30 días.
+
 ## 10/12/2026 · Back-office: actividad de la web y de la app
 
 - Nueva página *Back-office → Actividad web y app*: usuarios activos por día, semana o mes, separados en web, app y ambas (solapamiento), con la tendencia de 30 días.

@@ -28,6 +28,10 @@ class DeviceToken(PublicIdModel):
     last_used_at = models.DateTimeField(default=timezone.now)
     expires_at = models.DateTimeField()
     revoked_at = models.DateTimeField(null=True, blank=True)
+    # Lo que la app anuncia en su User-Agent (``api.client_info``); vacío hasta la primera petición con la versión nueva.
+    app_version = models.CharField(max_length=32, blank=True)
+    app_build = models.CharField(max_length=12, blank=True)
+    os_version = models.CharField(max_length=12, blank=True)
 
     objects = DeviceTokenQuerySet.as_manager()
 

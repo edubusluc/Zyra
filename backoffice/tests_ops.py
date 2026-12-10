@@ -10,6 +10,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from api.models import DeviceToken
 from core.models import Club, Membership
 from core.services import create_club
 from players.models import Player
@@ -590,6 +591,20 @@ class MetricsTests(StaffTestCase):
             self.assertContains(response, "Actividad web y app")
         row = response.context["trend"]["rows"][0]
         self.assertEqual((row["web"], row["app"], row["both"], row["unknown"]), (0, 1, 1, 0))
+
+    def test_app_clients_split_versions_and_unknown(self):
+        from api import tokens
+        from .metrics import app_clients
+        new, _raw = tokens.issue_token(self.captain, "iPhone")
+        DeviceToken.objects.filter(pk=new.pk).update(app_version="1.2", os_version="17.6")
+        old, _raw = tokens.issue_token(self.staff, "iPhone")  # sin versión: app anterior a la medición
+        revoked, _raw = tokens.issue_token(self.captain, "iPad")
+        DeviceToken.objects.filter(pk=revoked.pk).update(app_version="0.9", revoked_at=timezone.now())
+        result = app_clients()
+        self.assertEqual(result["total"], 2)
+        self.assertEqual({r["label"]: r["pct"] for r in result["app"]}, {"1.2": 50, None: 50})
+        self.assertEqual({r["label"]: r["n"] for r in result["ios"]}, {"17.6": 1, None: 1})
+        self.assertContains(self.client.get(reverse("backoffice:activity")), "Versiones de la app")
 
     def test_snapshot_command_and_trend(self):
         DailyActivity.objects.create(user=self.captain, date=timezone.localdate())
