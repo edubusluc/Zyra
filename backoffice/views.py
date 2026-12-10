@@ -42,7 +42,7 @@ from core.services import CaptaincyError, delete_account, eligible_successors
 from players import snp_import, snp_requests, snp_service
 from players.models import Player, SnpAccount, SnpTeamImport, SnpUpdateRequest
 
-from . import brevo, features, maintenance, importer, sql, technical, views_crm
+from . import alerts, brevo, features, maintenance, importer, sql, technical, views_crm
 from .audit import audit
 from .csvsafe import csv_safe
 from .decorators import staff_required, superuser_required
@@ -148,7 +148,7 @@ def technical_health(request):
     return render(request, "backoffice/technical.html", {
         "section": "technical", "health": technical.endpoint_health(days, platform, order), "days": days, "platform": platform,
         "order": order, "periods": technical.PERIODS, "platforms": technical.PLATFORMS, "orders": technical.ORDERS,
-        "events": technical.recent_events(days), "logins": technical.login_health(days, platform), "emails": technical.email_health(days), "sentry": technical.sentry_status(days), "snp": technical.snp_failures(days), "slow_ms": technical.SLOW_MS,
+        "events": technical.recent_events(days), "logins": technical.login_health(days, platform), "emails": technical.email_health(days), "sentry": technical.sentry_status(days), "alerts": alerts.active_alerts(), "snp": technical.snp_failures(days), "slow_ms": technical.SLOW_MS,
     })
 
 

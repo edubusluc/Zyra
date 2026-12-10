@@ -18302,3 +18302,57 @@ msgstr "maintenance period"
 
 msgid "periodos de mantenimiento"
 msgstr "maintenance periods"
+
+msgid "%(pct)s %% de errores 5xx hoy (%(n)s de %(total)s peticiones)."
+msgstr "%(pct)s %% of 5xx errors today (%(n)s of %(total)s requests)."
+
+msgid "Endpoint lento: %(route)s, p95 de %(ms)s ms (%(n)s peticiones hoy)."
+msgstr "Slow endpoint: %(route)s, p95 of %(ms)s ms (%(n)s requests today)."
+
+msgid "Brevo informa de %(spam)s avisos de spam y %(hard)s rebotes definitivos hoy."
+msgstr "Brevo reports %(spam)s spam complaints and %(hard)s hard bounces today."
+
+msgid "%(n)s inicios de sesión bloqueados por demasiados intentos hoy."
+msgstr "%(n)s sign-ins blocked for too many attempts today."
+
+msgid "Ayer hubo %(last)s usuarios activos en la app, frente a una media de %(avg)s en los 7 días anteriores."
+msgstr "Yesterday the app had %(last)s active users, against an average of %(avg)s over the previous 7 days."
+
+msgid "Activos en %(days)s días por plataforma: web %(web)s · app %(app)s · ambas %(both)s"
+msgstr "Active in %(days)s days by platform: web %(web)s · app %(app)s · both %(both)s"
+
+msgid "Altas de la semana por método: %(methods)s (app %(app)s, web %(web)s)"
+msgstr "Sign-ups this week by method: %(methods)s (app %(app)s, web %(web)s)"
+
+msgid "Versión de la app más usada: %(version)s (%(pct)s %%)"
+msgstr "Most used app version: %(version)s (%(pct)s %%)"
+
+msgid "Tiempo de respuesta p95: %(p95)s ms · 5xx: %(pct)s %% de las peticiones"
+msgstr "Response time p95: %(p95)s ms · 5xx: %(pct)s %% of requests"
+
+msgid "Inicios de sesión fallidos: %(failed)s de %(total)s, %(locked)s bloqueados"
+msgstr "Failed sign-ins: %(failed)s of %(total)s, %(locked)s blocked"
+
+msgid "Correos: %(delivered)s entregados · rebotes %(bounces)s · spam %(spam)s"
+msgstr "Emails: %(delivered)s delivered · bounces %(bounces)s · spam %(spam)s"
+
+msgid "Borra las estadísticas de uso agregadas antiguas: telemetría por endpoint, inicios de sesión y eventos de correo de más de 400 días, y contadores de privacidad de más de 24 meses."
+msgstr "Deletes old aggregated usage statistics: per-endpoint telemetry, sign-ins and email events older than 400 days, and privacy counters older than 24 months."
+
+msgid "Alertas activas"
+msgstr "Active alerts"
+
+msgid "Lo que ahora mismo está fuera de lo normal. Cada una avisa por correo al personal al empezar, recuerda a las 24 h si sigue y avisa al resolverse."
+msgstr "What is out of the ordinary right now. Each one emails the staff when it starts, reminds after 24 h if it persists and notifies when resolved."
+
+msgid "desde %(t)s"
+msgstr "since %(t)s"
+
+msgid "crítica"
+msgstr "critical"
+
+msgid "aviso"
+msgstr "warning"
+
+msgid "Todo en orden."
+msgstr "All clear."

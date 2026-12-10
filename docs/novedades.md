@@ -3,6 +3,13 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 10/12/2026 · Back-office: alertas, resumen semanal y retención
+
+- Nuevas alertas por correo al personal (mismo mecanismo que las existentes: aviso al empezar, recordatorio a las 24 h y aviso al resolverse): errores 5xx ≥ 2 % con al menos 100 peticiones, endpoint con p95 > 2 s, spam o rebotes de Brevo, inicios de sesión bloqueados y caída de usuarios activos en la app. Los umbrales son constantes en `backoffice/alerts.py`.
+- *Salud técnica* abre con el panel «Alertas activas» (crítica o aviso, y desde cuándo).
+- El resumen semanal suma activos por plataforma, altas por método, versión de app más usada, p95 y 5xx, inicios de sesión fallidos y correos.
+- Nuevo proceso diario `purge_usage_stats` (03:25): borra telemetría por endpoint, inicios de sesión y eventos de correo de más de 400 días y contadores de privacidad de más de 24 meses (`--days`, `--months`).
+
 ## 10/12/2026 · Back-office: modo mantenimiento
 
 - Nueva página *Back-office → Mantenimiento* (solo superusuarios): activar el modo ahora durante 15 min, 1 h, 3 h o hasta terminarlo a mano, programar un periodo, cambiar el mensaje, terminarlo y ver el historial. Una franja roja avisa en todo el back-office mientras está activo, y cada cambio queda en Auditoría.
