@@ -37,7 +37,7 @@ from core.services import CaptaincyError, delete_account, eligible_successors
 from players import snp_import, snp_requests, snp_service
 from players.models import Player, SnpAccount, SnpTeamImport, SnpUpdateRequest
 
-from . import importer, sql, views_crm
+from . import features, importer, sql, views_crm
 from .audit import audit
 from .csvsafe import csv_safe
 from .decorators import staff_required, superuser_required
@@ -100,6 +100,23 @@ def activity(request):
         "section": "activity", "summary": summary, "trend": activity_trend(summary["period"]),
         "windows": [(days, active_by_platform(days)) for days in (1, 7, 30)], "clients": app_clients(),
         "signups": signups_by_method(), "activation": activation_funnel(),
+    })
+
+
+@staff_required
+def feature_usage(request):
+    """Uso por función (solo personal): pantallas más usadas (telemetría por endpoint) y lo que se hace en cada función."""
+    flush_metrics()
+    days = int(request.GET.get("d", 30)) if request.GET.get("d", "30").isdigit() else 30
+    days = days if days in features.PERIODS else 30
+    platform = request.GET.get("plat", "all")
+    platform = platform if platform in features.PLATFORMS else "all"
+    usage = features.function_usage(days)
+    return render(request, "backoffice/features.html", {
+        "section": "features", "days": days, "platform": platform, "periods": features.PERIODS,
+        "platforms": features.PLATFORMS, "screens": features.screen_usage(days, platform), "usage": usage,
+        "groups": features.function_groups(usage), "spark": features.weekly_closed_calls(),
+        "clients": app_clients(),
     })
 
 

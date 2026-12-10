@@ -17681,3 +17681,132 @@ msgstr "endpoint metric"
 
 msgid "métricas por endpoint"
 msgstr "endpoint metrics"
+
+msgid "Uso por función"
+msgstr "Usage by feature"
+
+msgid "Qué pantallas y funciones se usan, en la web y en la app. Cifras de peticiones y de datos de la plataforma, sin datos personales."
+msgstr "Which screens and features are used, on the web and in the app. Request counts and platform data, no personal data."
+
+msgid "Plataforma"
+msgstr "Platform"
+
+msgid "sin periodo anterior"
+msgstr "no previous period"
+
+msgid "%(n)s %% frente al periodo anterior"
+msgstr "%(n)s %% vs previous period"
+
+msgid "Pantallas usadas"
+msgstr "Screens used"
+
+msgid "de %(n)s pantallas"
+msgstr "of %(n)s screens"
+
+msgid "Convocatorias cerradas"
+msgstr "Closed call-ups"
+
+msgid "de %(n)s creadas"
+msgstr "of %(n)s created"
+
+msgid "Importaciones SNP"
+msgstr "SNP imports"
+
+msgid "%(n)s fallidas"
+msgstr "%(n)s failed"
+
+msgid "Invitaciones aceptadas"
+msgstr "Accepted invitations"
+
+msgid "sin invitaciones enviadas"
+msgstr "no invitations sent"
+
+msgid "%(n)s %% de las enviadas"
+msgstr "%(n)s %% of those sent"
+
+msgid "Pantallas más usadas"
+msgstr "Most used screens"
+
+msgid "Peticiones por pantalla y variación frente al periodo anterior."
+msgstr "Requests per screen and change against the previous period."
+
+msgid "Pantalla"
+msgstr "Screen"
+
+msgid "Web / App"
+msgstr "Web / App"
+
+msgid "vs anterior"
+msgstr "vs previous"
+
+msgid "Aún no hay peticiones medidas en este periodo."
+msgstr "No requests measured in this period yet."
+
+msgid "Dispositivos con la app en uso en los últimos 30 días: %(n)s. El detalle está en «Actividad web y app»."
+msgstr "Devices using the app in the last 30 days: %(n)s. Details are in “Web and app activity”."
+
+msgid "Funciones"
+msgstr "Features"
+
+msgid "Lo que los clubes hacen en la plataforma, a partir de los datos de cada función."
+msgstr "What clubs do on the platform, from each feature's own data."
+
+msgid "Compartir"
+msgstr "Share"
+
+msgid "Alineación y resultado"
+msgstr "Lineup and result"
+
+msgid "Necesita eventos de la app"
+msgstr "Needs app events"
+
+msgid "Convocatorias creadas"
+msgstr "Call-ups created"
+
+msgid "Cerradas"
+msgstr "Closed"
+
+msgid "Respuestas de jugadores"
+msgstr "Player answers"
+
+msgid "Resultados y alineaciones"
+msgstr "Results and lineups"
+
+msgid "Alineaciones hechas"
+msgstr "Lineups made"
+
+msgid "Resultados metidos"
+msgstr "Results entered"
+
+msgid "Informes enviados"
+msgstr "Reports sent"
+
+msgid "Importar SNP"
+msgstr "Import from SNP"
+
+msgid "Importaciones iniciadas"
+msgstr "Imports started"
+
+msgid "Terminadas"
+msgstr "Finished"
+
+msgid "Fallidas"
+msgstr "Failed"
+
+msgid "Peticiones de actualización"
+msgstr "Update requests"
+
+msgid "Invitaciones"
+msgstr "Invitations"
+
+msgid "Enviadas"
+msgstr "Sent"
+
+msgid "Aceptadas"
+msgstr "Accepted"
+
+msgid "Caducadas sin usar"
+msgstr "Expired unused"
+
+msgid "%(d)s días"
+msgstr "%(d)s days"

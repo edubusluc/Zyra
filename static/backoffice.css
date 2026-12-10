@@ -255,3 +255,10 @@ a.bo-kpi:hover { color: inherit; border-color: var(--z-lime); }
 .bo-plat-unknown { --c: #555; background: #555; }
 .bo-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .8rem; color: var(--z-muted); margin-bottom: 8px; }
 .bo-meter span[class*="bo-plat-"] { background: var(--c); }
+
+/* Uso por función: barras semanales pequeñas */
+.bo-spark { display: inline-flex; align-items: flex-end; gap: 3px; height: 34px; }
+.bo-spark i { display: block; width: 9px; height: max(var(--h), 3px); background: var(--z-lime); border-radius: 2px 2px 0 0; }
+.bo-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--z-border); }
+.bo-up { color: var(--z-lime); }
+.bo-down { color: var(--z-danger); }

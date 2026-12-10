@@ -3,6 +3,11 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 10/12/2026 · Back-office: uso por función
+
+- Nueva página *Back-office → Uso por función* (7, 30 o 90 días; todas las plataformas, web o app): pantallas más usadas (agrupa los endpoints de la web y de la API de cada pantalla) con variación frente al periodo anterior, y lo que se hace en cada función: convocatorias, alineaciones, resultados, informes, importaciones SNP e invitaciones. Solo agregados, sin datos personales.
+- «Compartir» queda pendiente de eventos de la app (el servidor no ve cuándo se comparte).
+
 ## 10/12/2026 · Back-office: telemetría por endpoint
 
 - Cada petición se cuenta por endpoint (nombre de la URL, sin identificadores), día y plataforma: peticiones, errores 4xx y 5xx, tiempo medio y un histograma de tiempos de respuesta (`RouteStat`), de donde salen p50 y p95. Se acumula en memoria y se vuelca cada minuto: ninguna escritura por petición.

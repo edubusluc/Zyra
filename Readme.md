@@ -463,6 +463,10 @@ Además, `backoffice/routestats.py` cuenta las peticiones por endpoint (`request
 plataforma en `RouteStat`: peticiones, 4xx, 5xx, suma de ms y un histograma de 12 cubos (de ahí salen p50 y p95). Cada
 proceso acumula en memoria y vuelca cada 60 segundos (y al cerrarse); `flush_metrics()` vuelca las dos métricas.
 
+La página *Uso por función* (`/backoffice/features/`, `backoffice/features.py`) agrupa los nombres de URL de la web y de la
+API en pantallas (`SCREENS`) y suma las peticiones de `RouteStat`; las funciones (convocatorias, importaciones SNP,
+invitaciones...) salen de los datos de cada una. Para que una pantalla nueva cuente, añade su nombre de URL a `SCREENS`.
+
 Cada cuenta nueva guarda cómo se dio de alta en `SignupInfo` (método: contraseña, Google o Apple; plataforma: web o app).
 No hay que tocar cada camino de alta: `ActivityMiddleware` apunta la plataforma de la petición y la señal `post_save`
 del usuario (`backoffice/signals.py`) crea la fila; los alta de Google y Apple se envuelven en `backoffice.signup.via()`.
