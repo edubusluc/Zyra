@@ -17132,6 +17132,14 @@ msgid "La confirmación no es correcta."
 msgstr "The confirmation is not correct."
 
 #: api/views_account.py
+msgid "La contraseña no es correcta."
+msgstr "The password is not correct."
+
+#: api/views_account.py
+msgid "El nombre de usuario no coincide."
+msgstr "The username does not match."
+
+#: api/views_account.py
 msgid "«delete_player» debe ser verdadero o falso."
 msgstr "“delete_player” must be true or false."
 

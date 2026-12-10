@@ -91,6 +91,7 @@ class RefusalTests(AccountDeleteTestCase):
         """Contraseña incorrecta: 403 ``confirmation_failed`` y la cuenta sigue."""
         response = self.post({"confirm": "mala"})
         self.assertEqual((response.status_code, response.json()["error"]), (403, "confirmation_failed"))
+        self.assertEqual(response.json()["detail"], "La contraseña no es correcta.")
         self.assertTrue(User.objects.filter(pk=self.member.pk).exists())
         self.assertTrue(DeviceToken.objects.get(pk=self.device.pk).is_active())
 

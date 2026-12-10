@@ -190,6 +190,19 @@ def _rows(canvas, draw, match, games, own_is_local, rules):
     top = 620
     panel = [64, top, W - 64, top + 16 + row_h * n]
     draw.rounded_rectangle([_s(v) for v in panel], radius=_s(30), fill=SURFACE + (235,), outline=BORDER, width=_s(2))
+    if not games:
+        # «No presentado» del enfrentamiento entero: el acta se cierra sin partidos, así que en vez de una fila vacía
+        # el panel dice qué equipo no se presentó (R-06).
+        cy = top + 8 + row_h / 2
+        label = _("NO PRESENTADO")
+        font = _font("Archivo-ExtraBold.ttf", 22)
+        tw = _spaced_width(draw, label, font, 1.4) / SCALE + 28
+        _pill(canvas, [W / 2 - tw / 2, cy - 38, W / 2 + tw / 2, cy - 4], (0, 0, 0, 0), outline=WARNING, width=2)
+        _text(draw, (W / 2, cy - 20), label, font, WARNING, "mm", spacing=1.4)
+        team = match.no_show_team
+        if team:
+            _text(draw, (W / 2, cy + 22), team, _fit(draw, team, "Archivo-Bold.ttf", 34, W - 220, 22), TEXT, "mm")
+        return panel[3]
     x_num, x_pair = 92, 170
     x_sets = W - 92 - (92 if rules.ordered_pairs else 0)  # borde derecho de los sets (a su derecha, los puntos)
     pair_width = 410
@@ -199,7 +212,7 @@ def _rows(canvas, draw, match, games, own_is_local, rules):
         if i:
             draw.line([(_s(92), _s(y)), (_s(W - 92), _s(y))], fill=BORDER, width=_s(2))
         _text(draw, (x_num, cy), f"P{game.n_game}", _font("Anton-Regular.ttf", 34), MUTED, "lm")
-        own_won = (game.winner == outcomes.WINNER_LOCAL) == own_is_local
+        own_won = bool(game.winner) and (game.winner == outcomes.WINNER_LOCAL) == own_is_local
         own_lost = bool(game.winner) and not own_won and not game.no_show
         pair = [] if game.no_show in ("own", "both") else _own_pair(game, own_is_local)
         for j, name in enumerate(pair):
@@ -221,13 +234,16 @@ def _rows(canvas, draw, match, games, own_is_local, rules):
         elif not game.no_show:
             _text(draw, (x_sets, cy), "—", _font("Archivo-ExtraBold.ttf", 32), MUTED, "rm")
         # Puntos en juego (solo en las competiciones con valor distinto por partido): los de la pareja propia.
-        if rules.ordered_pairs and game.score:
+        # Con un 0-12 por parejas no presentadas todos los partidos pesan 0 salvo el primero del equipo que falla, que
+        # lleva los 12: se pinta una cifra en todas las filas decididas, no solo en la que lleva los puntos (R-08).
+        if rules.ordered_pairs and (game.score or game.winner or game.no_show):
             font = _font("Archivo-ExtraBold.ttf", 22)
-            label = f"+{game.score}" if own_won else "0"
+            gained = own_won and bool(game.score)
+            label = f"+{game.score}" if gained else "0"
             tw = max(draw.textlength(label, font=font) / SCALE + 24, 54)
             cx = W - 92 - tw / 2
-            _pill(canvas, [cx - tw / 2, cy - 15, cx + tw / 2, cy + 15], LIME if own_won else (42, 44, 39))
-            _text(draw, (cx, cy + 1), label, font, INK if own_won else MUTED, "mm")
+            _pill(canvas, [cx - tw / 2, cy - 15, cx + tw / 2, cy + 15], LIME if gained else (42, 44, 39))
+            _text(draw, (cx, cy + 1), label, font, INK if gained else MUTED, "mm")
     return panel[3]
 
 
