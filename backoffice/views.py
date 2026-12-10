@@ -42,7 +42,7 @@ from core.services import CaptaincyError, delete_account, eligible_successors
 from players import snp_import, snp_requests, snp_service
 from players.models import Player, SnpAccount, SnpTeamImport, SnpUpdateRequest
 
-from . import brevo, features, importer, sql, technical, views_crm
+from . import brevo, features, maintenance, importer, sql, technical, views_crm
 from .audit import audit
 from .csvsafe import csv_safe
 from .decorators import staff_required, superuser_required
@@ -51,7 +51,7 @@ from .metrics import (
     error_summary, funnel, google_user_ids, health_metrics, load_metrics, online_users, privacy_summary, route_stats, signups_by_method, usage_metrics,
 )
 from .middleware import SLOW_MS, flush_metrics
-from .models import AccountNoticeLog, ClubCrm, EmailLog, ImportJob, JobRun, QueryLog, SavedQuery, ScheduledJob
+from .models import AccountNoticeLog, ClubCrm, EmailLog, ImportJob, JobRun, MaintenanceWindow, QueryLog, SavedQuery, ScheduledJob
 from .scheduler import SCHEDULER_TIME_ZONE, request_manual_run, scheduler_status, sync_jobs
 from .templatetags.backoffice_tags import duration as duration_filter
 
@@ -178,6 +178,63 @@ class BrevoWebhookView(ApiView):
         except (ValueError, UnicodeDecodeError):
             raise ApiError("invalid_json", _("El cuerpo debe ser JSON."), 400)
         return JsonResponse({"counted": brevo.handle(payload)})
+
+
+def _parse_local(value):
+    """Fecha y hora de un ``datetime-local`` (en la zona horaria del servidor) o None si no es válida."""
+    try:
+        return timezone.make_aware(datetime.datetime.fromisoformat(value))
+    except (ValueError, TypeError):
+        return None
+
+
+@superuser_required
+def maintenance_page(request):
+    """
+    Modo mantenimiento (solo superusuarios): activarlo ahora durante un tiempo o hasta terminarlo a mano, programar un periodo,
+    cambiar el mensaje, terminarlo y ver el historial. Cada cambio queda en Auditoría.
+    """
+    if request.method == "POST":
+        action = request.POST.get("action", "")
+        message = request.POST.get("message", "").strip()[:300]
+        if action == "start":
+            minutes = request.POST.get("minutes", "")
+            if minutes.isdigit() and int(minutes) in maintenance.DURATIONS:
+                window = maintenance.start_now(request.user, int(minutes), message)
+                audit(request, "maintenance.start", window, label=str(window), minutes=int(minutes), message=message)
+                messages.success(request, _("Modo mantenimiento activado: solo el personal puede usar Zyra."))
+        elif action == "schedule":
+            starts, ends = _parse_local(request.POST.get("starts_at")), _parse_local(request.POST.get("ends_at"))
+            window = maintenance.schedule(request.user, starts, ends, message) if starts and ends else None
+            if window:
+                audit(request, "maintenance.schedule", window, label=str(window), message=message)
+                messages.success(request, _("Mantenimiento programado."))
+            else:
+                messages.error(request, _("Las fechas no valen: el fin debe ser posterior al inicio y futuro."))
+        elif action == "end":
+            window = maintenance.current()
+            if maintenance.end(request.user, window):
+                audit(request, "maintenance.end", window, label=str(window) if window else "")
+                messages.success(request, _("Modo mantenimiento terminado: Zyra vuelve a estar disponible."))
+        elif action == "cancel":
+            window = MaintenanceWindow.objects.filter(pk=request.POST.get("id") or 0).first()
+            if window and maintenance.end(request.user, window):
+                audit(request, "maintenance.end", window, label=str(window), cancelled=True)
+                messages.success(request, _("Mantenimiento programado cancelado."))
+        elif action == "message":
+            window = maintenance.current()
+            if window:
+                MaintenanceWindow.objects.filter(pk=window.pk).update(message=message)
+                maintenance.invalidate()
+                audit(request, "maintenance.message", window, label=str(window), message=message)
+                messages.success(request, _("Mensaje guardado."))
+        return redirect("backoffice:maintenance")
+    window = maintenance.current()
+    return render(request, "backoffice/maintenance.html", {
+        "section": "maintenance", "window": window, "scheduled": maintenance.scheduled(), "durations": maintenance.DURATIONS,
+        "history": MaintenanceWindow.objects.select_related("created_by", "ended_by")[:10],
+        "default_message": maintenance.default_message(), "now": timezone.now(),
+    })
 
 
 @staff_required

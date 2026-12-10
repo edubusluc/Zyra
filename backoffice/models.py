@@ -665,3 +665,27 @@ class EmailEventStat(models.Model):
     def __str__(self):
         """Día, evento y cifra."""
         return f"{self.date} {self.event}: {self.count}"
+
+
+class MaintenanceWindow(models.Model):
+    """
+    Periodo de mantenimiento: mientras está en curso, solo el personal del back-office puede usar Zyra y el resto ve «No disponible».
+    Termina al llegar ``ends_at`` (vacío = hasta que alguien lo termine a mano) o al marcar ``ended_at``. Una ventana con
+    ``starts_at`` futuro está programada. Es también el historial de mantenimientos.
+    """
+    starts_at = models.DateTimeField(db_index=True)
+    ends_at = models.DateTimeField(null=True, blank=True)
+    message = models.CharField(max_length=300, blank=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+    ended_at = models.DateTimeField(null=True, blank=True)
+    ended_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+
+    class Meta:
+        ordering = ["-starts_at", "-id"]
+        verbose_name = _("periodo de mantenimiento")
+        verbose_name_plural = _("periodos de mantenimiento")
+
+    def __str__(self):
+        """Desde, hasta y mensaje."""
+        return f"{self.starts_at:%Y-%m-%d %H:%M} → {self.ends_at:%Y-%m-%d %H:%M}" if self.ends_at else f"{self.starts_at:%Y-%m-%d %H:%M} →"

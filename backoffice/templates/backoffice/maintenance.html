@@ -1,0 +1,86 @@
+{% extends 'backoffice/base.html' %}
+{% load i18n zyra_format %}
+{% block title %}{% translate "Mantenimiento" %}{% endblock %}
+
+{% block content %}
+<div class="z-page-head">
+    <div>
+        <span class="z-eyebrow">{% translate "Operación" %}</span>
+        <h1>{% translate "Modo mantenimiento" %}</h1>
+        <p class="text-muted">{% translate "Mientras está activo, solo el personal del back-office puede usar Zyra; el resto ve «No disponible». Siguen funcionando los estáticos, la comprobación de salud, el webhook de Brevo y el inicio de sesión (para que el personal pueda entrar)." %}</p>
+    </div>
+</div>
+
+{% if messages %}
+<div class="alert-message">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>
+{% endif %}
+
+{% if window %}
+<section class="bo-kpis" aria-label="{% translate 'Estado' %}">
+    <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Estado" %}</span><b class="bo-tone-bad">{% translate "Activo" %}</b></div>
+    <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Desde" %}</span><b>{{ window.starts_at|date:"H:i" }}</b></div>
+    <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Hasta" %}</span><b>{% if window.ends_at %}{{ window.ends_at|date:"H:i" }}{% else %}–{% endif %}</b>{% if not window.ends_at %}<small>{% translate "hasta terminarlo a mano" %}</small>{% endif %}</div>
+</section>
+<section class="z-panel">
+    <h2 class="h5">{% translate "Mensaje que ven los usuarios" %}</h2>
+    <p class="text-muted small">{% translate "Texto opcional bajo «No disponible». Si el mantenimiento tiene hora de fin, se muestra también la hora de vuelta." %}</p>
+    <form method="post" class="bo-filters" data-loading-text="{% translate 'Guardando…' %}">{% csrf_token %}
+        <input type="hidden" name="action" value="message">
+        <input type="text" name="message" maxlength="300" value="{{ window.message }}" placeholder="{{ default_message }}" class="form-control" aria-label="{% translate 'Mensaje' %}">
+        <button class="btn btn-outline-secondary">{% translate "Guardar mensaje" %}</button>
+    </form>
+    <form method="post" class="mt-3" data-loading-text="{% translate 'Terminando…' %}">{% csrf_token %}
+        <input type="hidden" name="action" value="end">
+        <button class="btn btn-danger"><i class="fa-solid fa-power-off" aria-hidden="true"></i> {% translate "Terminar mantenimiento ahora" %}</button>
+    </form>
+</section>
+{% else %}
+<div class="bo-grid">
+    <section class="z-panel">
+        <h2 class="h5">{% translate "Activar ahora" %}</h2>
+        <p class="text-muted small">{% translate "Los usuarios con sesión abierta verán «No disponible» en su siguiente petición. Tú y el resto del personal seguís entrando." %}</p>
+        <form method="post" data-loading-text="{% translate 'Activando…' %}">{% csrf_token %}
+            <input type="hidden" name="action" value="start">
+            <div class="bo-chips" role="radiogroup" aria-label="{% translate 'Duración' %}">
+                {% for m in durations %}<label><input type="radio" name="minutes" value="{{ m }}" {% if m == 60 %}checked{% endif %}><span>{% if m == 0 %}{% translate "Hasta terminarlo a mano" %}{% elif m == 15 %}{% translate "15 min" %}{% elif m == 60 %}{% translate "1 hora" %}{% else %}{% translate "3 horas" %}{% endif %}</span></label>{% endfor %}
+            </div>
+            <input type="text" name="message" maxlength="300" placeholder="{{ default_message }}" class="form-control mb-3" aria-label="{% translate 'Mensaje para los usuarios (opcional)' %}">
+            <button class="btn btn-danger"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i> {% translate "Activar mantenimiento" %}</button>
+        </form>
+    </section>
+    <section class="z-panel">
+        <h2 class="h5">{% translate "Programar un periodo" %}</h2>
+        <p class="text-muted small">{% translate "Empieza y termina solo. Horas en la zona horaria del servidor (Europe/Madrid)." %}</p>
+        <form method="post" data-loading-text="{% translate 'Programando…' %}">{% csrf_token %}
+            <input type="hidden" name="action" value="schedule">
+            <label class="form-label" for="m-starts">{% translate "Desde" %}</label>
+            <input type="datetime-local" id="m-starts" name="starts_at" class="form-control mb-2" required>
+            <label class="form-label" for="m-ends">{% translate "Hasta" %}</label>
+            <input type="datetime-local" id="m-ends" name="ends_at" class="form-control mb-2" required>
+            <input type="text" name="message" maxlength="300" placeholder="{{ default_message }}" class="form-control mb-3" aria-label="{% translate 'Mensaje para los usuarios (opcional)' %}">
+            <button class="btn btn-outline-secondary">{% translate "Programar" %}</button>
+        </form>
+    </section>
+</div>
+{% endif %}
+
+{% if scheduled %}
+<section class="z-panel">
+    <h2 class="h5">{% translate "Programados" %}</h2>
+    {% for w in scheduled %}
+    <div class="bo-row"><span>{{ w.starts_at|date_day_time }} → {{ w.ends_at|date_day_time }}</span>
+        <form method="post" class="d-inline" data-loading-text="{% translate 'Cancelando…' %}">{% csrf_token %}<input type="hidden" name="action" value="cancel"><input type="hidden" name="id" value="{{ w.pk }}"><button class="btn btn-sm btn-outline-secondary">{% translate "Cancelar" %}</button></form></div>
+    {% endfor %}
+</section>
+{% endif %}
+
+<section class="z-panel">
+    <h2 class="h5">{% translate "Historial" %}</h2>
+    {% for w in history %}
+    <div class="bo-row"><span>{{ w.starts_at|date_day_time }} · {{ w.created_by.username|default:"—" }}{% if w.message %} · {{ w.message }}{% endif %}</span>
+        <small class="text-muted">{% if w.ended_at %}{% blocktranslate with t=w.ended_at|date_day_time %}terminado {{ t }}{% endblocktranslate %}{% elif w == window %}<span class="bo-tone-bad">{% translate "activo" %}</span>{% elif w.starts_at > now %}{% translate "programado" %}{% else %}{% translate "terminado" %}{% endif %}</small></div>
+    {% empty %}
+    <p class="text-muted mb-0">{% translate "Todavía no se ha activado nunca el modo mantenimiento." %}</p>
+    {% endfor %}
+</section>
+{% endblock %}

@@ -278,3 +278,12 @@ a.bo-kpi:hover { color: inherit; border-color: var(--z-lime); }
 .bo-tone-bad { color: var(--z-danger); }
 .bo-tone-warn { color: #ffb84d; }
 .bo-tone-ok { color: var(--z-lime); }
+
+/* Modo mantenimiento */
+.bo-maint { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; padding: 10px 14px; border: 1px solid var(--z-danger); border-radius: 10px; background: rgba(255, 107, 107, .12); }
+.bo-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 12px; }
+.bo-chips label { border: 1px solid var(--z-border); border-radius: 999px; padding: 6px 12px; color: var(--z-muted); cursor: pointer; }
+.bo-chips input { position: absolute; opacity: 0; }
+.bo-chips input:checked + span { color: var(--z-lime); font-weight: 700; }
+.bo-chips label:has(input:checked) { border-color: var(--z-lime); }
+.bo-chips label:has(input:focus-visible) { outline: 2px solid var(--z-lime); }

@@ -36,3 +36,12 @@ def menu_counters(request):
         counters = attention_counts()
         cache.set("backoffice:menu_counters", counters, 60)
     return {"bo_counters": counters}
+
+
+def maintenance_banner(request):
+    """Mantenimiento en curso para la franja roja del back-office (solo dentro de /backoffice/ y para el personal)."""
+    user = getattr(request, "user", None)
+    if not request.path.startswith("/backoffice/") or user is None or not user.is_authenticated or not user.is_staff:
+        return {}
+    from . import maintenance
+    return {"maintenance_window": maintenance.current()}

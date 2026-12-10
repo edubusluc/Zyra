@@ -185,6 +185,8 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     # «Entrar como» (con edición auditada) del back-office: debe ir antes de CurrentClubMiddleware.
+    # Modo mantenimiento: con un periodo en curso, solo el personal pasa. Antes de «Entrar como» para mirar a la persona real.
+    'backoffice.maintenance.MaintenanceMiddleware',
     'backoffice.impersonation.ImpersonationMiddleware',
     'core.middleware.CurrentClubMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
@@ -220,6 +222,7 @@ TEMPLATES = [
                 'core.context_processors.site',
                 'backoffice.context_processors.impersonation',
                 'backoffice.context_processors.menu_counters',
+                'backoffice.context_processors.maintenance_banner',
             ],
         },
     },
@@ -274,6 +277,8 @@ GOOGLE_JWKS_URL = config('GOOGLE_JWKS_URL', default='https://www.googleapis.com/
 # Cuerpo máximo de una petición sin fotos (las fotos tienen su propio límite: PHOTO_MAX_UPLOAD_MB).
 DATA_UPLOAD_MAX_MEMORY_SIZE = config('DATA_UPLOAD_MAX_MEMORY_SIZE', default=2 * 1024 * 1024, cast=int)
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 2000
+# Segundos que cada proceso recuerda si hay un mantenimiento en curso (en tests, sin caducar: ver backoffice/maintenance.py).
+MAINTENANCE_CACHE_SECONDS = 10 ** 6 if TESTING else 5
 RATE_LIMITS_ENABLED = config('RATE_LIMITS_ENABLED', default=not TESTING, cast=bool)
 
 # Database
