@@ -472,6 +472,8 @@ EMAIL_MAX_PER_RUN = config('EMAIL_MAX_PER_RUN', default=100, cast=int)
 # (control del back-office: se cuentan los destinatarios de EmailLog enviados hoy).
 EMAIL_DAILY_LIMIT = config('EMAIL_DAILY_LIMIT', default=300, cast=int)
 EMAIL_DAILY_WARN_REMAINING = config('EMAIL_DAILY_WARN_REMAINING', default=60, cast=int)
+# Clave del webhook con el que Brevo avisa de entregas y rebotes (back-office → Salud técnica). Vacía = el webhook no existe (404).
+BREVO_WEBHOOK_TOKEN = config('BREVO_WEBHOOK_TOKEN', default='')
 # Correos del cupo diario que un envío masivo nunca gasta: se reservan para los de la web (convocatorias, avisos, restablecer contraseña).
 EMAIL_MASS_RESERVE = config('EMAIL_MASS_RESERVE', default=60, cast=int)
 
@@ -568,13 +570,24 @@ LOGGING = {
 # Sentry (opcional): agrupa los errores y avisa por email. Basta con definir SENTRY_DSN
 # (lo da Sentry al crear el proyecto). Sin ella no se envía nada a ningún sitio.
 SENTRY_DSN = config('SENTRY_DSN', default='')
+SENTRY_ENVIRONMENT = config('SENTRY_ENVIRONMENT', default='development' if DEBUG else 'production')
+# Versión desplegada (por ejemplo el hash corto del commit) y enlace a tu proyecto en Sentry: opcionales, solo para etiquetar y para
+# el botón «Abrir en Sentry» de Salud técnica.
+SENTRY_RELEASE = config('SENTRY_RELEASE', default='')
+SENTRY_PROJECT_URL = config('SENTRY_PROJECT_URL', default='')
 if SENTRY_DSN:
     import sentry_sdk
 
+    from backoffice.sentry import before_send
+
     sentry_sdk.init(
         dsn=SENTRY_DSN,
-        environment=config('SENTRY_ENVIRONMENT', default='development' if DEBUG else 'production'),
+        environment=SENTRY_ENVIRONMENT,
+        release=SENTRY_RELEASE or None,
         traces_sample_rate=config('SENTRY_TRACES_SAMPLE_RATE', default=0.0, cast=float),
-        # No enviar a Sentry datos personales (emails, IPs, cookies).
+        # No enviar a Sentry datos personales (emails, IPs, cookies), ni variables locales ni cuerpos de petición.
         send_default_pii=False,
+        include_local_variables=False,
+        max_request_body_size='never',
+        before_send=before_send,
     )

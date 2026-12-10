@@ -4,13 +4,14 @@ errores y lentas (``ErrorEvent``) e importaciones SNP fallidas. Solo agregados.
 """
 import datetime
 
-from django.db.models import Count
+from django.conf import settings
+from django.db.models import Count, Sum
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from players.models import SnpLoginCheck, SnpTeamImport
 
-from .models import ErrorEvent, LoginStat, RouteStat
+from .models import EmailEventStat, EmailLog, ErrorEvent, LoginStat, RouteStat
 from .routestats import BUCKET_LIMITS, BUCKETS, percentile
 
 PERIODS = (1, 7, 30)
@@ -140,4 +141,35 @@ def login_health(days=7, platform="all", today=None):
         "locked": sum(r[LoginStat.LOCKED] for r in rows),
         "fail_pct": round(100 * failed / attempts, 1) if attempts else None,
         "daily": [{"day": day, "n": n, "pct": round(100 * n / peak)} for day, n in series],
+    }
+
+
+def email_health(days=7, today=None):
+    """
+    Correos de los últimos ``days`` días: los que Zyra envió o no pudo entregar a Brevo (``EmailLog``) y lo que Brevo informó
+    después (``EmailEventStat``, con su % sobre el total informado). ``configured`` es falso mientras Brevo no haya enviado
+    ningún evento, para avisar en lugar de enseñar ceros.
+    """
+    today = today or timezone.localdate()
+    first = today - datetime.timedelta(days=days - 1)
+    counts = dict(EmailEventStat.objects.filter(date__gte=first, date__lte=today).values_list("event").annotate(n=Sum("count")).order_by())
+    total = sum(counts.values())
+    rows = [{"event": key, "label": label, "n": counts.get(key, 0), "pct": round(100 * counts.get(key, 0) / total, 1) if total else 0}
+            for key, label in EmailEventStat.EVENTS]
+    logs = EmailLog.objects.filter(created_at__date__gte=first, created_at__date__lte=today)
+    return {
+        "configured": EmailEventStat.objects.exists(), "rows": rows, "total": total,
+        "sent": logs.filter(status=EmailLog.SENT).count(), "failed": logs.filter(status=EmailLog.FAILED).count(),
+        "delivered": counts.get("delivered", 0), "bounces": counts.get("hard_bounce", 0) + counts.get("soft_bounce", 0),
+        "spam": counts.get("spam", 0),
+    }
+
+
+def sentry_status(days=7):
+    """Estado de Sentry en el servidor (activo si hay ``SENTRY_DSN``), entorno, versión, enlace al proyecto y errores 5xx de Zyra en ``days`` días."""
+    since = timezone.now() - datetime.timedelta(days=days)
+    return {
+        "enabled": bool(settings.SENTRY_DSN), "environment": settings.SENTRY_ENVIRONMENT, "release": settings.SENTRY_RELEASE,
+        "url": settings.SENTRY_PROJECT_URL if settings.SENTRY_PROJECT_URL.startswith("https://") else "",
+        "errors_5xx": ErrorEvent.objects.filter(status__gte=500, created_at__gte=since).count(),
     }

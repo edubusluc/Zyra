@@ -1321,6 +1321,7 @@ def legal_page(request, template):
             "owner_name": settings.LEGAL_OWNER_NAME,
             "owner_id": settings.LEGAL_OWNER_ID,
             "owner_address": settings.LEGAL_OWNER_ADDRESS,
+            "sentry": bool(settings.SENTRY_DSN),
         },
         "legal_updated": LEGAL_UPDATED,
     })

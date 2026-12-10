@@ -120,6 +120,12 @@ Los logs (incluidos los errores 500 con su traza) salen por la salida estándar,
 recoge gunicorn o el hosting. El nivel se cambia con `DJANGO_LOG_LEVEL`. Opcionalmente,
 con `SENTRY_DSN` los errores se envían a Sentry.
 
+Para activar Sentry: crea un proyecto (Django) en Sentry, mejor en la región UE, copia su DSN a `SENTRY_DSN` en el `.env` y reinicia. Son
+opcionales `SENTRY_ENVIRONMENT`, `SENTRY_RELEASE` (hash del commit) y `SENTRY_PROJECT_URL` (botón «Abrir en Sentry» de *Salud técnica*).
+`backoffice/sentry.py` limpia cada aviso antes de enviarlo (sin parámetros de URL, cuerpos, cookies ni cabeceras con credenciales; sin
+variables locales) y lo etiqueta con `platform` (web o app) y `app_version`. Al haber DSN, la política de privacidad nombra a Sentry.
+Los cierres de la app iOS no pasan por aquí: ver [docs/guia-cierres-app.md](docs/guia-cierres-app.md).
+
 ### Tests y CI
 
 ```bash
@@ -470,6 +476,11 @@ invitaciones...) salen de los datos de cada una. Para que una pantalla nueva cue
 La página *Salud técnica* (`/backoffice/technical/`, `backoffice/technical.py`) lee `RouteStat` (errores y p50/p95 por endpoint,
 histograma global), `ErrorEvent` (últimos 5xx y lentas) y los fallos de `SnpTeamImport`/`SnpLoginCheck`. Los inicios de sesión salen de `LoginStat`, que suman `backoffice.logins.record(...)` (login web y API con contraseña, Google y Apple de la app, y la
 entrada correcta con Google/Apple en la web) sin guardar usuario, correo ni IP.
+
+Los correos entregados y rebotados llegan por el webhook de Brevo (`backoffice/brevo.py`). Para activarlo: pon `BREVO_WEBHOOK_TOKEN`
+(cadena larga al azar) en el `.env` y, en Brevo → Transaccional → Ajustes → Webhooks, crea uno a
+`https://<tu dominio>/backoffice/webhooks/brevo/?token=<la clave>` con los eventos entregado, rebote definitivo, rebote temporal,
+bloqueado, spam y baja (vale también `Authorization: Bearer <clave>`). Solo se cuentan por día y tipo; no se guardan direcciones.
 
 La página *Privacidad* (`/backoffice/privacy/`) usa `PrivacyStat`: contadores mensuales por plataforma de cuentas borradas
 (`core.views.delete_account` y `api.views_account`), descargas de datos y descargas frenadas por el límite. Se suman con

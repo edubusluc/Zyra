@@ -7,6 +7,7 @@ datos, solo para superusuarios (superuser_required).
 """
 import csv
 import datetime
+import json
 import re
 from urllib.parse import urlencode
 
@@ -26,18 +27,22 @@ from django.utils.text import slugify
 from django.utils.translation import gettext as _, ngettext
 from django.views.decorators.http import require_POST
 
+from api import throttle as api_throttle
+from api.errors import ApiError
+from api.views_base import ApiView
 from core import blocklist, email_verification, moderation
 from core.competition_style import COLOR_RE
 from core.competitions import CHOICES as COMPETITION_CHOICES, COMPETITIONS
 from core.emails import send_photo_removed_email, send_unverified_account_email
 from core.images import process_image
+from core.ratelimit import client_ip
 from core.models import BlockedEmail, Club, CompetitionStyle, Invitation, Membership, PhotoCheck, PhotoRemoval, ServiceSwitch
 from match.models import Match
 from core.services import CaptaincyError, delete_account, eligible_successors
 from players import snp_import, snp_requests, snp_service
 from players.models import Player, SnpAccount, SnpTeamImport, SnpUpdateRequest
 
-from . import features, importer, sql, technical, views_crm
+from . import brevo, features, importer, sql, technical, views_crm
 from .audit import audit
 from .csvsafe import csv_safe
 from .decorators import staff_required, superuser_required
@@ -143,8 +148,36 @@ def technical_health(request):
     return render(request, "backoffice/technical.html", {
         "section": "technical", "health": technical.endpoint_health(days, platform, order), "days": days, "platform": platform,
         "order": order, "periods": technical.PERIODS, "platforms": technical.PLATFORMS, "orders": technical.ORDERS,
-        "events": technical.recent_events(days), "logins": technical.login_health(days, platform), "snp": technical.snp_failures(days), "slow_ms": technical.SLOW_MS,
+        "events": technical.recent_events(days), "logins": technical.login_health(days, platform), "emails": technical.email_health(days), "sentry": technical.sentry_status(days), "snp": technical.snp_failures(days), "slow_ms": technical.SLOW_MS,
     })
+
+
+class BrevoWebhookView(ApiView):
+    """
+    Webhook de Brevo (sin sesión: lo protege la clave ``BREVO_WEBHOOK_TOKEN``). Cuenta entregas, rebotes, spam y bajas. Es un
+    ``ApiView`` público como el resto de endpoints sin sesión, con respuestas JSON; en lugar del límite por IP (Brevo manda ráfagas
+    tras un envío masivo) frena a quien pruebe claves a ciegas con el contador de fallos de la API.
+    """
+    public = True
+
+    def check_access(self, request):
+        """404 si no hay clave configurada; 401 si la petición no trae la correcta (y cuenta el fallo por IP)."""
+        if not settings.BREVO_WEBHOOK_TOKEN:
+            raise Http404
+        ip = client_ip(request)
+        if api_throttle.count("authfail", ip) >= settings.API_AUTH_FAILURES_PER_MINUTE:
+            raise ApiError("rate_limited", _("Demasiadas peticiones. Espera un momento."), 429)
+        if not brevo.token_ok(request):
+            api_throttle.hit("authfail", ip)
+            raise ApiError("unauthorized", _("Clave no válida."), 401)
+
+    def post(self, request):
+        """Cuenta los eventos del cuerpo (un objeto o una lista); 400 si no es JSON."""
+        try:
+            payload = json.loads(request.body or b"null")
+        except (ValueError, UnicodeDecodeError):
+            raise ApiError("invalid_json", _("El cuerpo debe ser JSON."), 400)
+        return JsonResponse({"counted": brevo.handle(payload)})
 
 
 @staff_required

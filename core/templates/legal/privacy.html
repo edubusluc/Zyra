@@ -39,6 +39,7 @@
 <ul>
     <li><strong>OVHcloud</strong>, alojamiento del servidor y la base de datos (servidor en Alemania, Unión Europea).</li>
     <li><strong>Brevo</strong> (Sendinblue SAS, Francia), envío de los correos del servicio.</li>
+    {% if legal.sentry %}<li><strong>Sentry</strong> (Functional Software, Inc.), registro de los errores técnicos del servidor para poder corregirlos: recibe la traza del error y la ruta de la página, sin tu nombre, email, IP, cookies ni los datos que escribes en los formularios.</li>{% endif %}
     <li><strong>Google</strong>, solo si eliges iniciar sesión con Google: Google nos envía tu nombre y tu email, y puede tratar datos fuera de la Unión Europea con las garantías que ofrece (cláusulas contractuales tipo y Marco de Privacidad de Datos UE-EE. UU.).</li>
 </ul>
 <p>Las librerías de la web (Bootstrap, Font Awesome y Chart.js) se sirven desde nuestro propio servidor: tu navegador no contacta con terceros para cargarlas.</p>

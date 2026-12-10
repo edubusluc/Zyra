@@ -18062,3 +18062,96 @@ msgstr "login counter"
 
 msgid "contadores de inicios de sesión"
 msgstr "login counters"
+
+msgid "Correos"
+msgstr "Emails"
+
+msgid "Lo que Zyra envía y lo que Brevo informa después. Solo números por tipo de evento: nunca direcciones."
+msgstr "What Zyra sends and what Brevo reports afterwards. Only counts per event type: never addresses."
+
+msgid "Enviados por Zyra"
+msgstr "Sent by Zyra"
+
+msgid "Entregados"
+msgstr "Delivered"
+
+msgid "Rebotes (def.+temp.)"
+msgstr "Bounces (hard+soft)"
+
+msgid "Spam"
+msgstr "Spam"
+
+msgid "% de los informados"
+msgstr "% of reported"
+
+msgid "Rebote definitivo: la dirección no existe o rechaza para siempre. Rebote temporal: buzón lleno o servidor caído, Brevo reintenta. Bloqueado: Brevo no lo envía (lista de bloqueo o dirección inválida). Spam: alguien lo marcó como no deseado. Más de un 2 % de rebotes definitivos o cualquier aviso de spam daña la reputación del remitente."
+msgstr "Hard bounce: the address does not exist or rejects permanently. Soft bounce: full mailbox or server down, Brevo retries. Blocked: Brevo does not send it (blocklist or invalid address). Spam: someone marked it as unwanted. More than 2 % hard bounces or any spam report damages the sender's reputation."
+
+msgid "Brevo aún no ha enviado eventos. Configura el webhook (pasos en el Readme) para ver entregas y rebotes."
+msgstr "Brevo has not sent any events yet. Set up the webhook (steps in the Readme) to see deliveries and bounces."
+
+msgid "Fallidos al enviar desde Zyra"
+msgstr "Failed to send from Zyra"
+
+msgid "Entregado"
+msgstr "Delivered"
+
+msgid "Rebote definitivo"
+msgstr "Hard bounce"
+
+msgid "Rebote temporal"
+msgstr "Soft bounce"
+
+msgid "Bloqueado"
+msgstr "Blocked"
+
+msgid "contador de eventos de correo"
+msgstr "email event counter"
+
+msgid "contadores de eventos de correo"
+msgstr "email event counters"
+
+msgid "Errores del servidor (Sentry)"
+msgstr "Server errors (Sentry)"
+
+msgid "Sentry agrupa los errores 500 con su traza y avisa por email. Zyra no le envía emails, IP, cookies, contraseñas ni claves de URL."
+msgstr "Sentry groups 500 errors with their trace and alerts by email. Zyra does not send it emails, IPs, cookies, passwords or URL keys."
+
+msgid "Entorno"
+msgstr "Environment"
+
+msgid "Versión"
+msgstr "Version"
+
+msgid "Errores 5xx del periodo (Zyra)"
+msgstr "5xx errors in the period (Zyra)"
+
+msgid "Abrir en Sentry"
+msgstr "Open in Sentry"
+
+msgid "Sin configurar"
+msgstr "Not configured"
+
+msgid "Define SENTRY_DSN en el .env y reinicia (pasos en el Readme). Mientras tanto los errores 5xx solo se ven en «Últimos errores y lentitudes» y en el log."
+msgstr "Set SENTRY_DSN in the .env and restart (steps in the Readme). Meanwhile 5xx errors only show in “Latest errors and slow requests” and in the log."
+
+msgid "Cierres de la app (Xcode Organizer)"
+msgstr "App crashes (Xcode Organizer)"
+
+msgid "Los cierres inesperados de la app los recoge Apple y se ven en Xcode, no en Zyra."
+msgstr "Unexpected app crashes are collected by Apple and seen in Xcode, not in Zyra."
+
+msgid "Dónde verlos"
+msgstr "Where to see them"
+
+msgid "Cuándo hay datos"
+msgstr "When there is data"
+
+msgid "Con compilaciones en TestFlight o App Store"
+msgstr "With TestFlight or App Store builds"
+
+msgid "Guía paso a paso"
+msgstr "Step-by-step guide"
+
+msgid "Decidido: sin Sentry en iOS por ahora. Se reconsidera al publicar en la App Store."
+msgstr "Decided: no Sentry on iOS for now. To be reconsidered when publishing on the App Store."
