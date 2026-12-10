@@ -61,6 +61,30 @@ def explain(match, games):
     return text
 
 
+def rule_kind(games):
+    """
+    Qué caso de la SNP 20.2 se aplica a ``games`` (para que la app lo explique): ``""`` (ninguna pareja sin presentar),
+    ``"own_heavy"`` / ``"rival_heavy"`` (un equipo falla con dos parejas o más: 0-12 / 12-0), ``"both_heavy"`` (los dos
+    fallan con dos o más: nadie puntúa), ``"same_pair"`` (falta la misma pareja en los dos equipos), ``"each_one"``
+    (una pareja distinta en cada equipo), ``"own_one"`` o ``"rival_one"`` (solo un equipo falla con una).
+    """
+    own = [g for g in games if g.no_show in (Game.NO_SHOW_OWN, Game.NO_SHOW_BOTH)]
+    rival = [g for g in games if g.no_show in (Game.NO_SHOW_RIVAL, Game.NO_SHOW_BOTH)]
+    if not own and not rival:
+        return ""
+    if len(own) >= 2 and len(rival) >= 2:
+        return "both_heavy"
+    if len(own) >= 2:
+        return "own_heavy"
+    if len(rival) >= 2:
+        return "rival_heavy"
+    if any(g.no_show == Game.NO_SHOW_BOTH for g in games):
+        return "same_pair"
+    if own and rival:
+        return "each_one"
+    return "own_one" if own else "rival_one"
+
+
 def apply(match, games, rules):
     """
     Reparte los puntos de ``games`` (todos los partidos de ``match``) según sus parejas no
