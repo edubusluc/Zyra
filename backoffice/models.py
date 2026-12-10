@@ -52,6 +52,46 @@ class RequestMetric(models.Model):
         return f"{self.minute:%Y-%m-%d %H:%M}: {self.requests}"
 
 
+class RouteStat(models.Model):
+    """
+    Peticiones de un día y una plataforma a un endpoint (nombre de la URL, nunca con identificadores): cuántas, errores 4xx y
+    5xx, suma de milisegundos y el histograma de tiempos ``b0``-``b11`` (cubos de ``backoffice.routestats.BUCKET_LIMITS``).
+    """
+    date = models.DateField(db_index=True)
+    platform = models.CharField(max_length=7, choices=[("web", _("Web")), ("app", _("App")), ("unknown", _("Sin clasificar"))])
+    route = models.CharField(max_length=100)
+    requests = models.PositiveIntegerField(default=0)
+    errors_4xx = models.PositiveIntegerField(default=0)
+    errors_5xx = models.PositiveIntegerField(default=0)
+    total_ms = models.PositiveBigIntegerField(default=0)
+    b0 = models.PositiveIntegerField(default=0)
+    b1 = models.PositiveIntegerField(default=0)
+    b2 = models.PositiveIntegerField(default=0)
+    b3 = models.PositiveIntegerField(default=0)
+    b4 = models.PositiveIntegerField(default=0)
+    b5 = models.PositiveIntegerField(default=0)
+    b6 = models.PositiveIntegerField(default=0)
+    b7 = models.PositiveIntegerField(default=0)
+    b8 = models.PositiveIntegerField(default=0)
+    b9 = models.PositiveIntegerField(default=0)
+    b10 = models.PositiveIntegerField(default=0)
+    b11 = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["date", "platform", "route"], name="unique_route_stat")]
+        verbose_name = _("métrica por endpoint")
+        verbose_name_plural = _("métricas por endpoint")
+
+    @property
+    def buckets(self):
+        """Histograma de tiempos como lista de 12 cuentas."""
+        return [getattr(self, f"b{i}") for i in range(12)]
+
+    def __str__(self):
+        """Día, plataforma y ruta."""
+        return f"{self.date} {self.platform} {self.route}"
+
+
 class ScheduledJob(models.Model):
     """
     Estado de un proceso programado. La definición (comando, horario) está en

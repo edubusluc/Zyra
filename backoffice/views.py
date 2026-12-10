@@ -43,7 +43,7 @@ from .csvsafe import csv_safe
 from .decorators import staff_required, superuser_required
 from .metrics import (
     AT_RISK_DAYS, ONLINE_MINUTES, accounts_without_club, activation_funnel, active_by_platform, app_clients, activity_summary, activity_trend, annotate_clubs, attention_counts, attention_items, daily_trend, dashboard_kpis, email_quota,
-    error_summary, funnel, google_user_ids, health_metrics, load_metrics, online_users, signups_by_method, usage_metrics,
+    error_summary, funnel, google_user_ids, health_metrics, load_metrics, online_users, route_stats, signups_by_method, usage_metrics,
 )
 from .middleware import SLOW_MS, flush_metrics
 from .models import AccountNoticeLog, ClubCrm, EmailLog, ImportJob, JobRun, QueryLog, SavedQuery, ScheduledJob
@@ -87,7 +87,7 @@ def load(request):
     flush_metrics()
     return render(request, "backoffice/load.html", {
         "section": "load", "online": online_users(), "online_minutes": ONLINE_MINUTES,
-        "load": load_metrics(), "slow_ms": SLOW_MS, "errors": error_summary(),
+        "load": load_metrics(), "slow_ms": SLOW_MS, "errors": error_summary(), "routes": route_stats(1),
     })
 
 

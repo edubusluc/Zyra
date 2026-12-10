@@ -17657,3 +17657,27 @@ msgstr "user sign-up"
 
 msgid "altas de usuarios"
 msgstr "user sign-ups"
+
+msgid "Endpoints más usados hoy"
+msgstr "Most used endpoints today"
+
+msgid "Primera vista de la telemetría por endpoint (web y app juntas). El detalle por plataforma y por rango llegará en «Salud técnica»."
+msgstr "First view of per-endpoint telemetry (web and app together). Per-platform and per-range detail will arrive in “Technical health”."
+
+msgid "Endpoint"
+msgstr "Endpoint"
+
+msgid "Peticiones"
+msgstr "Requests"
+
+msgid "% error"
+msgstr "% errors"
+
+msgid "Aún no hay peticiones medidas hoy."
+msgstr "No requests measured today yet."
+
+msgid "métrica por endpoint"
+msgstr "endpoint metric"
+
+msgid "métricas por endpoint"
+msgstr "endpoint metrics"
