@@ -26,6 +26,7 @@ PAGES = [
     ("backoffice:load", []),
     ("backoffice:job_list", []),
     ("backoffice:run_list", []),
+    ("backoffice:activity", []),
     ("backoffice:usage", []),
     ("backoffice:health", []),
     ("backoffice:unverified_list", []),

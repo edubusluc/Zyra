@@ -453,6 +453,12 @@ dashboard salen de `backoffice.middleware.ActivityMiddleware`, que:
   errores 500. Los estáticos no cuentan. Cada proceso acumula en memoria y vuelca a la
   base de datos cada 15 segundos.
 
+La página *Actividad web y app* (`/backoffice/activity/`) separa los usuarios activos por plataforma:
+`DailyActivity` guarda una fila por usuario, día y plataforma (`app` si la petición es de `/api/` o
+lleva el User-Agent `ZyraApp/`, también la web abierta dentro de la app; `web` en el resto; `unknown`
+para los días anteriores a guardar la plataforma). El resumen nocturno (`snapshot_daily_metrics`)
+guarda DAU/WAU/MAU de web, app y ambas en `DailyMetric`.
+
 Las métricas de más de 30 días las borra cada noche el proceso programado
 `purge_request_metrics`.
 

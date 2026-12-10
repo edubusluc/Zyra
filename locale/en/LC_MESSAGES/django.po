@@ -17499,3 +17499,105 @@ msgstr "One of the opponent's pairs did not show up: the team gets 6 points and 
 #: match/pair_no_show.py
 msgid "Con empate a 6, gana quien ganó los 4 partidos jugados."
 msgstr "At 6-6, whoever won the 4 games played wins."
+
+msgid "Actividad web y app"
+msgstr "Web and app activity"
+
+msgid "Usuarios distintos con alguna petición en el periodo. La app cuenta la API y la web abierta dentro de la app."
+msgstr "Distinct users with at least one request in the period. The app counts the API and the web opened inside the app."
+
+msgid "Periodo"
+msgstr "Period"
+
+msgid "Diario"
+msgstr "Daily"
+
+msgid "Semanal"
+msgstr "Weekly"
+
+msgid "Mensual"
+msgstr "Monthly"
+
+msgid "Usuarios activos"
+msgstr "Active users"
+
+msgid "Web"
+msgstr "Web"
+
+msgid "App"
+msgstr "App"
+
+msgid "Ambas"
+msgstr "Both"
+
+msgid "Total único"
+msgstr "Unique total"
+
+msgid "Tendencia de usuarios activos"
+msgstr "Active users trend"
+
+msgid "Últimos 30 días, usuarios activos por día."
+msgstr "Last 30 days, active users per day."
+
+msgid "Últimos 30 días; cada barra son los usuarios activos de los 7 días que terminan ese día."
+msgstr "Last 30 days; each bar is the users active in the 7 days ending that day."
+
+msgid "Últimos 30 días; cada barra son los usuarios activos de los 30 días que terminan ese día."
+msgstr "Last 30 days; each bar is the users active in the 30 days ending that day."
+
+msgid "Solo web"
+msgstr "Web only"
+
+msgid "Solo app"
+msgstr "App only"
+
+msgid "Sin clasificar"
+msgstr "Unclassified"
+
+msgid "Usuarios activos por plataforma"
+msgstr "Active users by platform"
+
+msgid "web"
+msgstr "web"
+
+msgid "app"
+msgstr "app"
+
+msgid "ambas"
+msgstr "both"
+
+msgid "sin clasificar"
+msgstr "unclassified"
+
+msgid "Los días anteriores a que se guardara la plataforma salen como «sin clasificar»."
+msgstr "Days before the platform was recorded show as “unclassified”."
+
+msgid "Solapamiento"
+msgstr "Overlap"
+
+msgid "Quién usa solo la web, solo la app o las dos en el periodo."
+msgstr "Who uses only the web, only the app or both in the period."
+
+msgid "Web y app"
+msgstr "Web and app"
+
+msgid "Total de la plataforma"
+msgstr "Platform total"
+
+msgid "Las personas que usan web y app cuentan en las dos filas y una sola vez en el total único."
+msgstr "People who use both web and app count in both rows and only once in the unique total."
+
+msgid "7 días"
+msgstr "7 days"
+
+msgid "30 días"
+msgstr "30 days"
+
+msgid "frente al periodo anterior"
+msgstr "vs previous period"
+
+msgid "Hoy, %(d)s"
+msgstr "Today, %(d)s"
+
+msgid "Últimos %(n)s días (%(a)s – %(b)s)"
+msgstr "Last %(n)s days (%(a)s – %(b)s)"

@@ -1,0 +1,100 @@
+{% extends 'backoffice/base.html' %}
+{% load i18n l10n %}
+{% block title %}{% translate "Actividad web y app" %}{% endblock %}
+
+{% block content %}
+<div class="z-page-head">
+    <div>
+        <span class="z-eyebrow">{% translate "Toda la plataforma" %}</span>
+        <h1>{% translate "Actividad web y app" %}</h1>
+        <p class="text-muted">{% translate "Usuarios distintos con alguna petición en el periodo. La app cuenta la API y la web abierta dentro de la app." %}</p>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+    <nav class="bo-seg" aria-label="{% translate 'Periodo' %}">
+        <a href="?p=day" class="{% if summary.period == 'day' %}is-active{% endif %}">{% translate "Diario" %}</a>
+        <a href="?p=week" class="{% if summary.period == 'week' %}is-active{% endif %}">{% translate "Semanal" %}</a>
+        <a href="?p=month" class="{% if summary.period == 'month' %}is-active{% endif %}">{% translate "Mensual" %}</a>
+    </nav>
+    <span class="text-muted small">
+        {% if summary.days == 1 %}{% blocktranslate with d=summary.today|date:"j M Y" %}Hoy, {{ d }}{% endblocktranslate %}
+        {% else %}{% blocktranslate with a=summary.since|date:"j M" b=summary.today|date:"j M" n=summary.days %}Últimos {{ n }} días ({{ a }} – {{ b }}){% endblocktranslate %}{% endif %}
+    </span>
+</div>
+
+<section class="bo-kpis" aria-label="{% translate 'Usuarios activos' %}">
+    <div class="bo-kpi"><span class="bo-kpi-label"><i class="bo-dot bo-plat-web"></i>{% translate "Web" %}</span><b>{{ summary.now.web }}</b><small>{% include 'backoffice/includes/activity_diff.html' with n=summary.diff.web %}</small></div>
+    <div class="bo-kpi"><span class="bo-kpi-label"><i class="bo-dot bo-plat-app"></i>{% translate "App" %}</span><b>{{ summary.now.app }}</b><small>{% include 'backoffice/includes/activity_diff.html' with n=summary.diff.app %}</small></div>
+    <div class="bo-kpi"><span class="bo-kpi-label"><i class="bo-dot bo-plat-both"></i>{% translate "Ambas" %}</span><b>{{ summary.now.both }}</b><small>{% include 'backoffice/includes/activity_diff.html' with n=summary.diff.both %}</small></div>
+    <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Total único" %}</span><b>{{ summary.now.total }}</b><small>{% include 'backoffice/includes/activity_diff.html' with n=summary.diff.total %}</small></div>
+</section>
+
+<div class="bo-grid">
+    <section class="z-panel">
+        <h2 class="h5">{% translate "Tendencia de usuarios activos" %}</h2>
+        <p class="text-muted small">
+            {% if summary.period == 'day' %}{% translate "Últimos 30 días, usuarios activos por día." %}
+            {% elif summary.period == 'week' %}{% translate "Últimos 30 días; cada barra son los usuarios activos de los 7 días que terminan ese día." %}
+            {% else %}{% translate "Últimos 30 días; cada barra son los usuarios activos de los 30 días que terminan ese día." %}{% endif %}
+        </p>
+        {% if trend.rows %}
+        <div class="bo-legend">
+            <span><i class="bo-dot bo-plat-web"></i>{% translate "Solo web" %}</span><span><i class="bo-dot bo-plat-app"></i>{% translate "Solo app" %}</span>
+            <span><i class="bo-dot bo-plat-both"></i>{% translate "Ambas" %}</span><span><i class="bo-dot bo-plat-unknown"></i>{% translate "Sin clasificar" %}</span>
+        </div>
+        <div class="bo-daychart">
+            <span class="bo-daychart-max text-muted small">{% blocktranslate with n=trend.peak %}Máximo: {{ n }}{% endblocktranslate %}</span>
+            <ol class="bo-bars bo-bars--days" style="--n: {{ trend.rows|length }}" aria-label="{% translate 'Usuarios activos por plataforma' %}">
+                {% for d in trend.rows %}
+                <li title="{{ d.date|date:'j M' }}: {{ d.total }} ({% translate 'web' %} {{ d.web }}, {% translate 'app' %} {{ d.app }}, {% translate 'ambas' %} {{ d.both }}, {% translate 'sin clasificar' %} {{ d.unknown }})">
+                    <span class="bo-stack" style="--h: {{ d.pct|unlocalize }}%">
+                        <span class="bo-plat-unknown" style="--p: {{ d.unknown_pct|unlocalize }}%"></span>
+                        <span class="bo-plat-both" style="--p: {{ d.both_pct|unlocalize }}%"></span>
+                        <span class="bo-plat-app" style="--p: {{ d.app_pct|unlocalize }}%"></span>
+                        <span class="bo-plat-web" style="--p: {{ d.web_pct|unlocalize }}%"></span>
+                    </span>
+                    {% if forloop.last or forloop.counter0|divisibleby:5 %}<small>{{ d.date|date:"j M" }}</small>{% endif %}
+                </li>
+                {% endfor %}
+            </ol>
+        </div>
+        <p class="text-muted small mb-0">{% translate "Los días anteriores a que se guardara la plataforma salen como «sin clasificar»." %}</p>
+        {% else %}
+        <p class="text-muted mb-0">{% translate "Aún no hay resúmenes diarios: se guardan cada noche (proceso snapshot_daily_metrics)." %}</p>
+        {% endif %}
+    </section>
+
+    <section class="z-panel">
+        <h2 class="h5">{% translate "Solapamiento" %}</h2>
+        <p class="text-muted small">{% translate "Quién usa solo la web, solo la app o las dos en el periodo." %}</p>
+        <ul class="bo-adoption">
+            {% for part in summary.split %}
+            {% if part.key != 'unknown' or part.n %}
+            <li>
+                <div class="bo-adoption-head">
+                    <span>{% if part.key == 'web' %}{% translate "Solo web" %}{% elif part.key == 'app' %}{% translate "Solo app" %}{% elif part.key == 'both' %}{% translate "Web y app" %}{% else %}{% translate "Sin clasificar" %}{% endif %}</span>
+                    <b>{{ part.n }} · {{ part.pct }} %</b>
+                </div>
+                <div class="bo-meter"><span class="bo-plat-{{ part.key }}" style="width: {{ part.pct|unlocalize }}%"></span></div>
+            </li>
+            {% endif %}
+            {% endfor %}
+        </ul>
+    </section>
+</div>
+
+<section class="z-panel">
+    <h2 class="h5">{% translate "Total de la plataforma" %}</h2>
+    <p class="text-muted small">{% translate "Las personas que usan web y app cuentan en las dos filas y una sola vez en el total único." %}</p>
+    <table class="table table-sm align-middle mb-0">
+        <thead><tr><td></td><th scope="col" class="text-end">{% translate "Hoy" %}</th><th scope="col" class="text-end">{% translate "7 días" %}</th><th scope="col" class="text-end">{% translate "30 días" %}</th></tr></thead>
+        <tbody>
+            <tr><th scope="row" class="fw-normal">{% translate "Web" %}</th>{% for days, w in windows %}<td class="text-end">{{ w.web }}</td>{% endfor %}</tr>
+            <tr><th scope="row" class="fw-normal">{% translate "App" %}</th>{% for days, w in windows %}<td class="text-end">{{ w.app }}</td>{% endfor %}</tr>
+            <tr><th scope="row" class="fw-normal">{% translate "Ambas" %}</th>{% for days, w in windows %}<td class="text-end">{{ w.both }}</td>{% endfor %}</tr>
+            <tr><th scope="row">{% translate "Total único" %}</th>{% for days, w in windows %}<td class="text-end fw-bold">{{ w.total }}</td>{% endfor %}</tr>
+        </tbody>
+    </table>
+</section>
+{% endblock %}

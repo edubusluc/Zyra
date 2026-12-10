@@ -303,18 +303,26 @@ class AuditLog(models.Model):
 
 
 class DailyActivity(models.Model):
-    """Un usuario activo un día concreto (una fila por usuario y día): de aquí salen usuarios activos diarios, semanales y mensuales."""
+    """
+    Un usuario activo un día concreto y desde una plataforma (una fila por usuario, día y plataforma): de aquí salen
+    los usuarios activos diarios, semanales y mensuales. Una persona que usa la web y la app el mismo día tiene dos filas.
+    ``unknown`` son las filas anteriores a que se guardara la plataforma.
+    """
+    WEB, APP, UNKNOWN = "web", "app", "unknown"
+    PLATFORMS = [(WEB, _("Web")), (APP, _("App")), (UNKNOWN, _("Sin clasificar"))]
+
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
     date = models.DateField(db_index=True)
+    platform = models.CharField(max_length=7, choices=PLATFORMS, default=UNKNOWN)
 
     class Meta:
-        constraints = [models.UniqueConstraint(fields=["user", "date"], name="unique_daily_activity")]
+        constraints = [models.UniqueConstraint(fields=["user", "date", "platform"], name="unique_daily_activity_platform")]
         verbose_name = _("actividad diaria")
         verbose_name_plural = _("actividad diaria")
 
     def __str__(self):
-        """Usuario y día."""
-        return f"{self.user} {self.date}"
+        """Usuario, día y plataforma."""
+        return f"{self.user} {self.date} {self.platform}"
 
 
 class DailyMetric(models.Model):
@@ -326,6 +334,16 @@ class DailyMetric(models.Model):
     dau = models.PositiveIntegerField(default=0)
     wau = models.PositiveIntegerField(default=0)
     mau = models.PositiveIntegerField(default=0)
+    # Usuarios activos por plataforma (los totales dau/wau/mau son personas distintas; ``*_both`` usan web y app).
+    dau_web = models.PositiveIntegerField(default=0)
+    dau_app = models.PositiveIntegerField(default=0)
+    dau_both = models.PositiveIntegerField(default=0)
+    wau_web = models.PositiveIntegerField(default=0)
+    wau_app = models.PositiveIntegerField(default=0)
+    wau_both = models.PositiveIntegerField(default=0)
+    mau_web = models.PositiveIntegerField(default=0)
+    mau_app = models.PositiveIntegerField(default=0)
+    mau_both = models.PositiveIntegerField(default=0)
     active_clubs = models.PositiveIntegerField(default=0)
     matches = models.PositiveIntegerField(default=0)
     calls = models.PositiveIntegerField(default=0)
