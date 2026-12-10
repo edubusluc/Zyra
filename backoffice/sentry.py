@@ -7,7 +7,7 @@ SENSITIVE_HEADERS = {"authorization", "cookie", "x-csrftoken", "proxy-authorizat
 APP_UA_PREFIX = "ZyraApp/"
 
 
-def before_send(event, hint):
+def before_send(event, _hint):
     """Quita datos personales y claves del aviso y añade las etiquetas ``platform`` y ``app_version``; devuelve el aviso a enviar."""
     request = event.get("request")
     if not isinstance(request, dict):
@@ -20,11 +20,8 @@ def before_send(event, hint):
     headers = request.get("headers")
     user_agent = ""
     if isinstance(headers, dict):
-        for name in list(headers):
-            if name.lower() in SENSITIVE_HEADERS:
-                headers.pop(name)
-            elif name.lower() == "user-agent":
-                user_agent = str(headers[name])
+        user_agent = next((str(value) for name, value in headers.items() if name.lower() == "user-agent"), "")
+        request["headers"] = {name: value for name, value in headers.items() if name.lower() not in SENSITIVE_HEADERS}
     tags = event.setdefault("tags", {})
     if not isinstance(tags, dict):
         return event
