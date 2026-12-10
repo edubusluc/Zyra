@@ -149,7 +149,9 @@ def technical_health(request):
     })
 
 
-@csrf_exempt
+# CSRF protege las peticiones que un navegador hace con la sesión de una persona. Aquí llama el servidor de Brevo, sin cookies ni
+# sesión, y la autenticación es la clave secreta (comparada en tiempo constante): exigir el token CSRF lo haría imposible.
+@csrf_exempt  # NOSONAR: webhook servidor a servidor protegido por BREVO_WEBHOOK_TOKEN, no usa sesión ni cookies
 @require_POST
 def brevo_webhook(request):
     """Webhook de Brevo (sin sesión: lo protege la clave ``BREVO_WEBHOOK_TOKEN``). Cuenta entregas, rebotes, spam y bajas."""
