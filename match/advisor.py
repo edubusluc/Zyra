@@ -25,6 +25,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from itertools import combinations
 
+from django.utils.formats import number_format
 from django.utils.translation import gettext as _, gettext_lazy
 
 from core.competitions import SNP
@@ -457,6 +458,6 @@ def explain(lineup, venue_label, compare_to=None):
     closing = _(
         "Probabilidad estimada de ganar la eliminatoria: %(pct)s "
         "(%(expected)s de %(total)s puntos esperados)."
-    ) % {"pct": _pct(lineup.win), "expected": f"{lineup.expected:.1f}", "total": comp.total_points}
+    ) % {"pct": _pct(lineup.win), "expected": number_format(lineup.expected, decimal_pos=1, use_l10n=True), "total": comp.total_points}
     # Máximo 4 frases: la última siempre es la probabilidad
     return " ".join(sentences[:3] + [closing])
