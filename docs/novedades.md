@@ -11,7 +11,7 @@ añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la docume
 ## 10/12/2026 · Back-office: correos y rebotes en Salud técnica
 
 - *Salud técnica* muestra el bloque «Correos»: enviados por Zyra, entregados, rebotes definitivos y temporales, bloqueados, spam y bajas (hoy, 7 o 30 días) y los envíos que fallaron al entregarlos a Brevo.
-- Los datos llegan por un webhook de Brevo (`/backoffice/webhooks/brevo/`, protegido por `BREVO_WEBHOOK_TOKEN`; sin la variable no existe). Se guardan contadores diarios por evento (`EmailEventStat`), nunca direcciones; no se cuentan aperturas ni clics.
+- Los datos llegan por un webhook de Brevo (`/backoffice/webhooks/brevo/`, un `ApiView` público protegido por `BREVO_WEBHOOK_TOKEN`; sin la variable no existe; frena a quien pruebe claves a ciegas). Se guardan contadores diarios por evento (`EmailEventStat`), nunca direcciones; no se cuentan aperturas ni clics.
 
 ## 10/12/2026 · Back-office: inicios de sesión en Salud técnica
 

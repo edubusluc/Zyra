@@ -3,6 +3,7 @@ import datetime
 import json
 
 from django.contrib.auth import get_user_model
+from django.core.cache import caches
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -278,3 +279,28 @@ class SentryTests(TestCase):
             self.assertContains(self.client.get("/privacidad/"), "Sentry")
         with override_settings(SENTRY_DSN="https://k@o.ingest.sentry.io/1", SENTRY_PROJECT_URL="javascript:alert(1)"):
             self.assertEqual(technical.sentry_status()["url"], "")
+
+
+@override_settings(BREVO_WEBHOOK_TOKEN="clave-de-prueba", API_AUTH_FAILURES_PER_MINUTE=3, RATE_LIMITS_ENABLED=True)
+class BrevoWebhookBruteForceTests(TestCase):
+    """Quien prueba claves a ciegas es frenado; las ráfagas legítimas de Brevo no."""
+
+    url = "/backoffice/webhooks/brevo/"
+
+    def setUp(self):
+        """Contadores de límite limpios."""
+        caches["ratelimit"].clear()
+
+    def post(self, token):
+        """POST con un JSON mínimo y la clave dada."""
+        return self.client.post(f"{self.url}?token={token}", data="{}", content_type="application/json")
+
+    def test_wrong_keys_are_throttled(self):
+        """Tras varios fallos, la IP recibe 429 aunque la clave sea buena."""
+        for _ in range(3):
+            self.assertEqual(self.post("mala").status_code, 401)
+        self.assertEqual(self.post("clave-de-prueba").status_code, 429)
+
+    def test_bursts_with_the_right_key_are_not_limited(self):
+        """Más peticiones por minuto que el límite público de la API (30) pasan todas con la clave buena."""
+        self.assertTrue(all(self.post("clave-de-prueba").status_code == 200 for _ in range(40)))
