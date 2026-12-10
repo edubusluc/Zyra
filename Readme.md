@@ -426,6 +426,11 @@ correo al personal cuando algo falla y resumen semanal, embudo de clubes, errore
 lentas, y **«Entrar como»** un usuario: usas Zyra como él y puedes crear y corregir datos (30 minutos, con motivo
 obligatorio, cada cambio anotado en la auditoría a nombre del personal y sin contar como actividad suya; cuenta, email/contraseña, abandonar o borrar el club y la clave de SNP siguen bloqueados; no vale para cuentas de personal).
 
+Alertas y retención: `backoffice/alerts.py` define los umbrales (5xx ≥ 2 % con 100 peticiones, p95 > 2 s con
+30, spam o rebotes ≥ 5 % de Brevo, 20 bloqueos de login, caída de la app a la mitad) y el panel «Alertas activas»
+de *Salud técnica*; el resumen semanal (`backoffice/digest.py`) añade las líneas de uso. El proceso diario
+`purge_usage_stats` (03:25, `--days 400 --months 24`) borra las estadísticas agregadas antiguas.
+
 Consola SQL: además de la lista de bloqueos, se recomienda un rol de PostgreSQL de solo lectura.
 `python manage.py sql_readonly_role` imprime el SQL (con `--apply` lo ejecuta); luego define
 `SQL_CONSOLE_DATABASE_URL` con ese rol. En producción (`DJANGO_DEBUG` apagado) la consola queda desactivada

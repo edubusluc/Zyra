@@ -23,6 +23,16 @@
     </nav>
 </div>
 
+<section class="z-panel" aria-label="{% translate 'Alertas activas' %}">
+    <h2 class="h5">{% translate "Alertas activas" %}</h2>
+    <p class="text-muted small">{% translate "Lo que ahora mismo está fuera de lo normal. Cada una avisa por correo al personal al empezar, recuerda a las 24 h si sigue y avisa al resolverse." %}</p>
+    {% for a in alerts %}
+    <div class="bo-alert {% if a.critical %}is-critical{% endif %}" role="status"><span>{{ a.text }}{% if a.since %}<br><small class="text-muted">{% blocktranslate with t=a.since|date:"j M H:i" %}desde {{ t }}{% endblocktranslate %}</small>{% endif %}</span><b class="{% if a.critical %}bo-tone-bad{% else %}bo-tone-warn{% endif %}">{% if a.critical %}{% translate "crítica" %}{% else %}{% translate "aviso" %}{% endif %}</b></div>
+    {% empty %}
+    <p class="bo-tone-ok mb-0">{% translate "Todo en orden." %}</p>
+    {% endfor %}
+</section>
+
 <section class="bo-kpis" aria-label="{% translate 'Resumen' %}">
     <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Peticiones" %}</span><b>{{ health.requests }}</b><small>{% blocktranslate with n=health.endpoints %}en {{ n }} endpoints{% endblocktranslate %}</small></div>
     <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Errores 4xx" %}</span><b>{{ health.errors_4xx }}</b><small>{% blocktranslate with n=health.pct_4xx %}{{ n }} % de las peticiones{% endblocktranslate %}</small></div>

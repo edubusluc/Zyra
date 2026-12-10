@@ -87,6 +87,12 @@ JOBS = [
         schedule="20 3 * * *",
     ),
     JobSpec(
+        name="purge_usage_stats",
+        description=_("Borra las estadísticas de uso agregadas antiguas: telemetría por endpoint, inicios de sesión y eventos de correo de más de 400 días, y contadores de privacidad de más de 24 meses."),
+        command="purge_usage_stats",
+        schedule="25 3 * * *",
+    ),
+    JobSpec(
         name="snapshot_daily_metrics",
         description=_("Guarda el resumen del día (usuarios activos, clubes, partidos, errores) para ver tendencias."),
         command="snapshot_daily_metrics",
