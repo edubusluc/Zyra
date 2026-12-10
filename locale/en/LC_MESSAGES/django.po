@@ -17810,3 +17810,111 @@ msgstr "Expired unused"
 
 msgid "%(d)s días"
 msgstr "%(d)s days"
+
+msgid "Cumplimiento"
+msgstr "Compliance"
+
+msgid "Cuentas borradas y descargas de datos (derechos de supresión y de acceso), solo como cifras agregadas por mes: no se guarda quién ni de qué cuenta."
+msgstr "Deleted accounts and data downloads (rights of erasure and access), only as monthly aggregates: who or which account is not stored."
+
+msgid "Cuentas borradas (12 meses)"
+msgstr "Deleted accounts (12 months)"
+
+msgid "Descargas de datos (12 meses)"
+msgstr "Data downloads (12 months)"
+
+msgid "%(web)s web · %(app)s app"
+msgstr "%(web)s web · %(app)s app"
+
+msgid "Descargas bloqueadas por límite"
+msgstr "Downloads blocked by the limit"
+
+msgid "5 por hora y cuenta"
+msgstr "5 per hour and account"
+
+msgid "Cuentas activas"
+msgstr "Active accounts"
+
+msgid "sin contar el personal"
+msgstr "not counting staff"
+
+msgid "Por mes"
+msgstr "By month"
+
+msgid "Se muestra por mes, no por día, para que una cifra pequeña no señale a una persona."
+msgstr "Shown by month, not by day, so a small figure does not point to one person."
+
+msgid "Cuentas borradas"
+msgstr "Deleted accounts"
+
+msgid "Descargas de datos"
+msgstr "Data downloads"
+
+msgid "Cuentas borradas y descargas por mes"
+msgstr "Deleted accounts and downloads per month"
+
+msgid "Borradas web"
+msgstr "Deleted web"
+
+msgid "Borradas app"
+msgstr "Deleted app"
+
+msgid "Descargas web"
+msgstr "Downloads web"
+
+msgid "Descargas app"
+msgstr "Downloads app"
+
+msgid "Estado de las cuentas"
+msgstr "Account status"
+
+msgid "Ayuda a decidir el borrado de cuentas inactivas."
+msgstr "Helps decide on deleting inactive accounts."
+
+msgid "Sin actividad en 12 meses"
+msgstr "No activity in 12 months"
+
+msgid "Con el email sin verificar"
+msgstr "With unverified email"
+
+msgid "Sin club (esperan invitación)"
+msgstr "No club (waiting for an invitation)"
+
+msgid "Las cuentas borradas antes de este contador no tienen histórico: el recuento empieza el día del despliegue. Los borrados que hace el personal desde el back-office no suman aquí: están en Auditoría."
+msgstr "Accounts deleted before this counter have no history: counting starts on the day of deployment. Deletions made by staff from the back-office are not counted here: see Audit log."
+
+msgid "Qué se guarda y qué no"
+msgstr "What is stored and what is not"
+
+msgid "Se guarda"
+msgstr "Stored"
+
+msgid "No se guarda"
+msgstr "Not stored"
+
+msgid "fecha (mes), plataforma (web/app), tipo y un contador"
+msgstr "date (month), platform (web/app), type and a counter"
+
+msgid "usuario, correo, IP, nombre ni club"
+msgstr "user, email, IP, name or club"
+
+msgid "Descargas rechazadas"
+msgstr "Rejected downloads"
+
+msgid "se cuentan como «bloqueadas», sin cuenta asociada"
+msgstr "counted as “blocked”, with no account attached"
+
+msgid "contador de privacidad"
+msgstr "privacy counter"
+
+msgid "contadores de privacidad"
+msgstr "privacy counters"
+
+msgid "Cuenta borrada"
+msgstr "Account deleted"
+
+msgid "Descarga de datos"
+msgstr "Data download"
+
+msgid "Descarga frenada por el límite"
+msgstr "Download blocked by the limit"

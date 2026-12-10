@@ -15,13 +15,14 @@ from api.models import AppleIdentity, DeviceToken
 from call.models import Call, ReportDelivery
 from core import email_verification
 from core.competitions import CHOICES as COMPETITION_CHOICES
-from core.models import Club, Invitation, Membership, PhotoCheck
+from core.models import BlockedEmail, Club, Invitation, Membership, PhotoCheck
 from match.models import Game, Match, MatchResultDelivery, Result
 from players.models import Player, SnpAccount, SnpUpdateRequest
 
+from . import privacy
 from .models import (
     AccountNoticeLog, DailyActivity, DailyMetric, EmailLog, ErrorEvent, FollowUpTask, JobRun, RequestMetric, ScheduledJob,
-    RouteStat, SignupInfo, UserActivity,
+    PrivacyStat, RouteStat, SignupInfo, UserActivity,
 )
 from .routestats import BUCKETS, percentile
 from .scheduler import scheduler_status
@@ -265,6 +266,44 @@ def route_stats(days=1, platform=None, limit=10, today=None):
                     "error_pct": round(100 * (item["errors_4xx"] + item["errors_5xx"]) / n, 1) if n else 0,
                     "p50": percentile(item["buckets"], 0.5), "p95": percentile(item["buckets"], 0.95)})
     return out
+
+
+def privacy_summary(months=6, today=None):
+    """
+    Cuentas borradas y descargas de datos (``PrivacyStat``): totales de los últimos 12 meses por plataforma, una fila por cada
+    uno de los últimos ``months`` meses (más reciente primero, con barras relativas) y el estado de las cuentas que ayuda a decidir
+    el borrado de las inactivas.
+    """
+    today = today or timezone.localdate()
+    year = privacy.months_back(12, today)
+    stats = {(s.month, s.platform, s.kind): s.count for s in PrivacyStat.objects.filter(month__gte=year[0])}
+
+    def total(kind, platform=None, month_list=year):
+        """Suma de un tipo en los meses dados, de una plataforma o de todas."""
+        return sum(n for (month, plat, k), n in stats.items() if k == kind and month in month_list and (platform in (None, plat)))
+
+    kinds = (privacy.ACCOUNT_DELETED, privacy.DATA_EXPORT, privacy.EXPORT_BLOCKED)
+    totals = {k: {"all": total(k), "web": total(k, "web"), "app": total(k, "app")} for k in kinds}
+    rows = [{"month": m, **{f"{k}_{p}": total(k, p, [m]) for k in kinds[:2] for p in ("web", "app")}}
+            for m in reversed(privacy.months_back(months, today))]
+    chart = [{"month": r["month"], "deleted": r["account_deleted_web"] + r["account_deleted_app"],
+              "exports": r["data_export_web"] + r["data_export_app"]} for r in reversed(rows)]
+    peak = max((max(c["deleted"], c["exports"]) for c in chart), default=0) or 1
+    for c in chart:
+        c["deleted_pct"], c["exports_pct"] = round(100 * c["deleted"] / peak), round(100 * c["exports"] / peak)
+    year_ago = timezone.now() - datetime.timedelta(days=365)
+    people = User.objects.filter(is_staff=False, is_active=True)
+    recently_active = DailyActivity.objects.filter(date__gte=today - datetime.timedelta(days=365)).values("user")
+    inactive = people.filter(date_joined__lt=year_ago).filter(Q(last_login__isnull=True) | Q(last_login__lt=year_ago)) \
+        .exclude(pk__in=recently_active)
+    return {
+        "totals": totals, "rows": rows, "chart": chart, "peak": peak,
+        "accounts": {
+            "active": people.count(), "inactive": inactive.count(),
+            "unverified": email_verification.unverified_users().count(), "blocked": BlockedEmail.objects.count(),
+            "waiting": accounts_without_club(people).count(),
+        },
+    }
 
 
 def active_by_platform(days, today=None):

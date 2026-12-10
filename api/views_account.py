@@ -2,6 +2,7 @@
 from django.db import transaction
 from django.utils.translation import gettext as _
 
+from backoffice import privacy
 from core import ratelimit
 from core.services import (
     DELETE_ACCOUNT_LIMIT, DELETE_ACCOUNT_WINDOW, CaptaincyError, account_delete_blocker, account_delete_confirmed,
@@ -53,4 +54,5 @@ class DeleteAccountView(ApiView):
                 delete_account(user, delete_player=delete_player)
         except CaptaincyError as exc:
             raise ApiError("account_blocked", str(exc), 409)
+        privacy.record(privacy.ACCOUNT_DELETED)
         return json_ok({"deleted": True})
