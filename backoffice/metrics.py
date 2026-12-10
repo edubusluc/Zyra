@@ -170,6 +170,70 @@ def active_users(days, today=None):
     return DailyActivity.objects.filter(date__gte=since, date__lte=today).values("user").distinct().count()
 
 
+def active_by_platform(days, today=None):
+    """
+    Usuarios distintos activos en los últimos ``days`` días, separados por plataforma: ``web``, ``app``, ``both``
+    (usaron las dos), ``total`` (personas distintas, incluidas las filas anteriores a guardar la plataforma) y
+    ``unknown`` (solo con filas sin clasificar).
+    """
+    today = today or timezone.localdate()
+    since = today - datetime.timedelta(days=days - 1)
+    rows = DailyActivity.objects.filter(date__gte=since, date__lte=today).values_list("platform", "user").distinct()
+    users = {DailyActivity.WEB: set(), DailyActivity.APP: set(), DailyActivity.UNKNOWN: set()}
+    for platform, user_id in rows:
+        users[platform].add(user_id)
+    web, app = users[DailyActivity.WEB], users[DailyActivity.APP]
+    total = web | app | users[DailyActivity.UNKNOWN]
+    return {"web": len(web), "app": len(app), "both": len(web & app), "total": len(total), "unknown": len(total - web - app)}
+
+
+PERIODS = {"day": 1, "week": 7, "month": 30}
+
+
+def activity_summary(period="day", today=None):
+    """
+    Usuarios activos de la ventana ``period`` (``day``, ``week`` = 7 días o ``month`` = 30 días, hasta hoy) por plataforma, con
+    el reparto (solo web, solo app, ambas, sin clasificar) y la misma ventana anterior para comparar.
+    """
+    days = PERIODS.get(period, 1)
+    today = today or timezone.localdate()
+    now = active_by_platform(days, today)
+    before = active_by_platform(days, today - datetime.timedelta(days=days))
+    only_web, only_app = now["web"] - now["both"], now["app"] - now["both"]
+    total = now["total"]
+    split = [
+        ("web", only_web), ("app", only_app), ("both", now["both"]),
+        ("unknown", total - only_web - only_app - now["both"]),
+    ]
+    return {
+        "period": period if period in PERIODS else "day", "days": days, "since": today - datetime.timedelta(days=days - 1), "today": today,
+        "now": now, "before": before,
+        "diff": {k: now[k] - before[k] for k in ("web", "app", "both", "total")},
+        "split": [{"key": k, "n": n, "pct": round(100 * n / total) if total else 0} for k, n in split],
+    }
+
+
+def activity_trend(period="day", days=30):
+    """
+    Usuarios activos de los últimos ``days`` días (resúmenes de DailyMetric) en la ventana móvil del periodo (1, 7 o 30 días):
+    solo web, solo app, ambas y sin clasificar, con la altura de la barra relativa al día más alto.
+    """
+    key = {"day": "dau", "week": "wau", "month": "mau"}.get(period, "dau")
+    rows = DailyMetric.objects.filter(date__gte=timezone.localdate() - datetime.timedelta(days=days - 1)).order_by("date")
+    out = []
+    for r in rows:
+        total, web, app, both = (getattr(r, f"{key}{suffix}") for suffix in ("", "_web", "_app", "_both"))
+        only_web, only_app = max(web - both, 0), max(app - both, 0)
+        out.append({"date": r.date, "total": total, "web": only_web, "app": only_app, "both": both,
+                    "unknown": max(total - only_web - only_app - both, 0)})
+    peak = max((d["total"] for d in out), default=0) or 1
+    for d in out:
+        d["pct"] = round(100 * d["total"] / peak)
+        for k in ("web", "app", "both", "unknown"):
+            d[f"{k}_pct"] = round(100 * d[k] / d["total"]) if d["total"] else 0
+    return {"days": days, "peak": peak, "rows": out}
+
+
 def signups_by_week(weeks=8):
     """Altas de usuarios por semana (lunes), las últimas `weeks` semanas, incluidas las de cero altas."""
     today = timezone.localdate()
@@ -545,6 +609,8 @@ def snapshot_daily_metrics(day=None):
         "dau": active_users(1, day),
         "wau": active_users(7, day),
         "mau": active_users(30, day),
+        **{f"{prefix}_{k}": v[k] for prefix, n in (("dau", 1), ("wau", 7), ("mau", 30))
+           for v in [active_by_platform(n, day)] for k in ("web", "app", "both")},
         "active_clubs": Club.objects.live().filter(
             matches__start_date__gte=active_from, matches__start_date__lte=day).distinct().count(),
         "matches": Match.objects.filter(start_date=day).count(),

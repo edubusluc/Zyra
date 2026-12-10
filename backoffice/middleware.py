@@ -120,6 +120,17 @@ def activity_cache():
     return caches["ratelimit"]
 
 
+# Prefijo del User-Agent de la app iOS: la web que abre dentro de sí misma también cuenta como app.
+APP_USER_AGENT_PREFIX = "ZyraApp/"
+
+
+def request_platform(request):
+    """``app`` si la petición es de la API o viene de la app iOS (User-Agent ``ZyraApp/``); ``web`` en el resto."""
+    if request.path.startswith("/api/") or request.META.get("HTTP_USER_AGENT", "").startswith(APP_USER_AGENT_PREFIX):
+        return DailyActivity.APP
+    return DailyActivity.WEB
+
+
 def activity_cache_key(user_id):
     """Clave de caché que limita a una escritura por usuario cada ACTIVITY_EVERY segundos."""
     return f"backoffice:seen:{user_id}"
@@ -162,7 +173,7 @@ class ActivityMiddleware:
         """
         Atiende la petición y, salvo estáticos y ficheros subidos, suma su tiempo y código a
         las métricas, anota los errores y las lentas (ErrorEvent) y actualiza UserActivity
-        (como mucho una vez por minuto y usuario) y DailyActivity (una vez al día). Con
+        (como mucho una vez por minuto y usuario) y DailyActivity (una vez al día y plataforma). Con
         «Entrar como» no cuenta como actividad del usuario visto.
         """
         if request.path.startswith(_IGNORED_PREFIXES):
@@ -189,8 +200,9 @@ class ActivityMiddleware:
                 })
             if seen:
                 today = timezone.localdate()
-                if activity_cache().add(f"backoffice:day:{user.pk}:{today}", 1, 24 * 3600):
-                    DailyActivity.objects.get_or_create(user=user, date=today)
+                platform = request_platform(request)
+                if activity_cache().add(f"backoffice:day:{user.pk}:{today}:{platform}", 1, 24 * 3600):
+                    DailyActivity.objects.get_or_create(user=user, date=today, platform=platform)
             if response.status_code >= 500 or ms >= SLOW_EVENT_MS:
                 _record_event(request, response.status_code, ms, user, db_timer)
         except Exception:  # la medición nunca debe romper una página

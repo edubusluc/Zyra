@@ -538,6 +538,59 @@ class MetricsTests(StaffTestCase):
         self.assertEqual(active_users(1), 1)
         self.assertEqual(active_users(7), 2)
 
+    def test_activity_is_recorded_per_platform(self):
+        self.client.login(username="capi", password=PASSWORD)
+        self.client.get(reverse("home"))
+        self.client.get(reverse("home"), HTTP_USER_AGENT="Mozilla ZyraApp/1.0")  # web abierta dentro de la app
+        self.client.get(reverse("home"), HTTP_USER_AGENT="ZyraApp/1.0")
+        rows = DailyActivity.objects.filter(user=self.captain)
+        self.assertEqual(sorted(rows.values_list("platform", flat=True)), ["app", "web"])
+        self.assertEqual(rows.filter(platform="app").count(), 1)
+
+    def test_api_requests_count_as_app(self):
+        from .middleware import request_platform
+        from django.test import RequestFactory
+        factory = RequestFactory()
+        self.assertEqual(request_platform(factory.get("/api/v1/me")), "app")
+        self.assertEqual(request_platform(factory.get("/", HTTP_USER_AGENT="ZyraApp/1.2 (iOS 17)")), "app")
+        self.assertEqual(request_platform(factory.get("/", HTTP_USER_AGENT="Mozilla/5.0")), "web")
+        self.assertEqual(request_platform(factory.get("/")), "web")
+
+    def test_active_by_platform_overlap_and_unclassified(self):
+        from .metrics import active_by_platform, activity_summary
+        today = timezone.localdate()
+        old = today - datetime.timedelta(days=8)
+        DailyActivity.objects.create(user=self.captain, date=today, platform="web")
+        DailyActivity.objects.create(user=self.captain, date=today, platform="app")
+        DailyActivity.objects.create(user=self.staff, date=today, platform="web")
+        DailyActivity.objects.create(user=self.staff, date=old, platform="unknown")
+        self.assertEqual(active_by_platform(1), {"web": 2, "app": 1, "both": 1, "total": 2, "unknown": 0})
+        week = active_by_platform(30)
+        self.assertEqual((week["total"], week["unknown"]), (2, 0))
+        # El usuario sin clasificar solo cuenta en el total cuando no tiene filas con plataforma.
+        DailyActivity.objects.filter(user=self.staff, platform="web").delete()
+        month = active_by_platform(30)
+        self.assertEqual((month["web"], month["app"], month["both"], month["total"], month["unknown"]), (1, 1, 1, 2, 1))
+        summary = activity_summary("week")
+        self.assertEqual(summary["now"]["total"], 1)  # 7 días: el sin clasificar tiene 8 días
+        self.assertEqual({p["key"]: p["n"] for p in summary["split"]}, {"web": 0, "app": 0, "both": 1, "unknown": 0})
+
+    def test_snapshot_stores_platform_breakdown_and_activity_page(self):
+        today = timezone.localdate()
+        DailyActivity.objects.create(user=self.captain, date=today, platform="web")
+        DailyActivity.objects.create(user=self.captain, date=today, platform="app")
+        DailyActivity.objects.create(user=self.staff, date=today, platform="app")
+        call_command("snapshot_daily_metrics")
+        metric = DailyMetric.objects.get()
+        self.assertEqual((metric.dau, metric.dau_web, metric.dau_app, metric.dau_both), (2, 1, 2, 1))
+        self.assertEqual((metric.mau_web, metric.mau_app, metric.mau_both), (1, 2, 1))
+        self.client.login(username="staff", password=PASSWORD)
+        for period in ("day", "week", "month", "raro"):
+            response = self.client.get(reverse("backoffice:activity"), {"p": period})
+            self.assertContains(response, "Actividad web y app")
+        row = response.context["trend"]["rows"][0]
+        self.assertEqual((row["web"], row["app"], row["both"], row["unknown"]), (0, 1, 1, 0))
+
     def test_snapshot_command_and_trend(self):
         DailyActivity.objects.create(user=self.captain, date=timezone.localdate())
         call_command("snapshot_daily_metrics")

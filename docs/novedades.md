@@ -3,6 +3,11 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 10/12/2026 · Back-office: actividad de la web y de la app
+
+- Nueva página *Back-office → Actividad web y app*: usuarios activos por día, semana o mes, separados en web, app y ambas (solapamiento), con la tendencia de 30 días.
+- La actividad diaria guarda la plataforma: es «app» toda petición de `/api/` o con User-Agent `ZyraApp/` (también la web abierta dentro de la app). Los días anteriores salen como «sin clasificar».
+
 ## 03/12/2026 · Rivales sin sede
 
 - Al completar el equipo desde SNP, los equipos del grupo se crean **sin sede** (antes copiaban la tuya).

@@ -241,3 +241,17 @@ a.bo-kpi:hover { color: inherit; border-color: var(--z-lime); }
 .bo-rows tbody tr:hover { background: var(--z-surface-3); }
 .bo-row-link { font-weight: 600; }
 .bo-row-link::after { content: ""; position: absolute; inset: 0; }
+
+/* Actividad web y app: selector de periodo y barras apiladas por plataforma */
+.bo-seg { display: inline-flex; border: 1px solid var(--z-border); border-radius: 10px; overflow: hidden; }
+.bo-seg a { padding: 8px 16px; color: var(--z-muted); text-decoration: none; }
+.bo-seg a.is-active { background: var(--z-lime); color: #000; font-weight: 700; }
+.bo-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; background: var(--c); }
+.bo-stack { height: max(var(--h), 3px); width: 100%; display: flex; flex-direction: column-reverse; border-radius: 3px 3px 1px 1px; overflow: hidden; }
+.bo-stack > span { display: block; height: var(--p); }
+.bo-plat-web { --c: #5ab0ff; background: #5ab0ff; }
+.bo-plat-app { --c: var(--z-lime); background: var(--z-lime); }
+.bo-plat-both { --c: #ff9f43; background: #ff9f43; }
+.bo-plat-unknown { --c: #555; background: #555; }
+.bo-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .8rem; color: var(--z-muted); margin-bottom: 8px; }
+.bo-meter span[class*="bo-plat-"] { background: var(--c); }
