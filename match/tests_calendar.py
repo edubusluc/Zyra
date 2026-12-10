@@ -160,6 +160,45 @@ class ResultImageTests(ClosedMatchBase):
         else:
             self.assertNotEqual(by_text[sets][1], result_image.LIME)
 
+    def spy_texts(self, match, games, outcome):
+        """Textos que pinta ``build_result_jpeg``: lista de ``(texto, color)``."""
+        from unittest import mock
+        from match import result_image
+        calls = []
+        real = result_image._text
+
+        def spy(draw, xy, text, font, fill, anchor="la", spacing=0):
+            calls.append((text, fill))
+            return real(draw, xy, text, font, fill, anchor, spacing)
+
+        with mock.patch.object(result_image, "_text", spy):
+            result_image.build_result_jpeg(match, games, outcome)
+        return calls
+
+    def test_whole_match_no_show_names_the_team_instead_of_an_empty_row(self):
+        """R-06: sin partidos (acta cerrada por «No presentado») el panel dice quién no se presentó."""
+        match = self.closed_match()
+        match.games.all().delete()
+        match.no_show = Match.NO_SHOW_RIVAL
+        match.save()
+        texts = [text for text, _color in self.spy_texts(match, [], "V")]
+        self.assertIn("NO PRESENTADO", texts)
+        self.assertIn(match.no_show_team, texts)
+        self.assertNotIn("—", texts)
+
+    def test_heavy_defeat_shows_a_points_pill_on_every_decided_row(self):
+        """R-08: en un 0-12 por parejas no presentadas todas las filas muestran su cifra, no solo la que lleva los 12."""
+        from match import result_image
+        match = self.closed_match()
+        games = list(match.games.order_by("n_game"))
+        loser = result_image.outcomes.WINNER_VISITING if match.own_is_local else result_image.outcomes.WINNER_LOCAL
+        for i, game in enumerate(games):
+            game.winner = loser
+            game.score = 12 if i == len(games) - 1 else 0
+            game.no_show = "own" if i >= len(games) - 2 else ""
+        texts = [text for text, _color in self.spy_texts(match, games, "D")]
+        self.assertEqual(texts.count("0"), len(games))
+
     def test_open_match_has_no_image(self):
         match = self.match()
         self.assertEqual(self.client.get(reverse("result_image", args=[match.public_id])).status_code, 404)
