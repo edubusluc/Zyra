@@ -17452,3 +17452,37 @@ msgstr "Rejected by SNP"
 
 msgid "SNP no responde"
 msgstr "SNP not responding"
+
+#: match/pair_no_show.py
+msgid "Los dos equipos tienen dos o más parejas sin presentar: ningún partido suma puntos (SNP 20.2)."
+msgstr "Both teams have two or more pairs that did not show up: no game scores any points (SNP 20.2)."
+
+#: match/pair_no_show.py
+#, python-format
+msgid "%(n)s partidos sin pareja del equipo. Con dos o más parejas sin presentar se pierde el enfrentamiento 0-12 (SNP 20.2), aunque se hayan ganado los demás."
+msgstr "%(n)s games without a pair from the team. With two or more pairs missing the match is lost 0-12 (SNP 20.2), even if the others were won."
+
+#: match/pair_no_show.py
+#, python-format
+msgid "El rival no presentó %(n)s parejas: se gana el enfrentamiento 12-0 (SNP 20.2)."
+msgstr "The opponent did not field %(n)s pairs: the match is won 12-0 (SNP 20.2)."
+
+#: match/pair_no_show.py
+msgid "La misma pareja falta en los dos equipos: ese partido se anula y el resto puntúa con normalidad (SNP 20.2)."
+msgstr "The same pair is missing from both teams: that game is void and the rest score as usual (SNP 20.2)."
+
+#: match/pair_no_show.py
+msgid "Falta una pareja distinta en cada equipo: cada uno pierde la suya con sus puntos normales (SNP 20.2)."
+msgstr "A different pair is missing from each team: each one loses its own game with its usual points (SNP 20.2)."
+
+#: match/pair_no_show.py
+msgid "Una pareja del equipo sin presentar: el rival se lleva 6 puntos y los 4 partidos jugados reparten 2, 2, 1 y 1 (SNP 20.2)."
+msgstr "One of the team's pairs did not show up: the opponent gets 6 points and the 4 games played share 2, 2, 1 and 1 (SNP 20.2)."
+
+#: match/pair_no_show.py
+msgid "Una pareja del rival sin presentar: el equipo se lleva 6 puntos y los 4 partidos jugados reparten 2, 2, 1 y 1 (SNP 20.2)."
+msgstr "One of the opponent's pairs did not show up: the team gets 6 points and the 4 games played share 2, 2, 1 and 1 (SNP 20.2)."
+
+#: match/pair_no_show.py
+msgid "Con empate a 6, gana quien ganó los 4 partidos jugados."
+msgstr "At 6-6, whoever won the 4 games played wins."

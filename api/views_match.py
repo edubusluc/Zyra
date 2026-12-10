@@ -16,7 +16,7 @@ from core.templatetags.zyra_format import date_short
 from data_analyse import rivals
 from django.utils import timezone
 
-from match import league, lineup, no_show_backup, outcomes
+from match import league, lineup, no_show_backup, outcomes, pair_no_show
 from match.forms import MatchDateForm
 from match.models import Game, Match
 from match.report import build_report
@@ -266,8 +266,9 @@ class MatchView(ApiView):
 
     def get(self, request, match_id):
         """
-        Devuelve ``{"match", "outcome", "steps", "me", "can_manage", "primary", "call", "games", "availability",
-        "preview"}``. ``preview`` es la «Previa» contra ese rival (solo con el acta abierta y si ya se jugó contra él).
+        Devuelve ``{"match", "outcome", "steps", "me", "can_manage", "primary", "call", "games", "no_show_games",
+        "no_show_note", "no_show_rule", "availability", "preview"}``. Los partidos con una pareja no presentada no van en ``games``
+        sino en ``no_show_games`` (``n`` y ``side``), ``no_show_note`` explica la regla que cambia el marcador y ``no_show_rule`` dice cuál es (``pair_no_show.rule_kind``). ``preview`` es la «Previa» contra ese rival (solo con el acta abierta y si ya se jugó contra él).
         ``outcome`` solo con el acta cerrada; ``call`` solo si hay convocatoria; ``availability`` es el resumen para
         quien gestiona. 404 si el enfrentamiento no es de un equipo activo de la cuenta.
         """
@@ -323,6 +324,10 @@ class MatchView(ApiView):
                 "players": [{"name": p.short_name, "sub": p.is_sub, "me": bool(player) and p.id == player.id}
                             for p in convocados]},
             "games": _games(match, games, player.id if player else None),
+            # Aparte de ``games`` para no cambiar lo que cuentan las apps ya instaladas.
+            "no_show_games": [{"n": g.n_game, "side": g.no_show} for g in games if g.no_show],
+            "no_show_note": pair_no_show.explain(match, games) if competition_for(match).pair_no_show else "",
+            "no_show_rule": pair_no_show.rule_kind(games) if competition_for(match).pair_no_show else "",
             "preview": _preview(match),
             "actions": _actions(match, call, games, membership) if can_manage else [],
             "answer": None if player is None else {
