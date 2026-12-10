@@ -268,3 +268,13 @@ a.bo-kpi:hover { color: inherit; border-color: var(--z-lime); }
 .bo-pairs li { flex: 1; height: 100%; display: flex; align-items: flex-end; gap: 3px; position: relative; }
 .bo-pairs li > span { flex: 1; height: max(var(--h), 3px); border-radius: 3px 3px 0 0; }
 .bo-pairs li > small { position: absolute; bottom: -20px; left: 0; right: 0; text-align: center; color: var(--z-muted); }
+
+/* Salud técnica: histograma de tiempos y tonos */
+.bo-hist { list-style: none; margin: 8px 0 26px; padding: 0; display: flex; align-items: flex-end; gap: 5px; height: 100px; }
+.bo-hist li { flex: 1; position: relative; height: max(var(--h), 2px); background: var(--z-lime); border-radius: 3px 3px 0 0; }
+.bo-hist li.warn { background: #ffb84d; }
+.bo-hist li.bad { background: var(--z-danger); }
+.bo-hist li small { position: absolute; bottom: -18px; left: -4px; right: -4px; text-align: center; font-size: .62rem; color: var(--z-muted); }
+.bo-tone-bad { color: var(--z-danger); }
+.bo-tone-warn { color: #ffb84d; }
+.bo-tone-ok { color: var(--z-lime); }

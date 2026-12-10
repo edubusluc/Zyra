@@ -3,6 +3,11 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 10/12/2026 · Back-office: salud técnica
+
+- Nueva página *Back-office → Salud técnica* (hoy, 7 o 30 días; todas las plataformas, web o app; orden por errores, lentitud o uso): peticiones, errores 4xx y 5xx con su porcentaje, tiempo p50 y p95, endpoints lentos (p95 de más de 1 s con al menos 10 peticiones), reparto de tiempos, últimos errores 5xx y lentitudes e importaciones SNP fallidas por motivo.
+- Usa los datos que ya se miden (`RouteStat`, `ErrorEvent`, `SnpTeamImport`, `SnpLoginCheck`); no añade tablas ni peso a las peticiones.
+
 ## 10/12/2026 · Back-office: privacidad
 
 - Nueva página *Back-office → Privacidad*: cuentas borradas, descargas de datos y descargas frenadas por el límite, por mes y plataforma (web/app), y el estado de las cuentas (sin actividad en 12 meses, email sin verificar, emails bloqueados, sin club).

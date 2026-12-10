@@ -17918,3 +17918,96 @@ msgstr "Data download"
 
 msgid "Descarga frenada por el límite"
 msgstr "Download blocked by the limit"
+
+msgid "Salud técnica"
+msgstr "Technical health"
+
+msgid "Errores y velocidad de cada endpoint, en la web y en la app. Solo cifras agregadas, sin datos personales."
+msgstr "Errors and speed of each endpoint, on the web and in the app. Aggregate figures only, no personal data."
+
+msgid "Orden"
+msgstr "Order"
+
+msgid "Más errores"
+msgstr "Most errors"
+
+msgid "Más lentos"
+msgstr "Slowest"
+
+msgid "Más usados"
+msgstr "Most used"
+
+msgid "Errores 4xx"
+msgstr "4xx errors"
+
+msgid "Errores 5xx"
+msgstr "5xx errors"
+
+msgid "Tiempo p95"
+msgstr "p95 time"
+
+msgid "Endpoints lentos"
+msgstr "Slow endpoints"
+
+msgid "en %(n)s endpoints"
+msgstr "in %(n)s endpoints"
+
+msgid "%(n)s %% de las peticiones"
+msgstr "%(n)s %% of requests"
+
+msgid "mediana %(n)s ms"
+msgstr "median %(n)s ms"
+
+msgid "p95 por encima de %(n)s ms"
+msgstr "p95 above %(n)s ms"
+
+msgid "Endpoints"
+msgstr "Endpoints"
+
+msgid "Un endpoint cuenta como lento si su p95 pasa del umbral con al menos 10 peticiones."
+msgstr "An endpoint counts as slow if its p95 is over the threshold with at least 10 requests."
+
+msgid "Reparto de tiempos"
+msgstr "Time distribution"
+
+msgid "Peticiones según lo que tardaron en responder."
+msgstr "Requests by how long they took to respond."
+
+msgid "Últimos errores y lentitudes"
+msgstr "Latest errors and slow requests"
+
+msgid "Sin errores ni lentitudes en este periodo."
+msgstr "No errors or slow requests in this period."
+
+msgid "Importaciones SNP fallidas"
+msgstr "Failed SNP imports"
+
+msgid "Ninguna importación SNP ha fallado en este periodo."
+msgstr "No SNP import has failed in this period."
+
+msgid "Próximamente"
+msgstr "Coming soon"
+
+msgid "Fallos de inicio de sesión por método"
+msgstr "Login failures by method"
+
+msgid "Correos rebotados (Brevo)"
+msgstr "Bounced emails (Brevo)"
+
+msgid "Cierres de la app y errores del servidor (Sentry)"
+msgstr "App crashes and server errors (Sentry)"
+
+msgid "Cuenta rechazada por SNP"
+msgstr "Account rejected by SNP"
+
+msgid "Equipo no encontrado o con datos que corregir"
+msgstr "Team not found or with data to fix"
+
+msgid "Otro fallo"
+msgstr "Other failure"
+
+msgid "Cuenta rechazada al comprobarla en el alta"
+msgstr "Account rejected when checked at sign-up"
+
+msgid "SNP no responde al comprobar la cuenta"
+msgstr "SNP not responding when checking the account"
