@@ -145,7 +145,7 @@ def technical_health(request):
     return render(request, "backoffice/technical.html", {
         "section": "technical", "health": technical.endpoint_health(days, platform, order), "days": days, "platform": platform,
         "order": order, "periods": technical.PERIODS, "platforms": technical.PLATFORMS, "orders": technical.ORDERS,
-        "events": technical.recent_events(days), "logins": technical.login_health(days, platform), "emails": technical.email_health(days), "snp": technical.snp_failures(days), "slow_ms": technical.SLOW_MS,
+        "events": technical.recent_events(days), "logins": technical.login_health(days, platform), "emails": technical.email_health(days), "sentry": technical.sentry_status(days), "snp": technical.snp_failures(days), "slow_ms": technical.SLOW_MS,
     })
 
 

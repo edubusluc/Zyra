@@ -18110,3 +18110,48 @@ msgstr "email event counter"
 
 msgid "contadores de eventos de correo"
 msgstr "email event counters"
+
+msgid "Errores del servidor (Sentry)"
+msgstr "Server errors (Sentry)"
+
+msgid "Sentry agrupa los errores 500 con su traza y avisa por email. Zyra no le envía emails, IP, cookies, contraseñas ni claves de URL."
+msgstr "Sentry groups 500 errors with their trace and alerts by email. Zyra does not send it emails, IPs, cookies, passwords or URL keys."
+
+msgid "Entorno"
+msgstr "Environment"
+
+msgid "Versión"
+msgstr "Version"
+
+msgid "Errores 5xx del periodo (Zyra)"
+msgstr "5xx errors in the period (Zyra)"
+
+msgid "Abrir en Sentry"
+msgstr "Open in Sentry"
+
+msgid "Sin configurar"
+msgstr "Not configured"
+
+msgid "Define SENTRY_DSN en el .env y reinicia (pasos en el Readme). Mientras tanto los errores 5xx solo se ven en «Últimos errores y lentitudes» y en el log."
+msgstr "Set SENTRY_DSN in the .env and restart (steps in the Readme). Meanwhile 5xx errors only show in “Latest errors and slow requests” and in the log."
+
+msgid "Cierres de la app (Xcode Organizer)"
+msgstr "App crashes (Xcode Organizer)"
+
+msgid "Los cierres inesperados de la app los recoge Apple y se ven en Xcode, no en Zyra."
+msgstr "Unexpected app crashes are collected by Apple and seen in Xcode, not in Zyra."
+
+msgid "Dónde verlos"
+msgstr "Where to see them"
+
+msgid "Cuándo hay datos"
+msgstr "When there is data"
+
+msgid "Con compilaciones en TestFlight o App Store"
+msgstr "With TestFlight or App Store builds"
+
+msgid "Guía paso a paso"
+msgstr "Step-by-step guide"
+
+msgid "Decidido: sin Sentry en iOS por ahora. Se reconsidera al publicar en la App Store."
+msgstr "Decided: no Sentry on iOS for now. To be reconsidered when publishing on the App Store."

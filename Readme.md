@@ -120,6 +120,12 @@ Los logs (incluidos los errores 500 con su traza) salen por la salida estándar,
 recoge gunicorn o el hosting. El nivel se cambia con `DJANGO_LOG_LEVEL`. Opcionalmente,
 con `SENTRY_DSN` los errores se envían a Sentry.
 
+Para activar Sentry: crea un proyecto (Django) en Sentry, mejor en la región UE, copia su DSN a `SENTRY_DSN` en el `.env` y reinicia. Son
+opcionales `SENTRY_ENVIRONMENT`, `SENTRY_RELEASE` (hash del commit) y `SENTRY_PROJECT_URL` (botón «Abrir en Sentry» de *Salud técnica*).
+`backoffice/sentry.py` limpia cada aviso antes de enviarlo (sin parámetros de URL, cuerpos, cookies ni cabeceras con credenciales; sin
+variables locales) y lo etiqueta con `platform` (web o app) y `app_version`. Al haber DSN, la política de privacidad nombra a Sentry.
+Los cierres de la app iOS no pasan por aquí: ver [docs/guia-cierres-app.md](docs/guia-cierres-app.md).
+
 ### Tests y CI
 
 ```bash

@@ -141,10 +141,30 @@
         <p class="text-muted mb-0">{% translate "Ninguna importación SNP ha fallado en este periodo." %}</p>
         {% endfor %}
     </section>
+</div>
 
+<div class="bo-grid">
     <section class="z-panel">
-        <h2 class="h5">{% translate "Próximamente" %}</h2>
-        <div class="bo-row"><span>{% translate "Cierres de la app y errores del servidor (Sentry)" %}</span><small class="text-muted">H6d</small></div>
+        <h2 class="h5">{% translate "Errores del servidor (Sentry)" %}</h2>
+        <p class="text-muted small">{% translate "Sentry agrupa los errores 500 con su traza y avisa por email. Zyra no le envía emails, IP, cookies, contraseñas ni claves de URL." %}</p>
+        {% if sentry.enabled %}
+        <div class="bo-row"><span>{% translate "Estado" %}</span><b class="bo-tone-ok">{% translate "Activo" %}</b></div>
+        <div class="bo-row"><span>{% translate "Entorno" %}</span><b>{{ sentry.environment }}</b></div>
+        {% if sentry.release %}<div class="bo-row"><span>{% translate "Versión" %}</span><b>{{ sentry.release }}</b></div>{% endif %}
+        <div class="bo-row"><span>{% translate "Errores 5xx del periodo (Zyra)" %}</span><b class="{% if sentry.errors_5xx %}bo-tone-bad{% endif %}">{{ sentry.errors_5xx }}</b></div>
+        {% if sentry.url %}<p class="mt-2 mb-0"><a class="btn btn-sm btn-primary" href="{{ sentry.url }}" target="_blank" rel="noopener noreferrer">{% translate "Abrir en Sentry" %} ↗</a></p>{% endif %}
+        {% else %}
+        <div class="bo-row"><span>{% translate "Estado" %}</span><b class="bo-tone-warn">{% translate "Sin configurar" %}</b></div>
+        <p class="text-muted small mt-2 mb-0">{% translate "Define SENTRY_DSN en el .env y reinicia (pasos en el Readme). Mientras tanto los errores 5xx solo se ven en «Últimos errores y lentitudes» y en el log." %}</p>
+        {% endif %}
+    </section>
+    <section class="z-panel">
+        <h2 class="h5">{% translate "Cierres de la app (Xcode Organizer)" %}</h2>
+        <p class="text-muted small">{% translate "Los cierres inesperados de la app los recoge Apple y se ven en Xcode, no en Zyra." %}</p>
+        <div class="bo-row"><span>{% translate "Dónde verlos" %}</span><b>Xcode → Window → Organizer → Crashes</b></div>
+        <div class="bo-row"><span>{% translate "Cuándo hay datos" %}</span><b>{% translate "Con compilaciones en TestFlight o App Store" %}</b></div>
+        <div class="bo-row"><span>{% translate "Guía paso a paso" %}</span><b>docs/guia-cierres-app.md</b></div>
+        <p class="text-muted small mt-2 mb-0">{% translate "Decidido: sin Sentry en iOS por ahora. Se reconsidera al publicar en la App Store." %}</p>
     </section>
 </div>
 {% endblock %}

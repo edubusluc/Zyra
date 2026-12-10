@@ -11,7 +11,7 @@ from api.errors import ApiError
 from core.services import create_club
 from players.models import SnpLoginCheck, SnpTeamImport
 
-from . import logins, technical
+from . import logins, sentry, technical
 from .models import EmailEventStat, EmailLog, ErrorEvent, LoginStat, RouteStat
 
 User = get_user_model()
@@ -238,3 +238,43 @@ class BrevoWebhookTests(TestCase):
         response = self.client.get(reverse("backoffice:technical"))
         self.assertContains(response, "Rebotes (def.+temp.)")
         self.assertNotContains(response, "Brevo aún no ha enviado eventos")
+
+
+class SentryTests(TestCase):
+    """Limpieza de los avisos a Sentry, estado en la página y texto legal."""
+
+    def test_before_send_scrubs_request_and_tags_platform(self):
+        """Quita parámetros de URL, cuerpo, cookies y credenciales y etiqueta plataforma y versión de la app."""
+        event = {"request": {"url": "https://zyrapadel.com/backoffice/webhooks/brevo/?token=secreto", "query_string": "token=secreto",
+                             "data": {"password": "x"}, "cookies": {"sessionid": "y"},
+                             "headers": {"Authorization": "Bearer z", "Cookie": "a=b", "User-Agent": "ZyraApp/1.2 (build 34; iOS 17.6; iPhone)",
+                                         "Accept": "*/*"}}}
+        result = sentry.before_send(event, {})
+        request = result["request"]
+        self.assertEqual(request["url"], "https://zyrapadel.com/backoffice/webhooks/brevo/")
+        self.assertNotIn("query_string", request)
+        self.assertNotIn("data", request)
+        self.assertNotIn("cookies", request)
+        self.assertEqual(sorted(request["headers"]), ["Accept", "User-Agent"])
+        self.assertEqual(result["tags"], {"platform": "app", "app_version": "1.2"})
+        web = sentry.before_send({"request": {"url": "https://x/", "headers": {"User-Agent": "Mozilla/5.0"}}}, {})
+        self.assertEqual(web["tags"], {"platform": "web"})
+        self.assertEqual(sentry.before_send({"message": "sin petición"}, {}), {"message": "sin petición"})
+
+    def test_status_page_and_privacy_policy_follow_the_dsn(self):
+        """Sin DSN la página dice «Sin configurar» y la política no nombra a Sentry; con DSN, «Activo», el enlace (solo https) y la política lo nombra."""
+        User.objects.create_user("staff", password=PASSWORD, is_staff=True)
+        ErrorEvent.objects.create(path="/x", method="GET", status=500)
+        self.client.login(username="staff", password=PASSWORD)
+        response = self.client.get(reverse("backoffice:technical"))
+        self.assertContains(response, "Sin configurar")
+        self.assertNotContains(self.client.get("/privacidad/"), "Sentry")
+        with override_settings(SENTRY_DSN="https://k@o.ingest.sentry.io/1", SENTRY_PROJECT_URL="https://acme.sentry.io/issues/",
+                               SENTRY_RELEASE="abc123"):
+            response = self.client.get(reverse("backoffice:technical"))
+            self.assertContains(response, "Abrir en Sentry")
+            self.assertContains(response, "abc123")
+            self.assertEqual(technical.sentry_status()["errors_5xx"], 1)
+            self.assertContains(self.client.get("/privacidad/"), "Sentry")
+        with override_settings(SENTRY_DSN="https://k@o.ingest.sentry.io/1", SENTRY_PROJECT_URL="javascript:alert(1)"):
+            self.assertEqual(technical.sentry_status()["url"], "")

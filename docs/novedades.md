@@ -3,6 +3,11 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 10/12/2026 · Back-office: Sentry y cierres de la app en Salud técnica
+
+- *Salud técnica* muestra el estado de Sentry (activo o sin configurar, entorno, versión, errores 5xx del periodo y botón «Abrir en Sentry» con `SENTRY_PROJECT_URL`) y dónde ver los cierres de la app (Xcode Organizer; guía en `docs/guia-cierres-app.md`).
+- Los avisos a Sentry se limpian antes de salir (`backoffice/sentry.py`): sin parámetros de URL, cuerpos, cookies, credenciales ni variables locales, y con las etiquetas `platform` y `app_version`. Con `SENTRY_DSN` activo, la política de privacidad nombra a Sentry como proveedor.
+
 ## 10/12/2026 · Back-office: correos y rebotes en Salud técnica
 
 - *Salud técnica* muestra el bloque «Correos»: enviados por Zyra, entregados, rebotes definitivos y temporales, bloqueados, spam y bajas (hoy, 7 o 30 días) y los envíos que fallaron al entregarlos a Brevo.

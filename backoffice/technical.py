@@ -4,6 +4,7 @@ errores y lentas (``ErrorEvent``) e importaciones SNP fallidas. Solo agregados.
 """
 import datetime
 
+from django.conf import settings
 from django.db.models import Count, Sum
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -161,4 +162,14 @@ def email_health(days=7, today=None):
         "sent": logs.filter(status=EmailLog.SENT).count(), "failed": logs.filter(status=EmailLog.FAILED).count(),
         "delivered": counts.get("delivered", 0), "bounces": counts.get("hard_bounce", 0) + counts.get("soft_bounce", 0),
         "spam": counts.get("spam", 0),
+    }
+
+
+def sentry_status(days=7):
+    """Estado de Sentry en el servidor (activo si hay ``SENTRY_DSN``), entorno, versión, enlace al proyecto y errores 5xx de Zyra en ``days`` días."""
+    since = timezone.now() - datetime.timedelta(days=days)
+    return {
+        "enabled": bool(settings.SENTRY_DSN), "environment": settings.SENTRY_ENVIRONMENT, "release": settings.SENTRY_RELEASE,
+        "url": settings.SENTRY_PROJECT_URL if settings.SENTRY_PROJECT_URL.startswith("https://") else "",
+        "errors_5xx": ErrorEvent.objects.filter(status__gte=500, created_at__gte=since).count(),
     }
