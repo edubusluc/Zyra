@@ -17601,3 +17601,26 @@ msgstr "Today, %(d)s"
 
 msgid "Últimos %(n)s días (%(a)s – %(b)s)"
 msgstr "Last %(n)s days (%(a)s – %(b)s)"
+
+msgid "Versiones de la app"
+msgstr "App versions"
+
+msgid "Versión de la app"
+msgstr "App version"
+
+msgid "Versión de iOS"
+msgstr "iOS version"
+
+msgid "Desconocida"
+msgstr "Unknown"
+
+msgid "«Desconocida»: dispositivos de una versión de la app anterior a esta medición; se rellena sola al actualizar la app."
+msgstr "“Unknown”: devices running an app version older than this measurement; it fills in by itself when the app is updated."
+
+msgid "Aún no hay dispositivos con la app en uso."
+msgstr "There are no devices using the app yet."
+
+msgid "%(n)s dispositivo con la app en uso en los últimos %(days)s días."
+msgid_plural "%(n)s dispositivos con la app en uso en los últimos %(days)s días."
+msgstr[0] "%(n)s device using the app in the last %(days)s days."
+msgstr[1] "%(n)s devices using the app in the last %(days)s days."

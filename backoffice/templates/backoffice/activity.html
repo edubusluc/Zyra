@@ -1,6 +1,40 @@
 {% extends 'backoffice/base.html' %}
 {% load i18n l10n %}
-{% block title %}{% translate "Actividad web y app" %}{% endblock %}
+{% block title %}{% translate "Actividad web y app" %}
+<section class="z-panel">
+    <h2 class="h5">{% translate "Versiones de la app" %}</h2>
+    <p class="text-muted small">{% blocktranslate trimmed count n=clients.total with days=clients.days %}{{ n }} dispositivo con la app en uso en los últimos {{ days }} días.{% plural %}{{ n }} dispositivos con la app en uso en los últimos {{ days }} días.{% endblocktranslate %}</p>
+    {% if clients.total %}
+    <div class="bo-grid">
+        <div>
+            <h3 class="h6">{% translate "Versión de la app" %}</h3>
+            <ul class="bo-adoption">
+                {% for row in clients.app %}
+                <li>
+                    <div class="bo-adoption-head"><span>{% if row.label %}{{ row.label }}{% else %}{% translate "Desconocida" %}{% endif %}</span><b>{{ row.pct }} % · {{ row.n }}</b></div>
+                    <div class="bo-meter"><span class="{% if row.label %}bo-plat-app{% else %}bo-plat-unknown{% endif %}" style="width: {{ row.pct|unlocalize }}%"></span></div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div>
+            <h3 class="h6">{% translate "Versión de iOS" %}</h3>
+            <ul class="bo-adoption">
+                {% for row in clients.ios %}
+                <li>
+                    <div class="bo-adoption-head"><span>{% if row.label %}iOS {{ row.label }}{% else %}{% translate "Desconocida" %}{% endif %}</span><b>{{ row.pct }} % · {{ row.n }}</b></div>
+                    <div class="bo-meter"><span class="{% if row.label %}bo-plat-web{% else %}bo-plat-unknown{% endif %}" style="width: {{ row.pct|unlocalize }}%"></span></div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <p class="text-muted small mb-0">{% translate "«Desconocida»: dispositivos de una versión de la app anterior a esta medición; se rellena sola al actualizar la app." %}</p>
+    {% else %}
+    <p class="text-muted mb-0">{% translate "Aún no hay dispositivos con la app en uso." %}</p>
+    {% endif %}
+</section>
+{% endblock %}
 
 {% block content %}
 <div class="z-page-head">
@@ -96,5 +130,39 @@
             <tr><th scope="row">{% translate "Total único" %}</th>{% for days, w in windows %}<td class="text-end fw-bold">{{ w.total }}</td>{% endfor %}</tr>
         </tbody>
     </table>
+</section>
+
+<section class="z-panel">
+    <h2 class="h5">{% translate "Versiones de la app" %}</h2>
+    <p class="text-muted small">{% blocktranslate trimmed count n=clients.total with days=clients.days %}{{ n }} dispositivo con la app en uso en los últimos {{ days }} días.{% plural %}{{ n }} dispositivos con la app en uso en los últimos {{ days }} días.{% endblocktranslate %}</p>
+    {% if clients.total %}
+    <div class="bo-grid">
+        <div>
+            <h3 class="h6">{% translate "Versión de la app" %}</h3>
+            <ul class="bo-adoption">
+                {% for row in clients.app %}
+                <li>
+                    <div class="bo-adoption-head"><span>{% if row.label %}{{ row.label }}{% else %}{% translate "Desconocida" %}{% endif %}</span><b>{{ row.pct }} % · {{ row.n }}</b></div>
+                    <div class="bo-meter"><span class="{% if row.label %}bo-plat-app{% else %}bo-plat-unknown{% endif %}" style="width: {{ row.pct|unlocalize }}%"></span></div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div>
+            <h3 class="h6">{% translate "Versión de iOS" %}</h3>
+            <ul class="bo-adoption">
+                {% for row in clients.ios %}
+                <li>
+                    <div class="bo-adoption-head"><span>{% if row.label %}iOS {{ row.label }}{% else %}{% translate "Desconocida" %}{% endif %}</span><b>{{ row.pct }} % · {{ row.n }}</b></div>
+                    <div class="bo-meter"><span class="{% if row.label %}bo-plat-web{% else %}bo-plat-unknown{% endif %}" style="width: {{ row.pct|unlocalize }}%"></span></div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <p class="text-muted small mb-0">{% translate "«Desconocida»: dispositivos de una versión de la app anterior a esta medición; se rellena sola al actualizar la app." %}</p>
+    {% else %}
+    <p class="text-muted mb-0">{% translate "Aún no hay dispositivos con la app en uso." %}</p>
+    {% endif %}
 </section>
 {% endblock %}

@@ -11,6 +11,7 @@ va autenticada con un **token de dispositivo**. El código está en `api/`; las 
 - **Formato**: cuerpos y respuestas en JSON (`Content-Type: application/json`). Todas las respuestas llevan `Cache-Control: no-store`.
 - **Autenticación**: `Authorization: Bearer zyra_…` en todo salvo en las rutas marcadas como públicas.
 - **Idioma**: `Accept-Language: es` o `en` para el texto de `detail`. El cliente debe apoyarse en `error`, que es estable y no se traduce.
+- **User-Agent**: la app envía `ZyraApp/<versión> (build <n>; iOS <x.y>; iPhone)`. El prefijo `ZyraApp/` es lo que la web usa para saber que es la app; el servidor lee además la versión, el build y la versión de iOS (sin modelo ni identificadores) y los guarda en el dispositivo (`DeviceToken`) solo cuando cambian, para las estadísticas del back-office. Los User-Agent antiguos (`ZyraApp/1.0`) siguen valiendo.
 - **Errores**: siempre `{"error": "<código>", "detail": "<texto para personas>"}` con el estado HTTP que corresponda, también en 404 y 405.
 - **Cuentas del personal de Zyra** (`is_staff`): su token dura 12 h y no se renueva, como su sesión web.
 
