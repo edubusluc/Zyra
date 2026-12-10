@@ -3,9 +3,9 @@ import re
 
 # «ZyraApp/<versión>» al principio; el resto es opcional y se lee con tolerancia (los User-Agent antiguos, como
 # ``ZyraApp/1.0``, solo traen la versión).
-_VERSION = re.compile(r"^ZyraApp/(?P<version>[0-9A-Za-z.+_-]{1,32})")
-_BUILD = re.compile(r"\bbuild[ :=]*(?P<build>[0-9A-Za-z.]{1,12})", re.IGNORECASE)
-_OS = re.compile(r"\biOS[ /]*(?P<os>[0-9]+(?:\.[0-9]+){0,2})")
+_VERSION = re.compile(r"^ZyraApp/(?P<version>[\w.+-]{1,32})")
+_BUILD = re.compile(r"\bbuild[ :=]*(?P<build>[\w.]{1,12})", re.IGNORECASE)
+_OS = re.compile(r"\biOS[ /]*(?P<os>\d+(?:\.\d+){0,2})")
 
 
 def parse_user_agent(user_agent):

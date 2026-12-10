@@ -1,0 +1,11 @@
+{% load i18n l10n %}<div>
+    <h3 class="h6">{{ title }}</h3>
+    <ul class="bo-adoption">
+        {% for row in rows %}
+        <li>
+            <div class="bo-adoption-head"><span>{% if row.label %}{{ prefix }}{{ row.label }}{% else %}{% translate "Desconocida" %}{% endif %}</span><b>{{ row.pct }} % · {{ row.n }}</b></div>
+            <div class="bo-meter"><span class="{% if row.label %}{{ tone }}{% else %}bo-plat-unknown{% endif %}" style="width: {{ row.pct|unlocalize }}%"></span></div>
+        </li>
+        {% endfor %}
+    </ul>
+</div>

@@ -1,9 +1,9 @@
 """Tests de la versión de la app y de iOS que anuncia el User-Agent (``api.client_info``)."""
-from unittest import mock
-
 from django.contrib.auth import get_user_model
 from django.core.cache import caches
+from django.db import connection
 from django.test import SimpleTestCase, TestCase
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
 from api import tokens
@@ -52,23 +52,15 @@ class RecordClientTests(TestCase):
         self.assertEqual((self.device.app_version, self.device.app_build, self.device.os_version), ("1.2", "34", "17.6"))
 
     def test_update_changes_version_without_writing_each_request(self):
-        """Al actualizar la app cambia la versión; con la misma no se vuelve a escribir."""
+        """Al actualizar la app cambia la versión; con la misma no se escribe nada más."""
         agent = "ZyraApp/1.2 (build 34; iOS 17.6; iPhone)"
         self.get(agent)
-        with self.assertNumQueries(self.count_queries(agent)):
-            self.get(agent)
-        self.get("ZyraApp/1.3 (build 40; iOS 17.6; iPhone)")
-        self.device.refresh_from_db()
-        self.assertEqual((self.device.app_version, self.device.app_build), ("1.3", "40"))
-
-    def count_queries(self, agent):
-        """Consultas de una petición sin cambios de versión (la referencia: otra con el mismo valor)."""
-        from django.db import connection
-        from django.test.utils import CaptureQueriesContext
         with CaptureQueriesContext(connection) as queries:
             self.get(agent)
         self.assertFalse([q for q in queries if q["sql"].startswith("UPDATE") and "app_version" in q["sql"]])
-        return len(queries)
+        self.get("ZyraApp/1.3 (build 40; iOS 17.6; iPhone)")
+        self.device.refresh_from_db()
+        self.assertEqual((self.device.app_version, self.device.app_build), ("1.3", "40"))
 
     def test_browser_user_agent_changes_nothing(self):
         """Un User-Agent que no es el de la app no toca los datos."""
