@@ -3,6 +3,11 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 10/12/2026 · Back-office: telemetría por endpoint
+
+- Cada petición se cuenta por endpoint (nombre de la URL, sin identificadores), día y plataforma: peticiones, errores 4xx y 5xx, tiempo medio y un histograma de tiempos de respuesta (`RouteStat`), de donde salen p50 y p95. Se acumula en memoria y se vuelca cada minuto: ninguna escritura por petición.
+- *Carga y conectados* muestra una primera tabla «Endpoints más usados hoy». El detalle por plataforma y rango llegará con la vista de salud técnica.
+
 ## 10/12/2026 · Back-office: altas por método y plataforma
 
 - Cada cuenta nueva guarda cómo se dio de alta (contraseña, Google o Apple) y desde dónde (web o app), sea cual sea el camino de alta (`SignupInfo`).

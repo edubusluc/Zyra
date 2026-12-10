@@ -4,6 +4,7 @@ Middleware que mide la carga de la web y apunta la actividad de los usuarios.
 Las métricas se acumulan en memoria por minuto y se vuelcan a RequestMetric cada
 FLUSH_EVERY segundos (o al cambiar de minuto), para no escribir en cada petición.
 """
+import atexit
 import threading
 import time
 
@@ -16,6 +17,7 @@ from django.utils import timezone
 
 from . import signup
 from .models import DailyActivity, ErrorEvent, RequestMetric, UserActivity
+from .routestats import OTHER, flush_route_stats, route_buffer
 
 # Cada cuánto se guarda la actividad de un mismo usuario.
 ACTIVITY_EVERY = 60
@@ -106,10 +108,24 @@ def _save(data):
 
 
 def flush_metrics():
-    """Vuelca ya lo acumulado. Lo usan los tests y la página de carga."""
+    """Vuelca ya lo acumulado (por minuto y por endpoint). Lo usan los tests, las páginas del back-office y el cierre del proceso."""
     data = _buffer.take()
     if data:
         _save(data)
+    flush_route_stats()
+
+
+if not settings.TESTING:
+    # Un proceso de gunicorn que se recicla (--max-requests) o se para no pierde lo que aún no había volcado.
+    atexit.register(lambda: _safely(flush_metrics))
+
+
+def _safely(function):
+    """Ejecuta ``function`` sin dejar pasar errores (al cerrar el proceso la base de datos puede no estar ya)."""
+    try:
+        function()
+    except Exception:
+        pass
 
 
 def activity_cache():
@@ -182,7 +198,8 @@ class ActivityMiddleware:
 
         start = time.monotonic()
         db_timer = _DbTimer()
-        platform_token = signup.set_platform(request_platform(request))
+        platform = request_platform(request)
+        platform_token = signup.set_platform(platform)
         try:
             with connection.execute_wrapper(db_timer):
                 response = self.get_response(request)
@@ -193,6 +210,8 @@ class ActivityMiddleware:
 
         try:
             _buffer.add(now.replace(second=0, microsecond=0), ms, response.status_code)
+            match = getattr(request, "resolver_match", None)
+            route_buffer.add(timezone.localtime(now).date(), platform, (match.view_name if match else "") or OTHER, ms, response.status_code)
             user = getattr(request, "user", None)
             seen = (
                 user is not None and user.is_authenticated and getattr(request, "impersonator", None) is None

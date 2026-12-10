@@ -459,6 +459,10 @@ lleva el User-Agent `ZyraApp/`, también la web abierta dentro de la app; `web` 
 para los días anteriores a guardar la plataforma). El resumen nocturno (`snapshot_daily_metrics`)
 guarda DAU/WAU/MAU de web, app y ambas en `DailyMetric`.
 
+Además, `backoffice/routestats.py` cuenta las peticiones por endpoint (`request.resolver_match.view_name`), día y
+plataforma en `RouteStat`: peticiones, 4xx, 5xx, suma de ms y un histograma de 12 cubos (de ahí salen p50 y p95). Cada
+proceso acumula en memoria y vuelca cada 60 segundos (y al cerrarse); `flush_metrics()` vuelca las dos métricas.
+
 Cada cuenta nueva guarda cómo se dio de alta en `SignupInfo` (método: contraseña, Google o Apple; plataforma: web o app).
 No hay que tocar cada camino de alta: `ActivityMiddleware` apunta la plataforma de la petición y la señal `post_save`
 del usuario (`backoffice/signals.py`) crea la fila; los alta de Google y Apple se envuelven en `backoffice.signup.via()`.

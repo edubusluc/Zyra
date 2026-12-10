@@ -21,8 +21,9 @@ from players.models import Player, SnpAccount, SnpUpdateRequest
 
 from .models import (
     AccountNoticeLog, DailyActivity, DailyMetric, EmailLog, ErrorEvent, FollowUpTask, JobRun, RequestMetric, ScheduledJob,
-    SignupInfo, UserActivity,
+    RouteStat, SignupInfo, UserActivity,
 )
+from .routestats import BUCKETS, percentile
 from .scheduler import scheduler_status
 
 User = get_user_model()
@@ -239,6 +240,31 @@ def activation_funnel(days=90):
         })
         previous = len(ids)
     return {"days": days, "platforms": PLATFORM_ORDER, "steps": out}
+
+
+def route_stats(days=1, platform=None, limit=10, today=None):
+    """
+    Endpoints con más peticiones en los últimos ``days`` días (hoy incluido), opcionalmente de una sola plataforma. Cada fila
+    lleva peticiones, errores 4xx y 5xx, el porcentaje de error, el tiempo medio y p50/p95 (ms) del histograma de ``RouteStat``.
+    """
+    today = today or timezone.localdate()
+    rows = RouteStat.objects.filter(date__gte=today - datetime.timedelta(days=days - 1), date__lte=today)
+    if platform:
+        rows = rows.filter(platform=platform)
+    merged = {}
+    for row in rows:
+        item = merged.setdefault(row.route, {"route": row.route, "requests": 0, "errors_4xx": 0, "errors_5xx": 0, "total_ms": 0,
+                                             "buckets": [0] * BUCKETS})
+        for key in ("requests", "errors_4xx", "errors_5xx", "total_ms"):
+            item[key] += getattr(row, key)
+        item["buckets"] = [a + b for a, b in zip(item["buckets"], row.buckets)]
+    out = []
+    for item in sorted(merged.values(), key=lambda i: -i["requests"])[:limit]:
+        n = item["requests"]
+        out.append({**item, "avg_ms": round(item["total_ms"] / n) if n else 0,
+                    "error_pct": round(100 * (item["errors_4xx"] + item["errors_5xx"]) / n, 1) if n else 0,
+                    "p50": percentile(item["buckets"], 0.5), "p95": percentile(item["buckets"], 0.95)})
+    return out
 
 
 def active_by_platform(days, today=None):
