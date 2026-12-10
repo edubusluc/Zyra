@@ -46,6 +46,7 @@ from .emails import send_invitation_email, send_welcome_email
 from . import guides, season_prep, spaces
 from .forms import CaptainPlayerForm, CaptainSnpForm, ClubForm, EmailChangeForm, InviteMemberForm, SignUpForm
 from .middleware import SESSION_KEY
+from backoffice import privacy
 from .data_export import EXPORT_LIMIT, EXPORT_WINDOW, export_user_data
 from .models import REPORT_SCOPES, Club, Invitation, Membership, UserPreference
 from .onboarding import onboarding_for
@@ -1143,7 +1144,9 @@ def resend_verification(request):
 def export_my_data(request):
     """«Descargar mis datos»: JSON con los datos personales de la cuenta (RGPD, acceso y portabilidad)."""
     if ratelimit.too_many_user(request, "export-data", EXPORT_LIMIT, EXPORT_WINDOW):
+        privacy.record(privacy.EXPORT_BLOCKED)
         return render(request, "429.html", status=429)
+    privacy.record(privacy.DATA_EXPORT)
     body = json.dumps(export_user_data(request.user), ensure_ascii=False, indent=2)
     response = HttpResponse(body, content_type="application/json; charset=utf-8")
     response["Content-Disposition"] = 'attachment; filename="zyra-mis-datos.json"'
@@ -1178,6 +1181,7 @@ def delete_account_view(request):
             logout(request)
             with transaction.atomic():
                 delete_account(user, delete_player=delete_player)
+            privacy.record(privacy.ACCOUNT_DELETED)
             messages.success(request, _("Tu cuenta se ha eliminado. Gracias por usar Zyra."))
             return redirect("home")
     return render(request, "delete_account.html", {

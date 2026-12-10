@@ -467,6 +467,10 @@ La página *Uso por función* (`/backoffice/features/`, `backoffice/features.py`
 API en pantallas (`SCREENS`) y suma las peticiones de `RouteStat`; las funciones (convocatorias, importaciones SNP,
 invitaciones...) salen de los datos de cada una. Para que una pantalla nueva cuente, añade su nombre de URL a `SCREENS`.
 
+La página *Privacidad* (`/backoffice/privacy/`) usa `PrivacyStat`: contadores mensuales por plataforma de cuentas borradas
+(`core.views.delete_account` y `api.views_account`), descargas de datos y descargas frenadas por el límite. Se suman con
+`backoffice.privacy.record(...)` al ocurrir y no guardan usuario, correo ni IP.
+
 Cada cuenta nueva guarda cómo se dio de alta en `SignupInfo` (método: contraseña, Google o Apple; plataforma: web o app).
 No hay que tocar cada camino de alta: `ActivityMiddleware` apunta la plataforma de la petición y la señal `post_save`
 del usuario (`backoffice/signals.py`) crea la fila; los alta de Google y Apple se envuelven en `backoffice.signup.via()`.

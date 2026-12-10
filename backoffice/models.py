@@ -92,6 +92,30 @@ class RouteStat(models.Model):
         return f"{self.date} {self.platform} {self.route}"
 
 
+class PrivacyStat(models.Model):
+    """
+    Contador mensual de privacidad (cuentas borradas, descargas de datos y descargas frenadas por el límite) por plataforma. Es
+    un agregado: no guarda usuario, correo ni IP, y por mes para que una cifra pequeña no señale a una persona.
+    """
+    KINDS = [("account_deleted", _("Cuenta borrada")), ("data_export", _("Descarga de datos")),
+             ("export_blocked", _("Descarga frenada por el límite"))]
+    PLATFORMS = [("web", _("Web")), ("app", _("App")), ("unknown", _("Sin clasificar"))]
+
+    month = models.DateField(db_index=True)
+    platform = models.CharField(max_length=7, choices=PLATFORMS)
+    kind = models.CharField(max_length=20, choices=KINDS)
+    count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["month", "platform", "kind"], name="unique_privacy_stat")]
+        verbose_name = _("contador de privacidad")
+        verbose_name_plural = _("contadores de privacidad")
+
+    def __str__(self):
+        """Mes, plataforma, tipo y cifra."""
+        return f"{self.month:%Y-%m} {self.platform} {self.kind}: {self.count}"
+
+
 class ScheduledJob(models.Model):
     """
     Estado de un proceso programado. La definición (comando, horario) está en

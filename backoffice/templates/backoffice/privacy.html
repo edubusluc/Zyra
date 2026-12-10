@@ -1,0 +1,58 @@
+{% extends 'backoffice/base.html' %}
+{% load i18n l10n %}
+{% block title %}{% translate "Privacidad" %}{% endblock %}
+
+{% block content %}
+<div class="z-page-head">
+    <div>
+        <span class="z-eyebrow">{% translate "Cumplimiento" %}</span>
+        <h1>{% translate "Privacidad" %}</h1>
+        <p class="text-muted">{% translate "Cuentas borradas y descargas de datos (derechos de supresión y de acceso), solo como cifras agregadas por mes: no se guarda quién ni de qué cuenta." %}</p>
+    </div>
+</div>
+
+<section class="bo-kpis" aria-label="{% translate 'Resumen' %}">
+    <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Cuentas borradas (12 meses)" %}</span><b>{{ privacy.totals.account_deleted.all }}</b><small>{% blocktranslate with web=privacy.totals.account_deleted.web app=privacy.totals.account_deleted.app %}{{ web }} web · {{ app }} app{% endblocktranslate %}</small></div>
+    <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Descargas de datos (12 meses)" %}</span><b>{{ privacy.totals.data_export.all }}</b><small>{% blocktranslate with web=privacy.totals.data_export.web app=privacy.totals.data_export.app %}{{ web }} web · {{ app }} app{% endblocktranslate %}</small></div>
+    <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Descargas bloqueadas por límite" %}</span><b>{{ privacy.totals.export_blocked.all }}</b><small>{% translate "5 por hora y cuenta" %}</small></div>
+    <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Cuentas activas" %}</span><b>{{ privacy.accounts.active }}</b><small>{% translate "sin contar el personal" %}</small></div>
+</section>
+
+<div class="bo-grid">
+    <section class="z-panel">
+        <h2 class="h5">{% translate "Por mes" %}</h2>
+        <p class="text-muted small">{% translate "Se muestra por mes, no por día, para que una cifra pequeña no señale a una persona." %}</p>
+        <div class="bo-legend"><span><i class="bo-dot bo-plat-app"></i>{% translate "Cuentas borradas" %}</span><span><i class="bo-dot bo-plat-web"></i>{% translate "Descargas de datos" %}</span></div>
+        <ol class="bo-pairs" aria-label="{% translate 'Cuentas borradas y descargas por mes' %}">
+            {% for c in privacy.chart %}
+            <li title="{{ c.month|date:'F Y' }}: {{ c.deleted }} / {{ c.exports }}"><span class="bo-plat-app" style="--h: {{ c.deleted_pct|unlocalize }}%"></span><span class="bo-plat-web" style="--h: {{ c.exports_pct|unlocalize }}%"></span><small>{{ c.month|date:"M" }}</small></li>
+            {% endfor %}
+        </ol>
+        <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+            <thead><tr><th scope="col">{% translate "Mes" %}</th><th scope="col" class="text-end">{% translate "Borradas web" %}</th><th scope="col" class="text-end">{% translate "Borradas app" %}</th><th scope="col" class="text-end">{% translate "Descargas web" %}</th><th scope="col" class="text-end">{% translate "Descargas app" %}</th></tr></thead>
+            <tbody>
+                {% for r in privacy.rows %}
+                <tr><th scope="row" class="fw-normal">{{ r.month|date:"F Y" }}</th><td class="text-end">{{ r.account_deleted_web }}</td><td class="text-end">{{ r.account_deleted_app }}</td><td class="text-end">{{ r.data_export_web }}</td><td class="text-end">{{ r.data_export_app }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table></div>
+    </section>
+
+    <section class="z-panel">
+        <h2 class="h5">{% translate "Estado de las cuentas" %}</h2>
+        <p class="text-muted small">{% translate "Ayuda a decidir el borrado de cuentas inactivas." %}</p>
+        <div class="bo-row"><span>{% translate "Sin actividad en 12 meses" %}</span><b>{{ privacy.accounts.inactive }}</b></div>
+        <div class="bo-row"><span>{% translate "Con el email sin verificar" %}</span><b>{{ privacy.accounts.unverified }}</b></div>
+        <div class="bo-row"><span>{% translate "Emails bloqueados" %}</span><b>{{ privacy.accounts.blocked }}</b></div>
+        <div class="bo-row"><span>{% translate "Sin club (esperan invitación)" %}</span><b>{{ privacy.accounts.waiting }}</b></div>
+        <p class="text-muted small mt-3 mb-0">{% translate "Las cuentas borradas antes de este contador no tienen histórico: el recuento empieza el día del despliegue. Los borrados que hace el personal desde el back-office no suman aquí: están en Auditoría." %}</p>
+    </section>
+</div>
+
+<section class="z-panel">
+    <h2 class="h5">{% translate "Qué se guarda y qué no" %}</h2>
+    <div class="bo-row"><span>{% translate "Se guarda" %}</span><span>{% translate "fecha (mes), plataforma (web/app), tipo y un contador" %}</span></div>
+    <div class="bo-row"><span>{% translate "No se guarda" %}</span><span>{% translate "usuario, correo, IP, nombre ni club" %}</span></div>
+    <div class="bo-row"><span>{% translate "Descargas rechazadas" %}</span><span class="text-muted">{% translate "se cuentan como «bloqueadas», sin cuenta asociada" %}</span></div>
+</section>
+{% endblock %}

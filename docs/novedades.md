@@ -3,6 +3,11 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 10/12/2026 · Back-office: privacidad
+
+- Nueva página *Back-office → Privacidad*: cuentas borradas, descargas de datos y descargas frenadas por el límite, por mes y plataforma (web/app), y el estado de las cuentas (sin actividad en 12 meses, email sin verificar, emails bloqueados, sin club).
+- Son contadores agregados (`PrivacyStat`): mes, plataforma, tipo y número; nunca usuario, correo ni IP. Se cuentan los borrados y descargas que hace la propia persona (web y app); los borrados del personal están en Auditoría.
+
 ## 10/12/2026 · Back-office: uso por función
 
 - Nueva página *Back-office → Uso por función* (7, 30 o 90 días; todas las plataformas, web o app): pantallas más usadas (agrupa los endpoints de la web y de la API de cada pantalla) con variación frente al periodo anterior, y lo que se hace en cada función: convocatorias, alineaciones, resultados, informes, importaciones SNP e invitaciones. Solo agregados, sin datos personales.

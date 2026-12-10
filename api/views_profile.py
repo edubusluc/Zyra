@@ -9,6 +9,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import transaction
 from django.utils.translation import gettext as _, ngettext
 
+from backoffice import privacy
 from core import email_verification, ratelimit, sessions
 from core.data_export import EXPORT_LIMIT, EXPORT_WINDOW, export_user_data
 from core.forms import EmailChangeForm
@@ -337,6 +338,8 @@ class ExportView(ApiView):
         429 tras 5 peticiones por hora.
         """
         if ratelimit.too_many_user(request, "export-data", EXPORT_LIMIT, EXPORT_WINDOW):
+            privacy.record(privacy.EXPORT_BLOCKED)
             raise ApiError("rate_limited", _("Demasiadas peticiones. Espera un momento."), 429,
                            {"Retry-After": str(EXPORT_WINDOW)})
+        privacy.record(privacy.DATA_EXPORT)
         return json_ok(export_user_data(request.user))
