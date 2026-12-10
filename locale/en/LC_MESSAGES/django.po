@@ -10675,6 +10675,11 @@ msgstr "It backs players on a streak such as %(names)s."
 
 #: match/advisor.py:452
 #, python-format
+msgid "Descansa %(names)s por su momento de forma."
+msgstr "%(names)s rests because of their current form."
+
+#: match/advisor.py:452
+#, python-format
 msgid "Descansan %(names)s por su momento de forma."
 msgstr "%(names)s rest because of their current form."
 
