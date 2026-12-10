@@ -3,10 +3,94 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 10/12/2026 · Back-office: alertas, resumen semanal y retención
+
+- Nuevas alertas por correo al personal (mismo mecanismo que las existentes: aviso al empezar, recordatorio a las 24 h y aviso al resolverse): errores 5xx ≥ 2 % con al menos 100 peticiones, endpoint con p95 > 2 s, spam o rebotes de Brevo, inicios de sesión bloqueados y caída de usuarios activos en la app. Los umbrales son constantes en `backoffice/alerts.py`.
+- *Salud técnica* abre con el panel «Alertas activas» (crítica o aviso, y desde cuándo).
+- El resumen semanal suma activos por plataforma, altas por método, versión de app más usada, p95 y 5xx, inicios de sesión fallidos y correos.
+- Nuevo proceso diario `purge_usage_stats` (03:25): borra telemetría por endpoint, inicios de sesión y eventos de correo de más de 400 días y contadores de privacidad de más de 24 meses (`--days`, `--months`).
+
+## 10/12/2026 · Back-office: modo mantenimiento
+
+- Nueva página *Back-office → Mantenimiento* (solo superusuarios): activar el modo ahora durante 15 min, 1 h, 3 h o hasta terminarlo a mano, programar un periodo, cambiar el mensaje, terminarlo y ver el historial. Una franja roja avisa en todo el back-office mientras está activo, y cada cambio queda en Auditoría.
+- Mientras dura, solo el personal (sesión en la web o token en la API) puede usar Zyra: el resto ve «No disponible» (503 con `Retry-After`; en la API, JSON `{"error": "maintenance", "detail", "ends_at"}`). Siguen abiertos los estáticos, `/healthz/`, el webhook de Brevo y el inicio de sesión, para que el personal pueda entrar. Las peticiones rechazadas no cuentan en las métricas.
+- El estado está en la base de datos (`MaintenanceWindow`, migración 0013) y cada proceso lo consulta como mucho cada 5 s; termina solo al llegar la hora de fin.
+
+## 10/12/2026 · Back-office: Sentry y cierres de la app en Salud técnica
+
+- *Salud técnica* muestra el estado de Sentry (activo o sin configurar, entorno, versión, errores 5xx del periodo y botón «Abrir en Sentry» con `SENTRY_PROJECT_URL`) y dónde ver los cierres de la app (Xcode Organizer; guía en `docs/guia-cierres-app.md`).
+- Los avisos a Sentry se limpian antes de salir (`backoffice/sentry.py`): sin parámetros de URL, cuerpos, cookies, credenciales ni variables locales, y con las etiquetas `platform` y `app_version`. Con `SENTRY_DSN` activo, la política de privacidad nombra a Sentry como proveedor.
+
+## 10/12/2026 · Back-office: correos y rebotes en Salud técnica
+
+- *Salud técnica* muestra el bloque «Correos»: enviados por Zyra, entregados, rebotes definitivos y temporales, bloqueados, spam y bajas (hoy, 7 o 30 días) y los envíos que fallaron al entregarlos a Brevo.
+- Los datos llegan por un webhook de Brevo (`/backoffice/webhooks/brevo/`, un `ApiView` público protegido por `BREVO_WEBHOOK_TOKEN`; sin la variable no existe; frena a quien pruebe claves a ciegas). Se guardan contadores diarios por evento (`EmailEventStat`), nunca direcciones; no se cuentan aperturas ni clics.
+
+## 10/12/2026 · Back-office: inicios de sesión en Salud técnica
+
+- *Salud técnica* muestra ahora el inicio de sesión por método (contraseña, Google, Apple) y plataforma: intentos, correctos, datos incorrectos, bloqueados por el freno de intentos, fallos de Google/Apple, % de fallo y fallos por día.
+- Son contadores diarios (`LoginStat`): día, plataforma, método, resultado y número; nunca usuario, correo ni IP. De Google en la web solo se cuentan las entradas correctas.
+
+## 10/12/2026 · Back-office: salud técnica
+
+- Nueva página *Back-office → Salud técnica* (hoy, 7 o 30 días; todas las plataformas, web o app; orden por errores, lentitud o uso): peticiones, errores 4xx y 5xx con su porcentaje, tiempo p50 y p95, endpoints lentos (p95 de más de 1 s con al menos 10 peticiones), reparto de tiempos, últimos errores 5xx y lentitudes e importaciones SNP fallidas por motivo.
+- Usa los datos que ya se miden (`RouteStat`, `ErrorEvent`, `SnpTeamImport`, `SnpLoginCheck`); no añade tablas ni peso a las peticiones.
+
+## 10/12/2026 · Back-office: privacidad
+
+- Nueva página *Back-office → Privacidad*: cuentas borradas, descargas de datos y descargas frenadas por el límite, por mes y plataforma (web/app), y el estado de las cuentas (sin actividad en 12 meses, email sin verificar, emails bloqueados, sin club).
+- Son contadores agregados (`PrivacyStat`): mes, plataforma, tipo y número; nunca usuario, correo ni IP. Se cuentan los borrados y descargas que hace la propia persona (web y app); los borrados del personal están en Auditoría.
+
+## 10/12/2026 · Back-office: uso por función
+
+- Nueva página *Back-office → Uso por función* (7, 30 o 90 días; todas las plataformas, web o app): pantallas más usadas (agrupa los endpoints de la web y de la API de cada pantalla) con variación frente al periodo anterior, y lo que se hace en cada función: convocatorias, alineaciones, resultados, informes, importaciones SNP e invitaciones. Solo agregados, sin datos personales.
+- «Compartir» queda pendiente de eventos de la app (el servidor no ve cuándo se comparte).
+
+## 10/12/2026 · Back-office: telemetría por endpoint
+
+- Cada petición se cuenta por endpoint (nombre de la URL, sin identificadores), día y plataforma: peticiones, errores 4xx y 5xx, tiempo medio y un histograma de tiempos de respuesta (`RouteStat`), de donde salen p50 y p95. Se acumula en memoria y se vuelca cada minuto: ninguna escritura por petición.
+- *Carga y conectados* muestra una primera tabla «Endpoints más usados hoy». El detalle por plataforma y rango llegará con la vista de salud técnica.
+
+## 10/12/2026 · Back-office: altas por método y plataforma
+
+- Cada cuenta nueva guarda cómo se dio de alta (contraseña, Google o Apple) y desde dónde (web o app), sea cual sea el camino de alta (`SignupInfo`).
+- *Actividad web y app* suma dos tablas: altas por método y plataforma (30 días) y activación de las cuentas nuevas (alta, en un equipo, su club con enfrentamiento, su club con resultados) por plataforma de alta (90 días). Las cuentas anteriores salen como «sin clasificar» y su método se deduce de su cuenta de Google o Apple.
+
+## 10/12/2026 · Back-office: versión de la app y de iOS
+
+- La app envía su versión, build y versión de iOS en el User-Agent (`ZyraApp/1.2 (build 34; iOS 17.6; iPhone)`); el servidor lo guarda en cada dispositivo (`DeviceToken.app_version`, `app_build`, `os_version`) solo cuando cambia.
+- *Actividad web y app* muestra el reparto de versiones de la app y de iOS entre los dispositivos activos en 30 días.
+
+## 10/12/2026 · Back-office: actividad de la web y de la app
+
+- Nueva página *Back-office → Actividad web y app*: usuarios activos por día, semana o mes, separados en web, app y ambas (solapamiento), con la tendencia de 30 días.
+- La actividad diaria guarda la plataforma: es «app» toda petición de `/api/` o con User-Agent `ZyraApp/` (también la web abierta dentro de la app). Los días anteriores salen como «sin clasificar».
+
+## 03/12/2026 · Rivales sin sede
+
+- Al completar el equipo desde SNP, los equipos del grupo se crean **sin sede** (antes copiaban la tuya).
+- La sede de un equipo rival ya no es obligatoria, ni en la web ni en la app.
+
+## 03/12/2026 · API de la app iOS: comprobar la cuenta SNP en el alta
+
+- Nuevos `POST /api/v1/club/snp-check` y `GET /api/v1/club/snp-check/<id>`: la app puede avisar de un usuario o contraseña de SNP incorrectos antes de crear el equipo, como la web.
+
+## 03/12/2026 · API de la app iOS: «Falta 1 apuntado» (#494)
+
+- El motivo para no poder cerrar la convocatoria usa el singular cuando falta una persona, y tiene traducción al inglés.
+
+## 03/12/2026 · API de la app iOS: con el acta cerrada, acciones bloqueadas (#492)
+
+- La ficha de un enfrentamiento envía «Editar convocatoria», «Editar parejas» y «Poner resultados» bloqueadas cuando el acta está cerrada, con el motivo: antes se podían abrir y fallaban al guardar.
+
 ## 02/12/2026 · Conectar SNP: corregir un error ya no te deja a medias
 
 - Al crear el equipo, **Zyra comprueba tu usuario y contraseña de SNP antes de crearlo**: si no son correctos lo ves en el mismo formulario, con todo lo escrito intacto; si SNP no responde puedes crear el equipo igualmente. Si el nombre de usuario o el email ya existen, el aviso sale al pasar de «Tu cuenta», antes de llegar a SNP. Al avanzar de paso la página sube y el cursor queda en el primer campo. El campo «Localización» (y «Ubicación» al editar el equipo) pasa a llamarse **Sede** y el aviso «Añade un gestor» espera a que haya al menos 2 jugadores.
 - Si SNP no acepta tu usuario o contraseña, la pantalla del fallo te deja **corregir y reintentar** ahí mismo, sin recorrer otras páginas, y al guardar la cuenta **se vuelve a buscar tu equipo sola**. La contraseña hay que escribirla de nuevo (ya no se puede «mantener» la que falló) y no vale repetir la misma. Los mensajes son llanos («El usuario o la contraseña de SNP no son correctos», «SNP no responde ahora mismo»), un fallo de SNP ya no cuenta como fallo de tu club, y puedes seguir sin SNP. Los campos de SNP explican en el «i» qué datos usar y enlazan a la recuperación de contraseña de SNP. Si no lo corriges, recibes un correo a las 24 horas y otro a los 5 días con el enlace directo (#491).
+
+## 01/12/2026 · API de la app iOS: elegir tu jugador (#490)
+
+- `GET` y `POST /api/v1/teams/<id>/me/player` y `POST …/me/player/link`: la app enseña la plantilla, enlaza «Soy yo» o crea tu jugador con las mismas reglas que la web (`players/claim.py`). Aceptar una invitación devuelve el id del equipo. Sin cambios en la web.
 
 ## 01/12/2026 · Informe mensual unificado
 
@@ -15,6 +99,25 @@ añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la docume
 ## 01/12/2026 · Informe mensual: nuevo diseño
 
 - Cada competición del **informe mensual** lleva una cabecera de color sólida (SNP lima, LAPI azul) con el club, y el mismo color en todos sus gráficos. El % de victorias se muestra con un aro por competición y una gráfica de líneas con el valor de cada mes; la forma reciente son círculos grandes V/D con la racha. Convocatorias, parejas y partidos van en una sola tarjeta con una sección por competición, y «Tus partidos» ya no queda suelto al final de una página.
+
+## 28/11/2026 · RGPD: «Descargar mis datos»
+
+- Nuevo botón en «Mi perfil» (`/profile/export/`) y `GET /api/v1/me/export`: JSON con la cuenta, preferencias, equipos y rol, fichas de jugador (también las anteriores) con su histórico SNP, informes mensuales y dispositivos de la app. Sin contraseña ni tokens ni datos de otras personas; 5 descargas por hora. Lógica en `core/data_export.py`.
+
+## 28/11/2026 · RGPD: política de privacidad, cookies y términos al día
+
+- **Privacidad**: nombra a OVHcloud (Alemania), Brevo y Google (solo acceso), quita Sentry (no está activo), añade datos de la app, jugadores sin cuenta, menores (14 años), novedades por correo, plazos (correos 180 días, copias 14 días) y respuesta a derechos en un mes.
+- **Cookies**: la sesión dura hasta cerrar el navegador o, con «Mantener la sesión iniciada», hasta un año (el texto decía 2 semanas).
+- **Términos**: edad mínima de 14 años y autorización de tutores para fichas y fotos de menores. La app muestra los mismos textos (`/api/v1/legal`).
+
+## 28/11/2026 · RGPD: aviso de privacidad al crear la cuenta
+
+- Los registros web («Crear mi cuenta» y «Registrar club», sin sesión) enlazan los Términos y la Política de privacidad antes de enviar el formulario, igual que la app. En el acceso, un aviso avisa de que entrar con Google por primera vez crea la cuenta. Textos en inglés incluidos.
+
+## 26/11/2026 · Estadísticas: mínimo de 3 partidos en el orden por %
+
+- **Jugadores**: en la tabla de plantilla, el orden por % de victorias ya no pone primero a quien ha ganado su único partido. Encabezan quienes han jugado 3 partidos o más; el resto sale detrás y apagado, con su % visible. Parejas sigue con su propio mínimo (2).
+- **API**: `roster.min_games` dice el mínimo y cada fila trae `enough`.
 
 ## 25/11/2026 · Tarjeta «Sets»: «Sin datos suficientes» en las situaciones sin casos
 
@@ -27,6 +130,73 @@ añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la docume
 ## 24/11/2026 · Derrota en rojo en las tarjetas de «Partidos»
 
 - En cada partido de la ficha, si gana el rival ya no se marca en verde su fila: se marca en rojo nuestra pareja (barra lateral, fondo y sets), y la victoria sigue en verde en nuestra fila. Un texto oculto «Victoria» / «Derrota» lo anuncia a los lectores de pantalla. La imagen de «Compartir resultado» pinta también en rojo la pareja y los sets de los partidos perdidos.
+
+## 23/11/2026 · API de la app iOS: estadísticas de «Yo» y de Equipo
+
+Nuevos `GET /api/v1/me/stats` y `GET /api/v1/teams/<id>/stats/team` (solo lectura, con `ETag`) con los mismos cálculos que la web. `core.spaces.player_history` saca las fichas de la persona sin necesitar una petición web. Sin cambios en la web.
+
+## 23/11/2026 · API de la app iOS: arranque (`GET /me`) y caché con ETag
+
+Nueva respuesta `GET /api/v1/me` con la cuenta, sus equipos y el rol en cada uno, que la app podrá guardar con `ETag`. Ayudante `api/teams.py` para resolver equipos por token. Sin cambios en la web.
+
+## 21/11/2026 · API de la app iOS: ficha del enfrentamiento
+
+- Nuevo `GET /api/v1/matches/<id>` (solo lectura) con estado, fases, convocados, parejas, resultado, la respuesta del jugador y la acción principal de quien gestiona, para la ficha nativa de la app.
+
+## 20/11/2026 · Más capacidad del servidor
+
+- Gunicorn pasa de 3 a 5 procesos y recicla cada ~5.000 peticiones (antes 1.000), y el contenedor `web` sube de 900 a 1.000 MB. Los frenos por IP y minuto son por proceso, así que el límite efectivo crece en la misma proporción.
+- La actividad de los usuarios con sesión (`backoffice.middleware`) ya no escribe en la tabla `django_cache` en cada petición: usa la caché en memoria del proceso. Lo peor que puede pasar con varios procesos es una escritura de actividad más por minuto y proceso.
+
+## 20/11/2026 · Seguridad: carreras al cerrar y dependencias de acceso social
+
+- Cerrar una convocatoria o un acta a la vez desde dos sitios (doble toque, dos dispositivos) ya no envía el aviso ni el informe dos veces: la segunda petición ve que ya estaba cerrado.
+- `django-allauth` pasa a 65.20.0 y `oauthlib` a 4.0.1, que corrige los avisos de seguridad; `pip-audit` en CI ya no ignora ninguno.
+
+## 20/11/2026 · API de la app iOS: último intento de SNP
+
+- El estado de «Sincronizar datos» (`snp_sync` y el paso SNP de la temporada) incluye `attempted_at`, la hora del último intento, para que la app deje rastro de cada reintento. Documentado en [API de la app iOS](api.md).
+
+## 20/11/2026 · API de la app iOS: sede y hora habitual desde el Inicio
+
+- El aviso `manager_tip` («Añade un gestor») solo sale cuando el club tiene otros miembros con cuenta a quienes nombrar.
+- `GET /api/v1/home` añade `club_details` al bloque de configuración del capitán mientras su equipo no tiene sede, y `POST /api/v1/home/setup/club-details` guarda la sede y la hora habitual (las mismas reglas que la edición del equipo en la web). Así el alta de la app puede no pedirlas. Documentado en [API de la app iOS](api.md).
+
+## 20/11/2026 · API de la app iOS: alta de club sin sede ni usuario
+
+- `POST /api/v1/club/register` acepta el alta sin `team.location` (la sede queda vacía) y sin `account.username` (se genera del email), para que la app pida menos campos. La web sigue exigiendo la sede. Documentado en [API de la app iOS](api.md).
+
+## 20/11/2026 · API de la app iOS: alta de jugador sin usuario
+
+- `POST /api/v1/auth/register` ya no exige `username`: sin él (o vacío) genera uno libre a partir del email, para que la app pida solo email y contraseña. Con `username` se comporta como antes y la web no cambia. Documentado en [API de la app iOS](api.md).
+
+## 20/11/2026 · API de la app iOS: base del Inicio nativo
+
+- `GET /api/v1/home` devuelve la situación de la cuenta (`ok`, `no_team` o `suspended`), sus equipos con el rol en cada uno y los datos del saludo. Es la base del Inicio nativo de la app; las tarjetas se irán añadiendo a esta respuesta. Solo lectura, sin cambios en la web.
+
+## 20/11/2026 · API de la app iOS: «Pendiente» sigue en «Tus pendientes»
+
+- En `GET /api/v1/home`, las entradas «Responde si puedes jugar» de `todos` traen `answer`, y quien contesta «Pendiente» sigue viéndolas hasta que responde Sí o No. La web no cambia.
+
+## 20/11/2026 · API de la app iOS: configuración del capitán en el Inicio
+
+- `GET /api/v1/home` incluye `setup` («Primeros pasos», «Prepara la temporada», aviso de cuenta SNP y «Sincronizar datos», con las mismas reglas que la portada web) y nuevas acciones con token: cerrar los primeros pasos, marcar u ocultar la preparación de temporada, lanzar la sincronización con SNP y pedir la actualización a Zyra. Sin cambios en la web.
+
+## 20/11/2026 · API de la app iOS: avisos y acciones en el Inicio
+
+- `GET /api/v1/home` incluye `notices` (email sin confirmar, invitaciones de ficha, bienvenida de gestor y «Añade un gestor»). Nuevas acciones con token: reenviar el email de confirmación, aceptar o rechazar una invitación de ficha, cerrar la bienvenida o el aviso del gestor y responder si se puede jugar un enfrentamiento. Mismas reglas que la web; sin cambios en ella.
+
+## 20/11/2026 · API de la app iOS: «Mi forma» en el Inicio
+
+- `GET /api/v1/home` incluye `my_form` (balance, últimos partidos, racha, convocatorias y puntos SNP con su gráfica, con los mismos datos que la web) y `POST /api/v1/home/my-form` oculta o vuelve a mostrar la tarjeta. Sin cambios en la web.
+
+## 20/11/2026 · API de la app iOS: pendientes en el Inicio
+
+- `GET /api/v1/home` incluye `pending` (el «Pendiente» del capitán o gestor), `todos` («Tus pendientes» del jugador) y `pending_count` (la campana), con las mismas reglas que el Inicio de la web. Solo lectura.
+
+## 20/11/2026 · API de la app iOS: próximo enfrentamiento en el Inicio
+
+- `GET /api/v1/home` incluye `upcoming`: los enfrentamientos de la semana del más cercano con fecha, hora, lugar, lados y el estado del jugador en la convocatoria, con las mismas reglas que el Inicio de la web. Solo lectura.
 
 ## 24/11/2026 · «Frente a la plantilla»: «Sin datos suficientes» en lugar de filas que desaparecen
 
@@ -84,6 +254,58 @@ añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la docume
 ## 20/11/2026 · Volver al equipo con tu ficha anterior
 
 - Si sales de un equipo y vuelves a entrar con una invitación, la web y la app te preguntan «¿Eres tú?» con tu ficha anterior; al confirmar recuperas tu ficha y tus estadísticas y vuelves a la plantilla. Con «No, soy otra persona» (o si hay varias fichas anteriores, o el capitán la liberó) sigue saliendo la lista de siempre.
+
+## 19/11/2026 · Modo app: sin pie legal
+
+- Dentro de la app iOS (User-Agent `ZyraApp/`) las páginas ya no muestran el pie con Privacidad, Términos, Cookies, Guías, Contacto y TikTok: la app los enlaza desde su menú de perfil. Con un navegador no cambia nada.
+
+## 19/11/2026 · API de la app iOS: aceptar invitaciones
+
+- `GET /api/v1/invitations/<token>` enseña el club que invita y `POST /api/v1/invitations/<token>/accept` une a la cuenta al equipo (mismas reglas y correo de bienvenida que la web). Añade `/.well-known/apple-app-site-association` para los enlaces universales, apagado hasta definir `APPLE_APP_LINK_IDS`. `GET /api/v1/ping` devuelve además `team` (equipo de la cuenta o `null`) y `has_history` (si tiene estadísticas de equipos) para que la app detecte que salió de su club. Canjear el ticket de otra pestaña con la sesión ya iniciada ya no vuelve a iniciar sesión: antes rotaba el token CSRF y fallaban los formularios de las pestañas ya abiertas («no se ha podido comprobar el formulario»).
+
+## 19/11/2026 · API de la app iOS: alta de club
+
+- `GET /api/v1/club/options` y `POST /api/v1/club/register` permiten crear la cuenta y el club desde la app con las mismas reglas que la web: competición, división y país, escudo, capitán escrito o con la cuenta de SNP, y cuenta con contraseña o con Google. Los errores salen por campo. Las respuestas de acceso añaden `team` (nombre y escudo) para mostrar el equipo en la pantalla de acceso.
+
+## 19/11/2026 · API de la app iOS: continuar con Google
+
+- `POST /api/v1/auth/google` entra (o crea la cuenta) con el `id_token` de Google que la app obtiene con el acceso nativo del sistema (la WebView no vale: Google la bloquea). Desactivado hasta configurar `GOOGLE_IOS_CLIENT_IDS`. Usa la misma identidad de Google que la web; entra en la cuenta que ya exista con ese email, igual que la web (si no tenía el email verificado, pierde la contraseña y sus otros emails). En la app ya no se ofrece «Entrar con Google» dentro de las páginas web.
+
+## 18/11/2026 · API de la app iOS: documento del contrato
+
+- Nueva página [API de la app iOS](api.md): endpoints, errores, límites, ejemplo de Apple en Swift y lista para validar la app contra el servidor.
+
+## 18/11/2026 · API de la app iOS: iniciar sesión con Apple
+
+- `POST /api/v1/auth/apple` entra (o crea la cuenta) con el `identity_token` de Apple, verificado con las claves de Apple. Desactivado hasta configurar `APPLE_CLIENT_IDS`. Solo se enlaza con una cuenta existente si el email está verificado en ambos lados.
+
+## 18/11/2026 · API de la app iOS: seguridad de los tokens
+
+- Cambiar o restablecer la contraseña cierra la sesión en todas las apps de la cuenta, igual que «Cerrar sesión en todos los dispositivos» de Mi perfil. Los tokens del personal de Zyra duran 12 h (como su sesión web) y no se renuevan.
+
+## 18/11/2026 · API de la app iOS: eliminar la cuenta
+
+- `POST /api/v1/account/delete` elimina la cuenta con las mismas reglas que la web (el capitán debe traspasar antes la capitanía; se confirma con la contraseña) y cierra todos sus dispositivos. Las constantes y la comprobación de confirmación pasan a `core/services.py` sin cambiar el comportamiento de la web.
+
+## 18/11/2026 · API de la app iOS: registro de notificaciones push
+
+- `POST /api/v1/devices` guarda el token de APNs del dispositivo (alta idempotente) y `DELETE /api/v1/devices` lo retira; cerrar sesión en la app también lo retira. Todavía no se envía ninguna notificación.
+
+## 18/11/2026 · API de la app iOS: abrir la web desde la app sin volver a iniciar sesión
+
+- `POST /api/v1/auth/web-session` devuelve una URL de un solo uso y 60 s que, abierta por la app, inicia la sesión web normal de la cuenta. Caduca, no se puede reutilizar, no la canjea un navegador y cerrar sesión en la app cierra también esa sesión web.
+
+## 18/11/2026 · Modo app: la web sin cabecera ni menú dentro de la app iOS
+
+- Con el User-Agent `ZyraApp/…` la web oculta la cabecera y el menú inferior (la app ya trae los suyos) y no reserva su hueco. Con cualquier otro User-Agent la web es idéntica.
+
+## 18/11/2026 · API de la app iOS: login y logout
+
+- `POST /api/v1/auth/login` (usuario o email y contraseña) devuelve el token de dispositivo y `POST /api/v1/auth/logout` lo revoca. Usa el mismo freno que el login web, ahora en `core/login_throttle.py` (sin cambios de comportamiento en la web).
+
+## 18/11/2026 · API de la app iOS: base y tokens de dispositivo
+
+- Nueva app `api/` con `/api/v1/`: token por dispositivo (solo se guarda su hash, revocable y con caducidad), límite por token y errores en JSON. Sin cambios para la web: solo se exenta `/api/` del freno general por IP. Por ahora solo `GET /api/v1/ping`.
 
 ## 17/11/2026 · Ficha del jugador: tarjetas de «Partidos y sets» alineadas
 

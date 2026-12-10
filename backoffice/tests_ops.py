@@ -10,6 +10,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from api.models import DeviceToken
 from core.models import Club, Membership
 from core.services import create_club
 from players.models import Player
@@ -520,7 +521,9 @@ class MetricsTests(StaffTestCase):
     def setUp(self):
         super().setUp()
         from django.core.cache import cache
+        from backoffice.middleware import activity_cache
         cache.clear()
+        activity_cache().clear()
 
     def test_daily_activity_is_recorded_once_per_day(self):
         self.client.login(username="capi", password=PASSWORD)
@@ -535,6 +538,104 @@ class MetricsTests(StaffTestCase):
         DailyActivity.objects.create(user=self.staff, date=today - datetime.timedelta(days=3))
         self.assertEqual(active_users(1), 1)
         self.assertEqual(active_users(7), 2)
+
+    def test_activity_is_recorded_per_platform(self):
+        self.client.login(username="capi", password=PASSWORD)
+        self.client.get(reverse("home"))
+        self.client.get(reverse("home"), HTTP_USER_AGENT="Mozilla ZyraApp/1.0")  # web abierta dentro de la app
+        self.client.get(reverse("home"), HTTP_USER_AGENT="ZyraApp/1.0")
+        rows = DailyActivity.objects.filter(user=self.captain)
+        self.assertEqual(sorted(rows.values_list("platform", flat=True)), ["app", "web"])
+        self.assertEqual(rows.filter(platform="app").count(), 1)
+
+    def test_api_requests_count_as_app(self):
+        from .middleware import request_platform
+        from django.test import RequestFactory
+        factory = RequestFactory()
+        self.assertEqual(request_platform(factory.get("/api/v1/me")), "app")
+        self.assertEqual(request_platform(factory.get("/", HTTP_USER_AGENT="ZyraApp/1.2 (iOS 17)")), "app")
+        self.assertEqual(request_platform(factory.get("/", HTTP_USER_AGENT="Mozilla/5.0")), "web")
+        self.assertEqual(request_platform(factory.get("/")), "web")
+
+    def test_active_by_platform_overlap_and_unclassified(self):
+        from .metrics import active_by_platform, activity_summary
+        today = timezone.localdate()
+        old = today - datetime.timedelta(days=8)
+        DailyActivity.objects.create(user=self.captain, date=today, platform="web")
+        DailyActivity.objects.create(user=self.captain, date=today, platform="app")
+        DailyActivity.objects.create(user=self.staff, date=today, platform="web")
+        DailyActivity.objects.create(user=self.staff, date=old, platform="unknown")
+        self.assertEqual(active_by_platform(1), {"web": 2, "app": 1, "both": 1, "total": 2, "unknown": 0})
+        week = active_by_platform(30)
+        self.assertEqual((week["total"], week["unknown"]), (2, 0))
+        # El usuario sin clasificar solo cuenta en el total cuando no tiene filas con plataforma.
+        DailyActivity.objects.filter(user=self.staff, platform="web").delete()
+        month = active_by_platform(30)
+        self.assertEqual((month["web"], month["app"], month["both"], month["total"], month["unknown"]), (1, 1, 1, 2, 1))
+        summary = activity_summary("week")
+        self.assertEqual(summary["now"]["total"], 1)  # 7 días: el sin clasificar tiene 8 días
+        self.assertEqual({p["key"]: p["n"] for p in summary["split"]}, {"web": 0, "app": 0, "both": 1, "unknown": 0})
+
+    def test_snapshot_stores_platform_breakdown_and_activity_page(self):
+        today = timezone.localdate()
+        DailyActivity.objects.create(user=self.captain, date=today, platform="web")
+        DailyActivity.objects.create(user=self.captain, date=today, platform="app")
+        DailyActivity.objects.create(user=self.staff, date=today, platform="app")
+        call_command("snapshot_daily_metrics")
+        metric = DailyMetric.objects.get()
+        self.assertEqual((metric.dau, metric.dau_web, metric.dau_app, metric.dau_both), (2, 1, 2, 1))
+        self.assertEqual((metric.mau_web, metric.mau_app, metric.mau_both), (1, 2, 1))
+        self.client.login(username="staff", password=PASSWORD)
+        for period in ("day", "week", "month", "raro"):
+            response = self.client.get(reverse("backoffice:activity"), {"p": period})
+            self.assertContains(response, "Actividad web y app")
+        row = response.context["trend"]["rows"][0]
+        self.assertEqual((row["web"], row["app"], row["both"], row["unknown"]), (0, 1, 1, 0))
+
+    def test_app_clients_split_versions_and_unknown(self):
+        from api import tokens
+        from .metrics import app_clients
+        new, _raw = tokens.issue_token(self.captain, "iPhone")
+        DeviceToken.objects.filter(pk=new.pk).update(app_version="1.2", os_version="17.6")
+        old, _raw = tokens.issue_token(self.staff, "iPhone")  # sin versión: app anterior a la medición
+        revoked, _raw = tokens.issue_token(self.captain, "iPad")
+        DeviceToken.objects.filter(pk=revoked.pk).update(app_version="0.9", revoked_at=timezone.now())
+        result = app_clients()
+        self.assertEqual(result["total"], 2)
+        self.assertEqual({r["label"]: r["pct"] for r in result["app"]}, {"1.2": 50, None: 50})
+        self.assertEqual({r["label"]: r["n"] for r in result["ios"]}, {"17.6": 1, None: 1})
+        self.assertContains(self.client.get(reverse("backoffice:activity")), "Versiones de la app")
+
+    def test_signup_info_records_method_and_platform(self):
+        from . import signup
+        token = signup.set_platform("app")
+        try:
+            with signup.via("google"):
+                google = User.objects.create_user("g1", "g1@example.com")
+            plain = User.objects.create_user("p1", "p1@example.com")
+        finally:
+            signup.reset_platform(token)
+        self.assertEqual((google.signup_info.method, google.signup_info.platform), ("google", "app"))
+        self.assertEqual((plain.signup_info.method, plain.signup_info.platform), ("password", "app"))
+        self.assertEqual(signup.current(), ("password", "unknown"))
+
+    def test_signups_by_method_deduces_old_accounts(self):
+        from allauth.socialaccount.models import SocialAccount
+        from .metrics import signups_by_method
+        old = User.objects.create_user("old", "old@example.com")
+        old.signup_info.delete()
+        SocialAccount.objects.create(user=old, provider="google", uid="1")
+        rows = {r["label"]: r for r in signups_by_method()["rows"]}
+        self.assertEqual(rows["Google"]["cells"], [0, 0, 1])
+        self.assertGreaterEqual(rows["Contraseña"]["total"], 1)  # las cuentas de la preparación
+
+    def test_activation_funnel_counts_users_by_step(self):
+        from .metrics import activation_funnel
+        steps = {s["label"]: s for s in activation_funnel()["steps"]}
+        self.assertEqual(steps["Alta"]["total"], steps["En un equipo"]["total"])
+        self.assertEqual(steps["Su club tiene un enfrentamiento"]["total"], 0)
+        self.assertEqual(steps["Alta"]["cells"], [0, 0, steps["Alta"]["total"]])
+        self.assertContains(self.client.get(reverse("backoffice:activity")), "Altas por método y plataforma")
 
     def test_snapshot_command_and_trend(self):
         DailyActivity.objects.create(user=self.captain, date=timezone.localdate())

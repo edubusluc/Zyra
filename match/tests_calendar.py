@@ -126,7 +126,7 @@ class ResultImageTests(ClosedMatchBase):
         self.assertEqual(response["Content-Type"], "image/jpeg")
         self.assertEqual(Image.open(BytesIO(response.content)).size, (1080, 1350))
 
-    def test_rows_show_full_names_pair_first_and_winner_in_lime(self):
+    def test_rows_show_full_names_pair_first_and_only_result_colored(self):
         from unittest import mock
         from match import result_image
         match = self.closed_match()
@@ -152,11 +152,52 @@ class ResultImageTests(ClosedMatchBase):
             self.assertIn(text, by_text)
         pair_x, sets_x = by_text[names[0]][0][0], by_text[sets][0][0]
         self.assertLess(pair_x, sets_x)  # primero la pareja, después el resultado
-        fills = {by_text[names[0]][1], by_text[sets][1]}
+        # Los nombres van siempre en el color normal; solo el resultado indica si la pareja ganó (lima) o perdió (rojo).
+        self.assertEqual(by_text[names[0]][1], result_image.TEXT)
+        self.assertEqual(by_text[names[1]][1], result_image.TEXT)
         if own_won:
-            self.assertEqual(fills, {result_image.LIME})
+            self.assertEqual(by_text[sets][1], result_image.LIME)
         else:
-            self.assertNotIn(result_image.LIME, fills)
+            self.assertNotEqual(by_text[sets][1], result_image.LIME)
+
+    def spy_texts(self, match, games, outcome):
+        """Textos que pinta ``build_result_jpeg``: lista de ``(texto, color)``."""
+        from unittest import mock
+        from match import result_image
+        calls = []
+        real = result_image._text
+
+        def spy(draw, xy, text, font, fill, anchor="la", spacing=0):
+            calls.append((text, fill))
+            return real(draw, xy, text, font, fill, anchor, spacing)
+
+        with mock.patch.object(result_image, "_text", spy):
+            result_image.build_result_jpeg(match, games, outcome)
+        return calls
+
+    def test_whole_match_no_show_names_the_team_instead_of_an_empty_row(self):
+        """R-06: sin partidos (acta cerrada por «No presentado») el panel dice quién no se presentó."""
+        match = self.closed_match()
+        match.games.all().delete()
+        match.no_show = Match.NO_SHOW_RIVAL
+        match.save()
+        texts = [text for text, _color in self.spy_texts(match, [], "V")]
+        self.assertIn("NO PRESENTADO", texts)
+        self.assertIn(match.no_show_team, texts)
+        self.assertNotIn("—", texts)
+
+    def test_heavy_defeat_shows_a_points_pill_on_every_decided_row(self):
+        """R-08: en un 0-12 por parejas no presentadas todas las filas muestran su cifra, no solo la que lleva los 12."""
+        from match import result_image
+        match = self.closed_match()
+        games = list(match.games.order_by("n_game"))
+        loser = result_image.outcomes.WINNER_VISITING if match.own_is_local else result_image.outcomes.WINNER_LOCAL
+        for i, game in enumerate(games):
+            game.winner = loser
+            game.score = 12 if i == len(games) - 1 else 0
+            game.no_show = "own" if i >= len(games) - 2 else ""
+        texts = [text for text, _color in self.spy_texts(match, games, "D")]
+        self.assertEqual(texts.count("0"), len(games))
 
     def test_open_match_has_no_image(self):
         match = self.match()

@@ -241,3 +241,53 @@ a.bo-kpi:hover { color: inherit; border-color: var(--z-lime); }
 .bo-rows tbody tr:hover { background: var(--z-surface-3); }
 .bo-row-link { font-weight: 600; }
 .bo-row-link::after { content: ""; position: absolute; inset: 0; }
+
+/* Actividad web y app: selector de periodo y barras apiladas por plataforma */
+.bo-seg { display: inline-flex; border: 1px solid var(--z-border); border-radius: 10px; overflow: hidden; }
+.bo-seg a { padding: 8px 16px; color: var(--z-muted); text-decoration: none; }
+.bo-seg a.is-active { background: var(--z-lime); color: #000; font-weight: 700; }
+.bo-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; background: var(--c); }
+.bo-stack { height: max(var(--h), 3px); width: 100%; display: flex; flex-direction: column-reverse; border-radius: 3px 3px 1px 1px; overflow: hidden; }
+.bo-stack > span { display: block; height: var(--p); }
+.bo-plat-web { --c: #5ab0ff; background: #5ab0ff; }
+.bo-plat-app { --c: var(--z-lime); background: var(--z-lime); }
+.bo-plat-both { --c: #ff9f43; background: #ff9f43; }
+.bo-plat-unknown { --c: #555; background: #555; }
+.bo-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .8rem; color: var(--z-muted); margin-bottom: 8px; }
+.bo-meter span[class*="bo-plat-"] { background: var(--c); }
+
+/* Uso por función: barras semanales pequeñas */
+.bo-spark { display: inline-flex; align-items: flex-end; gap: 3px; height: 34px; }
+.bo-spark i { display: block; width: 9px; height: max(var(--h), 3px); background: var(--z-lime); border-radius: 2px 2px 0 0; }
+.bo-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--z-border); }
+.bo-up { color: var(--z-lime); }
+.bo-down { color: var(--z-danger); }
+
+/* Privacidad: pares de barras por mes */
+.bo-pairs { list-style: none; margin: 0 0 22px; padding: 0; display: flex; gap: 10px; height: 120px; align-items: flex-end; }
+.bo-pairs li { flex: 1; height: 100%; display: flex; align-items: flex-end; gap: 3px; position: relative; }
+.bo-pairs li > span { flex: 1; height: max(var(--h), 3px); border-radius: 3px 3px 0 0; }
+.bo-pairs li > small { position: absolute; bottom: -20px; left: 0; right: 0; text-align: center; color: var(--z-muted); }
+
+/* Salud técnica: histograma de tiempos y tonos */
+.bo-hist { list-style: none; margin: 8px 0 26px; padding: 0; display: flex; align-items: flex-end; gap: 5px; height: 100px; }
+.bo-hist li { flex: 1; position: relative; height: max(var(--h), 2px); background: var(--z-lime); border-radius: 3px 3px 0 0; }
+.bo-hist li.warn { background: #ffb84d; }
+.bo-hist li.bad { background: var(--z-danger); }
+.bo-hist li small { position: absolute; bottom: -18px; left: -4px; right: -4px; text-align: center; font-size: .62rem; color: var(--z-muted); }
+.bo-tone-bad { color: var(--z-danger); }
+.bo-tone-warn { color: #ffb84d; }
+.bo-tone-ok { color: var(--z-lime); }
+
+/* Modo mantenimiento */
+.bo-maint { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; padding: 10px 14px; border: 1px solid var(--z-danger); border-radius: 10px; background: rgba(255, 107, 107, .12); }
+.bo-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 12px; }
+.bo-chips label { border: 1px solid var(--z-border); border-radius: 999px; padding: 6px 12px; color: var(--z-muted); cursor: pointer; }
+.bo-chips input { position: absolute; opacity: 0; }
+.bo-chips input:checked + span { color: var(--z-lime); font-weight: 700; }
+.bo-chips label:has(input:checked) { border-color: var(--z-lime); }
+.bo-chips label:has(input:focus-visible) { outline: 2px solid var(--z-lime); }
+
+/* Alertas activas */
+.bo-alert { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; padding: 10px 14px; border: 1px solid #ffb84d; border-radius: 10px; background: rgba(255, 184, 77, .08); }
+.bo-alert.is-critical { border-color: var(--z-danger); background: rgba(255, 107, 107, .10); }

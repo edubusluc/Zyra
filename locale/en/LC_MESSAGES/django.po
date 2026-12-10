@@ -10675,6 +10675,11 @@ msgstr "It backs players on a streak such as %(names)s."
 
 #: match/advisor.py:452
 #, python-format
+msgid "Descansa %(names)s por su momento de forma."
+msgstr "%(names)s rests because of their current form."
+
+#: match/advisor.py:452
+#, python-format
 msgid "Descansan %(names)s por su momento de forma."
 msgstr "%(names)s rest because of their current form."
 
@@ -17090,6 +17095,75 @@ msgid_plural "partidos"
 msgstr[0] "match"
 msgstr[1] "matches"
 
+#: api/auth.py
+msgid "Sesión no válida. Inicia sesión de nuevo."
+msgstr "Invalid session. Please sign in again."
+
+#: api/views_base.py
+msgid "Demasiadas peticiones. Espera un momento."
+msgstr "Too many requests. Please wait a moment."
+
+#: api/views_base.py
+msgid "No encontrado."
+msgstr "Not found."
+
+#: api/views_base.py
+msgid "Método no permitido."
+msgstr "Method not allowed."
+
+#: api/views_base.py
+msgid "El cuerpo debe ser un objeto JSON."
+msgstr "The body must be a JSON object."
+
+#: api/views_auth.py
+#, python-format
+msgid "Campo no válido: %(name)s."
+msgstr "Invalid field: %(name)s."
+
+#: api/views_auth.py
+msgid "Usuario o contraseña incorrectos."
+msgstr "Incorrect username or password."
+
+#: api/views_auth.py
+msgid "La ruta de destino no es válida."
+msgstr "The destination path is not valid."
+
+#: api/views_web.py
+msgid "El enlace de acceso ha caducado. Vuelve a abrir la sección desde la app."
+msgstr "The access link has expired. Open the section again from the app."
+
+#: api/views_account.py
+msgid "La confirmación no es correcta."
+msgstr "The confirmation is not correct."
+
+#: api/views_account.py
+msgid "La contraseña no es correcta."
+msgstr "The password is not correct."
+
+#: api/views_account.py
+msgid "El nombre de usuario no coincide."
+msgstr "The username does not match."
+
+#: api/views_account.py
+msgid "«delete_player» debe ser verdadero o falso."
+msgstr "“delete_player” must be true or false."
+
+#: api/apple_accounts.py api/views_apple.py
+msgid "No se pudo iniciar sesión con Apple."
+msgstr "Could not sign in with Apple."
+
+#: api/apple_accounts.py api/views_apple.py
+msgid "Apple no ha facilitado un email verificado."
+msgstr "Apple did not provide a verified email."
+
+#: api/apple_accounts.py api/views_apple.py
+msgid "Ya existe una cuenta con ese email sin confirmar. Confirma el email o usa «Olvidé mi contraseña»."
+msgstr "An account with that email already exists and is unconfirmed. Confirm the email or use “Forgot my password”."
+
+#: api/apple_accounts.py api/views_apple.py
+msgid "Apple no responde. Inténtalo de nuevo en un momento."
+msgstr "Apple is not responding. Please try again in a moment."
+
 #: players/templates/confirm_previous_sheet.html
 msgid "¿Eres tú?"
 msgstr "Is this you?"
@@ -17215,6 +17289,64 @@ msgstr "Not enough data"
 msgid "%(label)s: sin datos suficientes"
 msgstr "%(label)s: not enough data"
 
+#: match/views.py
+#, python-format
+msgid "Hay parejas sin presentar (SNP 20.2): el acta se cerrará con %(outcome)s %(own)s-%(rival)s."
+msgstr "Some pairs did not show up (SNP 20.2): the match sheet will close as %(outcome)s %(own)s-%(rival)s."
+
+#: api/views_match.py
+msgid "Al cerrarla ya no se podrá apuntar ni quitar a nadie."
+msgstr "Once closed, nobody can be added or removed."
+
+#: api/views_snp.py
+msgid "Esta búsqueda ya no se puede confirmar."
+msgstr "This search can no longer be confirmed."
+
+#: core/templates/includes/privacy_notice.html:4
+#, python-format
+msgid ""
+"Al crear tu cuenta aceptas los <a href=\"%(terms_url)s\" target=\"_blank\" "
+"rel=\"noopener\">Términos</a> y confirmas que has leído la <a "
+"href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">Política de "
+"privacidad</a>."
+msgstr ""
+"By creating your account you accept the <a href=\"%(terms_url)s\" "
+"target=\"_blank\" rel=\"noopener\">Terms</a> and confirm that you have read "
+"the <a href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">Privacy "
+"Policy</a>."
+
+#: core/templates/registration/login.html:34
+#, python-format
+msgid ""
+"Si entras con Google por primera vez, se creará tu cuenta y aceptas los <a "
+"href=\"%(terms_url)s\" target=\"_blank\" rel=\"noopener\">Términos</a> y la "
+"<a href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">Política de "
+"privacidad</a>."
+msgstr ""
+"If you sign in with Google for the first time, your account will be created "
+"and you accept the <a href=\"%(terms_url)s\" target=\"_blank\" "
+"rel=\"noopener\">Terms</a> and the <a href=\"%(privacy_url)s\" "
+"target=\"_blank\" rel=\"noopener\">Privacy Policy</a>."
+
+#: core/templates/my_profile.html
+msgid "Descargar mis datos"
+msgstr "Download my data"
+
+#: core/templates/my_profile.html
+msgid ""
+"Un archivo con los datos personales que Zyra guarda de tu cuenta: perfil, "
+"preferencias, equipos, fichas de jugador y dispositivos."
+msgstr ""
+"A file with the personal data Zyra keeps about your account: profile, "
+"preferences, teams, player sheets and devices."
+
+#: api/views_match.py
+#, python-format
+msgid "Falta %(n)s apuntado"
+msgid_plural "Faltan %(n)s apuntados"
+msgstr[0] "%(n)s player still needed"
+msgstr[1] "%(n)s players still needed"
+
 msgid "Eliminar equipo"
 msgstr "Delete team"
 
@@ -17285,8 +17417,6 @@ msgstr "Fix my SNP account"
 msgid "Si prefieres no conectar SNP por ahora, puedes seguir usando Zyra y añadir a tus jugadores a mano."
 msgstr "If you prefer not to connect SNP for now, you can keep using Zyra and add your players by hand."
 
-
-
 msgid "Es el mismo usuario o correo y la misma contraseña con los que entras en snpgalaxy.com. Se guardan cifrados y solo se usan para leer tu equipo."
 msgstr "It is the same username or email and password you use to sign in to snpgalaxy.com. They are stored encrypted and only used to read your team."
 
@@ -17310,7 +17440,6 @@ msgstr "Fix and try again"
 
 msgid "Tu club ya está creado. Puedes volver a intentarlo cuando quieras desde Inicio."
 msgstr "Your club is already created. You can try again whenever you want from Home."
-
 
 msgid "Seguir sin SNP: crear mi jugador"
 msgstr "Continue without SNP: create my player"
@@ -17336,3 +17465,894 @@ msgstr "Rejected by SNP"
 
 msgid "SNP no responde"
 msgstr "SNP not responding"
+
+#: match/pair_no_show.py
+msgid "Los dos equipos tienen dos o más parejas sin presentar: ningún partido suma puntos (SNP 20.2)."
+msgstr "Both teams have two or more pairs that did not show up: no game scores any points (SNP 20.2)."
+
+#: match/pair_no_show.py
+#, python-format
+msgid "%(n)s partidos sin pareja del equipo. Con dos o más parejas sin presentar se pierde el enfrentamiento 0-12 (SNP 20.2), aunque se hayan ganado los demás."
+msgstr "%(n)s games without a pair from the team. With two or more pairs missing the match is lost 0-12 (SNP 20.2), even if the others were won."
+
+#: match/pair_no_show.py
+#, python-format
+msgid "El rival no presentó %(n)s parejas: se gana el enfrentamiento 12-0 (SNP 20.2)."
+msgstr "The opponent did not field %(n)s pairs: the match is won 12-0 (SNP 20.2)."
+
+#: match/pair_no_show.py
+msgid "La misma pareja falta en los dos equipos: ese partido se anula y el resto puntúa con normalidad (SNP 20.2)."
+msgstr "The same pair is missing from both teams: that game is void and the rest score as usual (SNP 20.2)."
+
+#: match/pair_no_show.py
+msgid "Falta una pareja distinta en cada equipo: cada uno pierde la suya con sus puntos normales (SNP 20.2)."
+msgstr "A different pair is missing from each team: each one loses its own game with its usual points (SNP 20.2)."
+
+#: match/pair_no_show.py
+msgid "Una pareja del equipo sin presentar: el rival se lleva 6 puntos y los 4 partidos jugados reparten 2, 2, 1 y 1 (SNP 20.2)."
+msgstr "One of the team's pairs did not show up: the opponent gets 6 points and the 4 games played share 2, 2, 1 and 1 (SNP 20.2)."
+
+#: match/pair_no_show.py
+msgid "Una pareja del rival sin presentar: el equipo se lleva 6 puntos y los 4 partidos jugados reparten 2, 2, 1 y 1 (SNP 20.2)."
+msgstr "One of the opponent's pairs did not show up: the team gets 6 points and the 4 games played share 2, 2, 1 and 1 (SNP 20.2)."
+
+#: match/pair_no_show.py
+msgid "Con empate a 6, gana quien ganó los 4 partidos jugados."
+msgstr "At 6-6, whoever won the 4 games played wins."
+
+msgid "Actividad web y app"
+msgstr "Web and app activity"
+
+msgid "Usuarios distintos con alguna petición en el periodo. La app cuenta la API y la web abierta dentro de la app."
+msgstr "Distinct users with at least one request in the period. The app counts the API and the web opened inside the app."
+
+msgid "Periodo"
+msgstr "Period"
+
+msgid "Diario"
+msgstr "Daily"
+
+msgid "Semanal"
+msgstr "Weekly"
+
+msgid "Mensual"
+msgstr "Monthly"
+
+msgid "Usuarios activos"
+msgstr "Active users"
+
+msgid "Web"
+msgstr "Web"
+
+msgid "App"
+msgstr "App"
+
+msgid "Ambas"
+msgstr "Both"
+
+msgid "Total único"
+msgstr "Unique total"
+
+msgid "Tendencia de usuarios activos"
+msgstr "Active users trend"
+
+msgid "Últimos 30 días, usuarios activos por día."
+msgstr "Last 30 days, active users per day."
+
+msgid "Últimos 30 días; cada barra son los usuarios activos de los 7 días que terminan ese día."
+msgstr "Last 30 days; each bar is the users active in the 7 days ending that day."
+
+msgid "Últimos 30 días; cada barra son los usuarios activos de los 30 días que terminan ese día."
+msgstr "Last 30 days; each bar is the users active in the 30 days ending that day."
+
+msgid "Solo web"
+msgstr "Web only"
+
+msgid "Solo app"
+msgstr "App only"
+
+msgid "Sin clasificar"
+msgstr "Unclassified"
+
+msgid "Usuarios activos por plataforma"
+msgstr "Active users by platform"
+
+msgid "web"
+msgstr "web"
+
+msgid "app"
+msgstr "app"
+
+msgid "ambas"
+msgstr "both"
+
+msgid "sin clasificar"
+msgstr "unclassified"
+
+msgid "Los días anteriores a que se guardara la plataforma salen como «sin clasificar»."
+msgstr "Days before the platform was recorded show as “unclassified”."
+
+msgid "Solapamiento"
+msgstr "Overlap"
+
+msgid "Quién usa solo la web, solo la app o las dos en el periodo."
+msgstr "Who uses only the web, only the app or both in the period."
+
+msgid "Web y app"
+msgstr "Web and app"
+
+msgid "Total de la plataforma"
+msgstr "Platform total"
+
+msgid "Las personas que usan web y app cuentan en las dos filas y una sola vez en el total único."
+msgstr "People who use both web and app count in both rows and only once in the unique total."
+
+msgid "7 días"
+msgstr "7 days"
+
+msgid "30 días"
+msgstr "30 days"
+
+msgid "frente al periodo anterior"
+msgstr "vs previous period"
+
+msgid "Hoy, %(d)s"
+msgstr "Today, %(d)s"
+
+msgid "Últimos %(n)s días (%(a)s – %(b)s)"
+msgstr "Last %(n)s days (%(a)s – %(b)s)"
+
+msgid "Versiones de la app"
+msgstr "App versions"
+
+msgid "Versión de la app"
+msgstr "App version"
+
+msgid "Versión de iOS"
+msgstr "iOS version"
+
+msgid "Desconocida"
+msgstr "Unknown"
+
+msgid "«Desconocida»: dispositivos de una versión de la app anterior a esta medición; se rellena sola al actualizar la app."
+msgstr "“Unknown”: devices running an app version older than this measurement; it fills in by itself when the app is updated."
+
+msgid "Aún no hay dispositivos con la app en uso."
+msgstr "There are no devices using the app yet."
+
+msgid "%(n)s dispositivo con la app en uso en los últimos %(days)s días."
+msgid_plural "%(n)s dispositivos con la app en uso en los últimos %(days)s días."
+msgstr[0] "%(n)s device using the app in the last %(days)s days."
+msgstr[1] "%(n)s devices using the app in the last %(days)s days."
+
+msgid "Altas por método y plataforma"
+msgstr "Sign-ups by method and platform"
+
+msgid "Total"
+msgstr "Total"
+
+msgid "Las cuentas anteriores a que se guardara el alta salen como «sin clasificar»; su método se deduce de su cuenta de Google o Apple."
+msgstr "Accounts created before sign-ups were recorded show as “unclassified”; their method is deduced from their Google or Apple account."
+
+msgid "Cuántas cuentas nuevas llegan a cada paso, por plataforma de alta."
+msgstr "How many new accounts reach each step, by sign-up platform."
+
+msgid "En un equipo"
+msgstr "In a team"
+
+msgid "Su club tiene un enfrentamiento"
+msgstr "Their club has a match"
+
+msgid "Su club tiene resultados"
+msgstr "Their club has results"
+
+msgid "Cuentas nuevas en los últimos %(n)s días: %(total)s."
+msgstr "New accounts in the last %(n)s days: %(total)s."
+
+msgid "Activación de las cuentas nuevas (%(n)s días)"
+msgstr "New account activation (%(n)s days)"
+
+msgid "alta de usuario"
+msgstr "user sign-up"
+
+msgid "altas de usuarios"
+msgstr "user sign-ups"
+
+msgid "Endpoints más usados hoy"
+msgstr "Most used endpoints today"
+
+msgid "Primera vista de la telemetría por endpoint (web y app juntas). El detalle por plataforma y por rango llegará en «Salud técnica»."
+msgstr "First view of per-endpoint telemetry (web and app together). Per-platform and per-range detail will arrive in “Technical health”."
+
+msgid "Endpoint"
+msgstr "Endpoint"
+
+msgid "Peticiones"
+msgstr "Requests"
+
+msgid "% error"
+msgstr "% errors"
+
+msgid "Aún no hay peticiones medidas hoy."
+msgstr "No requests measured today yet."
+
+msgid "métrica por endpoint"
+msgstr "endpoint metric"
+
+msgid "métricas por endpoint"
+msgstr "endpoint metrics"
+
+msgid "Uso por función"
+msgstr "Usage by feature"
+
+msgid "Qué pantallas y funciones se usan, en la web y en la app. Cifras de peticiones y de datos de la plataforma, sin datos personales."
+msgstr "Which screens and features are used, on the web and in the app. Request counts and platform data, no personal data."
+
+msgid "Plataforma"
+msgstr "Platform"
+
+msgid "sin periodo anterior"
+msgstr "no previous period"
+
+msgid "%(n)s %% frente al periodo anterior"
+msgstr "%(n)s %% vs previous period"
+
+msgid "Pantallas usadas"
+msgstr "Screens used"
+
+msgid "de %(n)s pantallas"
+msgstr "of %(n)s screens"
+
+msgid "Convocatorias cerradas"
+msgstr "Closed call-ups"
+
+msgid "de %(n)s creadas"
+msgstr "of %(n)s created"
+
+msgid "Importaciones SNP"
+msgstr "SNP imports"
+
+msgid "%(n)s fallidas"
+msgstr "%(n)s failed"
+
+msgid "Invitaciones aceptadas"
+msgstr "Accepted invitations"
+
+msgid "sin invitaciones enviadas"
+msgstr "no invitations sent"
+
+msgid "%(n)s %% de las enviadas"
+msgstr "%(n)s %% of those sent"
+
+msgid "Pantallas más usadas"
+msgstr "Most used screens"
+
+msgid "Peticiones por pantalla y variación frente al periodo anterior."
+msgstr "Requests per screen and change against the previous period."
+
+msgid "Pantalla"
+msgstr "Screen"
+
+msgid "Web / App"
+msgstr "Web / App"
+
+msgid "vs anterior"
+msgstr "vs previous"
+
+msgid "Aún no hay peticiones medidas en este periodo."
+msgstr "No requests measured in this period yet."
+
+msgid "Dispositivos con la app en uso en los últimos 30 días: %(n)s. El detalle está en «Actividad web y app»."
+msgstr "Devices using the app in the last 30 days: %(n)s. Details are in “Web and app activity”."
+
+msgid "Funciones"
+msgstr "Features"
+
+msgid "Lo que los clubes hacen en la plataforma, a partir de los datos de cada función."
+msgstr "What clubs do on the platform, from each feature's own data."
+
+msgid "Compartir"
+msgstr "Share"
+
+msgid "Alineación y resultado"
+msgstr "Lineup and result"
+
+msgid "Necesita eventos de la app"
+msgstr "Needs app events"
+
+msgid "Convocatorias creadas"
+msgstr "Call-ups created"
+
+msgid "Cerradas"
+msgstr "Closed"
+
+msgid "Respuestas de jugadores"
+msgstr "Player answers"
+
+msgid "Resultados y alineaciones"
+msgstr "Results and lineups"
+
+msgid "Alineaciones hechas"
+msgstr "Lineups made"
+
+msgid "Resultados metidos"
+msgstr "Results entered"
+
+msgid "Informes enviados"
+msgstr "Reports sent"
+
+msgid "Importar SNP"
+msgstr "Import from SNP"
+
+msgid "Importaciones iniciadas"
+msgstr "Imports started"
+
+msgid "Terminadas"
+msgstr "Finished"
+
+msgid "Fallidas"
+msgstr "Failed"
+
+msgid "Peticiones de actualización"
+msgstr "Update requests"
+
+msgid "Invitaciones"
+msgstr "Invitations"
+
+msgid "Enviadas"
+msgstr "Sent"
+
+msgid "Aceptadas"
+msgstr "Accepted"
+
+msgid "Caducadas sin usar"
+msgstr "Expired unused"
+
+msgid "%(d)s días"
+msgstr "%(d)s days"
+
+msgid "Cumplimiento"
+msgstr "Compliance"
+
+msgid "Cuentas borradas y descargas de datos (derechos de supresión y de acceso), solo como cifras agregadas por mes: no se guarda quién ni de qué cuenta."
+msgstr "Deleted accounts and data downloads (rights of erasure and access), only as monthly aggregates: who or which account is not stored."
+
+msgid "Cuentas borradas (12 meses)"
+msgstr "Deleted accounts (12 months)"
+
+msgid "Descargas de datos (12 meses)"
+msgstr "Data downloads (12 months)"
+
+msgid "%(web)s web · %(app)s app"
+msgstr "%(web)s web · %(app)s app"
+
+msgid "Descargas bloqueadas por límite"
+msgstr "Downloads blocked by the limit"
+
+msgid "5 por hora y cuenta"
+msgstr "5 per hour and account"
+
+msgid "Cuentas activas"
+msgstr "Active accounts"
+
+msgid "sin contar el personal"
+msgstr "not counting staff"
+
+msgid "Por mes"
+msgstr "By month"
+
+msgid "Se muestra por mes, no por día, para que una cifra pequeña no señale a una persona."
+msgstr "Shown by month, not by day, so a small figure does not point to one person."
+
+msgid "Cuentas borradas"
+msgstr "Deleted accounts"
+
+msgid "Descargas de datos"
+msgstr "Data downloads"
+
+msgid "Cuentas borradas y descargas por mes"
+msgstr "Deleted accounts and downloads per month"
+
+msgid "Borradas web"
+msgstr "Deleted web"
+
+msgid "Borradas app"
+msgstr "Deleted app"
+
+msgid "Descargas web"
+msgstr "Downloads web"
+
+msgid "Descargas app"
+msgstr "Downloads app"
+
+msgid "Estado de las cuentas"
+msgstr "Account status"
+
+msgid "Ayuda a decidir el borrado de cuentas inactivas."
+msgstr "Helps decide on deleting inactive accounts."
+
+msgid "Sin actividad en 12 meses"
+msgstr "No activity in 12 months"
+
+msgid "Con el email sin verificar"
+msgstr "With unverified email"
+
+msgid "Sin club (esperan invitación)"
+msgstr "No club (waiting for an invitation)"
+
+msgid "Las cuentas borradas antes de este contador no tienen histórico: el recuento empieza el día del despliegue. Los borrados que hace el personal desde el back-office no suman aquí: están en Auditoría."
+msgstr "Accounts deleted before this counter have no history: counting starts on the day of deployment. Deletions made by staff from the back-office are not counted here: see Audit log."
+
+msgid "Qué se guarda y qué no"
+msgstr "What is stored and what is not"
+
+msgid "Se guarda"
+msgstr "Stored"
+
+msgid "No se guarda"
+msgstr "Not stored"
+
+msgid "fecha (mes), plataforma (web/app), tipo y un contador"
+msgstr "date (month), platform (web/app), type and a counter"
+
+msgid "usuario, correo, IP, nombre ni club"
+msgstr "user, email, IP, name or club"
+
+msgid "Descargas rechazadas"
+msgstr "Rejected downloads"
+
+msgid "se cuentan como «bloqueadas», sin cuenta asociada"
+msgstr "counted as “blocked”, with no account attached"
+
+msgid "contador de privacidad"
+msgstr "privacy counter"
+
+msgid "contadores de privacidad"
+msgstr "privacy counters"
+
+msgid "Cuenta borrada"
+msgstr "Account deleted"
+
+msgid "Descarga de datos"
+msgstr "Data download"
+
+msgid "Descarga frenada por el límite"
+msgstr "Download blocked by the limit"
+
+msgid "Salud técnica"
+msgstr "Technical health"
+
+msgid "Errores y velocidad de cada endpoint, en la web y en la app. Solo cifras agregadas, sin datos personales."
+msgstr "Errors and speed of each endpoint, on the web and in the app. Aggregate figures only, no personal data."
+
+msgid "Orden"
+msgstr "Order"
+
+msgid "Más errores"
+msgstr "Most errors"
+
+msgid "Más lentos"
+msgstr "Slowest"
+
+msgid "Más usados"
+msgstr "Most used"
+
+msgid "Errores 4xx"
+msgstr "4xx errors"
+
+msgid "Errores 5xx"
+msgstr "5xx errors"
+
+msgid "Tiempo p95"
+msgstr "p95 time"
+
+msgid "Endpoints lentos"
+msgstr "Slow endpoints"
+
+msgid "en %(n)s endpoints"
+msgstr "in %(n)s endpoints"
+
+msgid "%(n)s %% de las peticiones"
+msgstr "%(n)s %% of requests"
+
+msgid "mediana %(n)s ms"
+msgstr "median %(n)s ms"
+
+msgid "p95 por encima de %(n)s ms"
+msgstr "p95 above %(n)s ms"
+
+msgid "Endpoints"
+msgstr "Endpoints"
+
+msgid "Un endpoint cuenta como lento si su p95 pasa del umbral con al menos 10 peticiones."
+msgstr "An endpoint counts as slow if its p95 is over the threshold with at least 10 requests."
+
+msgid "Reparto de tiempos"
+msgstr "Time distribution"
+
+msgid "Peticiones según lo que tardaron en responder."
+msgstr "Requests by how long they took to respond."
+
+msgid "Últimos errores y lentitudes"
+msgstr "Latest errors and slow requests"
+
+msgid "Sin errores ni lentitudes en este periodo."
+msgstr "No errors or slow requests in this period."
+
+msgid "Importaciones SNP fallidas"
+msgstr "Failed SNP imports"
+
+msgid "Ninguna importación SNP ha fallado en este periodo."
+msgstr "No SNP import has failed in this period."
+
+msgid "Próximamente"
+msgstr "Coming soon"
+
+msgid "Fallos de inicio de sesión por método"
+msgstr "Login failures by method"
+
+msgid "Correos rebotados (Brevo)"
+msgstr "Bounced emails (Brevo)"
+
+msgid "Cierres de la app y errores del servidor (Sentry)"
+msgstr "App crashes and server errors (Sentry)"
+
+msgid "Cuenta rechazada por SNP"
+msgstr "Account rejected by SNP"
+
+msgid "Equipo no encontrado o con datos que corregir"
+msgstr "Team not found or with data to fix"
+
+msgid "Otro fallo"
+msgstr "Other failure"
+
+msgid "Cuenta rechazada al comprobarla en el alta"
+msgstr "Account rejected when checked at sign-up"
+
+msgid "SNP no responde al comprobar la cuenta"
+msgstr "SNP not responding when checking the account"
+
+msgid "Inicio de sesión por método"
+msgstr "Login by method"
+
+msgid "Intentos y fallos de cada forma de entrar. Contadores diarios sin usuario, correo ni IP."
+msgstr "Attempts and failures of each way to sign in. Daily counters with no user, email or IP."
+
+msgid "Inicio de sesión"
+msgstr "Login"
+
+msgid "Correctos"
+msgstr "Successful"
+
+msgid "Fallos"
+msgstr "Failures"
+
+msgid "%(n)s %% de los intentos"
+msgstr "%(n)s %% of attempts"
+
+msgid "Bloqueados por intentos"
+msgstr "Blocked by attempts"
+
+msgid "Método"
+msgstr "Method"
+
+msgid "Datos incorrectos"
+msgstr "Wrong details"
+
+msgid "Fallo de Google/Apple"
+msgstr "Google/Apple failure"
+
+msgid "«Bloqueados»: el freno de 5 fallos seguidos; un pico suele ser un ataque de fuerza bruta. «Fallo de Google/Apple»: token no válido, email sin verificar, cuenta sin confirmar o el proveedor no responde. De Google en la web solo se cuentan las entradas correctas."
+msgstr "“Blocked”: the limit of 5 failures in a row; a spike is usually a brute-force attack. “Google/Apple failure”: invalid token, unverified email, unconfirmed account or the provider not responding. For Google on the web only successful sign-ins are counted."
+
+msgid "Fallos por día"
+msgstr "Failures per day"
+
+msgid "Correcto"
+msgstr "Successful"
+
+msgid "Bloqueado por intentos"
+msgstr "Blocked by attempts"
+
+msgid "Fallo de Google o Apple"
+msgstr "Google or Apple failure"
+
+msgid "contador de inicios de sesión"
+msgstr "login counter"
+
+msgid "contadores de inicios de sesión"
+msgstr "login counters"
+
+msgid "Correos"
+msgstr "Emails"
+
+msgid "Lo que Zyra envía y lo que Brevo informa después. Solo números por tipo de evento: nunca direcciones."
+msgstr "What Zyra sends and what Brevo reports afterwards. Only counts per event type: never addresses."
+
+msgid "Enviados por Zyra"
+msgstr "Sent by Zyra"
+
+msgid "Entregados"
+msgstr "Delivered"
+
+msgid "Rebotes (def.+temp.)"
+msgstr "Bounces (hard+soft)"
+
+msgid "Spam"
+msgstr "Spam"
+
+msgid "% de los informados"
+msgstr "% of reported"
+
+msgid "Rebote definitivo: la dirección no existe o rechaza para siempre. Rebote temporal: buzón lleno o servidor caído, Brevo reintenta. Bloqueado: Brevo no lo envía (lista de bloqueo o dirección inválida). Spam: alguien lo marcó como no deseado. Más de un 2 % de rebotes definitivos o cualquier aviso de spam daña la reputación del remitente."
+msgstr "Hard bounce: the address does not exist or rejects permanently. Soft bounce: full mailbox or server down, Brevo retries. Blocked: Brevo does not send it (blocklist or invalid address). Spam: someone marked it as unwanted. More than 2 % hard bounces or any spam report damages the sender's reputation."
+
+msgid "Brevo aún no ha enviado eventos. Configura el webhook (pasos en el Readme) para ver entregas y rebotes."
+msgstr "Brevo has not sent any events yet. Set up the webhook (steps in the Readme) to see deliveries and bounces."
+
+msgid "Fallidos al enviar desde Zyra"
+msgstr "Failed to send from Zyra"
+
+msgid "Entregado"
+msgstr "Delivered"
+
+msgid "Rebote definitivo"
+msgstr "Hard bounce"
+
+msgid "Rebote temporal"
+msgstr "Soft bounce"
+
+msgid "Bloqueado"
+msgstr "Blocked"
+
+msgid "contador de eventos de correo"
+msgstr "email event counter"
+
+msgid "contadores de eventos de correo"
+msgstr "email event counters"
+
+msgid "Errores del servidor (Sentry)"
+msgstr "Server errors (Sentry)"
+
+msgid "Sentry agrupa los errores 500 con su traza y avisa por email. Zyra no le envía emails, IP, cookies, contraseñas ni claves de URL."
+msgstr "Sentry groups 500 errors with their trace and alerts by email. Zyra does not send it emails, IPs, cookies, passwords or URL keys."
+
+msgid "Entorno"
+msgstr "Environment"
+
+msgid "Versión"
+msgstr "Version"
+
+msgid "Errores 5xx del periodo (Zyra)"
+msgstr "5xx errors in the period (Zyra)"
+
+msgid "Abrir en Sentry"
+msgstr "Open in Sentry"
+
+msgid "Sin configurar"
+msgstr "Not configured"
+
+msgid "Define SENTRY_DSN en el .env y reinicia (pasos en el Readme). Mientras tanto los errores 5xx solo se ven en «Últimos errores y lentitudes» y en el log."
+msgstr "Set SENTRY_DSN in the .env and restart (steps in the Readme). Meanwhile 5xx errors only show in “Latest errors and slow requests” and in the log."
+
+msgid "Cierres de la app (Xcode Organizer)"
+msgstr "App crashes (Xcode Organizer)"
+
+msgid "Los cierres inesperados de la app los recoge Apple y se ven en Xcode, no en Zyra."
+msgstr "Unexpected app crashes are collected by Apple and seen in Xcode, not in Zyra."
+
+msgid "Dónde verlos"
+msgstr "Where to see them"
+
+msgid "Cuándo hay datos"
+msgstr "When there is data"
+
+msgid "Con compilaciones en TestFlight o App Store"
+msgstr "With TestFlight or App Store builds"
+
+msgid "Guía paso a paso"
+msgstr "Step-by-step guide"
+
+msgid "Decidido: sin Sentry en iOS por ahora. Se reconsidera al publicar en la App Store."
+msgstr "Decided: no Sentry on iOS for now. To be reconsidered when publishing on the App Store."
+
+msgid "Activando…"
+msgstr "Activating…"
+
+msgid "Programando…"
+msgstr "Scheduling…"
+
+msgid "Terminando…"
+msgstr "Ending…"
+
+msgid "Cancelando…"
+msgstr "Cancelling…"
+
+msgid "Mantenimiento"
+msgstr "Maintenance"
+
+msgid "Modo mantenimiento"
+msgstr "Maintenance mode"
+
+msgid "Modo mantenimiento activo"
+msgstr "Maintenance mode active"
+
+msgid "hasta las %(t)s."
+msgstr "until %(t)s."
+
+msgid "hasta que alguien lo termine."
+msgstr "until someone ends it."
+
+msgid "Solo el personal puede usar Zyra."
+msgstr "Only staff can use Zyra."
+
+msgid "Gestionar"
+msgstr "Manage"
+
+msgid "Mientras está activo, solo el personal del back-office puede usar Zyra; el resto ve «No disponible». Siguen funcionando los estáticos, la comprobación de salud, el webhook de Brevo y el inicio de sesión (para que el personal pueda entrar)."
+msgstr "While active, only back-office staff can use Zyra; everyone else sees “Unavailable”. Static files, the health check, the Brevo webhook and login (so staff can get in) keep working."
+
+msgid "Desde"
+msgstr "From"
+
+msgid "Hasta"
+msgstr "Until"
+
+msgid "hasta terminarlo a mano"
+msgstr "until ended by hand"
+
+msgid "Mensaje que ven los usuarios"
+msgstr "Message users see"
+
+msgid "Texto opcional bajo «No disponible». Si el mantenimiento tiene hora de fin, se muestra también la hora de vuelta."
+msgstr "Optional text under “Unavailable”. If the maintenance has an end time, the return time is shown too."
+
+msgid "Guardar mensaje"
+msgstr "Save message"
+
+msgid "Terminar mantenimiento ahora"
+msgstr "End maintenance now"
+
+msgid "Activar ahora"
+msgstr "Activate now"
+
+msgid "Los usuarios con sesión abierta verán «No disponible» en su siguiente petición. Tú y el resto del personal seguís entrando."
+msgstr "Users with an open session will see “Unavailable” on their next request. You and the rest of the staff can still get in."
+
+msgid "15 min"
+msgstr "15 min"
+
+msgid "1 hora"
+msgstr "1 hour"
+
+msgid "3 horas"
+msgstr "3 hours"
+
+msgid "Hasta terminarlo a mano"
+msgstr "Until ended by hand"
+
+msgid "Mensaje para los usuarios (opcional)"
+msgstr "Message for users (optional)"
+
+msgid "Activar mantenimiento"
+msgstr "Activate maintenance"
+
+msgid "Programar un periodo"
+msgstr "Schedule a period"
+
+msgid "Empieza y termina solo. Horas en la zona horaria del servidor (Europe/Madrid)."
+msgstr "Starts and ends by itself. Times in the server time zone (Europe/Madrid)."
+
+msgid "Programar"
+msgstr "Schedule"
+
+msgid "Programados"
+msgstr "Scheduled"
+
+msgid "terminado %(t)s"
+msgstr "ended %(t)s"
+
+msgid "programado"
+msgstr "scheduled"
+
+msgid "terminado"
+msgstr "ended"
+
+msgid "Todavía no se ha activado nunca el modo mantenimiento."
+msgstr "Maintenance mode has never been activated."
+
+msgid "No disponible"
+msgstr "Unavailable"
+
+msgid "Volvemos sobre las %(t)s"
+msgstr "We'll be back around %(t)s"
+
+msgid "El personal de Zyra puede"
+msgstr "Zyra staff can"
+
+msgid "iniciar sesión"
+msgstr "log in"
+
+msgid "para entrar."
+msgstr "to get in."
+
+msgid "Estamos actualizando Zyra. Volvemos enseguida."
+msgstr "We are updating Zyra. Back shortly."
+
+msgid "Modo mantenimiento activado: solo el personal puede usar Zyra."
+msgstr "Maintenance mode on: only staff can use Zyra."
+
+msgid "Las fechas no valen: el fin debe ser posterior al inicio y futuro."
+msgstr "Invalid dates: the end must be after the start and in the future."
+
+msgid "Mantenimiento programado."
+msgstr "Maintenance scheduled."
+
+msgid "Modo mantenimiento terminado: Zyra vuelve a estar disponible."
+msgstr "Maintenance mode ended: Zyra is available again."
+
+msgid "Mantenimiento programado cancelado."
+msgstr "Scheduled maintenance cancelled."
+
+msgid "Mensaje guardado."
+msgstr "Message saved."
+
+msgid "periodo de mantenimiento"
+msgstr "maintenance period"
+
+msgid "periodos de mantenimiento"
+msgstr "maintenance periods"
+
+msgid "%(pct)s %% de errores 5xx hoy (%(n)s de %(total)s peticiones)."
+msgstr "%(pct)s %% of 5xx errors today (%(n)s of %(total)s requests)."
+
+msgid "Endpoint lento: %(route)s, p95 de %(ms)s ms (%(n)s peticiones hoy)."
+msgstr "Slow endpoint: %(route)s, p95 of %(ms)s ms (%(n)s requests today)."
+
+msgid "Brevo informa de %(spam)s avisos de spam y %(hard)s rebotes definitivos hoy."
+msgstr "Brevo reports %(spam)s spam complaints and %(hard)s hard bounces today."
+
+msgid "%(n)s inicios de sesión bloqueados por demasiados intentos hoy."
+msgstr "%(n)s sign-ins blocked for too many attempts today."
+
+msgid "Ayer hubo %(last)s usuarios activos en la app, frente a una media de %(avg)s en los 7 días anteriores."
+msgstr "Yesterday the app had %(last)s active users, against an average of %(avg)s over the previous 7 days."
+
+msgid "Activos en %(days)s días por plataforma: web %(web)s · app %(app)s · ambas %(both)s"
+msgstr "Active in %(days)s days by platform: web %(web)s · app %(app)s · both %(both)s"
+
+msgid "Altas de la semana por método: %(methods)s (app %(app)s, web %(web)s)"
+msgstr "Sign-ups this week by method: %(methods)s (app %(app)s, web %(web)s)"
+
+msgid "Versión de la app más usada: %(version)s (%(pct)s %%)"
+msgstr "Most used app version: %(version)s (%(pct)s %%)"
+
+msgid "Tiempo de respuesta p95: %(p95)s ms · 5xx: %(pct)s %% de las peticiones"
+msgstr "Response time p95: %(p95)s ms · 5xx: %(pct)s %% of requests"
+
+msgid "Inicios de sesión fallidos: %(failed)s de %(total)s, %(locked)s bloqueados"
+msgstr "Failed sign-ins: %(failed)s of %(total)s, %(locked)s blocked"
+
+msgid "Correos: %(delivered)s entregados · rebotes %(bounces)s · spam %(spam)s"
+msgstr "Emails: %(delivered)s delivered · bounces %(bounces)s · spam %(spam)s"
+
+msgid "Borra las estadísticas de uso agregadas antiguas: telemetría por endpoint, inicios de sesión y eventos de correo de más de 400 días, y contadores de privacidad de más de 24 meses."
+msgstr "Deletes old aggregated usage statistics: per-endpoint telemetry, sign-ins and email events older than 400 days, and privacy counters older than 24 months."
+
+msgid "Alertas activas"
+msgstr "Active alerts"
+
+msgid "Lo que ahora mismo está fuera de lo normal. Cada una avisa por correo al personal al empezar, recuerda a las 24 h si sigue y avisa al resolverse."
+msgstr "What is out of the ordinary right now. Each one emails the staff when it starts, reminds after 24 h if it persists and notifies when resolved."
+
+msgid "desde %(t)s"
+msgstr "since %(t)s"
+
+msgid "crítica"
+msgstr "critical"
+
+msgid "aviso"
+msgstr "warning"
+
+msgid "Todo en orden."
+msgstr "All clear."

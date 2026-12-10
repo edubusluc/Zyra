@@ -11,17 +11,20 @@ from django.db.models.functions import TruncHour, TruncWeek
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from api.models import AppleIdentity, DeviceToken
 from call.models import Call, ReportDelivery
 from core import email_verification
 from core.competitions import CHOICES as COMPETITION_CHOICES
-from core.models import Club, Invitation, Membership, PhotoCheck
+from core.models import BlockedEmail, Club, Invitation, Membership, PhotoCheck
 from match.models import Game, Match, MatchResultDelivery, Result
 from players.models import Player, SnpAccount, SnpUpdateRequest
 
+from . import privacy
 from .models import (
     AccountNoticeLog, DailyActivity, DailyMetric, EmailLog, ErrorEvent, FollowUpTask, JobRun, RequestMetric, ScheduledJob,
-    UserActivity,
+    PrivacyStat, RouteStat, SignupInfo, UserActivity,
 )
+from .routestats import BUCKETS, percentile
 from .scheduler import scheduler_status
 
 User = get_user_model()
@@ -168,6 +171,220 @@ def active_users(days, today=None):
     today = today or timezone.localdate()
     since = today - datetime.timedelta(days=days - 1)
     return DailyActivity.objects.filter(date__gte=since, date__lte=today).values("user").distinct().count()
+
+
+METHOD_ORDER = ("password", "google", "apple")
+PLATFORM_ORDER = ("web", "app", "unknown")
+
+
+def signup_method_by_user(users):
+    """
+    ``{id de usuario: (método, plataforma)}`` de ``users``. Las cuentas anteriores a ``SignupInfo`` se deducen: Google si tienen
+    cuenta de Google enlazada, Apple si tienen identidad de Apple y contraseña en el resto; su plataforma es «unknown».
+    """
+    ids = list(users.values_list("pk", flat=True))
+    stored = {user_id: (method, platform) for user_id, method, platform
+              in SignupInfo.objects.filter(user__in=ids).values_list("user_id", "method", "platform")}
+    google = set(google_user_ids().filter(user_id__in=ids).values_list("user_id", flat=True))
+    apple = set(AppleIdentity.objects.filter(user__in=ids).values_list("user_id", flat=True))
+    return {
+        pk: stored.get(pk) or (("google" if pk in google else "apple" if pk in apple else "password"), "unknown")
+        for pk in ids
+    }
+
+
+def signups_by_method(days=30):
+    """
+    Altas de los últimos ``days`` días (sin el personal) por método y plataforma: una fila por método con su cifra en cada
+    plataforma y el total, más el total de cada plataforma.
+    """
+    since = timezone.now() - datetime.timedelta(days=days)
+    methods = signup_method_by_user(User.objects.filter(date_joined__gte=since, is_staff=False))
+    counts = {(m, p): 0 for m in METHOD_ORDER for p in PLATFORM_ORDER}
+    for method, platform in methods.values():
+        counts[(method, platform)] += 1
+    labels = {"password": _("Contraseña"), "google": "Google", "apple": "Apple"}
+    rows = [{"label": labels[m], "cells": [counts[(m, p)] for p in PLATFORM_ORDER], "total": sum(counts[(m, p)] for p in PLATFORM_ORDER)}
+            for m in METHOD_ORDER]
+    return {"days": days, "platforms": PLATFORM_ORDER, "rows": rows,
+            "totals": [sum(counts[(m, p)] for m in METHOD_ORDER) for p in PLATFORM_ORDER], "total": len(methods)}
+
+
+def activation_funnel(days=90):
+    """
+    Embudo de activación de las cuentas nuevas de los últimos ``days`` días: alta, en un equipo (miembro de un club o con ficha
+    de jugador), su club con un enfrentamiento y su club con resultados. Cada paso lleva el total, el porcentaje sobre el paso
+    anterior y las cifras por plataforma de alta.
+    """
+    since = timezone.now() - datetime.timedelta(days=days)
+    new = User.objects.filter(date_joined__gte=since, is_staff=False)
+    platform = {pk: info[1] for pk, info in signup_method_by_user(new).items()}
+    clubs = {}
+    for user_id, club_id in (list(Membership.objects.filter(user__in=platform).values_list("user_id", "club_id"))
+                             + list(Player.objects.filter(user__in=platform).values_list("user_id", "club_id"))):
+        clubs.setdefault(user_id, set()).add(club_id)
+    all_clubs = set().union(*clubs.values()) if clubs else set()
+    with_matches = set(Match.objects.filter(club__in=all_clubs).values_list("club_id", flat=True))
+    with_results = set(Result.objects.filter(game__match__club__in=all_clubs).values_list("game__match__club_id", flat=True))
+    steps = [
+        (_("Alta"), set(platform)),
+        (_("En un equipo"), set(clubs)),
+        (_("Su club tiene un enfrentamiento"), {u for u, c in clubs.items() if c & with_matches}),
+        (_("Su club tiene resultados"), {u for u, c in clubs.items() if c & with_results}),
+    ]
+    out, previous = [], None
+    for label, ids in steps:
+        out.append({
+            "label": label, "total": len(ids), "pct_prev": round(100 * len(ids) / previous) if previous else None,
+            "pct": round(100 * len(ids) / len(platform)) if platform else 0,
+            "cells": [sum(1 for u in ids if platform[u] == p) for p in PLATFORM_ORDER],
+        })
+        previous = len(ids)
+    return {"days": days, "platforms": PLATFORM_ORDER, "steps": out}
+
+
+def route_stats(days=1, platform=None, limit=10, today=None):
+    """
+    Endpoints con más peticiones en los últimos ``days`` días (hoy incluido), opcionalmente de una sola plataforma. Cada fila
+    lleva peticiones, errores 4xx y 5xx, el porcentaje de error, el tiempo medio y p50/p95 (ms) del histograma de ``RouteStat``.
+    """
+    today = today or timezone.localdate()
+    rows = RouteStat.objects.filter(date__gte=today - datetime.timedelta(days=days - 1), date__lte=today)
+    if platform:
+        rows = rows.filter(platform=platform)
+    merged = {}
+    for row in rows:
+        item = merged.setdefault(row.route, {"route": row.route, "requests": 0, "errors_4xx": 0, "errors_5xx": 0, "total_ms": 0,
+                                             "buckets": [0] * BUCKETS})
+        for key in ("requests", "errors_4xx", "errors_5xx", "total_ms"):
+            item[key] += getattr(row, key)
+        item["buckets"] = [a + b for a, b in zip(item["buckets"], row.buckets)]
+    out = []
+    for item in sorted(merged.values(), key=lambda i: -i["requests"])[:limit]:
+        n = item["requests"]
+        out.append({**item, "avg_ms": round(item["total_ms"] / n) if n else 0,
+                    "error_pct": round(100 * (item["errors_4xx"] + item["errors_5xx"]) / n, 1) if n else 0,
+                    "p50": percentile(item["buckets"], 0.5), "p95": percentile(item["buckets"], 0.95)})
+    return out
+
+
+def privacy_summary(months=6, today=None):
+    """
+    Cuentas borradas y descargas de datos (``PrivacyStat``): totales de los últimos 12 meses por plataforma, una fila por cada
+    uno de los últimos ``months`` meses (más reciente primero, con barras relativas) y el estado de las cuentas que ayuda a decidir
+    el borrado de las inactivas.
+    """
+    today = today or timezone.localdate()
+    year = privacy.months_back(12, today)
+    stats = {(s.month, s.platform, s.kind): s.count for s in PrivacyStat.objects.filter(month__gte=year[0])}
+
+    def total(kind, platform=None, month_list=year):
+        """Suma de un tipo en los meses dados, de una plataforma o de todas."""
+        return sum(n for (month, plat, k), n in stats.items() if k == kind and month in month_list and (platform in (None, plat)))
+
+    kinds = (privacy.ACCOUNT_DELETED, privacy.DATA_EXPORT, privacy.EXPORT_BLOCKED)
+    totals = {k: {"all": total(k), "web": total(k, "web"), "app": total(k, "app")} for k in kinds}
+    rows = [{"month": m, **{f"{k}_{p}": total(k, p, [m]) for k in kinds[:2] for p in ("web", "app")}}
+            for m in reversed(privacy.months_back(months, today))]
+    chart = [{"month": r["month"], "deleted": r["account_deleted_web"] + r["account_deleted_app"],
+              "exports": r["data_export_web"] + r["data_export_app"]} for r in reversed(rows)]
+    peak = max((max(c["deleted"], c["exports"]) for c in chart), default=0) or 1
+    for c in chart:
+        c["deleted_pct"], c["exports_pct"] = round(100 * c["deleted"] / peak), round(100 * c["exports"] / peak)
+    year_ago = timezone.now() - datetime.timedelta(days=365)
+    people = User.objects.filter(is_staff=False, is_active=True)
+    recently_active = DailyActivity.objects.filter(date__gte=today - datetime.timedelta(days=365)).values("user")
+    inactive = people.filter(date_joined__lt=year_ago).filter(Q(last_login__isnull=True) | Q(last_login__lt=year_ago)) \
+        .exclude(pk__in=recently_active)
+    return {
+        "totals": totals, "rows": rows, "chart": chart, "peak": peak,
+        "accounts": {
+            "active": people.count(), "inactive": inactive.count(),
+            "unverified": email_verification.unverified_users().count(), "blocked": BlockedEmail.objects.count(),
+            "waiting": accounts_without_club(people).count(),
+        },
+    }
+
+
+def active_by_platform(days, today=None):
+    """
+    Usuarios distintos activos en los últimos ``days`` días, separados por plataforma: ``web``, ``app``, ``both``
+    (usaron las dos), ``total`` (personas distintas, incluidas las filas anteriores a guardar la plataforma) y
+    ``unknown`` (solo con filas sin clasificar).
+    """
+    today = today or timezone.localdate()
+    since = today - datetime.timedelta(days=days - 1)
+    rows = DailyActivity.objects.filter(date__gte=since, date__lte=today).values_list("platform", "user").distinct()
+    users = {DailyActivity.WEB: set(), DailyActivity.APP: set(), DailyActivity.UNKNOWN: set()}
+    for platform, user_id in rows:
+        users[platform].add(user_id)
+    web, app = users[DailyActivity.WEB], users[DailyActivity.APP]
+    total = web | app | users[DailyActivity.UNKNOWN]
+    return {"web": len(web), "app": len(app), "both": len(web & app), "total": len(total), "unknown": len(total - web - app)}
+
+
+PERIODS = {"day": 1, "week": 7, "month": 30}
+
+
+def activity_summary(period="day", today=None):
+    """
+    Usuarios activos de la ventana ``period`` (``day``, ``week`` = 7 días o ``month`` = 30 días, hasta hoy) por plataforma, con
+    el reparto (solo web, solo app, ambas, sin clasificar) y la misma ventana anterior para comparar.
+    """
+    days = PERIODS.get(period, 1)
+    today = today or timezone.localdate()
+    now = active_by_platform(days, today)
+    before = active_by_platform(days, today - datetime.timedelta(days=days))
+    only_web, only_app = now["web"] - now["both"], now["app"] - now["both"]
+    total = now["total"]
+    split = [
+        ("web", only_web), ("app", only_app), ("both", now["both"]),
+        ("unknown", total - only_web - only_app - now["both"]),
+    ]
+    return {
+        "period": period if period in PERIODS else "day", "days": days, "since": today - datetime.timedelta(days=days - 1), "today": today,
+        "now": now, "before": before,
+        "diff": {k: now[k] - before[k] for k in ("web", "app", "both", "total")},
+        "split": [{"key": k, "n": n, "pct": round(100 * n / total) if total else 0} for k, n in split],
+    }
+
+
+def app_clients(days=30):
+    """
+    Versiones de la app y de iOS de los dispositivos con la app en uso en los últimos ``days`` días (tokens activos de la API).
+    Cada reparto lleva ``label``, ``n`` y ``pct``; los dispositivos que aún no han informado salen como ``None`` (desconocida).
+    """
+    since = timezone.now() - datetime.timedelta(days=days)
+    devices = DeviceToken.objects.active().filter(last_used_at__gte=since)
+    total = devices.count()
+
+    def split(field):
+        """Reparto de los dispositivos por el valor de ``field`` (el más usado primero; vacío = desconocido)."""
+        rows = devices.order_by().values(field).annotate(n=Count("pk")).order_by("-n", field)
+        return [{"label": row[field] or None, "n": row["n"], "pct": round(100 * row["n"] / total)} for row in rows]
+
+    return {"days": days, "total": total, "app": split("app_version"), "ios": split("os_version")}
+
+
+def activity_trend(period="day", days=30):
+    """
+    Usuarios activos de los últimos ``days`` días (resúmenes de DailyMetric) en la ventana móvil del periodo (1, 7 o 30 días):
+    solo web, solo app, ambas y sin clasificar, con la altura de la barra relativa al día más alto.
+    """
+    key = {"day": "dau", "week": "wau", "month": "mau"}.get(period, "dau")
+    rows = DailyMetric.objects.filter(date__gte=timezone.localdate() - datetime.timedelta(days=days - 1)).order_by("date")
+    out = []
+    for r in rows:
+        total, web, app, both = (getattr(r, f"{key}{suffix}") for suffix in ("", "_web", "_app", "_both"))
+        only_web, only_app = max(web - both, 0), max(app - both, 0)
+        out.append({"date": r.date, "total": total, "web": only_web, "app": only_app, "both": both,
+                    "unknown": max(total - only_web - only_app - both, 0)})
+    peak = max((d["total"] for d in out), default=0) or 1
+    for d in out:
+        d["pct"] = round(100 * d["total"] / peak)
+        for k in ("web", "app", "both", "unknown"):
+            d[f"{k}_pct"] = round(100 * d[k] / d["total"]) if d["total"] else 0
+    return {"days": days, "peak": peak, "rows": out}
 
 
 def signups_by_week(weeks=8):
@@ -545,6 +762,8 @@ def snapshot_daily_metrics(day=None):
         "dau": active_users(1, day),
         "wau": active_users(7, day),
         "mau": active_users(30, day),
+        **{f"{prefix}_{k}": v[k] for prefix, n in (("dau", 1), ("wau", 7), ("mau", 30))
+           for v in [active_by_platform(n, day)] for k in ("web", "app", "both")},
         "active_clubs": Club.objects.live().filter(
             matches__start_date__gte=active_from, matches__start_date__lte=day).distinct().count(),
         "matches": Match.objects.filter(start_date=day).count(),

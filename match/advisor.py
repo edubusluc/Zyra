@@ -25,6 +25,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from itertools import combinations
 
+from django.utils.formats import number_format
 from django.utils.translation import gettext as _, gettext_lazy
 
 from core.competitions import SNP
@@ -449,12 +450,14 @@ def explain(lineup, venue_label, compare_to=None):
         names = ", ".join(_("%(name)s (%(n)sV seguidas)") % {"name": f.name, "n": f.streak[1]} for f in hot[:2])
         sentences.append(_("Apuesta por jugadores en racha como %(names)s.") % {"names": names})
     elif lineup.bench:
-        sentences.append(_("Descansan %(names)s por su momento de forma.") % {
-            "names": ", ".join(f.name for f in lineup.bench[:3])})
+        resting = lineup.bench[:3]
+        text = _("Descansa %(names)s por su momento de forma.") if len(resting) == 1 else _(
+            "Descansan %(names)s por su momento de forma.")
+        sentences.append(text % {"names": ", ".join(f.name for f in resting)})
 
     closing = _(
         "Probabilidad estimada de ganar la eliminatoria: %(pct)s "
         "(%(expected)s de %(total)s puntos esperados)."
-    ) % {"pct": _pct(lineup.win), "expected": f"{lineup.expected:.1f}", "total": comp.total_points}
+    ) % {"pct": _pct(lineup.win), "expected": number_format(lineup.expected, decimal_pos=1, use_l10n=True), "total": comp.total_points}
     # Máximo 4 frases: la última siempre es la probabilidad
     return " ".join(sentences[:3] + [closing])

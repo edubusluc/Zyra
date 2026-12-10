@@ -73,4 +73,20 @@
         </tbody>
     </table></div>
 </section>
+<section class="z-panel">
+    <h2 class="h5">{% translate "Endpoints más usados hoy" %}</h2>
+    <p class="text-muted small">{% translate "Primera vista de la telemetría por endpoint (web y app juntas). El detalle por plataforma y por rango llegará en «Salud técnica»." %}</p>
+    {% if routes %}
+    <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+        <thead><tr><th scope="col">{% translate "Endpoint" %}</th><th scope="col" class="text-end">{% translate "Peticiones" %}</th><th scope="col" class="text-end">{% translate "% error" %}</th><th scope="col" class="text-end">p50</th><th scope="col" class="text-end">p95</th></tr></thead>
+        <tbody>
+            {% for r in routes %}
+            <tr><th scope="row" class="fw-normal"><code>{{ r.route }}</code></th><td class="text-end">{{ r.requests }}</td><td class="text-end">{{ r.error_pct }} %</td><td class="text-end">{{ r.p50 }} ms</td><td class="text-end">{{ r.p95 }} ms</td></tr>
+            {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}
+    <p class="text-muted mb-0">{% translate "Aún no hay peticiones medidas hoy." %}</p>
+    {% endif %}
+</section>
 {% endblock %}

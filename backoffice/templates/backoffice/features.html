@@ -1,0 +1,83 @@
+{% extends 'backoffice/base.html' %}
+{% load i18n l10n %}
+{% block title %}{% translate "Uso por función" %}{% endblock %}
+
+{% block content %}
+<div class="z-page-head">
+    <div>
+        <span class="z-eyebrow">{% translate "Toda la plataforma" %}</span>
+        <h1>{% translate "Uso por función" %}</h1>
+        <p class="text-muted">{% translate "Qué pantallas y funciones se usan, en la web y en la app. Cifras de peticiones y de datos de la plataforma, sin datos personales." %}</p>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+    <nav class="bo-seg" aria-label="{% translate 'Periodo' %}">
+        {% for d in periods %}<a href="?d={{ d }}&plat={{ platform }}" class="{% if d == days %}is-active{% endif %}">{% blocktranslate %}{{ d }} días{% endblocktranslate %}</a>{% endfor %}
+    </nav>
+    <nav class="bo-seg" aria-label="{% translate 'Plataforma' %}">
+        {% for p in platforms %}<a href="?d={{ days }}&plat={{ p }}" class="{% if p == platform %}is-active{% endif %}">{% if p == 'all' %}{% translate "Todas" %}{% elif p == 'web' %}{% translate "Web" %}{% else %}{% translate "App" %}{% endif %}</a>{% endfor %}
+    </nav>
+</div>
+
+<section class="bo-kpis" aria-label="{% translate 'Resumen' %}">
+    <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Peticiones" %}</span><b>{{ screens.total }}</b>
+        <small>{% if screens.change is None %}{% translate "sin periodo anterior" %}{% else %}{% blocktranslate with n=screens.change %}{{ n }} % frente al periodo anterior{% endblocktranslate %}{% endif %}</small></div>
+    <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Pantallas usadas" %}</span><b>{{ screens.screens }}</b><small>{% blocktranslate with n=screens.screens_total %}de {{ n }} pantallas{% endblocktranslate %}</small></div>
+    <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Convocatorias cerradas" %}</span><b>{{ usage.convocatoria.closed }}</b><small>{% blocktranslate with n=usage.convocatoria.created %}de {{ n }} creadas{% endblocktranslate %}</small></div>
+    <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Importaciones SNP" %}</span><b>{{ usage.snp.started }}</b><small>{% blocktranslate with n=usage.snp.failed %}{{ n }} fallidas{% endblocktranslate %}</small></div>
+    <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Invitaciones aceptadas" %}</span><b>{{ usage.invitations.accepted }}</b><small>{% if usage.invitations.accepted_pct is None %}{% translate "sin invitaciones enviadas" %}{% else %}{% blocktranslate with n=usage.invitations.accepted_pct %}{{ n }} % de las enviadas{% endblocktranslate %}{% endif %}</small></div>
+</section>
+
+<div class="bo-grid">
+    <section class="z-panel">
+        <h2 class="h5">{% translate "Pantallas más usadas" %}</h2>
+        <p class="text-muted small">{% translate "Peticiones por pantalla y variación frente al periodo anterior." %}</p>
+        <div class="bo-legend"><span><i class="bo-dot bo-plat-web"></i>{% translate "Web" %}</span><span><i class="bo-dot bo-plat-app"></i>{% translate "App" %}</span></div>
+        {% if screens.rows %}
+        <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+            <thead><tr><th scope="col">{% translate "Pantalla" %}</th><th scope="col" class="text-end">{% translate "Peticiones" %}</th><th scope="col">{% translate "Web / App" %}</th><th scope="col" class="text-end">{% translate "vs anterior" %}</th></tr></thead>
+            <tbody>
+                {% for r in screens.rows %}
+                <tr>
+                    <th scope="row" class="fw-normal">{{ r.label }}</th>
+                    <td class="text-end">{{ r.requests }}</td>
+                    <td><div class="bo-meter"><span class="bo-plat-web" style="width: {{ r.web_pct|unlocalize }}%; float: left"></span><span class="bo-plat-app" style="width: {{ r.app_pct|unlocalize }}%; float: left"></span></div></td>
+                    <td class="text-end">{% if r.change is None %}–{% elif r.change >= 0 %}<span class="bo-up">▲ +{{ r.change }} %</span>{% else %}<span class="bo-down">▼ {{ r.change }} %</span>{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table></div>
+        {% else %}
+        <p class="text-muted mb-0">{% translate "Aún no hay peticiones medidas en este periodo." %}</p>
+        {% endif %}
+    </section>
+
+    <section class="z-panel">
+        <h2 class="h5">{% translate "Versiones de la app" %}</h2>
+        <p class="text-muted small">{% blocktranslate with n=clients.total %}Dispositivos con la app en uso en los últimos 30 días: {{ n }}. El detalle está en «Actividad web y app».{% endblocktranslate %}</p>
+        {% for row in clients.app %}
+        <div class="bo-row"><span>{% if row.label %}{{ row.label }}{% else %}{% translate "Desconocida" %}{% endif %}</span><b>{{ row.pct }} %</b></div>
+        {% endfor %}
+    </section>
+</div>
+
+<section class="z-panel">
+    <h2 class="h5">{% translate "Funciones" %}</h2>
+    <p class="text-muted small">{% translate "Lo que los clubes hacen en la plataforma, a partir de los datos de cada función." %}</p>
+    <div class="bo-grid">
+        {% for title, rows in groups %}
+        <div>
+            <h3 class="h6">{{ title }}</h3>
+            {% for label, value in rows %}<div class="bo-row"><span>{{ label }}</span><b>{{ value }}</b></div>{% endfor %}
+        </div>
+        {% endfor %}
+        <div>
+            <h3 class="h6">{% translate "Convocatorias cerradas por semana" %}</h3>
+            <div class="bo-spark" aria-label="{% translate 'Convocatorias cerradas por semana' %}">{% for w in spark %}<i title="{{ w.week|date:'j M' }}: {{ w.n }}" style="--h: {{ w.pct|unlocalize }}%"></i>{% endfor %}</div>
+            <h3 class="h6 mt-3">{% translate "Compartir" %}</h3>
+            <div class="bo-row"><span>{% translate "Alineación y resultado" %}</span><small class="text-muted">{% translate "Necesita eventos de la app" %}</small></div>
+        </div>
+    </div>
+</section>
+{% endblock %}

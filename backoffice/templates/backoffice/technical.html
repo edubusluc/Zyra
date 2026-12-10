@@ -1,0 +1,180 @@
+{% extends 'backoffice/base.html' %}
+{% load i18n l10n %}
+{% block title %}{% translate "Salud técnica" %}{% endblock %}
+
+{% block content %}
+<div class="z-page-head">
+    <div>
+        <span class="z-eyebrow">{% translate "Toda la plataforma" %}</span>
+        <h1>{% translate "Salud técnica" %}</h1>
+        <p class="text-muted">{% translate "Errores y velocidad de cada endpoint, en la web y en la app. Solo cifras agregadas, sin datos personales." %}</p>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+    <nav class="bo-seg" aria-label="{% translate 'Periodo' %}">
+        {% for d in periods %}<a href="?d={{ d }}&plat={{ platform }}&o={{ order }}" class="{% if d == days %}is-active{% endif %}">{% if d == 1 %}{% translate "Hoy" %}{% else %}{% blocktranslate %}{{ d }} días{% endblocktranslate %}{% endif %}</a>{% endfor %}
+    </nav>
+    <nav class="bo-seg" aria-label="{% translate 'Plataforma' %}">
+        {% for p in platforms %}<a href="?d={{ days }}&plat={{ p }}&o={{ order }}" class="{% if p == platform %}is-active{% endif %}">{% if p == 'all' %}{% translate "Todas" %}{% elif p == 'web' %}{% translate "Web" %}{% else %}{% translate "App" %}{% endif %}</a>{% endfor %}
+    </nav>
+    <nav class="bo-seg" aria-label="{% translate 'Orden' %}">
+        {% for o in orders %}<a href="?d={{ days }}&plat={{ platform }}&o={{ o }}" class="{% if o == order %}is-active{% endif %}">{% if o == 'err' %}{% translate "Más errores" %}{% elif o == 'p95' %}{% translate "Más lentos" %}{% else %}{% translate "Más usados" %}{% endif %}</a>{% endfor %}
+    </nav>
+</div>
+
+<section class="z-panel" aria-label="{% translate 'Alertas activas' %}">
+    <h2 class="h5">{% translate "Alertas activas" %}</h2>
+    <p class="text-muted small">{% translate "Lo que ahora mismo está fuera de lo normal. Cada una avisa por correo al personal al empezar, recuerda a las 24 h si sigue y avisa al resolverse." %}</p>
+    {% for a in alerts %}
+    <div class="bo-alert {% if a.critical %}is-critical{% endif %}" role="status"><span>{{ a.text }}{% if a.since %}<br><small class="text-muted">{% blocktranslate with t=a.since|date:"j M H:i" %}desde {{ t }}{% endblocktranslate %}</small>{% endif %}</span><b class="{% if a.critical %}bo-tone-bad{% else %}bo-tone-warn{% endif %}">{% if a.critical %}{% translate "crítica" %}{% else %}{% translate "aviso" %}{% endif %}</b></div>
+    {% empty %}
+    <p class="bo-tone-ok mb-0">{% translate "Todo en orden." %}</p>
+    {% endfor %}
+</section>
+
+<section class="bo-kpis" aria-label="{% translate 'Resumen' %}">
+    <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Peticiones" %}</span><b>{{ health.requests }}</b><small>{% blocktranslate with n=health.endpoints %}en {{ n }} endpoints{% endblocktranslate %}</small></div>
+    <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Errores 4xx" %}</span><b>{{ health.errors_4xx }}</b><small>{% blocktranslate with n=health.pct_4xx %}{{ n }} % de las peticiones{% endblocktranslate %}</small></div>
+    <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Errores 5xx" %}</span><b class="{% if health.errors_5xx %}bo-tone-bad{% endif %}">{{ health.errors_5xx }}</b><small>{% blocktranslate with n=health.pct_5xx %}{{ n }} % de las peticiones{% endblocktranslate %}</small></div>
+    <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Tiempo p95" %}</span><b>{{ health.p95 }} ms</b><small>{% blocktranslate with n=health.p50 %}mediana {{ n }} ms{% endblocktranslate %}</small></div>
+    <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Endpoints lentos" %}</span><b class="{% if health.slow %}bo-tone-warn{% endif %}">{{ health.slow }}</b><small>{% blocktranslate with n=slow_ms %}p95 por encima de {{ n }} ms{% endblocktranslate %}</small></div>
+</section>
+
+<section class="z-panel">
+    <h2 class="h5">{% translate "Endpoints" %}</h2>
+    <p class="text-muted small">{% translate "Un endpoint cuenta como lento si su p95 pasa del umbral con al menos 10 peticiones." %}</p>
+    {% if health.rows %}
+    <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+        <thead><tr><th scope="col">{% translate "Endpoint" %}</th><th scope="col" class="text-end">{% translate "Peticiones" %}</th><th scope="col" class="text-end">4xx</th><th scope="col" class="text-end">5xx</th><th scope="col" class="text-end">{% translate "% error" %}</th><th scope="col" class="text-end">p50</th><th scope="col" class="text-end">p95</th></tr></thead>
+        <tbody>
+            {% for r in health.rows %}
+            <tr>
+                <th scope="row" class="fw-normal bo-mono">{{ r.route }}</th>
+                <td class="text-end">{{ r.requests }}</td>
+                <td class="text-end">{{ r.errors_4xx }}</td>
+                <td class="text-end {% if r.errors_5xx %}bo-tone-bad{% endif %}">{{ r.errors_5xx }}</td>
+                <td class="text-end">{{ r.error_pct }} %</td>
+                <td class="text-end">{{ r.p50 }} ms</td>
+                <td class="text-end {% if r.slow %}bo-tone-bad{% elif r.p95 > 500 %}bo-tone-warn{% endif %}">{{ r.p95 }} ms</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}
+    <p class="text-muted mb-0">{% translate "Aún no hay peticiones medidas en este periodo." %}</p>
+    {% endif %}
+</section>
+
+<div class="bo-grid">
+    <section class="z-panel">
+        <h2 class="h5">{% translate "Reparto de tiempos" %}</h2>
+        <p class="text-muted small">{% translate "Peticiones según lo que tardaron en responder." %}</p>
+        <ul class="bo-hist" aria-label="{% translate 'Reparto de tiempos' %}">
+            {% for b in health.histogram %}<li class="{{ b.tone }}" title="{{ b.label }}: {{ b.n }}" style="--h: {{ b.pct|unlocalize }}%"><small>{{ b.label }}</small></li>{% endfor %}
+        </ul>
+    </section>
+
+    <section class="z-panel">
+        <h2 class="h5">{% translate "Últimos errores y lentitudes" %}</h2>
+        {% for e in events %}
+        <div class="bo-row"><span><b class="{% if e.status >= 500 %}bo-tone-bad{% else %}bo-tone-warn{% endif %}">{{ e.status }}</b> <span class="bo-mono">{{ e.method }} {{ e.path }}</span>{% if e.exception %}<br><small class="text-muted">{{ e.exception }}</small>{% endif %}</span><small class="text-muted">{{ e.duration_ms }} ms · {{ e.created_at|date:"j M H:i" }}</small></div>
+        {% empty %}
+        <p class="text-muted mb-0">{% translate "Sin errores ni lentitudes en este periodo." %}</p>
+        {% endfor %}
+    </section>
+</div>
+
+<section class="z-panel">
+    <h2 class="h5">{% translate "Inicio de sesión por método" %}</h2>
+    <p class="text-muted small">{% translate "Intentos y fallos de cada forma de entrar. Contadores diarios sin usuario, correo ni IP." %}</p>
+    <section class="bo-kpis" aria-label="{% translate 'Inicio de sesión' %}">
+        <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Intentos" %}</span><b>{{ logins.attempts }}</b></div>
+        <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Correctos" %}</span><b>{{ logins.ok }}</b></div>
+        <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Fallos" %}</span><b class="{% if logins.fail_pct and logins.fail_pct > 10 %}bo-tone-bad{% endif %}">{{ logins.failed }}</b>{% if logins.fail_pct is not None %}<small>{% blocktranslate with n=logins.fail_pct %}{{ n }} % de los intentos{% endblocktranslate %}</small>{% endif %}</div>
+        <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Bloqueados por intentos" %}</span><b class="{% if logins.locked %}bo-tone-warn{% endif %}">{{ logins.locked }}</b></div>
+    </section>
+    <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+        <thead><tr><th scope="col">{% translate "Método" %}</th><th scope="col" class="text-end">{% translate "Intentos" %}</th><th scope="col" class="text-end">{% translate "Correctos" %}</th><th scope="col" class="text-end">{% translate "Datos incorrectos" %}</th><th scope="col" class="text-end">{% translate "Bloqueados por intentos" %}</th><th scope="col" class="text-end">{% translate "Fallo de Google/Apple" %}</th><th scope="col" class="text-end">{% translate "% fallo" %}</th></tr></thead>
+        <tbody>
+            {% for r in logins.rows %}
+            <tr>
+                <th scope="row" class="fw-normal">{% if r.method == 'password' %}{% translate "Contraseña" %}{% elif r.method == 'google' %}Google{% else %}Apple{% endif %}</th>
+                <td class="text-end">{{ r.attempts }}</td>
+                <td class="text-end">{{ r.ok }}</td>
+                <td class="text-end">{% if r.method == 'password' %}{{ r.invalid }}{% else %}–{% endif %}</td>
+                <td class="text-end {% if r.locked %}bo-tone-warn{% endif %}">{% if r.method == 'password' %}{{ r.locked }}{% else %}–{% endif %}</td>
+                <td class="text-end">{% if r.method == 'password' %}–{% else %}{{ r.provider }}{% endif %}</td>
+                <td class="text-end {% if r.fail_pct and r.fail_pct > 10 %}bo-tone-bad{% endif %}">{% if r.fail_pct is None %}–{% else %}{{ r.fail_pct }} %{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table></div>
+    <p class="text-muted small mt-2 mb-0">{% translate "«Bloqueados»: el freno de 5 fallos seguidos; un pico suele ser un ataque de fuerza bruta. «Fallo de Google/Apple»: token no válido, email sin verificar, cuenta sin confirmar o el proveedor no responde. De Google en la web solo se cuentan las entradas correctas." %}</p>
+    <h3 class="h6 mt-3">{% translate "Fallos por día" %}</h3>
+    <ul class="bo-hist" aria-label="{% translate 'Fallos por día' %}">
+        {% for d in logins.daily %}<li class="{% if d.pct >= 80 and d.n %}warn{% endif %}" title="{{ d.day|date:'j M' }}: {{ d.n }}" style="--h: {{ d.pct|unlocalize }}%"><small>{{ d.day|date:"j" }}</small></li>{% endfor %}
+    </ul>
+</section>
+
+<section class="z-panel">
+    <h2 class="h5">{% translate "Correos" %}</h2>
+    <p class="text-muted small">{% translate "Lo que Zyra envía y lo que Brevo informa después. Solo números por tipo de evento: nunca direcciones." %}</p>
+    {% if emails.configured %}
+    <section class="bo-kpis" aria-label="{% translate 'Correos' %}">
+        <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Enviados por Zyra" %}</span><b>{{ emails.sent }}</b></div>
+        <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Entregados" %}</span><b>{{ emails.delivered }}</b></div>
+        <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Rebotes (def.+temp.)" %}</span><b>{{ emails.bounces }}</b></div>
+        <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Spam" %}</span><b class="{% if emails.spam %}bo-tone-bad{% endif %}">{{ emails.spam }}</b></div>
+    </section>
+    <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+        <thead><tr><th scope="col">{% translate "Resultado" %}</th><th scope="col" class="text-end">{% translate "Correos" %}</th><th scope="col" class="text-end">{% translate "% de los informados" %}</th></tr></thead>
+        <tbody>
+            {% for r in emails.rows %}
+            <tr><th scope="row" class="fw-normal">{{ r.label }}</th><td class="text-end {% if r.n and r.event == 'hard_bounce' or r.n and r.event == 'spam' %}bo-tone-bad{% endif %}">{{ r.n }}</td><td class="text-end">{{ r.pct }} %</td></tr>
+            {% endfor %}
+        </tbody>
+    </table></div>
+    <p class="text-muted small mt-2 mb-0">{% translate "Rebote definitivo: la dirección no existe o rechaza para siempre. Rebote temporal: buzón lleno o servidor caído, Brevo reintenta. Bloqueado: Brevo no lo envía (lista de bloqueo o dirección inválida). Spam: alguien lo marcó como no deseado. Más de un 2 % de rebotes definitivos o cualquier aviso de spam daña la reputación del remitente." %}</p>
+    {% else %}
+    <p class="mb-0">{% translate "Brevo aún no ha enviado eventos. Configura el webhook (pasos en el Readme) para ver entregas y rebotes." %}</p>
+    {% endif %}
+    <div class="bo-row mt-2"><span>{% translate "Fallidos al enviar desde Zyra" %}</span><b class="{% if emails.failed %}bo-tone-warn{% endif %}">{{ emails.failed }}</b></div>
+</section>
+
+<div class="bo-grid">
+    <section class="z-panel">
+        <h2 class="h5">{% translate "Importaciones SNP fallidas" %}</h2>
+        {% for text, n in snp %}
+        <div class="bo-row"><span>{{ text }}</span><b>{{ n }}</b></div>
+        {% empty %}
+        <p class="text-muted mb-0">{% translate "Ninguna importación SNP ha fallado en este periodo." %}</p>
+        {% endfor %}
+    </section>
+</div>
+
+<div class="bo-grid">
+    <section class="z-panel">
+        <h2 class="h5">{% translate "Errores del servidor (Sentry)" %}</h2>
+        <p class="text-muted small">{% translate "Sentry agrupa los errores 500 con su traza y avisa por email. Zyra no le envía emails, IP, cookies, contraseñas ni claves de URL." %}</p>
+        {% if sentry.enabled %}
+        <div class="bo-row"><span>{% translate "Estado" %}</span><b class="bo-tone-ok">{% translate "Activo" %}</b></div>
+        <div class="bo-row"><span>{% translate "Entorno" %}</span><b>{{ sentry.environment }}</b></div>
+        {% if sentry.release %}<div class="bo-row"><span>{% translate "Versión" %}</span><b>{{ sentry.release }}</b></div>{% endif %}
+        <div class="bo-row"><span>{% translate "Errores 5xx del periodo (Zyra)" %}</span><b class="{% if sentry.errors_5xx %}bo-tone-bad{% endif %}">{{ sentry.errors_5xx }}</b></div>
+        {% if sentry.url %}<p class="mt-2 mb-0"><a class="btn btn-sm btn-primary" href="{{ sentry.url }}" target="_blank" rel="noopener noreferrer">{% translate "Abrir en Sentry" %} ↗</a></p>{% endif %}
+        {% else %}
+        <div class="bo-row"><span>{% translate "Estado" %}</span><b class="bo-tone-warn">{% translate "Sin configurar" %}</b></div>
+        <p class="text-muted small mt-2 mb-0">{% translate "Define SENTRY_DSN en el .env y reinicia (pasos en el Readme). Mientras tanto los errores 5xx solo se ven en «Últimos errores y lentitudes» y en el log." %}</p>
+        {% endif %}
+    </section>
+    <section class="z-panel">
+        <h2 class="h5">{% translate "Cierres de la app (Xcode Organizer)" %}</h2>
+        <p class="text-muted small">{% translate "Los cierres inesperados de la app los recoge Apple y se ven en Xcode, no en Zyra." %}</p>
+        <div class="bo-row"><span>{% translate "Dónde verlos" %}</span><b>Xcode → Window → Organizer → Crashes</b></div>
+        <div class="bo-row"><span>{% translate "Cuándo hay datos" %}</span><b>{% translate "Con compilaciones en TestFlight o App Store" %}</b></div>
+        <div class="bo-row"><span>{% translate "Guía paso a paso" %}</span><b>docs/guia-cierres-app.md</b></div>
+        <p class="text-muted small mt-2 mb-0">{% translate "Decidido: sin Sentry en iOS por ahora. Se reconsidera al publicar en la App Store." %}</p>
+    </section>
+</div>
+{% endblock %}

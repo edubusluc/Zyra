@@ -120,6 +120,12 @@ Los logs (incluidos los errores 500 con su traza) salen por la salida estándar,
 recoge gunicorn o el hosting. El nivel se cambia con `DJANGO_LOG_LEVEL`. Opcionalmente,
 con `SENTRY_DSN` los errores se envían a Sentry.
 
+Para activar Sentry: crea un proyecto (Django) en Sentry, mejor en la región UE, copia su DSN a `SENTRY_DSN` en el `.env` y reinicia. Son
+opcionales `SENTRY_ENVIRONMENT`, `SENTRY_RELEASE` (hash del commit) y `SENTRY_PROJECT_URL` (botón «Abrir en Sentry» de *Salud técnica*).
+`backoffice/sentry.py` limpia cada aviso antes de enviarlo (sin parámetros de URL, cuerpos, cookies ni cabeceras con credenciales; sin
+variables locales) y lo etiqueta con `platform` (web o app) y `app_version`. Al haber DSN, la política de privacidad nombra a Sentry.
+Los cierres de la app iOS no pasan por aquí: ver [docs/guia-cierres-app.md](docs/guia-cierres-app.md).
+
 ### Tests y CI
 
 ```bash
@@ -217,6 +223,7 @@ El id numérico sigue siendo la clave interna de la base de datos y de las relac
 | `SNA` | Cuenta SNP | `PEN` | Penalización |
 | `SNH` | Histórico de puntos SNP | `IMP` | Importación (back-office) |
 | `SNI` | Completar equipo | `RUN` | Ejecución de proceso (back-office) |
+| `DVT` | Token de dispositivo de la API | | |
 | | | `QRY` | Consulta guardada (back-office) |
 
 Los objetos nuevos lo reciben al guardarse (`core/public_id.py`). Los enlaces antiguos
@@ -419,6 +426,11 @@ correo al personal cuando algo falla y resumen semanal, embudo de clubes, errore
 lentas, y **«Entrar como»** un usuario: usas Zyra como él y puedes crear y corregir datos (30 minutos, con motivo
 obligatorio, cada cambio anotado en la auditoría a nombre del personal y sin contar como actividad suya; cuenta, email/contraseña, abandonar o borrar el club y la clave de SNP siguen bloqueados; no vale para cuentas de personal).
 
+Alertas y retención: `backoffice/alerts.py` define los umbrales (5xx ≥ 2 % con 100 peticiones, p95 > 2 s con
+30, spam o rebotes ≥ 5 % de Brevo, 20 bloqueos de login, caída de la app a la mitad) y el panel «Alertas activas»
+de *Salud técnica*; el resumen semanal (`backoffice/digest.py`) añade las líneas de uso. El proceso diario
+`purge_usage_stats` (03:25, `--days 400 --months 24`) borra las estadísticas agregadas antiguas.
+
 Consola SQL: además de la lista de bloqueos, se recomienda un rol de PostgreSQL de solo lectura.
 `python manage.py sql_readonly_role` imprime el SQL (con `--apply` lo ejecuta); luego define
 `SQL_CONSOLE_DATABASE_URL` con ese rol. En producción (`DJANGO_DEBUG` apagado) la consola queda desactivada
@@ -451,6 +463,41 @@ dashboard salen de `backoffice.middleware.ActivityMiddleware`, que:
 - suma por minuto las peticiones, el tiempo de respuesta, las lentas (más de 1 s) y los
   errores 500. Los estáticos no cuentan. Cada proceso acumula en memoria y vuelca a la
   base de datos cada 15 segundos.
+
+La página *Actividad web y app* (`/backoffice/activity/`) separa los usuarios activos por plataforma:
+`DailyActivity` guarda una fila por usuario, día y plataforma (`app` si la petición es de `/api/` o
+lleva el User-Agent `ZyraApp/`, también la web abierta dentro de la app; `web` en el resto; `unknown`
+para los días anteriores a guardar la plataforma). El resumen nocturno (`snapshot_daily_metrics`)
+guarda DAU/WAU/MAU de web, app y ambas en `DailyMetric`.
+
+Además, `backoffice/routestats.py` cuenta las peticiones por endpoint (`request.resolver_match.view_name`), día y
+plataforma en `RouteStat`: peticiones, 4xx, 5xx, suma de ms y un histograma de 12 cubos (de ahí salen p50 y p95). Cada
+proceso acumula en memoria y vuelca cada 60 segundos (y al cerrarse); `flush_metrics()` vuelca las dos métricas.
+
+La página *Uso por función* (`/backoffice/features/`, `backoffice/features.py`) agrupa los nombres de URL de la web y de la
+API en pantallas (`SCREENS`) y suma las peticiones de `RouteStat`; las funciones (convocatorias, importaciones SNP,
+invitaciones...) salen de los datos de cada una. Para que una pantalla nueva cuente, añade su nombre de URL a `SCREENS`.
+
+La página *Salud técnica* (`/backoffice/technical/`, `backoffice/technical.py`) lee `RouteStat` (errores y p50/p95 por endpoint,
+histograma global), `ErrorEvent` (últimos 5xx y lentas) y los fallos de `SnpTeamImport`/`SnpLoginCheck`. Los inicios de sesión salen de `LoginStat`, que suman `backoffice.logins.record(...)` (login web y API con contraseña, Google y Apple de la app, y la
+entrada correcta con Google/Apple en la web) sin guardar usuario, correo ni IP.
+
+El **modo mantenimiento** (`/backoffice/maintenance/`, solo superusuarios, `backoffice/maintenance.py`) responde 503 «No disponible» a todo el
+que no sea del personal durante un periodo (`MaintenanceWindow`). Pasan siempre `/healthz/`, los estáticos, el webhook de Brevo y el inicio
+de sesión (web y API). Úsalo antes de desplegar o migrar. La app recibe `503` con `{"error": "maintenance"}` y `ends_at`.
+
+Los correos entregados y rebotados llegan por el webhook de Brevo (`backoffice/brevo.py`). Para activarlo: pon `BREVO_WEBHOOK_TOKEN`
+(cadena larga al azar) en el `.env` y, en Brevo → Transaccional → Ajustes → Webhooks, crea uno a
+`https://<tu dominio>/backoffice/webhooks/brevo/?token=<la clave>` con los eventos entregado, rebote definitivo, rebote temporal,
+bloqueado, spam y baja (vale también `Authorization: Bearer <clave>`). Solo se cuentan por día y tipo; no se guardan direcciones.
+
+La página *Privacidad* (`/backoffice/privacy/`) usa `PrivacyStat`: contadores mensuales por plataforma de cuentas borradas
+(`core.views.delete_account` y `api.views_account`), descargas de datos y descargas frenadas por el límite. Se suman con
+`backoffice.privacy.record(...)` al ocurrir y no guardan usuario, correo ni IP.
+
+Cada cuenta nueva guarda cómo se dio de alta en `SignupInfo` (método: contraseña, Google o Apple; plataforma: web o app).
+No hay que tocar cada camino de alta: `ActivityMiddleware` apunta la plataforma de la petición y la señal `post_save`
+del usuario (`backoffice/signals.py`) crea la fila; los alta de Google y Apple se envuelven en `backoffice.signup.via()`.
 
 Las métricas de más de 30 días las borra cada noche el proceso programado
 `purge_request_metrics`.

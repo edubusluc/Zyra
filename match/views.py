@@ -17,7 +17,7 @@ from .forms import MatchForm, MatchDateForm
 from .models import Match, Game, Result
 from . import league, lineup, month_view, pair_no_show, phase as match_phase
 from .notifications import admin_emails, is_old_match, is_past_match, send_call_report, report_filename
-from .result_email import notify_match_closed
+from .result_email import notify_match_closed, recipients as result_recipients
 from call.models import ReportDelivery
 from .report import build_report, suggested_lineups
 from .report_pdf import render_report
@@ -272,7 +272,7 @@ def list_match(request):
     open_ids = [m.id for m in matches if m.draft_mode]
     games_count = dict(Game.objects.filter(match_id__in=open_ids).values('match_id').annotate(n=Count('id'))
                        .values_list('match_id', 'n'))
-    with_result = dict(Game.objects.filter(match_id__in=open_ids, results__isnull=False).values('match_id')
+    with_result = dict(Game.objects.filter(match_id__in=open_ids).filter(Q(results__isnull=False) | ~Q(no_show='')).values('match_id')
                        .annotate(n=Count('id', distinct=True)).values_list('match_id', 'n'))
     # Estado de cada enfrentamiento abierto (mismas palabras que la ficha y el inicio: match.phase).
     phases = match_phase.phases_for(matches)
@@ -609,8 +609,11 @@ def close_call(request, match_id):
         # informe» (o la casilla de las fases finales, que ocupa su lugar en el aviso).
         already_sent = call.report_deliveries.filter(status=ReportDelivery.SENT).exists()
         resend = request.POST.get("resend_report") == "1" or bool(request.POST.get("force_finals"))
+        # Cierre atómico: si otra petición (doble pulsación, dos capitanes) la cerró en el mismo instante, esta no repite el informe.
+        if not Call.objects.filter(pk=call.pk, draft_mode=True).update(draft_mode=False):
+            messages.info(request, _("La convocatoria ya estaba cerrada."))
+            return redirect('call_for_match', call.match.public_id)
         call.draft_mode = False
-        call.save()
         if is_past_match(call.match) and not already_sent and not resend:
             messages.success(request, _("Convocatoria cerrada. La fecha del enfrentamiento ya pasó: no se ha enviado el informe "
                                         "por email, pero puedes descargarlo desde esta página."))
@@ -1042,6 +1045,7 @@ def _ficha_page(request, match, history=False):
         "game_for_match": games,
         "games_count": len(games),
         "results_locked": any(g.result for g in games),
+        "close_warning": close_warning(close_preview(match)) if match_phase.CLOSE_MATCH == phase.action and request.membership.can_manage else "",
         "results_games_label": ", ".join(_("Partido %(n)s") % {"n": g.n_game} for g in games if g.result),
         "match": match,
         "convocados": convocados,
@@ -1489,27 +1493,77 @@ def valid_close_match(games,match):
 
     return True, None
 
-def do_close_match(request, match):
-    """Intenta cerrar el acta de ``match`` y apunta en mensajes lo que ocurra; True si se ha cerrado.
+def close_preview(match):
+    """
+    Marcador con el que se cerraría el acta de ``match``, sin guardar nada (lo usa la hoja «Cerrar acta» de la app).
 
-    Exige todos los partidos con resultado y, si la fecha del enfrentamiento es futura, que el
-    formulario traiga ``confirm_future`` (las páginas lo envían tras avisar de la fecha y los
-    rivales). Calcula los puntos y el resultado final; todo o nada.
+    Devuelve ``{"can_close", "reason", "outcome", "own_points", "rival_points", "own_missing", "rival_missing",
+    "tiebreak", "rule", "recipients"}``: ``outcome`` es «V», «D» o «E» desde el punto de vista del club (None si no se puede
+    cerrar); ``own_missing`` y ``rival_missing`` cuentan las parejas no presentadas de cada equipo; ``tiebreak``
+    es True si el empate a puntos lo decide el partido de desempate (Reto y Play Off); ``recipients`` es a
+    cuántas cuentas llegaría el correo del resultado (0 si no se envía); ``note`` explica la regla de parejas no
+    presentadas que cambia el marcador (cadena vacía si no aplica) y ``rule`` es el caso que se aplica
+    (``pair_no_show.rule_kind``).
+    """
+    games = list(match.games.prefetch_related("results"))
+    valid, reason = valid_close_match(games, match)
+    data = {"can_close": bool(valid), "reason": "" if valid else str(reason), "outcome": None, "own_points": None,
+            "rival_points": None, "own_missing": 0, "rival_missing": 0, "tiebreak": False, "rule": "", "recipients": 0, "note": ""}
+    if not valid:
+        return data
+    competition = competition_for(match)
+    forced = pair_no_show.apply(match, games, competition) if competition.pair_no_show else None
+    if competition.pair_no_show:
+        data["note"] = pair_no_show.explain(match, games)
+        data["rule"] = pair_no_show.rule_kind(games)
+    points_local, points_visiting = calculate_points(games)
+    result = forced or determine_match_result(points_local, points_visiting, match, games)
+    own_local = match.own_is_local
+    own_points, rival_points = (points_local, points_visiting) if own_local else (points_visiting, points_local)
+    if result == outcomes.LOCAL_WIN:
+        outcome = "V" if own_local else "D"
+    elif result == outcomes.VISITING_WIN:
+        outcome = "V" if match.own_is_visiting else "D"
+    else:
+        outcome = "E"
+    data.update(
+        outcome=outcome, own_points=own_points, rival_points=rival_points,
+        own_missing=sum(1 for g in games if g.no_show in (Game.NO_SHOW_OWN, Game.NO_SHOW_BOTH)),
+        rival_missing=sum(1 for g in games if g.no_show in (Game.NO_SHOW_RIVAL, Game.NO_SHOW_BOTH)),
+        tiebreak=bool(match.no_draw and points_local == points_visiting and not forced),
+        rule=pair_no_show.rule_kind(games) if competition.pair_no_show else "")
+    notifies = match.reopened_at is None and not is_old_match(match)
+    data["recipients"] = len(result_recipients(match)) if notifies else 0
+    return data
+
+
+def close_warning(preview):
+    """Aviso de la web al cerrar el acta con parejas no presentadas (marcador previsto), o cadena vacía si no hace falta."""
+    if not preview.get("can_close") or not (preview["own_missing"] or preview["rival_missing"]):
+        return ""
+    return _("Hay parejas sin presentar (SNP 20.2): el acta se cerrará con %(outcome)s %(own)s-%(rival)s.") % {
+        "outcome": OUTCOME_LABELS[preview["outcome"]], "own": preview["own_points"], "rival": preview["rival_points"]}
+
+
+def close_match_now(match, confirm_future=False, resend_email=False):
+    """
+    Cierra el acta de ``match`` sin tocar mensajes ni sesión (la usan la web y la API). Devuelve ``(código, mensaje)``:
+    ``("closed", resumen)``, ``("invalid", motivo)`` (faltan partidos o resultados, o ya estaba cerrada) o
+    ``("future", aviso)`` (la fecha es futura y no llegó ``confirm_future``).
+
+    Exige todos los partidos con resultado. Calcula los puntos y el resultado final; todo o nada.
     """
     games = match.games.prefetch_related("results")
 
     # Validar si se pueden cerrar las actas
     is_valid, error_message = valid_close_match(games, match)
     if not is_valid:
-        messages.error(request, error_message)
-        return False
+        return "invalid", error_message
 
-    if match.start_date > timezone.localdate() and not request.POST.get("confirm_future"):
-        messages.error(request, _("La fecha de %(local)s – %(visiting)s es el %(date)s y aún no se ha jugado. "
-                                  "Comprueba que es el enfrentamiento correcto antes de cerrar el acta.")
-                       % {"local": match.local_name, "visiting": match.visiting_name,
-                          "date": match.start_date.strftime(DATE_FORMAT)})
-        return False
+    if match.start_date > timezone.localdate() and not confirm_future:
+        return "future", _("La fecha de %(local)s – %(visiting)s es el %(date)s y aún no se ha jugado. "
+                           "Comprueba que es el enfrentamiento correcto antes de cerrar el acta.") % {
+            "local": match.local_name, "visiting": match.visiting_name, "date": match.start_date.strftime(DATE_FORMAT)}
 
     # Parejas no presentadas (SNP 20.2): reparto de puntos en cada partido antes de sumarlos.
     games = list(games)
@@ -1520,6 +1574,9 @@ def do_close_match(request, match):
 
     # Todo o nada: si algo falla a medias, el acta sigue abierta y se puede volver a cerrar.
     with transaction.atomic():
+        # Con el enfrentamiento bloqueado se vuelve a comprobar que sigue abierto: dos cierres a la vez no suman ni avisan dos veces.
+        if not Match.objects.select_for_update().get(pk=match.pk).draft_mode:
+            return "invalid", _("El acta de este enfrentamiento ya está cerrada.")
         # Dar por finalizado los juegos
         for game in games:
             game.draft_mode = False
@@ -1534,13 +1591,28 @@ def do_close_match(request, match):
         Availability.objects.filter(match=match).exclude(comment="").update(comment="")
 
     # Aviso del resultado a los miembros del club; si falla, el acta sigue cerrada y el envío se reintenta.
-    notify_match_closed(match, resend=bool(request.POST.get("resend_email")))
+    notify_match_closed(match, resend=resend_email)
 
     own_points, rival_points = club_score(match)
     label = OUTCOME_LABELS.get(match_outcome(match), "")
-    messages.success(request, _("Acta cerrada: %(outcome)s %(own)s-%(rival)s") % {
-        "outcome": label, "own": own_points, "rival": rival_points})
-    return True
+    return "closed", _("Acta cerrada: %(outcome)s %(own)s-%(rival)s") % {
+        "outcome": label, "own": own_points, "rival": rival_points}
+
+
+def do_close_match(request, match):
+    """Intenta cerrar el acta de ``match`` y apunta en mensajes lo que ocurra; True si se ha cerrado.
+
+    Exige todos los partidos con resultado y, si la fecha del enfrentamiento es futura, que el
+    formulario traiga ``confirm_future`` (las páginas lo envían tras avisar de la fecha y los
+    rivales). Calcula los puntos y el resultado final; todo o nada (ver ``close_match_now``).
+    """
+    code, message = close_match_now(match, confirm_future=bool(request.POST.get("confirm_future")),
+                                    resend_email=bool(request.POST.get("resend_email")))
+    if code == "closed":
+        messages.success(request, message)
+        return True
+    messages.error(request, message)
+    return False
 
 
 @spaces.follow_match

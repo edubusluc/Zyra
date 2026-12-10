@@ -267,6 +267,8 @@ class RolesAndClubSwitchTests(TestCase):
         self.assertTrue(Membership.objects.get(user__username="fundador", club=club).is_admin)
         self.assertEqual(club.own_team.name, "Nuevo Club")
         self.assertEqual((club.own_team.gender, club.own_team.country), ("F", "MX"))
+        info = User.objects.get(username="fundador").signup_info
+        self.assertEqual((info.method, info.platform), ("password", "web"))
 
 
     @override_settings(FIELD_ENCRYPTION_KEY="", SNP_IMPORT_INLINE=True)

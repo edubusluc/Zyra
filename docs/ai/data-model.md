@@ -39,6 +39,14 @@ entero sigue siendo la clave de los FK. Excepciones sin `public_id`: `backoffice
 - **PhotoCheck** (`approved`/`rejected`/`unchecked`), **PhotoRemoval**, **BlockedEmail** (`email`
   único, normalizado por `core/blocklist.py`): moderación. FKs con `SET_NULL` para conservar el registro.
 
+### api (`api/models.py`)
+
+- **DeviceToken** (`DVT`): `user` (`CASCADE`), `token_hash` (SHA-256 único; el token en claro no se guarda), `device_name`, `last_used_at`, `expires_at`, `revoked_at`, `app_version`, `app_build`, `os_version` (los anuncia la app en su User-Agent; `api/client_info.py`).
+  `DeviceToken.objects.active()` = sin revocar y sin caducar. Lógica en `api/tokens.py`.
+- **PushDevice** (sin `public_id`): `device_token` (1:1, `CASCADE`), `apns_token` (único, en minúsculas), `environment` (`production`/`sandbox`), `app_version`. Se borra al revocar el token del dispositivo o eliminar la cuenta; el mismo token de APNs en otra cuenta pasa a esa cuenta. Lógica en `api/push.py`. Todavía no se envía nada.
+- **AppleIdentity** (sin `public_id`): `user` (1:1, `CASCADE`), `subject` (`sub` de Apple, único). Enlaza la cuenta con «Iniciar sesión con Apple». Lógica en `api/apple_accounts.py`.
+- **WebLoginTicket** (sin `public_id`, no sale en URLs): `device_token` (`CASCADE`), `ticket_hash` (SHA-256 único), `next_path`, `expires_at` (60 s), `used_at`, `session_key` (sesión web que creó, para cerrarla al revocar el dispositivo). Lógica en `api/web_session.py`.
+
 ### team (`team/models.py`)
 
 - **Team**: `club`, `is_own` (máx. uno por club: `unique_own_team_per_club`), `in_group`,
@@ -107,8 +115,8 @@ entero sigue siendo la clave de los FK. Excepciones sin `public_id`: `backoffice
 `UserActivity` (1:1 user), `RequestMetric` (una fila por minuto), `ScheduledJob` (estado de cada
 proceso de `backoffice/jobs.py`, `running_since`, `heartbeat_at`), `JobRun` (salida y estado de cada
 ejecución), `SavedQuery`, `QueryLog`, `ImportJob` (permite deshacer importaciones), `SchedulerState` (último paso del lanzador),
-`AuditLog` (quién del personal hizo qué; se escribe con `backoffice.audit.audit()`), `DailyActivity` (usuario y día,
-fuente de DAU/WAU/MAU), `DailyMetric` (resumen diario), `ErrorEvent` (500 y peticiones de más de 3 s),
+`AuditLog` (quién del personal hizo qué; se escribe con `backoffice.audit.audit()`), `DailyActivity` (usuario, día y plataforma `web`/`app`/`unknown`,
+fuente de DAU/WAU/MAU), `LoginStat` (contador diario de inicios de sesión por método, plataforma y resultado, sin usuario; `backoffice/logins.py`), `MaintenanceWindow` (periodo de mantenimiento: inicio, fin opcional, mensaje, quién lo activó/terminó; `backoffice/maintenance.py`), `EmailEventStat` (contador diario de eventos de Brevo: entregado, rebotes, bloqueado, spam, baja; webhook en `backoffice/brevo.py`, sin direcciones), `PrivacyStat` (contador mensual de cuentas borradas y descargas de datos por plataforma, sin usuario; `backoffice/privacy.py`), `RouteStat` (peticiones por endpoint, día y plataforma con histograma de tiempos, `backoffice/routestats.py`), `SignupInfo` (método y plataforma de alta de cada cuenta, `backoffice/signup.py`), `DailyMetric` (resumen diario, con DAU/WAU/MAU por plataforma y solapamiento), `ErrorEvent` (500 y peticiones de más de 3 s),
 `ClubCrm`/`ClubNote`/`FollowUpTask` (seguimiento comercial de clubes), `EmailLog` (cada correo, vía
 `LoggingEmailBackend`) y `AlertState` (para avisar una sola vez).
 

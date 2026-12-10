@@ -7,6 +7,7 @@ datos, solo para superusuarios (superuser_required).
 """
 import csv
 import datetime
+import json
 import re
 from urllib.parse import urlencode
 
@@ -26,27 +27,31 @@ from django.utils.text import slugify
 from django.utils.translation import gettext as _, ngettext
 from django.views.decorators.http import require_POST
 
+from api import throttle as api_throttle
+from api.errors import ApiError
+from api.views_base import ApiView
 from core import blocklist, email_verification, moderation
 from core.competition_style import COLOR_RE
 from core.competitions import CHOICES as COMPETITION_CHOICES, COMPETITIONS
 from core.emails import send_photo_removed_email, send_unverified_account_email
 from core.images import process_image
+from core.ratelimit import client_ip
 from core.models import BlockedEmail, Club, CompetitionStyle, Invitation, Membership, PhotoCheck, PhotoRemoval, ServiceSwitch
 from match.models import Match
 from core.services import CaptaincyError, delete_account, eligible_successors
 from players import snp_import, snp_requests, snp_service
 from players.models import Player, SnpAccount, SnpTeamImport, SnpUpdateRequest
 
-from . import importer, sql, views_crm
+from . import alerts, brevo, features, maintenance, importer, sql, technical, views_crm
 from .audit import audit
 from .csvsafe import csv_safe
 from .decorators import staff_required, superuser_required
 from .metrics import (
-    AT_RISK_DAYS, ONLINE_MINUTES, accounts_without_club, annotate_clubs, attention_counts, attention_items, daily_trend, dashboard_kpis, email_quota,
-    error_summary, funnel, google_user_ids, health_metrics, load_metrics, online_users, usage_metrics,
+    AT_RISK_DAYS, ONLINE_MINUTES, accounts_without_club, activation_funnel, active_by_platform, app_clients, activity_summary, activity_trend, annotate_clubs, attention_counts, attention_items, daily_trend, dashboard_kpis, email_quota,
+    error_summary, funnel, google_user_ids, health_metrics, load_metrics, online_users, privacy_summary, route_stats, signups_by_method, usage_metrics,
 )
 from .middleware import SLOW_MS, flush_metrics
-from .models import AccountNoticeLog, ClubCrm, EmailLog, ImportJob, JobRun, QueryLog, SavedQuery, ScheduledJob
+from .models import AccountNoticeLog, ClubCrm, EmailLog, ImportJob, JobRun, MaintenanceWindow, QueryLog, SavedQuery, ScheduledJob
 from .scheduler import SCHEDULER_TIME_ZONE, request_manual_run, scheduler_status, sync_jobs
 from .templatetags.backoffice_tags import duration as duration_filter
 
@@ -87,7 +92,148 @@ def load(request):
     flush_metrics()
     return render(request, "backoffice/load.html", {
         "section": "load", "online": online_users(), "online_minutes": ONLINE_MINUTES,
-        "load": load_metrics(), "slow_ms": SLOW_MS, "errors": error_summary(),
+        "load": load_metrics(), "slow_ms": SLOW_MS, "errors": error_summary(), "routes": route_stats(1),
+    })
+
+
+@staff_required
+def activity(request):
+    """Usuarios activos de la web y de la app (solo personal), por día, semana o mes, con su solapamiento y tendencia."""
+    period = request.GET.get("p", "day")
+    summary = activity_summary(period)
+    return render(request, "backoffice/activity.html", {
+        "section": "activity", "summary": summary, "trend": activity_trend(summary["period"]),
+        "windows": [(days, active_by_platform(days)) for days in (1, 7, 30)], "clients": app_clients(),
+        "signups": signups_by_method(), "activation": activation_funnel(),
+    })
+
+
+@staff_required
+def feature_usage(request):
+    """Uso por función (solo personal): pantallas más usadas (telemetría por endpoint) y lo que se hace en cada función."""
+    flush_metrics()
+    days = int(request.GET.get("d", 30)) if request.GET.get("d", "30").isdigit() else 30
+    days = days if days in features.PERIODS else 30
+    platform = request.GET.get("plat", "all")
+    platform = platform if platform in features.PLATFORMS else "all"
+    usage = features.function_usage(days)
+    return render(request, "backoffice/features.html", {
+        "section": "features", "days": days, "platform": platform, "periods": features.PERIODS,
+        "platforms": features.PLATFORMS, "screens": features.screen_usage(days, platform), "usage": usage,
+        "groups": features.function_groups(usage), "spark": features.weekly_closed_calls(),
+        "clients": app_clients(),
+    })
+
+
+@staff_required
+def privacy_page(request):
+    """Privacidad (solo personal): cuentas borradas y descargas de datos por mes y estado de las cuentas, sin datos personales."""
+    return render(request, "backoffice/privacy.html", {"section": "privacy", "privacy": privacy_summary()})
+
+
+@staff_required
+def technical_health(request):
+    """Salud técnica (solo personal): errores y tiempos de cada endpoint, últimos errores e importaciones SNP fallidas."""
+    flush_metrics()
+
+    def choice(name, allowed, default):
+        """Valor de ``?name=`` si es uno de los permitidos (los números llegan como texto); si no, el de por defecto."""
+        value = request.GET.get(name, "")
+        value = int(value) if value.isdigit() else value
+        return value if value in allowed else default
+
+    days = choice("d", technical.PERIODS, 7)
+    platform = choice("plat", technical.PLATFORMS, "all")
+    order = choice("o", technical.ORDERS, "err")
+    return render(request, "backoffice/technical.html", {
+        "section": "technical", "health": technical.endpoint_health(days, platform, order), "days": days, "platform": platform,
+        "order": order, "periods": technical.PERIODS, "platforms": technical.PLATFORMS, "orders": technical.ORDERS,
+        "events": technical.recent_events(days), "logins": technical.login_health(days, platform), "emails": technical.email_health(days), "sentry": technical.sentry_status(days), "alerts": alerts.active_alerts(), "snp": technical.snp_failures(days), "slow_ms": technical.SLOW_MS,
+    })
+
+
+class BrevoWebhookView(ApiView):
+    """
+    Webhook de Brevo (sin sesión: lo protege la clave ``BREVO_WEBHOOK_TOKEN``). Cuenta entregas, rebotes, spam y bajas. Es un
+    ``ApiView`` público como el resto de endpoints sin sesión, con respuestas JSON; en lugar del límite por IP (Brevo manda ráfagas
+    tras un envío masivo) frena a quien pruebe claves a ciegas con el contador de fallos de la API.
+    """
+    public = True
+
+    def check_access(self, request):
+        """404 si no hay clave configurada; 401 si la petición no trae la correcta (y cuenta el fallo por IP)."""
+        if not settings.BREVO_WEBHOOK_TOKEN:
+            raise Http404
+        ip = client_ip(request)
+        if api_throttle.count("authfail", ip) >= settings.API_AUTH_FAILURES_PER_MINUTE:
+            raise ApiError("rate_limited", _("Demasiadas peticiones. Espera un momento."), 429)
+        if not brevo.token_ok(request):
+            api_throttle.hit("authfail", ip)
+            raise ApiError("unauthorized", _("Clave no válida."), 401)
+
+    def post(self, request):
+        """Cuenta los eventos del cuerpo (un objeto o una lista); 400 si no es JSON."""
+        try:
+            payload = json.loads(request.body or b"null")
+        except (ValueError, UnicodeDecodeError):
+            raise ApiError("invalid_json", _("El cuerpo debe ser JSON."), 400)
+        return JsonResponse({"counted": brevo.handle(payload)})
+
+
+def _parse_local(value):
+    """Fecha y hora de un ``datetime-local`` (en la zona horaria del servidor) o None si no es válida."""
+    try:
+        return timezone.make_aware(datetime.datetime.fromisoformat(value))
+    except (ValueError, TypeError):
+        return None
+
+
+@superuser_required
+def maintenance_page(request):
+    """
+    Modo mantenimiento (solo superusuarios): activarlo ahora durante un tiempo o hasta terminarlo a mano, programar un periodo,
+    cambiar el mensaje, terminarlo y ver el historial. Cada cambio queda en Auditoría.
+    """
+    if request.method == "POST":
+        action = request.POST.get("action", "")
+        message = request.POST.get("message", "").strip()[:300]
+        if action == "start":
+            minutes = request.POST.get("minutes", "")
+            if minutes.isdigit() and int(minutes) in maintenance.DURATIONS:
+                window = maintenance.start_now(request.user, int(minutes), message)
+                audit(request, "maintenance.start", window, label=str(window), minutes=int(minutes), message=message)
+                messages.success(request, _("Modo mantenimiento activado: solo el personal puede usar Zyra."))
+        elif action == "schedule":
+            starts, ends = _parse_local(request.POST.get("starts_at")), _parse_local(request.POST.get("ends_at"))
+            window = maintenance.schedule(request.user, starts, ends, message) if starts and ends else None
+            if window:
+                audit(request, "maintenance.schedule", window, label=str(window), message=message)
+                messages.success(request, _("Mantenimiento programado."))
+            else:
+                messages.error(request, _("Las fechas no valen: el fin debe ser posterior al inicio y futuro."))
+        elif action == "end":
+            window = maintenance.current()
+            if maintenance.end(request.user, window):
+                audit(request, "maintenance.end", window, label=str(window) if window else "")
+                messages.success(request, _("Modo mantenimiento terminado: Zyra vuelve a estar disponible."))
+        elif action == "cancel":
+            window = MaintenanceWindow.objects.filter(pk=request.POST.get("id") or 0).first()
+            if window and maintenance.end(request.user, window):
+                audit(request, "maintenance.end", window, label=str(window), cancelled=True)
+                messages.success(request, _("Mantenimiento programado cancelado."))
+        elif action == "message":
+            window = maintenance.current()
+            if window:
+                MaintenanceWindow.objects.filter(pk=window.pk).update(message=message)
+                maintenance.invalidate()
+                audit(request, "maintenance.message", window, label=str(window), message=message)
+                messages.success(request, _("Mensaje guardado."))
+        return redirect("backoffice:maintenance")
+    window = maintenance.current()
+    return render(request, "backoffice/maintenance.html", {
+        "section": "maintenance", "window": window, "scheduled": maintenance.scheduled(), "durations": maintenance.DURATIONS,
+        "history": MaintenanceWindow.objects.select_related("created_by", "ended_by")[:10],
+        "default_message": maintenance.default_message(), "now": timezone.now(),
     })
 
 

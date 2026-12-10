@@ -3,6 +3,7 @@ Vistas generales de Zyra: portada, inicio de sesión, páginas de error, alta de
 cambio de club activo, gestión de miembros e invitaciones.
 """
 import datetime
+import json
 from urllib.parse import quote, urlencode
 
 from allauth.account.models import EmailAddress
@@ -45,13 +46,18 @@ from .emails import send_invitation_email, send_welcome_email
 from . import guides, season_prep, spaces
 from .forms import CaptainPlayerForm, CaptainSnpForm, ClubForm, EmailChangeForm, InviteMemberForm, SignUpForm
 from .middleware import SESSION_KEY
+from backoffice import logins, privacy, signup
+from backoffice.models import LoginStat
+from .data_export import EXPORT_LIMIT, EXPORT_WINDOW, export_user_data
 from .models import REPORT_SCOPES, Club, Invitation, Membership, UserPreference
 from .onboarding import onboarding_for
-from . import email_verification, ratelimit, seo, sessions
+from api import tokens as api_tokens
+from . import email_verification, login_throttle, ratelimit, seo, sessions
 from players import copy as player_copy, snp_service
 from .unsubscribe import user_from_news_token, user_from_result_token, user_from_token
 from .services import (
-    CaptaincyError, InvitationError, accept_invitation, account_delete_blocker, club_name_matches, club_of,
+    CaptaincyError, DELETE_ACCOUNT_LIMIT, DELETE_ACCOUNT_WINDOW, InvitationError, accept_invitation,
+    account_delete_blocker, account_delete_confirmed, club_name_matches, club_of,
     ensure_space_free, free_competitions, one_space_message, SpaceTaken,
     archive_club, create_club, delete_account, eligible_successors, is_last_admin, is_only_member,
     ManagerError, notify_removal, remove_membership, set_manager, transfer_captaincy,
@@ -75,14 +81,6 @@ LOGIN_BACKEND = "django.contrib.auth.backends.ModelBackend"
 
 User = get_user_model()
 
-# Inicio de sesión: tras LOGIN_MAX_FAILURES contraseñas erróneas seguidas para el mismo
-# usuario desde la misma IP, se bloquea durante LOGIN_LOCKOUT_SECONDS.
-LOGIN_MAX_FAILURES = 5
-LOGIN_LOCKOUT_SECONDS = 15 * 60
-# Contador adicional por CUENTA (da igual la IP o si se escribió usuario o email): frena el ataque
-# repartido entre muchas IP. Es más alto que el de IP para que no sea fácil dejar fuera a alguien.
-LOGIN_MAX_FAILURES_PER_ACCOUNT = 30
-
 # Límites por IP (core/ratelimit.py): altas de club, altas de cuenta por invitación y
 # comprobaciones de contraseña mientras se escribe.
 REGISTER_LIMIT, REGISTER_WINDOW = 5, 60 * 60
@@ -90,7 +88,6 @@ INVITE_SIGNUP_LIMIT, INVITE_SIGNUP_WINDOW = 10, 60 * 60
 PASSWORD_CHECK_LIMIT, PASSWORD_CHECK_WINDOW = 60, 60
 USERNAME_CHECK_LIMIT, USERNAME_CHECK_WINDOW = 30, 60
 RESEND_LIMIT, RESEND_WINDOW = 5, 60 * 60
-DELETE_ACCOUNT_LIMIT, DELETE_ACCOUNT_WINDOW = 5, 60 * 60
 
 
 def email_needs_confirmation(user):
@@ -318,25 +315,14 @@ class ThrottledLoginView(LoginView):
     contraseñas sin límite. (El login de allauth, /accounts/login/, ya tiene el suyo.)
     """
 
-    def _key(self):
-        """Clave de caché del contador de fallos: IP y usuario escrito."""
-        username = (self.request.POST.get("username") or "").strip().lower()
-        return f"login-failures:{ratelimit.client_ip(self.request)}:{username}"
-
-    def _account_key(self):
-        """Clave del contador por cuenta: la persona que corresponde al usuario o email escrito (None si no existe)."""
-        typed = (self.request.POST.get("username") or "").strip()
-        if not typed:
-            return None
-        users = get_user_model().objects
-        user = users.filter(username__iexact=typed).first() or users.filter(email__iexact=typed).order_by("pk").first()
-        return f"login-failures-account:{user.pk}" if user else None
+    def _typed(self):
+        """Usuario o email escrito en el formulario."""
+        return self.request.POST.get("username")
 
     def post(self, request, *args, **kwargs):
         """Con demasiados fallos seguidos (de esa IP o contra esa cuenta) responde 429 sin comprobar la contraseña."""
-        account_key = self._account_key()
-        if (ratelimit.get_count(self._key()) >= LOGIN_MAX_FAILURES
-                or (account_key and ratelimit.get_count(account_key) >= LOGIN_MAX_FAILURES_PER_ACCOUNT)):
+        if login_throttle.is_locked(request, self._typed()):
+            logins.record(signup.PASSWORD, LoginStat.LOCKED)
             # Sin validar el formulario: validarlo comprobaría la contraseña.
             form = self.get_form()
             form._errors, form.cleaned_data = ErrorDict(), {}
@@ -345,17 +331,15 @@ class ThrottledLoginView(LoginView):
         return super().post(request, *args, **kwargs)
 
     def form_invalid(self, form):
-        """Suma un fallo a los contadores de IP y de cuenta (caducan a los LOGIN_LOCKOUT_SECONDS)."""
-        ratelimit.add_hit(self._key(), LOGIN_LOCKOUT_SECONDS)
-        account_key = self._account_key()
-        if account_key:
-            ratelimit.add_hit(account_key, LOGIN_LOCKOUT_SECONDS)
+        """Suma un fallo a los contadores de IP y de cuenta."""
+        login_throttle.record_failure(self.request, self._typed())
+        logins.record(signup.PASSWORD, LoginStat.INVALID)
         return super().form_invalid(form)
 
     def form_valid(self, form):
         """Inicio de sesión correcto: pone a cero el contador de fallos."""
-        ratelimit.clear(self._key())
-        ratelimit.clear(f"login-failures-account:{form.get_user().pk}")
+        login_throttle.record_success(self.request, self._typed(), form.get_user())
+        logins.record(signup.PASSWORD, LoginStat.OK)
         response = super().form_valid(form)
         sessions.apply_login_expiry(self.request, form.get_user(), self.request.POST.get("remember") == "on")
         return response
@@ -1021,8 +1005,12 @@ def _change_own_email(request, user, email):
 @login_required
 @require_POST
 def logout_everywhere(request):
-    """«Cerrar sesión en todos los dispositivos»: borra las demás sesiones de la cuenta y deja la actual."""
+    """
+    «Cerrar sesión en todos los dispositivos»: borra las demás sesiones de la cuenta, deja la actual y revoca
+    todos los dispositivos de la app iOS (``api.tokens.revoke_all``); estos últimos no cuentan en el aviso.
+    """
     closed = sessions.end_other_sessions(request.user, request.session.session_key)
+    api_tokens.revoke_all(request.user)
     messages.success(request, ngettext("Se cerró la sesión en %(n)s dispositivo más.",
                                        "Se cerró la sesión en %(n)s dispositivos más.", closed) % {"n": closed}
                      if closed else _("No había más sesiones abiertas."))
@@ -1156,6 +1144,21 @@ def resend_verification(request):
 
 
 @login_required
+@require_safe
+def export_my_data(request):
+    """«Descargar mis datos»: JSON con los datos personales de la cuenta (RGPD, acceso y portabilidad)."""
+    if ratelimit.too_many_user(request, "export-data", EXPORT_LIMIT, EXPORT_WINDOW):
+        privacy.record(privacy.EXPORT_BLOCKED)
+        return render(request, "429.html", status=429)
+    privacy.record(privacy.DATA_EXPORT)
+    body = json.dumps(export_user_data(request.user), ensure_ascii=False, indent=2)
+    response = HttpResponse(body, content_type="application/json; charset=utf-8")
+    response["Content-Disposition"] = 'attachment; filename="zyra-mis-datos.json"'
+    response["Cache-Control"] = "no-store"
+    return response
+
+
+@login_required
 @require_http_methods(["GET", "POST"])
 def delete_account_view(request):
     """
@@ -1174,8 +1177,7 @@ def delete_account_view(request):
         if ratelimit.too_many(request, "delete-account", DELETE_ACCOUNT_LIMIT, DELETE_ACCOUNT_WINDOW):
             return render(request, "429.html", status=429)
         typed = request.POST.get("confirm", "")
-        confirmed = user.check_password(typed) if needs_password else typed.strip().lower() == user.username.lower()
-        if not confirmed:
+        if not account_delete_confirmed(user, typed):
             error = _("La contraseña no es correcta.") if needs_password else _("Escribe tu nombre de usuario tal cual para confirmar.")
         else:
             delete_player = request.POST.get("delete_player") == "on"
@@ -1183,6 +1185,7 @@ def delete_account_view(request):
             logout(request)
             with transaction.atomic():
                 delete_account(user, delete_player=delete_player)
+            privacy.record(privacy.ACCOUNT_DELETED)
             messages.success(request, _("Tu cuenta se ha eliminado. Gracias por usar Zyra."))
             return redirect("home")
     return render(request, "delete_account.html", {
@@ -1305,7 +1308,7 @@ def leave_club(request):
 
 
 # Fecha de la última revisión de las páginas legales (cámbiala al editar sus textos).
-LEGAL_UPDATED = datetime.date(2026, 11, 9)
+LEGAL_UPDATED = datetime.date(2026, 11, 28)
 
 TEXT_PLAIN = "text/plain"
 
@@ -1318,6 +1321,7 @@ def legal_page(request, template):
             "owner_name": settings.LEGAL_OWNER_NAME,
             "owner_id": settings.LEGAL_OWNER_ID,
             "owner_address": settings.LEGAL_OWNER_ADDRESS,
+            "sentry": bool(settings.SENTRY_DSN),
         },
         "legal_updated": LEGAL_UPDATED,
     })

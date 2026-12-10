@@ -11,6 +11,8 @@ Mapa de URLs del proyecto.
 - team/: equipos (app team).
 - callLog/: registro de convocatorias (app callLog).
 - penalty/: sanciones (app penalty).
+- api/v1/: API JSON de la app iOS, con tokens de dispositivo y sin sesión (app api).
+- app/: canje del ticket de un solo uso con el que la app abre la web (app api, api/web_urls.py).
 - core/: inicio de sesión, alta de club, miembros e invitaciones (app core).
 - accounts/: cuentas de django-allauth (inicio de sesión con Google, contraseñas...); solo las rutas aprobadas de core/allauth_urls.py.
 - i18n/ y jsi18n/: selector de idioma y traducciones para el JavaScript.
@@ -30,6 +32,7 @@ from django.contrib.sitemaps.views import sitemap
 
 from core.guides import callup_template_pdf, guide_detail, guide_index, TEMPLATE_PDF
 from core.sitemaps import GuidesSitemap, PublicPagesSitemap
+from api.views_invitations import apple_app_site_association
 from core.views import error_403_view, error_404_view, healthz, home, bing_site_auth, favicon_ico, legal_page, robots_txt
 
 # <pid:...>: identificador público de un objeto (core/public_id.py). Se registra antes de
@@ -41,6 +44,7 @@ urlpatterns = [
     path('backoffice/', include('backoffice.urls')),
     path("", home, name="home"),
     # Páginas públicas para buscadores y obligaciones legales.
+    path(".well-known/apple-app-site-association", apple_app_site_association, name="apple_app_site_association"),
     path("robots.txt", robots_txt, name="robots_txt"),
     path("favicon.ico", favicon_ico, name="favicon_ico"),
     path("BingSiteAuth.xml", bing_site_auth, name="bing_site_auth"),
@@ -60,6 +64,8 @@ urlpatterns = [
     path('team/',include('team.urls')),
     path('callLog/',include('callLog.urls')),
     path('penalty/',include('penalty.urls')),
+    path('api/v1/', include('api.urls')),
+    path('app/', include('api.web_urls')),
     path('core/', include('core.urls')),
     path('accounts/', include('core.allauth_urls')),
     # Selector de idioma (vista set_language) y traducciones de los textos de static/js.

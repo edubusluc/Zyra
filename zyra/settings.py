@@ -124,10 +124,12 @@ if not DEBUG:
     SILENCED_SYSTEM_CHECKS = ['security.W005', 'security.W021']
     SECURE_CONTENT_TYPE_NOSNIFF = True
     SECURE_REFERRER_POLICY = 'same-origin'
-    # Si el hosting pone delante un proxy que termina el https (lo habitual), activa
-    # esto para que Django sepa que la petición original era https y no entre en bucle.
-    if BEHIND_PROXY:
-        SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+# Si el hosting pone delante un proxy que termina el https (lo habitual), activa DJANGO_BEHIND_PROXY para que
+# Django sepa que la petición original era https y no entre en bucle. También con DJANGO_DEBUG=True: probar la API
+# desde el móvil con un túnel (ngrok, cloudflared) necesita que las URL absolutas que genera (web-session) sean https.
+if BEHIND_PROXY:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 # Content-Security-Policy (core/middleware.py). CSP_MODE: «report-only» (por defecto: el navegador solo
 # avisa a /csp-report/ de lo que bloquearía), «enforce» (bloquea) u «off». Se pasa a «enforce» cuando el
@@ -162,6 +164,7 @@ INSTALLED_APPS = [
     'callLog',
     'penalty',
     'backoffice',
+    'api',
     'allauth',
     'allauth.account',
     'allauth.socialaccount',
@@ -182,6 +185,8 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     # «Entrar como» (con edición auditada) del back-office: debe ir antes de CurrentClubMiddleware.
+    # Modo mantenimiento: con un periodo en curso, solo el personal pasa. Antes de «Entrar como» para mirar a la persona real.
+    'backoffice.maintenance.MaintenanceMiddleware',
     'backoffice.impersonation.ImpersonationMiddleware',
     'core.middleware.CurrentClubMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
@@ -213,9 +218,11 @@ TEMPLATES = [
                 'core.context_processors.navigation',
                 'core.context_processors.sync_bar',
                 'core.context_processors.google_login',
+                'core.context_processors.app_mode',
                 'core.context_processors.site',
                 'backoffice.context_processors.impersonation',
                 'backoffice.context_processors.menu_counters',
+                'backoffice.context_processors.maintenance_banner',
             ],
         },
     },
@@ -246,9 +253,32 @@ TESTING = len(sys.argv) > 1 and sys.argv[1] == 'test'
 # Freno general por IP y minuto (por proceso de gunicorn). Generoso: un club entero puede compartir wifi.
 FLOOD_LIMIT_GET_PER_MINUTE = config('FLOOD_LIMIT_GET_PER_MINUTE', default=240, cast=int)
 FLOOD_LIMIT_POST_PER_MINUTE = config('FLOOD_LIMIT_POST_PER_MINUTE', default=60, cast=int)
+# API de la app (api/): vida del token de dispositivo (se renueva al usarlo), cada cuánto se anota el uso
+# (para no escribir en cada petición) y límites por minuto y proceso: por token, por IP en las rutas
+# públicas y por IP para los intentos con token inválido. Ver api/throttle.py.
+API_TOKEN_TTL_DAYS = config('API_TOKEN_TTL_DAYS', default=90, cast=int)
+API_TOKEN_TOUCH_SECONDS = config('API_TOKEN_TOUCH_SECONDS', default=300, cast=int)
+API_RATE_LIMIT_PER_MINUTE = config('API_RATE_LIMIT_PER_MINUTE', default=120, cast=int)
+API_PUBLIC_LIMIT_PER_MINUTE = config('API_PUBLIC_LIMIT_PER_MINUTE', default=30, cast=int)
+API_AUTH_FAILURES_PER_MINUTE = config('API_AUTH_FAILURES_PER_MINUTE', default=30, cast=int)
+# Tickets de /api/v1/auth/web-session que puede pedir un mismo token por minuto.
+API_WEB_SESSION_LIMIT_PER_MINUTE = config('API_WEB_SESSION_LIMIT_PER_MINUTE', default=10, cast=int)
+# Inicio de sesión con Apple en la app (api/apple.py): identificadores de app aceptados (``aud`` del token, separados
+# por comas; el bundle id de la app). Vacío = desactivado (el endpoint responde 404). Claves públicas de Apple.
+APPLE_CLIENT_IDS = config('APPLE_CLIENT_IDS', default='')
+APPLE_JWKS_URL = config('APPLE_JWKS_URL', default='https://appleid.apple.com/auth/keys')
+# Enlaces universales de iOS (api.views_invitations.apple_app_site_association): ``<ID de equipo>.<bundle id>`` de la app,
+# separados por comas. Vacío = el fichero de asociación responde 404.
+APPLE_APP_LINK_IDS = config('APPLE_APP_LINK_IDS', default='')
+# Inicio de sesión con Google en la app (api/google.py): ID de cliente OAuth de tipo iOS (``aud`` del id_token, separados
+# por comas). Vacío = desactivado (el endpoint responde 404). Es independiente del GOOGLE_CLIENT_ID de la web.
+GOOGLE_IOS_CLIENT_IDS = config('GOOGLE_IOS_CLIENT_IDS', default='')
+GOOGLE_JWKS_URL = config('GOOGLE_JWKS_URL', default='https://www.googleapis.com/oauth2/v3/certs')
 # Cuerpo máximo de una petición sin fotos (las fotos tienen su propio límite: PHOTO_MAX_UPLOAD_MB).
 DATA_UPLOAD_MAX_MEMORY_SIZE = config('DATA_UPLOAD_MAX_MEMORY_SIZE', default=2 * 1024 * 1024, cast=int)
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 2000
+# Segundos que cada proceso recuerda si hay un mantenimiento en curso (en tests, sin caducar: ver backoffice/maintenance.py).
+MAINTENANCE_CACHE_SECONDS = 10 ** 6 if TESTING else 5
 RATE_LIMITS_ENABLED = config('RATE_LIMITS_ENABLED', default=not TESTING, cast=bool)
 
 # Database
@@ -447,6 +477,8 @@ EMAIL_MAX_PER_RUN = config('EMAIL_MAX_PER_RUN', default=100, cast=int)
 # (control del back-office: se cuentan los destinatarios de EmailLog enviados hoy).
 EMAIL_DAILY_LIMIT = config('EMAIL_DAILY_LIMIT', default=300, cast=int)
 EMAIL_DAILY_WARN_REMAINING = config('EMAIL_DAILY_WARN_REMAINING', default=60, cast=int)
+# Clave del webhook con el que Brevo avisa de entregas y rebotes (back-office → Salud técnica). Vacía = el webhook no existe (404).
+BREVO_WEBHOOK_TOKEN = config('BREVO_WEBHOOK_TOKEN', default='')
 # Correos del cupo diario que un envío masivo nunca gasta: se reservan para los de la web (convocatorias, avisos, restablecer contraseña).
 EMAIL_MASS_RESERVE = config('EMAIL_MASS_RESERVE', default=60, cast=int)
 
@@ -543,13 +575,24 @@ LOGGING = {
 # Sentry (opcional): agrupa los errores y avisa por email. Basta con definir SENTRY_DSN
 # (lo da Sentry al crear el proyecto). Sin ella no se envía nada a ningún sitio.
 SENTRY_DSN = config('SENTRY_DSN', default='')
+SENTRY_ENVIRONMENT = config('SENTRY_ENVIRONMENT', default='development' if DEBUG else 'production')
+# Versión desplegada (por ejemplo el hash corto del commit) y enlace a tu proyecto en Sentry: opcionales, solo para etiquetar y para
+# el botón «Abrir en Sentry» de Salud técnica.
+SENTRY_RELEASE = config('SENTRY_RELEASE', default='')
+SENTRY_PROJECT_URL = config('SENTRY_PROJECT_URL', default='')
 if SENTRY_DSN:
     import sentry_sdk
 
+    from backoffice.sentry import before_send
+
     sentry_sdk.init(
         dsn=SENTRY_DSN,
-        environment=config('SENTRY_ENVIRONMENT', default='development' if DEBUG else 'production'),
+        environment=SENTRY_ENVIRONMENT,
+        release=SENTRY_RELEASE or None,
         traces_sample_rate=config('SENTRY_TRACES_SAMPLE_RATE', default=0.0, cast=float),
-        # No enviar a Sentry datos personales (emails, IPs, cookies).
+        # No enviar a Sentry datos personales (emails, IPs, cookies), ni variables locales ni cuerpos de petición.
         send_default_pii=False,
+        include_local_variables=False,
+        max_request_body_size='never',
+        before_send=before_send,
     )

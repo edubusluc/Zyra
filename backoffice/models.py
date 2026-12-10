@@ -52,6 +52,70 @@ class RequestMetric(models.Model):
         return f"{self.minute:%Y-%m-%d %H:%M}: {self.requests}"
 
 
+class RouteStat(models.Model):
+    """
+    Peticiones de un día y una plataforma a un endpoint (nombre de la URL, nunca con identificadores): cuántas, errores 4xx y
+    5xx, suma de milisegundos y el histograma de tiempos ``b0``-``b11`` (cubos de ``backoffice.routestats.BUCKET_LIMITS``).
+    """
+    date = models.DateField(db_index=True)
+    platform = models.CharField(max_length=7, choices=[("web", _("Web")), ("app", _("App")), ("unknown", _("Sin clasificar"))])
+    route = models.CharField(max_length=100)
+    requests = models.PositiveIntegerField(default=0)
+    errors_4xx = models.PositiveIntegerField(default=0)
+    errors_5xx = models.PositiveIntegerField(default=0)
+    total_ms = models.PositiveBigIntegerField(default=0)
+    b0 = models.PositiveIntegerField(default=0)
+    b1 = models.PositiveIntegerField(default=0)
+    b2 = models.PositiveIntegerField(default=0)
+    b3 = models.PositiveIntegerField(default=0)
+    b4 = models.PositiveIntegerField(default=0)
+    b5 = models.PositiveIntegerField(default=0)
+    b6 = models.PositiveIntegerField(default=0)
+    b7 = models.PositiveIntegerField(default=0)
+    b8 = models.PositiveIntegerField(default=0)
+    b9 = models.PositiveIntegerField(default=0)
+    b10 = models.PositiveIntegerField(default=0)
+    b11 = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["date", "platform", "route"], name="unique_route_stat")]
+        verbose_name = _("métrica por endpoint")
+        verbose_name_plural = _("métricas por endpoint")
+
+    @property
+    def buckets(self):
+        """Histograma de tiempos como lista de 12 cuentas."""
+        return [getattr(self, f"b{i}") for i in range(12)]
+
+    def __str__(self):
+        """Día, plataforma y ruta."""
+        return f"{self.date} {self.platform} {self.route}"
+
+
+class PrivacyStat(models.Model):
+    """
+    Contador mensual de privacidad (cuentas borradas, descargas de datos y descargas frenadas por el límite) por plataforma. Es
+    un agregado: no guarda usuario, correo ni IP, y por mes para que una cifra pequeña no señale a una persona.
+    """
+    KINDS = [("account_deleted", _("Cuenta borrada")), ("data_export", _("Descarga de datos")),
+             ("export_blocked", _("Descarga frenada por el límite"))]
+    PLATFORMS = [("web", _("Web")), ("app", _("App")), ("unknown", _("Sin clasificar"))]
+
+    month = models.DateField(db_index=True)
+    platform = models.CharField(max_length=7, choices=PLATFORMS)
+    kind = models.CharField(max_length=20, choices=KINDS)
+    count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["month", "platform", "kind"], name="unique_privacy_stat")]
+        verbose_name = _("contador de privacidad")
+        verbose_name_plural = _("contadores de privacidad")
+
+    def __str__(self):
+        """Mes, plataforma, tipo y cifra."""
+        return f"{self.month:%Y-%m} {self.platform} {self.kind}: {self.count}"
+
+
 class ScheduledJob(models.Model):
     """
     Estado de un proceso programado. La definición (comando, horario) está en
@@ -303,18 +367,47 @@ class AuditLog(models.Model):
 
 
 class DailyActivity(models.Model):
-    """Un usuario activo un día concreto (una fila por usuario y día): de aquí salen usuarios activos diarios, semanales y mensuales."""
+    """
+    Un usuario activo un día concreto y desde una plataforma (una fila por usuario, día y plataforma): de aquí salen
+    los usuarios activos diarios, semanales y mensuales. Una persona que usa la web y la app el mismo día tiene dos filas.
+    ``unknown`` son las filas anteriores a que se guardara la plataforma.
+    """
+    WEB, APP, UNKNOWN = "web", "app", "unknown"
+    PLATFORMS = [(WEB, _("Web")), (APP, _("App")), (UNKNOWN, _("Sin clasificar"))]
+
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
     date = models.DateField(db_index=True)
+    platform = models.CharField(max_length=7, choices=PLATFORMS, default=UNKNOWN)
 
     class Meta:
-        constraints = [models.UniqueConstraint(fields=["user", "date"], name="unique_daily_activity")]
+        constraints = [models.UniqueConstraint(fields=["user", "date", "platform"], name="unique_daily_activity_platform")]
         verbose_name = _("actividad diaria")
         verbose_name_plural = _("actividad diaria")
 
     def __str__(self):
-        """Usuario y día."""
-        return f"{self.user} {self.date}"
+        """Usuario, día y plataforma."""
+        return f"{self.user} {self.date} {self.platform}"
+
+
+class SignupInfo(models.Model):
+    """
+    Cómo y desde dónde se dio de alta una cuenta (la guarda la señal de ``backoffice.signals`` al crear el usuario). Las
+    cuentas anteriores no la tienen: el método se deduce de su cuenta de Google o Apple y la plataforma es «sin clasificar».
+    """
+    METHODS = [("password", _("Contraseña")), ("google", "Google"), ("apple", "Apple")]
+    PLATFORMS = [("web", _("Web")), ("app", _("App")), ("unknown", _("Sin clasificar"))]
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="signup_info")
+    method = models.CharField(max_length=10, choices=METHODS, default="password")
+    platform = models.CharField(max_length=7, choices=PLATFORMS, default="unknown")
+
+    class Meta:
+        verbose_name = _("alta de usuario")
+        verbose_name_plural = _("altas de usuarios")
+
+    def __str__(self):
+        """Usuario, método y plataforma."""
+        return f"{self.user} {self.method} {self.platform}"
 
 
 class DailyMetric(models.Model):
@@ -326,6 +419,16 @@ class DailyMetric(models.Model):
     dau = models.PositiveIntegerField(default=0)
     wau = models.PositiveIntegerField(default=0)
     mau = models.PositiveIntegerField(default=0)
+    # Usuarios activos por plataforma (los totales dau/wau/mau son personas distintas; ``*_both`` usan web y app).
+    dau_web = models.PositiveIntegerField(default=0)
+    dau_app = models.PositiveIntegerField(default=0)
+    dau_both = models.PositiveIntegerField(default=0)
+    wau_web = models.PositiveIntegerField(default=0)
+    wau_app = models.PositiveIntegerField(default=0)
+    wau_both = models.PositiveIntegerField(default=0)
+    mau_web = models.PositiveIntegerField(default=0)
+    mau_app = models.PositiveIntegerField(default=0)
+    mau_both = models.PositiveIntegerField(default=0)
     active_clubs = models.PositiveIntegerField(default=0)
     matches = models.PositiveIntegerField(default=0)
     calls = models.PositiveIntegerField(default=0)
@@ -513,3 +616,76 @@ class MassEmailRecipient(models.Model):
     def __str__(self):
         """Destinatario y estado."""
         return f"{self.email} ({self.get_status_display()})"
+
+
+class LoginStat(models.Model):
+    """
+    Contador diario de inicios de sesión por método y plataforma: correctos, con datos incorrectos, bloqueados por el freno
+    de intentos y fallos de Google o Apple. Es un agregado: no guarda usuario, correo ni IP.
+    """
+    OK, INVALID, LOCKED, PROVIDER = "ok", "invalid", "locked", "provider"
+    OUTCOMES = [(OK, _("Correcto")), (INVALID, _("Datos incorrectos")), (LOCKED, _("Bloqueado por intentos")),
+                (PROVIDER, _("Fallo de Google o Apple"))]
+    METHODS = [("password", _("Contraseña")), ("google", "Google"), ("apple", "Apple")]
+    PLATFORMS = [("web", _("Web")), ("app", _("App")), ("unknown", _("Sin clasificar"))]
+
+    date = models.DateField(db_index=True)
+    platform = models.CharField(max_length=7, choices=PLATFORMS)
+    method = models.CharField(max_length=10, choices=METHODS)
+    outcome = models.CharField(max_length=10, choices=OUTCOMES)
+    count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["date", "platform", "method", "outcome"], name="unique_login_stat")]
+        verbose_name = _("contador de inicios de sesión")
+        verbose_name_plural = _("contadores de inicios de sesión")
+
+    def __str__(self):
+        """Día, plataforma, método, resultado y cifra."""
+        return f"{self.date} {self.platform} {self.method} {self.outcome}: {self.count}"
+
+
+class EmailEventStat(models.Model):
+    """
+    Contador diario de lo que Brevo informa de los correos (entregados, rebotes, bloqueados, spam, bajas), por tipo de evento.
+    Es un agregado: no guarda direcciones, asuntos ni aperturas o clics.
+    """
+    EVENTS = [("delivered", _("Entregado")), ("hard_bounce", _("Rebote definitivo")), ("soft_bounce", _("Rebote temporal")),
+              ("blocked", _("Bloqueado")), ("spam", _("Spam")), ("unsubscribed", _("Baja"))]
+
+    date = models.DateField(db_index=True)
+    event = models.CharField(max_length=15, choices=EVENTS)
+    count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["date", "event"], name="unique_email_event_stat")]
+        verbose_name = _("contador de eventos de correo")
+        verbose_name_plural = _("contadores de eventos de correo")
+
+    def __str__(self):
+        """Día, evento y cifra."""
+        return f"{self.date} {self.event}: {self.count}"
+
+
+class MaintenanceWindow(models.Model):
+    """
+    Periodo de mantenimiento: mientras está en curso, solo el personal del back-office puede usar Zyra y el resto ve «No disponible».
+    Termina al llegar ``ends_at`` (vacío = hasta que alguien lo termine a mano) o al marcar ``ended_at``. Una ventana con
+    ``starts_at`` futuro está programada. Es también el historial de mantenimientos.
+    """
+    starts_at = models.DateTimeField(db_index=True)
+    ends_at = models.DateTimeField(null=True, blank=True)
+    message = models.CharField(max_length=300, blank=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+    ended_at = models.DateTimeField(null=True, blank=True)
+    ended_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+
+    class Meta:
+        ordering = ["-starts_at", "-id"]
+        verbose_name = _("periodo de mantenimiento")
+        verbose_name_plural = _("periodos de mantenimiento")
+
+    def __str__(self):
+        """Desde, hasta y mensaje."""
+        return f"{self.starts_at:%Y-%m-%d %H:%M} → {self.ends_at:%Y-%m-%d %H:%M}" if self.ends_at else f"{self.starts_at:%Y-%m-%d %H:%M} →"

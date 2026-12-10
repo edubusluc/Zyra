@@ -14,13 +14,22 @@ from django.utils.html import format_html
 from core.emails import build_email
 from players import snp_requests
 
+from . import technical
 from .metrics import attention_counts, email_quota
-from .models import AlertState, RequestMetric, ScheduledJob
+from .models import AlertState, DailyMetric, RequestMetric, ScheduledJob
 
 REMIND_EVERY = datetime.timedelta(hours=24)
 FAILING_JOB_RUNS = 3
 SNP_FAILING_CLUBS = 3
 ERRORS_PER_HOUR = 10
+# Alertas de salud técnica y uso (de las métricas de hoy): umbral y mínimo de datos para que no salten con cifras pequeñas.
+SERVER_ERROR_PCT, SERVER_ERROR_MIN_REQUESTS = 2.0, 100
+SLOW_P95_MS, SLOW_MIN_REQUESTS = 2000, 30
+BOUNCE_PCT, BOUNCE_MIN_EVENTS = 5.0, 20
+LOGINS_LOCKED = 20
+APP_DROP_RATIO, APP_DROP_MIN_AVERAGE = 0.5, 5
+# Alertas que el panel de Salud técnica marca como críticas (el resto, como aviso).
+CRITICAL = {"scheduler", "web_errors", "server_errors", "jobs_stuck"}
 
 
 def current_problems(now=None):
@@ -44,6 +53,7 @@ def current_problems(now=None):
     errors = RequestMetric.objects.filter(minute__gte=now - datetime.timedelta(hours=1)).aggregate(n=Sum("errors"))["n"] or 0
     if errors >= ERRORS_PER_HOUR:
         problems["web_errors"] = _("%(n)s errores 500 en la última hora.") % {"n": errors}
+    problems.update(technical_problems(now))
     failing = list(ScheduledJob.objects.filter(consecutive_failures__gte=FAILING_JOB_RUNS).values_list("name", flat=True))
     if failing:
         problems["jobs"] = _("Procesos fallando varias veces seguidas: %(jobs)s.") % {"jobs": ", ".join(failing)}
@@ -52,6 +62,55 @@ def current_problems(now=None):
         problems["jobs_stuck"] = _("Procesos que llevan demasiado tiempo en marcha: %(jobs)s.") % {
             "jobs": ", ".join(f"{name} ({minutes} min)" for name, minutes in stuck)}
     return problems
+
+
+def app_drop(today):
+    """
+    ``(ayer, media)`` de usuarios activos de la app si ayer fueron menos de ``APP_DROP_RATIO`` de la media de los 7 días anteriores
+    (con una media de al menos ``APP_DROP_MIN_AVERAGE``, para no avisar con pocos usuarios); si no, None.
+    """
+    yesterday = today - datetime.timedelta(days=1)
+    last = DailyMetric.objects.filter(date=yesterday).values_list("dau_app", flat=True).first()
+    before = list(DailyMetric.objects.filter(date__gte=yesterday - datetime.timedelta(days=7), date__lt=yesterday)
+                  .values_list("dau_app", flat=True))
+    if last is None or not before:
+        return None
+    average = sum(before) / len(before)
+    return (last, round(average)) if average >= APP_DROP_MIN_AVERAGE and last < average * APP_DROP_RATIO else None
+
+
+def technical_problems(now=None):
+    """Alertas de salud técnica y uso con las cifras de hoy: errores 5xx, endpoint lento, spam y rebotes, bloqueos de login y caída de la app."""
+    today = timezone.localtime(now or timezone.now()).date()
+    problems = {}
+    health = technical.endpoint_health(1, today=today)
+    if health["requests"] >= SERVER_ERROR_MIN_REQUESTS and health["pct_5xx"] >= SERVER_ERROR_PCT:
+        problems["server_errors"] = _("%(pct)s %% de errores 5xx hoy (%(n)s de %(total)s peticiones).") % {
+            "pct": health["pct_5xx"], "n": health["errors_5xx"], "total": health["requests"]}
+    slow = [r for r in health["rows"] if r["requests"] >= SLOW_MIN_REQUESTS and r["p95"] > SLOW_P95_MS]
+    if slow:
+        worst = max(slow, key=lambda r: r["p95"])
+        problems["slow_endpoint"] = _("Endpoint lento: %(route)s, p95 de %(ms)s ms (%(n)s peticiones hoy).") % {
+            "route": worst["route"], "ms": worst["p95"], "n": worst["requests"]}
+    emails = technical.email_health(1, today=today)
+    hard = next((r["n"] for r in emails["rows"] if r["event"] == "hard_bounce"), 0)
+    if emails["spam"] or (emails["total"] >= BOUNCE_MIN_EVENTS and 100 * hard / emails["total"] >= BOUNCE_PCT):
+        problems["brevo"] = _("Brevo informa de %(spam)s avisos de spam y %(hard)s rebotes definitivos hoy.") % {"spam": emails["spam"], "hard": hard}
+    locked = technical.login_health(1, today=today)["locked"]
+    if locked >= LOGINS_LOCKED:
+        problems["login_locked"] = _("%(n)s inicios de sesión bloqueados por demasiados intentos hoy.") % {"n": locked}
+    drop = app_drop(today)
+    if drop:
+        problems["app_drop"] = _("Ayer hubo %(last)s usuarios activos en la app, frente a una media de %(avg)s en los 7 días anteriores.") % {
+            "last": drop[0], "avg": drop[1]}
+    return problems
+
+
+def active_alerts(now=None):
+    """Alertas activas para el panel de Salud técnica: ``key``, ``text``, ``critical`` y desde cuándo (``since``, si ya estaba anotada)."""
+    problems = current_problems(now)
+    since = dict(AlertState.objects.filter(active=True, name__in=problems).values_list("name", "since"))
+    return [{"key": key, "text": text, "critical": key in CRITICAL, "since": since.get(key)} for key, text in problems.items()]
 
 
 def stuck_jobs(now=None):
