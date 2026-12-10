@@ -320,6 +320,7 @@ Respuesta 200: `{"deleted": true}`. Revoca todos los dispositivos y borra la cue
 | 429 | `rate_limited` | Demasiadas peticiones (`Retry-After` en segundos) |
 | 429 | `login_locked` | Frenos de login |
 | 503 | `apple_unavailable`, `google_unavailable` | Sin respuesta de Apple o de Google |
+| 503 | `maintenance` | Servidor en modo mantenimiento: solo el personal del back-office puede usar la API. Cuerpo `{"error": "maintenance", "detail": <mensaje del personal>, "ends_at": <ISO 8601 o null>}` y `Retry-After`. Siguen abiertos `/auth/login`, `/auth/google` y `/auth/apple`; cualquier otra petición de una cuenta que no es del personal (o sin token) recibe este 503 |
 
 ## Límites
 
