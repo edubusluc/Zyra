@@ -2,6 +2,8 @@
 from django.http import Http404
 from django.utils.translation import gettext as _
 
+from backoffice import logins, signup
+
 from . import google, google_accounts
 from .errors import ApiError
 from .fields import text_field
@@ -27,11 +29,12 @@ class GoogleView(ApiView):
         token = text_field(body, "id_token", max_length=MAX_TOKEN_LENGTH)
         nonce = text_field(body, "nonce", max_length=256)
         device_name = text_field(body, "device_name", required=False, max_length=100)
-        try:
-            claims = google.verify_id_token(token, nonce)
-        except google.GoogleTokenError:
-            raise ApiError("invalid_google_token", _("No se pudo iniciar sesión con Google."), 401)
-        except google.GoogleUnavailable:
-            raise ApiError("google_unavailable", _("Google no responde. Inténtalo de nuevo en un momento."), 503)
-        user = google_accounts.resolve_user(claims)
+        with logins.tracking(signup.GOOGLE):
+            try:
+                claims = google.verify_id_token(token, nonce)
+            except google.GoogleTokenError:
+                raise ApiError("invalid_google_token", _("No se pudo iniciar sesión con Google."), 401)
+            except google.GoogleUnavailable:
+                raise ApiError("google_unavailable", _("Google no responde. Inténtalo de nuevo en un momento."), 503)
+            user = google_accounts.resolve_user(claims)
         return token_response(user, device_name)

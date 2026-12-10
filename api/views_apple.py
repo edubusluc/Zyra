@@ -2,6 +2,8 @@
 from django.http import Http404
 from django.utils.translation import gettext as _
 
+from backoffice import logins, signup
+
 from . import apple, apple_accounts
 from .errors import ApiError
 from .fields import text_field
@@ -29,11 +31,12 @@ class AppleView(ApiView):
         first_name = text_field(body, "first_name", required=False, max_length=150).strip()
         last_name = text_field(body, "last_name", required=False, max_length=150).strip()
         device_name = text_field(body, "device_name", required=False, max_length=100)
-        try:
-            claims = apple.verify_identity_token(token, nonce)
-        except apple.AppleTokenError:
-            raise ApiError("invalid_apple_token", _("No se pudo iniciar sesión con Apple."), 401)
-        except apple.AppleUnavailable:
-            raise ApiError("apple_unavailable", _("Apple no responde. Inténtalo de nuevo en un momento."), 503)
-        user = apple_accounts.resolve_user(claims, first_name, last_name)
+        with logins.tracking(signup.APPLE):
+            try:
+                claims = apple.verify_identity_token(token, nonce)
+            except apple.AppleTokenError:
+                raise ApiError("invalid_apple_token", _("No se pudo iniciar sesión con Apple."), 401)
+            except apple.AppleUnavailable:
+                raise ApiError("apple_unavailable", _("Apple no responde. Inténtalo de nuevo en un momento."), 503)
+            user = apple_accounts.resolve_user(claims, first_name, last_name)
         return token_response(user, device_name)

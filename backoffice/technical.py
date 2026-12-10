@@ -1,5 +1,5 @@
 """
-Salud técnica (página «Salud técnica»): errores y velocidad de cada endpoint (de ``RouteStat``), reparto de tiempos, últimos
+Salud técnica (página «Salud técnica»): inicios de sesión por método (``LoginStat``), errores y velocidad de cada endpoint (de ``RouteStat``), reparto de tiempos, últimos
 errores y lentas (``ErrorEvent``) e importaciones SNP fallidas. Solo agregados.
 """
 import datetime
@@ -10,7 +10,7 @@ from django.utils.translation import gettext as _
 
 from players.models import SnpLoginCheck, SnpTeamImport
 
-from .models import ErrorEvent, RouteStat
+from .models import ErrorEvent, LoginStat, RouteStat
 from .routestats import BUCKET_LIMITS, BUCKETS, percentile
 
 PERIODS = (1, 7, 30)
@@ -101,3 +101,43 @@ def snp_failures(days=7):
                  else _("SNP no responde al comprobar la cuenta"))
         counts[label] = counts.get(label, 0) + n
     return sorted(counts.items(), key=lambda item: -item[1])
+
+
+METHODS = ("password", "google", "apple")
+
+
+def login_health(days=7, platform="all", today=None):
+    """
+    Inicios de sesión de los últimos ``days`` días (``LoginStat``; ``platform`` filtra web o app): una fila por método
+    (intentos, correctos, datos incorrectos, bloqueados, fallos de Google o Apple y % de fallo), totales y los fallos de cada
+    día para el gráfico (``pct`` respecto al peor día).
+    """
+    today = today or timezone.localdate()
+    first = today - datetime.timedelta(days=days - 1)
+    stats = LoginStat.objects.filter(date__gte=first, date__lte=today)
+    if platform != "all":
+        stats = stats.filter(platform=platform)
+    methods = {m: {"method": m, LoginStat.OK: 0, LoginStat.INVALID: 0, LoginStat.LOCKED: 0, LoginStat.PROVIDER: 0} for m in METHODS}
+    failures = {}
+    for stat in stats:
+        if stat.method in methods:
+            methods[stat.method][stat.outcome] += stat.count
+        if stat.outcome != LoginStat.OK:
+            failures[stat.date] = failures.get(stat.date, 0) + stat.count
+    rows = []
+    for item in methods.values():
+        item["failed"] = item[LoginStat.INVALID] + item[LoginStat.LOCKED] + item[LoginStat.PROVIDER]
+        item["attempts"] = item[LoginStat.OK] + item["failed"]
+        item["fail_pct"] = round(100 * item["failed"] / item["attempts"], 1) if item["attempts"] else None
+        rows.append(item)
+    attempts, failed = sum(r["attempts"] for r in rows), sum(r["failed"] for r in rows)
+    shown = min(days, 14)
+    series = [(today - datetime.timedelta(days=i),) for i in range(shown - 1, -1, -1)]
+    series = [(day, failures.get(day, 0)) for (day,) in series]
+    peak = max((n for _day, n in series), default=0) or 1
+    return {
+        "rows": rows, "attempts": attempts, "ok": attempts - failed, "failed": failed,
+        "locked": sum(r[LoginStat.LOCKED] for r in rows),
+        "fail_pct": round(100 * failed / attempts, 1) if attempts else None,
+        "daily": [{"day": day, "n": n, "pct": round(100 * n / peak)} for day, n in series],
+    }
