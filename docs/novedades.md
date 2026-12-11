@@ -3,6 +3,11 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 11/12/2026 · Back-office: Supervisión
+
+- Nueva sección **Supervisión** con un *Resumen* (estado general, usuarios activos, peticiones, errores 5xx y p95 de hoy, usuarios activos y errores 5xx de 30 días, peticiones por hora, alertas activas, estado de los módulos, incidencias recientes y pantallas más usadas) y dos pestañas: **Actividad** (Actividad web y app, Carga y conectados, Uso por función, Uso de la plataforma) y **Salud** (Salud técnica, Salud de los servicios). Todas las páginas comparten las mismas pestañas; las URLs de siempre siguen funcionando.
+- El grupo del menú queda en tres entradas: Resumen, Actividad y Salud.
+
 ## 11/12/2026 · Back-office: menú por grupos
 
 - El menú pasa de 22 entradas en dos bloques a **seis grupos plegables**: Supervisión, Operación, Correo, Clientes, Moderación y cumplimiento y Datos (solo superusuarios). Abre el grupo de la página actual y recuerda los demás; los grupos cerrados muestran la suma de sus avisos. Privacidad y Auditoría pasan a *Moderación y cumplimiento*; Mantenimiento, Servicios y el aspecto de las competiciones, a *Operación*; los correos (enviados, nuevo, sin confirmar y bloqueados), a *Correo*.

@@ -10,6 +10,8 @@
     </div>
 </div>
 
+{% include 'backoffice/includes/supervision_tabs.html' with active='health' %}
+
 {% include 'backoffice/includes/scheduler_alert.html' with scheduler=health.scheduler %}
 
 <section class="bo-kpis" aria-label="{% translate 'Resumen' %}">

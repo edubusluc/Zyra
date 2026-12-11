@@ -11,6 +11,8 @@
     </div>
 </div>
 
+{% include 'backoffice/includes/supervision_tabs.html' with active='features' %}
+
 <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
     <nav class="bo-seg" aria-label="{% translate 'Periodo' %}">
         {% for d in periods %}<a href="?d={{ d }}&plat={{ platform }}" class="{% if d == days %}is-active{% endif %}">{% blocktranslate %}{{ d }} días{% endblocktranslate %}</a>{% endfor %}

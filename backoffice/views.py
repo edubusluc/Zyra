@@ -47,7 +47,7 @@ from .audit import audit
 from .csvsafe import csv_safe
 from .decorators import staff_required, superuser_required
 from .metrics import (
-    AT_RISK_DAYS, ONLINE_MINUTES, accounts_without_club, activation_funnel, active_by_platform, app_clients, activity_summary, activity_trend, annotate_clubs, daily_trend, dashboard_kpis,
+    AT_RISK_DAYS, ONLINE_MINUTES, accounts_without_club, active_users, activation_funnel, active_by_platform, app_clients, activity_summary, activity_trend, annotate_clubs, daily_trend, dashboard_kpis,
     error_summary, funnel, google_user_ids, health_metrics, load_metrics, online_users, privacy_summary, route_stats, signups_by_method, usage_metrics,
 )
 from .middleware import SLOW_MS, flush_metrics
@@ -84,6 +84,25 @@ def dashboard(request):
         "section": "dashboard", "kpis": dashboard_kpis(), "at_risk_days": AT_RISK_DAYS, "overview": summary,
         "attention": summary["attention"], "trend": (trend := daily_trend(30)), "peak": max((d["dau"] for d in trend), default=0),
         "scheduler": scheduler_status(), "email_quota": summary["quota"], "hours": load_metrics()["hours"],
+    })
+
+
+@staff_required
+def supervision(request):
+    """
+    Resumen de supervisión (solo personal): estado de la plataforma, usuarios activos, errores y tiempos de hoy, evolución de
+    30 días, incidencias recientes y pantallas más usadas. Solo recompone datos de las páginas de Actividad y Salud, donde está el detalle.
+    """
+    flush_metrics()
+    trend = daily_trend(30)
+    peak_errors = max((d["errors"] for d in trend), default=0) or 1
+    for day in trend:
+        day["err_pct"] = round(100 * day["errors"] / peak_errors)
+    return render(request, "backoffice/supervision.html", {
+        "section": "supervision", "overview": overview(), "trend": trend, "peak": max((d["dau"] for d in trend), default=0),
+        "peak_errors": max((d["errors"] for d in trend), default=0), "hours": load_metrics()["hours"],
+        "active": {1: active_users(1), 7: active_users(7), 30: active_users(30)}, "online": online_users().count(),
+        "errors": error_summary(7), "screens": features.screen_usage(7),
     })
 
 

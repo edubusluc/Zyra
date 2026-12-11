@@ -128,7 +128,7 @@ def overview():
     today = timezone.localdate()
     return {
         "status": {"level": level, "critical": len(critical), "alerts": len(active), "pending": len(items)},
-        "alerts": extra_alerts(active), "attention": items, "modules": module_rows, "health": health, "quota": quota,
+        "alerts": extra_alerts(active), "all_alerts": active, "attention": items, "modules": module_rows, "health": health, "quota": quota,
         "active_yesterday": active_users(1, today - datetime.timedelta(days=1)),
         "recent": recent_actions(),
     }

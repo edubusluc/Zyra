@@ -21,6 +21,7 @@ User = get_user_model()
 
 PAGES = [
     ("backoffice:dashboard", []),
+    ("backoffice:supervision", []),
     ("backoffice:club_list", []),
     ("backoffice:user_list", []),
     ("backoffice:load", []),

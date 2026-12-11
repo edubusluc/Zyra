@@ -11,6 +11,8 @@
     </div>
 </div>
 
+{% include 'backoffice/includes/supervision_tabs.html' with active='activity' %}
+
 <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
     <nav class="bo-seg" aria-label="{% translate 'Periodo' %}">
         <a href="?p=day" class="{% if summary.period == 'day' %}is-active{% endif %}">{% translate "Diario" %}</a>

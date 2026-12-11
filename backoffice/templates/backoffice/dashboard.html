@@ -12,15 +12,7 @@
 
 {% include 'backoffice/includes/scheduler_alert.html' with hide_link=False %}
 
-{% with st=overview.status %}
-<section class="bo-status bo-status--{{ st.level }}" aria-label="{% translate 'Estado general' %}">
-    <i class="fa-solid {% if st.level == 'ok' %}fa-circle-check{% elif st.level == 'warn' %}fa-circle-info{% else %}fa-circle-exclamation{% endif %}" aria-hidden="true"></i>
-    <div>
-        <strong>{% if st.level == 'ok' %}{% translate "Todo en orden" %}{% elif st.level == 'warn' %}{% translate "Hay cosas que revisar" %}{% else %}{% translate "Hay incidencias que atender" %}{% endif %}</strong>
-        <span>{% blocktranslate trimmed count n=st.alerts %}{{ n }} alerta activa{% plural %}{{ n }} alertas activas{% endblocktranslate %} · {% blocktranslate trimmed count n=st.pending %}{{ n }} asunto pendiente{% plural %}{{ n }} asuntos pendientes{% endblocktranslate %}</span>
-    </div>
-</section>
-{% endwith %}
+{% include 'backoffice/includes/status_banner.html' %}
 
 <div class="bo-grid bo-grid--status">
     <section class="z-panel" aria-labelledby="atencion-h">
