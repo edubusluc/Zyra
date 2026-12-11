@@ -31,21 +31,7 @@
         {% endif %}
     </section>
 
-    <section class="z-panel" aria-labelledby="modulos-h">
-        <h2 class="h5" id="modulos-h">{% translate "Estado de los módulos" %}</h2>
-        <ul class="bo-modules">
-            {% for m in overview.modules %}
-            <li>
-                <a href="{{ m.url }}" class="bo-module">
-                    <span class="bo-state bo-state--{{ m.level }}" aria-hidden="true"></span>
-                    <b>{{ m.name }}</b>
-                    <span class="bo-module-text">{{ m.text }}</span>
-                    <span class="visually-hidden">{% if m.level == 'ok' %}{% translate "Correcto" %}{% elif m.level == 'warn' %}{% translate "Requiere atención" %}{% else %}{% translate "Crítico" %}{% endif %}</span>
-                </a>
-            </li>
-            {% endfor %}
-        </ul>
-    </section>
+    {% include 'backoffice/includes/module_status.html' %}
 </div>
 
 <section class="bo-kpis" aria-label="{% translate 'Indicadores principales' %}">
@@ -59,21 +45,7 @@
         <b>{{ kpis.users.online }}</b>
         <small>{% translate "últimos 5 minutos" %}</small>
     </a>
-    <a class="bo-kpi {% if overview.health.pct_5xx >= 2 and overview.health.requests >= 100 %}bo-kpi--alert{% endif %}" href="{% url 'backoffice:technical' %}">
-        <span class="bo-kpi-label">{% translate "Errores 5xx hoy" %}</span>
-        <b>{{ overview.health.errors_5xx }}</b>
-        <small>{% blocktranslate trimmed with n=overview.health.requests pct=overview.health.pct_5xx|unlocalize %}{{ pct }} % de {{ n }} peticiones{% endblocktranslate %}</small>
-    </a>
-    <a class="bo-kpi {% if overview.health.p95 > 2000 and overview.health.requests >= 30 %}bo-kpi--alert{% endif %}" href="{% url 'backoffice:technical' %}">
-        <span class="bo-kpi-label">{% translate "Tiempo p95 hoy" %}</span>
-        <b>{% if overview.health.requests %}{{ overview.health.p95 }} ms{% else %}—{% endif %}</b>
-        <small>{% if overview.health.requests %}{% blocktranslate trimmed with n=overview.health.p50 %}mediana {{ n }} ms{% endblocktranslate %}{% else %}{% translate "sin peticiones medidas" %}{% endif %}</small>
-    </a>
-    <a class="bo-kpi {% if email_quota.state != 'ok' %}bo-kpi--alert{% endif %}" href="{% url 'backoffice:email_log' %}">
-        <span class="bo-kpi-label">{% translate "Correos hoy" %} <span tabindex="0" title="{% translate 'Destinatarios con correo enviado hoy sobre el cupo diario del proveedor. Se avisa al personal cuando quedan pocos.' %}" aria-label="{% translate 'Más información' %}"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></span></span>
-        <b>{{ email_quota.used }} / {{ email_quota.limit }}</b>
-        <small>{% blocktranslate trimmed with n=email_quota.remaining %}{{ n }} restantes{% endblocktranslate %}</small>
-    </a>
+    {% include 'backoffice/includes/kpi_tech.html' with email_quota=email_quota %}
     <a class="bo-kpi" href="{% url 'backoffice:club_list' %}">
         <span class="bo-kpi-label">{% translate "Clubes" %}</span>
         <b>{{ kpis.clubs.total }}</b>
@@ -99,36 +71,9 @@
 </section>
 
 <div class="bo-grid bo-grid--charts">
-    <section class="z-panel">
-        <div class="bo-panel-head">
-            <h2 class="h5">{% translate "Usuarios activos por día (30 días)" %}</h2>
-            <a href="{% url 'backoffice:activity' %}">{% translate "Ver actividad" %}</a>
-        </div>
-        {% if trend %}
-        <div class="bo-daychart">
-            <span class="bo-daychart-max text-muted small">{% blocktranslate with n=peak %}Máximo: {{ n }}{% endblocktranslate %}</span>
-            <ol class="bo-bars bo-bars--days" style="--n: {{ trend|length }}" aria-label="{% translate 'Usuarios activos por día' %}">
-                {% for d in trend %}
-                <li title="{{ d.date|date:'j M' }}: {{ d.dau }}">
-                    <span class="bo-bar" style="--h: {{ d.pct|unlocalize }}%"></span>
-                    {% if forloop.last or forloop.counter0|divisibleby:7 %}<small>{{ d.date|date:"j M" }}</small>{% endif %}
-                </li>
-                {% endfor %}
-            </ol>
-        </div>
-        <p class="text-muted small mb-0">{% with first=trend|first last=trend|last %}{% blocktranslate trimmed with wau=last.wau mau=last.mau now=last.without_club then=first.without_club since=first.date|date:"j M" %}{{ wau }} activos en 7 días · {{ mau }} en 30 días · cuentas sin club: {{ now }} (el {{ since }}: {{ then }}){% endblocktranslate %}{% endwith %}</p>
-        {% else %}
-        <p class="text-muted mb-0">{% translate "Aún no hay resúmenes diarios." %}</p>
-        {% endif %}
-    </section>
+    {% translate "Usuarios activos por día (30 días)" as dau_title %}{% translate "Usuarios activos por día" as dau_label %}{% translate "Ver actividad" as dau_link %}{% include 'backoffice/includes/day_bars_panel.html' with series=dau_series peak=peak title=dau_title label=dau_label link_url=activity_url link_text=dau_link footer=dau_footer %}
 
-    <section class="z-panel">
-        <div class="bo-panel-head">
-            <h2 class="h5">{% translate "Peticiones por hora (24 h)" %}</h2>
-            <a href="{% url 'backoffice:load' %}">{% translate "Ver carga" %}</a>
-        </div>
-        {% translate "Peticiones por hora en las últimas 24 horas" as bars_label %}{% include 'backoffice/includes/bars.html' with rows=hours fmt="H\h" every=6 label=bars_label %}
-    </section>
+    {% include 'backoffice/includes/hours_panel.html' %}
 
     <section class="z-panel">
         <h2 class="h5">{% translate "Altas de usuarios por semana" %}</h2>

@@ -132,3 +132,17 @@ def overview():
         "active_yesterday": active_users(1, today - datetime.timedelta(days=1)),
         "recent": recent_actions(),
     }
+
+
+def day_series(trend, value_key, pct_key):
+    """Serie de barras diarias (``date``, ``value`` y ``pct`` de la barra) a partir de las filas de ``daily_trend``."""
+    return [{"date": row["date"], "value": row[value_key], "pct": row[pct_key]} for row in trend]
+
+
+def dau_footer(trend):
+    """Resumen bajo el gráfico de usuarios activos: activos en 7 y 30 días y cuentas sin club al principio y al final. Vacío sin datos."""
+    if not trend:
+        return ""
+    first, last = trend[0], trend[-1]
+    return _("%(wau)s activos en 7 días · %(mau)s en 30 días · cuentas sin club: %(now)s (el %(since)s: %(then)s)") % {
+        "wau": last["wau"], "mau": last["mau"], "now": last["without_club"], "then": first["without_club"], "since": f'{first["date"].day}/{first["date"].month:02d}'}

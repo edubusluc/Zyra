@@ -51,7 +51,7 @@ from .metrics import (
     error_summary, funnel, google_user_ids, health_metrics, load_metrics, online_users, privacy_summary, route_stats, signups_by_method, usage_metrics,
 )
 from .middleware import SLOW_MS, flush_metrics
-from .overview import overview
+from .overview import dau_footer, day_series, overview
 from .models import AccountNoticeLog, ClubCrm, EmailLog, ImportJob, JobRun, MaintenanceWindow, QueryLog, SavedQuery, ScheduledJob
 from .scheduler import SCHEDULER_TIME_ZONE, request_manual_run, scheduler_status, sync_jobs
 from .templatetags.backoffice_tags import duration as duration_filter
@@ -82,7 +82,8 @@ def dashboard(request):
     summary = overview()
     return render(request, "backoffice/dashboard.html", {
         "section": "dashboard", "kpis": dashboard_kpis(), "at_risk_days": AT_RISK_DAYS, "overview": summary,
-        "attention": summary["attention"], "trend": (trend := daily_trend(30)), "peak": max((d["dau"] for d in trend), default=0),
+        "attention": summary["attention"], "dau_series": day_series(trend := daily_trend(30), "dau", "pct"), "dau_footer": dau_footer(trend),
+        "peak": max((d["dau"] for d in trend), default=0), "activity_url": reverse("backoffice:activity"),
         "scheduler": scheduler_status(), "email_quota": summary["quota"], "hours": load_metrics()["hours"],
     })
 
@@ -99,7 +100,9 @@ def supervision(request):
     for day in trend:
         day["err_pct"] = round(100 * day["errors"] / peak_errors)
     return render(request, "backoffice/supervision.html", {
-        "section": "supervision", "overview": overview(), "trend": trend, "peak": max((d["dau"] for d in trend), default=0),
+        "section": "supervision", "overview": overview(), "dau_series": day_series(trend, "dau", "pct"), "dau_footer": dau_footer(trend),
+        "error_series": day_series(trend, "errors", "err_pct"), "activity_url": reverse("backoffice:activity"), "technical_url": reverse("backoffice:technical"),
+        "peak": max((d["dau"] for d in trend), default=0),
         "peak_errors": max((d["errors"] for d in trend), default=0), "hours": load_metrics()["hours"],
         "active": {1: active_users(1), 7: active_users(7), 30: active_users(30)}, "online": online_users().count(),
         "errors": error_summary(7), "screens": features.screen_usage(7),
