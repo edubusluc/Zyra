@@ -704,7 +704,7 @@ def email_quota(now=None):
             "pct": min(round(100 * used / limit), 100) if limit else 100}
 
 
-def attention_items(counts=None):
+def attention_items(counts=None, quota=None):
     """
     Bandeja de atención del dashboard: una línea por asunto pendiente (``text`` ya traducido,
     ``url`` del back-office, ``level`` danger o warning). Vacía si no hay nada.
@@ -717,7 +717,7 @@ def attention_items(counts=None):
         """Añade una línea a la bandeja."""
         items.append({"level": level, "text": text, "url": url})
 
-    quota = email_quota()
+    quota = quota or email_quota()
     if quota["state"] != "ok":
         add("danger" if quota["state"] == "exhausted" else "warning",
             _("Quedan %(n)s correos de %(limit)s hoy.") % {"n": quota["remaining"], "limit": quota["limit"]}, reverse("backoffice:email_log"))

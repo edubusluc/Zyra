@@ -47,10 +47,11 @@ from .audit import audit
 from .csvsafe import csv_safe
 from .decorators import staff_required, superuser_required
 from .metrics import (
-    AT_RISK_DAYS, ONLINE_MINUTES, accounts_without_club, activation_funnel, active_by_platform, app_clients, activity_summary, activity_trend, annotate_clubs, attention_counts, attention_items, daily_trend, dashboard_kpis, email_quota,
+    AT_RISK_DAYS, ONLINE_MINUTES, accounts_without_club, activation_funnel, active_by_platform, app_clients, activity_summary, activity_trend, annotate_clubs, daily_trend, dashboard_kpis,
     error_summary, funnel, google_user_ids, health_metrics, load_metrics, online_users, privacy_summary, route_stats, signups_by_method, usage_metrics,
 )
 from .middleware import SLOW_MS, flush_metrics
+from .overview import overview
 from .models import AccountNoticeLog, ClubCrm, EmailLog, ImportJob, JobRun, MaintenanceWindow, QueryLog, SavedQuery, ScheduledJob
 from .scheduler import SCHEDULER_TIME_ZONE, request_manual_run, scheduler_status, sync_jobs
 from .templatetags.backoffice_tags import duration as duration_filter
@@ -78,11 +79,11 @@ def dashboard(request):
     muestra las cifras generales, los procesos fallidos en 24 h y si el lanzador va con retraso.
     """
     flush_metrics()
-    counts = attention_counts()
+    summary = overview()
     return render(request, "backoffice/dashboard.html", {
-        "section": "dashboard", "kpis": dashboard_kpis(), "at_risk_days": AT_RISK_DAYS,
-        "attention": attention_items(counts), "trend": (trend := daily_trend(30)), "peak": max((d["dau"] for d in trend), default=0),
-        "scheduler": scheduler_status(), "email_quota": email_quota(),
+        "section": "dashboard", "kpis": dashboard_kpis(), "at_risk_days": AT_RISK_DAYS, "overview": summary,
+        "attention": summary["attention"], "trend": (trend := daily_trend(30)), "peak": max((d["dau"] for d in trend), default=0),
+        "scheduler": scheduler_status(), "email_quota": summary["quota"], "hours": load_metrics()["hours"],
     })
 
 

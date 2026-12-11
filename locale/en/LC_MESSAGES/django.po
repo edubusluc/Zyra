@@ -18383,3 +18383,144 @@ msgstr "The account will be deleted and this cannot be undone. To confirm, type 
 
 msgid "Nombre de la cuenta que se elimina"
 msgstr "Name of the account being deleted"
+
+msgid "Estado general"
+msgstr "Overall status"
+
+msgid "Todo en orden"
+msgstr "All clear"
+
+msgid "Hay cosas que revisar"
+msgstr "Some things need review"
+
+msgid "Hay incidencias que atender"
+msgstr "There are incidents to deal with"
+
+msgid "No hay nada pendiente."
+msgstr "Nothing is pending."
+
+msgid "Estado de los módulos"
+msgstr "Module status"
+
+msgid "Requiere atención"
+msgstr "Needs attention"
+
+msgid "Crítico"
+msgstr "Critical"
+
+msgid "ayer %(n)s"
+msgstr "yesterday %(n)s"
+
+msgid "%(n7)s en 7 d · %(n30)s en 30 d"
+msgstr "%(n7)s in 7 d · %(n30)s in 30 d"
+
+msgid "últimos 5 minutos"
+msgstr "last 5 minutes"
+
+msgid "Errores 5xx hoy"
+msgstr "5xx errors today"
+
+msgid "%(pct)s %% de %(n)s peticiones"
+msgstr "%(pct)s %% of %(n)s requests"
+
+msgid "Tiempo p95 hoy"
+msgstr "p95 time today"
+
+msgid "sin peticiones medidas"
+msgstr "no requests measured"
+
+msgid "Ver actividad"
+msgstr "View activity"
+
+msgid "Ver carga"
+msgstr "View load"
+
+msgid "Peticiones por hora (24 h)"
+msgstr "Requests per hour (24 h)"
+
+msgid "%(wau)s activos en 7 días · %(mau)s en 30 días · cuentas sin club: %(now)s (el %(since)s: %(then)s)"
+msgstr "%(wau)s active in 7 days · %(mau)s in 30 days · accounts without a club: %(now)s (on %(since)s: %(then)s)"
+
+msgid "Aún no hay resúmenes diarios."
+msgstr "There are no daily summaries yet."
+
+msgid "Actividad reciente del personal"
+msgstr "Recent staff activity"
+
+msgid "Ver auditoría"
+msgstr "View audit log"
+
+msgid "Todavía no hay acciones."
+msgstr "There are no actions yet."
+
+msgid "%(pct)s %% de errores 5xx · p95 %(ms)s ms"
+msgstr "%(pct)s %% 5xx errors · p95 %(ms)s ms"
+
+msgid "Sin peticiones medidas hoy"
+msgstr "No requests measured today"
+
+msgid "El lanzador no está en marcha"
+msgstr "The scheduler is not running"
+
+msgid "Sin errores en 24 h"
+msgstr "No errors in 24 h"
+
+msgid "%(used)s de %(limit)s hoy"
+msgstr "%(used)s of %(limit)s today"
+
+msgid "Sin errores ni peticiones"
+msgstr "No errors or requests"
+
+msgid "Sin fotos pendientes"
+msgstr "No pending photos"
+
+msgid "Cuentas y seguimiento"
+msgstr "Accounts and follow-up"
+
+msgid "Nada pendiente"
+msgstr "Nothing pending"
+
+msgid "%(n)s alerta activa"
+msgid_plural "%(n)s alertas activas"
+msgstr[0] "%(n)s active alert"
+msgstr[1] "%(n)s active alerts"
+
+msgid "%(n)s asunto pendiente"
+msgid_plural "%(n)s asuntos pendientes"
+msgstr[0] "%(n)s pending item"
+msgstr[1] "%(n)s pending items"
+
+msgid "%(n)s ejecución con error en 24 h"
+msgid_plural "%(n)s ejecuciones con error en 24 h"
+msgstr[0] "%(n)s run with an error in 24 h"
+msgstr[1] "%(n)s runs with errors in 24 h"
+
+msgid "%(n)s envío fallido en 7 días"
+msgid_plural "%(n)s envíos fallidos en 7 días"
+msgstr[0] "%(n)s failed send in 7 days"
+msgstr[1] "%(n)s failed sends in 7 days"
+
+msgid "%(n)s club con error"
+msgid_plural "%(n)s clubes con error"
+msgstr[0] "%(n)s club with an error"
+msgstr[1] "%(n)s clubs with errors"
+
+msgid "%(n)s petición abierta"
+msgid_plural "%(n)s peticiones abiertas"
+msgstr[0] "%(n)s open request"
+msgstr[1] "%(n)s open requests"
+
+msgid "%(n)s foto por validar"
+msgid_plural "%(n)s fotos por validar"
+msgstr[0] "%(n)s photo to validate"
+msgstr[1] "%(n)s photos to validate"
+
+msgid "%(n)s cuenta sin confirmar vencida"
+msgid_plural "%(n)s cuentas sin confirmar vencidas"
+msgstr[0] "%(n)s unconfirmed account past its deadline"
+msgstr[1] "%(n)s unconfirmed accounts past their deadline"
+
+msgid "%(n)s tarea para hoy"
+msgid_plural "%(n)s tareas para hoy"
+msgstr[0] "%(n)s task for today"
+msgstr[1] "%(n)s tasks for today"

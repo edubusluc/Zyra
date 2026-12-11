@@ -32,10 +32,10 @@ APP_DROP_RATIO, APP_DROP_MIN_AVERAGE = 0.5, 5
 CRITICAL = {"scheduler", "web_errors", "server_errors", "jobs_stuck"}
 
 
-def current_problems(now=None):
-    """Problemas de ahora mismo: dict {clave: texto}. Una clave que no aparece está resuelta."""
+def current_problems(now=None, counts=None):
+    """Problemas de ahora mismo: dict {clave: texto}. Una clave que no aparece está resuelta. ``counts``: contadores ya calculados."""
     now = now or timezone.now()
-    counts = attention_counts()
+    counts = counts or attention_counts()
     problems = {}
     if counts["scheduler_late"]:
         problems["scheduler"] = _("El lanzador de procesos no está en marcha.")
@@ -106,9 +106,9 @@ def technical_problems(now=None):
     return problems
 
 
-def active_alerts(now=None):
+def active_alerts(now=None, counts=None):
     """Alertas activas para el panel de Salud técnica: ``key``, ``text``, ``critical`` y desde cuándo (``since``, si ya estaba anotada)."""
-    problems = current_problems(now)
+    problems = current_problems(now, counts)
     since = dict(AlertState.objects.filter(active=True, name__in=problems).values_list("name", "since"))
     return [{"key": key, "text": text, "critical": key in CRITICAL, "since": since.get(key)} for key, text in problems.items()]
 

@@ -312,3 +312,30 @@ a.bo-kpi:hover { color: inherit; border-color: var(--z-lime); }
     .bo-table .bo-truncate { max-width: 100%; }
     .bo-days { margin-left: 0; }
 }
+
+/* Dashboard: estado global, estado de módulos y tarjetas compactas */
+.bo-status { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; padding: 14px 18px; border: 1px solid var(--z-border); border-left-width: 4px; border-radius: var(--z-radius); background: var(--z-surface); }
+.bo-status i { font-size: 1.4rem; }
+.bo-status > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+.bo-status span { color: var(--z-muted); font-size: .9rem; }
+.bo-status--ok { border-left-color: var(--z-lime); } .bo-status--ok i { color: var(--z-lime); }
+.bo-status--warn { border-left-color: #ffb84d; } .bo-status--warn i { color: #ffb84d; }
+.bo-status--bad { border-left-color: var(--z-danger); background: rgba(255, 107, 107, .08); } .bo-status--bad i { color: var(--z-danger); }
+.bo-modules { list-style: none; margin: 0; padding: 0; }
+.bo-module { display: grid; grid-template-columns: 12px minmax(120px, 11rem) minmax(0, 1fr); align-items: center; gap: 10px; padding: 9px 4px; border-bottom: 1px solid var(--z-border); color: inherit; }
+.bo-modules li:last-child .bo-module { border-bottom: 0; }
+.bo-module:hover { background: var(--z-surface-3); color: inherit; }
+.bo-module-text { color: var(--z-muted); font-size: .9rem; }
+.bo-state { width: 10px; height: 10px; border-radius: 50%; }
+.bo-state--ok { background: var(--z-lime); } .bo-state--warn { background: #ffb84d; } .bo-state--bad { background: var(--z-danger); }
+.bo-grid--status { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
+.bo-grid--charts { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.bo-kpis { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.bo-kpi { padding: 14px 16px; }
+.bo-kpi b { font-size: 1.7rem; }
+.bo-kpi--sub b { font-size: 1.35rem; }
+.bo-truncate-line { min-width: 0; max-width: 28ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 480px) { .bo-grid--status { grid-template-columns: 1fr; } .bo-module { grid-template-columns: 12px 1fr; } .bo-module-text { grid-column: 2; } }
+.bo-panel-head a { flex: none; white-space: nowrap; }
+.bo-grid--charts .bo-panel-head { align-items: flex-start; }
+@media (max-width: 560px) { .bo-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bo-kpi b { font-size: 1.4rem; } }
