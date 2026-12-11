@@ -368,6 +368,12 @@ a.bo-kpi:hover { color: inherit; border-color: var(--z-lime); }
 .bo-tabs a { padding: 10px 18px; margin-bottom: -1px; color: var(--z-muted); font-weight: 700; border-bottom: 2px solid transparent; }
 .bo-tabs a:hover { color: var(--z-text); }
 .bo-tabs a.is-active { color: var(--z-lime); border-bottom-color: var(--z-lime); }
+.bo-tabs[hidden] { display: none; }
+.bo-tabs button { padding: 10px 18px; margin-bottom: -1px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--z-muted); font: inherit; font-weight: 700; cursor: pointer; }
+.bo-tabs button:hover { color: var(--z-text); }
+.bo-tabs button.is-active { color: var(--z-lime); border-bottom-color: var(--z-lime); }
+.bo-tabs--club { overflow-x: auto; }
+.bo-tabs--club button { white-space: nowrap; }
 .bo-subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
 .bo-subtabs a { padding: 6px 14px; color: var(--z-muted); border: 1px solid var(--z-border); border-radius: 999px; font-size: .9rem; }
 .bo-subtabs a:hover { color: var(--z-text); border-color: var(--z-border-strong); }

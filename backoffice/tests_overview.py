@@ -117,3 +117,18 @@ class SupervisionTests(TestCase):
         for name in ("supervision", "activity", "load", "features", "usage", "technical", "health"):
             html = self.client.get(reverse(f"backoffice:{name}")).content.decode()
             self.assertEqual(re.findall(r'data-group="(\w+)" open>', html), ["supervision"], name)
+
+
+class ClubTabsTests(TestCase):
+    """La ficha del club reparte sus bloques en pestañas sin perder ninguno."""
+
+    def test_club_detail_has_tabs_and_all_blocks(self):
+        """Hay cinco paneles y los bloques con ancla (CRM, correo, gestión) siguen en la página."""
+        from core.models import Club
+        User.objects.create_user("staff", password="pass-12345", is_staff=True)
+        self.client.login(username="staff", password="pass-12345")
+        club = Club.objects.create(name="Club Pestañas")
+        html = self.client.get(reverse("backoffice:club_detail", args=[club.public_id])).content.decode()
+        self.assertEqual(html.count('class="bo-tabpanel"'), 5)
+        for anchor in ("crm", "notas", "aviso-resultado", "contactar", "gestion", "suspender", "club-config", "snp-unlimited"):
+            self.assertIn(f'id="{anchor}"', html)

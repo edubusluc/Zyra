@@ -18693,3 +18693,12 @@ msgid "%(n)s caída · cobertura %(c)s %%"
 msgid_plural "%(n)s caídas · cobertura %(c)s %%"
 msgstr[0] "%(n)s outage · coverage %(c)s %%"
 msgstr[1] "%(n)s outages · coverage %(c)s %%"
+
+msgid "Secciones del club"
+msgstr "Club sections"
+
+msgid "Seguimiento"
+msgstr "Follow-up"
+
+msgid "Gestión"
+msgstr "Management"

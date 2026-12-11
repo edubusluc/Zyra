@@ -3,6 +3,10 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 11/12/2026 · Back-office: ficha del club en pestañas
+
+- La ficha del club (14 bloques apilados) se reparte en cinco pestañas bajo el resumen de cifras: **Resumen** (miembros, partidos, invitaciones), **Seguimiento** (CRM, notas, tareas), **Correo** (reenviar resultado, escribir al capitán, últimos correos), **Configuración** (límites SNP, equipos y jugadores) y **Gestión** (nombre, suspensión). Los enlaces con ancla (`#crm`, `#suspender`…) abren la pestaña que contiene el bloque; sin JavaScript se ven todos. Nuevo `static/js/backoffice-tabs.js`.
+
 ## 11/12/2026 · Back-office: disponibilidad y recursos del servidor
 
 - Nueva página **Servidor y disponibilidad** (Supervisión › Salud): cada 5 minutos el proceso `check_server_health` comprueba que la web responde en `/healthz/` y mide la base de datos, el disco, la memoria y la carga. La página muestra la disponibilidad de 24 h, 7 y 30 días con su cobertura, la respuesta de la web y el disco por día y las caídas. Solo se enseña lo medido: sin muestras no hay cifras.
