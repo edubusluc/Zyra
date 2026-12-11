@@ -1257,7 +1257,7 @@ def unverified_delete(request, user_id):
     member = _pending_user_or_404(user_id)
     if member.last_deadline is None or member.last_deadline > timezone.now():
         messages.error(request, _("Solo se puede eliminar una cuenta a la que se ha avisado y cuyo plazo ha vencido."))
-    elif request.POST.get("confirm", "").strip().casefold() != member.username.casefold():
+    elif request.POST.get("typed_target", "").strip().casefold() != member.username.casefold():
         messages.error(request, _("Escribe el nombre de usuario para confirmar la eliminación."))
     else:
         entry = AccountNoticeLog(

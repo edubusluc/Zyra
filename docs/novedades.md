@@ -3,6 +3,12 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 11/12/2026 · Back-office: Emails sin confirmar y Actividad web y app
+
+- *Actividad web y app* volvía a perder los paneles «Altas por método y plataforma», «Activación de las cuentas nuevas» y «Versiones de la app» (un bloque de plantilla sin cerrar los metía en el `<title>`). Ahora se ven y un test vigila que ningún título del back-office lleve HTML.
+- *Emails sin confirmar* pasa a una tabla de cuatro columnas (cuenta con su correo, registro, estado y acciones) que cabe sin desplazamiento horizontal y en móvil se muestra como tarjetas. El plazo del aviso se escribe una vez arriba en lugar de en cada fila.
+- Eliminar una cuenta abre un único popup con un solo campo (`typed_target`, antes `confirm` en cada fila) y las marcas para que Safari, Chrome y los gestores de claves no lo tomen por un campo de contraseña. Nuevo `static/js/backoffice-unverified.js`.
+
 ## 10/12/2026 · Back-office: alertas, resumen semanal y retención
 
 - Nuevas alertas por correo al personal (mismo mecanismo que las existentes: aviso al empezar, recordatorio a las 24 h y aviso al resolverse): errores 5xx ≥ 2 % con al menos 100 peticiones, endpoint con p95 > 2 s, spam o rebotes de Brevo, inicios de sesión bloqueados y caída de usuarios activos en la app. Los umbrales son constantes en `backoffice/alerts.py`.

@@ -58,6 +58,25 @@ class BackofficeAccessTests(TestCase):
         for name, args in PAGES + [("backoffice:club_detail", [self.club.public_id]), ("backoffice:user_detail", [self.member.id])]:
             self.assertEqual(self.client.get(reverse(name, args=args)).status_code, 200, name)
 
+    def test_page_titles_have_no_markup(self):
+        """Un bloque de plantilla sin cerrar mete HTML en el <title>: ninguna página puede llevar «<» en él."""
+        import re
+        User.objects.create_user("staff", password="pass-12345", is_staff=True)
+        self.client.login(username="staff", password="pass-12345")
+        for name, args in PAGES + [("backoffice:technical", []), ("backoffice:features", []), ("backoffice:privacy", []), ("backoffice:services", [])]:
+            html = self.client.get(reverse(name, args=args)).content.decode()
+            title = re.search(r"<title>(.*?)</title>", html, re.S).group(1)
+            self.assertNotIn("<", title, name)
+
+    def test_activity_shows_signup_and_version_panels(self):
+        """«Actividad web y app» pinta las altas por método, la activación y las versiones de la app dentro del contenido."""
+        User.objects.create_user("staff", password="pass-12345", is_staff=True)
+        self.client.login(username="staff", password="pass-12345")
+        html = self.client.get(reverse("backoffice:activity")).content.decode()
+        body = html.split("<main", 1)[1]
+        for heading in ("Altas por método y plataforma", "Activación de las cuentas nuevas", "Versiones de la app"):
+            self.assertIn(heading, body)
+
     def test_menu_link_only_for_staff(self):
         self.client.login(username="member", password="pass-12345")
         self.assertNotContains(self.client.get(reverse("home")), reverse("backoffice:dashboard"))
@@ -902,6 +921,18 @@ class UnverifiedAccountsTests(TestCase):
         response = self.client.get(reverse("backoffice:unverified_list"))
         self.assertEqual([u.username for u in response.context["page"]], ["pendiente"])
 
+    def test_delete_field_is_not_taken_for_a_credential(self):
+        """Safari/Chrome en Mac rellenaban el campo de confirmar con la contraseña guardada: nombre neutro, uno solo y con las marcas de los gestores."""
+        from .models import AccountNoticeLog
+        AccountNoticeLog.objects.create(action="warning", user=self.pending, username="pendiente", email="p@example.com",
+                                        joined_at=timezone.now(), deadline_at=timezone.now() - datetime.timedelta(days=1), email_sent=True)
+        html = self.client.get(reverse("backoffice:unverified_list")).content.decode()
+        self.assertEqual(html.count('name="typed_target"'), 1)
+        self.assertNotIn('name="confirm"', html)
+        for marker in ('autocomplete="off"', 'data-1p-ignore', 'data-lpignore="true"', 'data-bwignore="true"', 'data-form-type="other"'):
+            self.assertIn(marker, html.split('id="delete-typed-target"', 1)[1].split(">", 1)[0])
+        self.assertNotIn('placeholder="pendiente"', html)
+
     def test_non_staff_gets_404(self):
         self.client.login(username="verificada", password="pass-12345")
         self.assertEqual(self.client.get(reverse("backoffice:unverified_list")).status_code, 404)
@@ -930,15 +961,15 @@ class UnverifiedAccountsTests(TestCase):
     def test_delete_needs_expired_warning_and_typed_username(self):
         from .models import AccountNoticeLog
         url = reverse("backoffice:unverified_delete", args=[self.pending.id])
-        self.client.post(url, {"confirm": "pendiente"})
+        self.client.post(url, {"typed_target": "pendiente"})
         self.assertTrue(User.objects.filter(pk=self.pending.pk).exists())  # sin aviso
         self.client.post(reverse("backoffice:unverified_warn", args=[self.pending.id]))
-        self.client.post(url, {"confirm": "pendiente"})
+        self.client.post(url, {"typed_target": "pendiente"})
         self.assertTrue(User.objects.filter(pk=self.pending.pk).exists())  # plazo vigente
         AccountNoticeLog.objects.update(deadline_at=timezone.now() - datetime.timedelta(minutes=1))
-        self.client.post(url, {"confirm": "otro"})
+        self.client.post(url, {"typed_target": "otro"})
         self.assertTrue(User.objects.filter(pk=self.pending.pk).exists())  # confirmación errónea
-        self.client.post(url, {"confirm": "PENDIENTE"})
+        self.client.post(url, {"typed_target": "PENDIENTE"})
         self.assertFalse(User.objects.filter(pk=self.pending.pk).exists())
         entry = AccountNoticeLog.objects.filter(action="deleted").get()
         self.assertEqual((entry.username, entry.email, entry.performed_by), ("pendiente", "p@example.com", self.staff))
@@ -948,7 +979,7 @@ class UnverifiedAccountsTests(TestCase):
         create_club("Club B", "Sevilla", self.pending)
         self.client.post(reverse("backoffice:unverified_warn", args=[self.pending.id]))
         AccountNoticeLog.objects.update(deadline_at=timezone.now() - datetime.timedelta(minutes=1))
-        self.client.post(reverse("backoffice:unverified_delete", args=[self.pending.id]), {"confirm": "pendiente"})
+        self.client.post(reverse("backoffice:unverified_delete", args=[self.pending.id]), {"typed_target": "pendiente"})
         self.assertTrue(User.objects.filter(pk=self.pending.pk).exists())
         self.assertFalse(AccountNoticeLog.objects.filter(action="deleted").exists())
 
