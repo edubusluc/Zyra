@@ -58,6 +58,25 @@ class BackofficeAccessTests(TestCase):
         for name, args in PAGES + [("backoffice:club_detail", [self.club.public_id]), ("backoffice:user_detail", [self.member.id])]:
             self.assertEqual(self.client.get(reverse(name, args=args)).status_code, 200, name)
 
+    def test_page_titles_have_no_markup(self):
+        """Un bloque de plantilla sin cerrar mete HTML en el <title>: ninguna página puede llevar «<» en él."""
+        import re
+        User.objects.create_user("staff", password="pass-12345", is_staff=True)
+        self.client.login(username="staff", password="pass-12345")
+        for name, args in PAGES + [("backoffice:technical", []), ("backoffice:features", []), ("backoffice:privacy", []), ("backoffice:services", [])]:
+            html = self.client.get(reverse(name, args=args)).content.decode()
+            title = re.search(r"<title>(.*?)</title>", html, re.S).group(1)
+            self.assertNotIn("<", title, name)
+
+    def test_activity_shows_signup_and_version_panels(self):
+        """«Actividad web y app» pinta las altas por método, la activación y las versiones de la app dentro del contenido."""
+        User.objects.create_user("staff", password="pass-12345", is_staff=True)
+        self.client.login(username="staff", password="pass-12345")
+        html = self.client.get(reverse("backoffice:activity")).content.decode()
+        body = html.split("<main", 1)[1]
+        for heading in ("Altas por método y plataforma", "Activación de las cuentas nuevas", "Versiones de la app"):
+            self.assertIn(heading, body)
+
     def test_menu_link_only_for_staff(self):
         self.client.login(username="member", password="pass-12345")
         self.assertNotContains(self.client.get(reverse("home")), reverse("backoffice:dashboard"))
