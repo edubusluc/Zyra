@@ -52,6 +52,18 @@
       forms.setError(controlFor(el), message);
       return message;
     }
+    // Contraseña: la lista de requisitos ya no es solo informativa. Longitud, «no solo números» y coincidencia se leen
+    // aquí; «no se parece a tu usuario» y «no es común» los responde el servidor (si aún no ha contestado, no bloquea:
+    // el servidor lo vuelve a comprobar al crear la cuenta).
+    function passwordFailsRules(scope) {
+      const rules = scope.querySelector('.z-password-rules');
+      const field = scope.querySelector('[name=password1]');
+      if (!rules || !field || !field.value) return null;
+      const local = ['length', 'numeric', 'match'];
+      const failing = Array.from(rules.querySelectorAll('[data-rule]')).some((li) => (
+        local.includes(li.dataset.rule) ? !li.classList.contains('is-ok') : li.classList.contains('is-bad')));
+      return failing ? field : null;
+    }
     function validate(scope) {
       const bad = [];
       let required = 0;
@@ -62,6 +74,11 @@
           if (message === gettext('Este campo es obligatorio.')) required += 1;
         }
       });
+      const weak = passwordFailsRules(scope);
+      if (weak && !bad.includes(controlFor(weak))) {
+        forms.setError(controlFor(weak), gettext('La contraseña no cumple todos los requisitos de la lista.'));
+        bad.push(controlFor(weak));
+      }
       return { bad, allRequired: bad.length === required };
     }
     function showSummary(result) {

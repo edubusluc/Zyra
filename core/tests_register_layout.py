@@ -85,6 +85,18 @@ class RegisterClubLayoutTests(TestCase):
         self.assertIn(".z-wizard-actions", source)
         self.assertIn("z-next-dest", source)
 
+    def test_account_step_blocks_weak_passwords_before_moving_on(self):
+        source = _static("js/register-wizard.js")
+        self.assertIn("function passwordFailsRules", source)
+        self.assertIn("La contraseña no cumple todos los requisitos de la lista.", source)
+        # Los tres requisitos que se leen en el navegador bloquean siempre; los del servidor, solo si ya contestó mal.
+        self.assertIn("['length', 'numeric', 'match']", source)
+        self.assertIn(".z-password-rules", source)
+
+    def test_stage_facts_align_their_values(self):
+        css = _static("style.css")
+        self.assertIn(".z-auth-card--stage .z-stage-facts > div { display: grid; grid-template-rows: 2.7em auto;", css)
+
     def test_stylesheet_keeps_the_action_bar_in_view_with_safe_fallbacks(self):
         css = _static("style.css")
         bar = re.search(r"\.is-wizard \.z-wizard-actions \{[^}]*\}", css).group(0)
