@@ -57,3 +57,32 @@ class OverviewTests(TestCase):
         with CaptureQueriesContext(connection) as queries:
             self.client.get(reverse("backoffice:dashboard"))
         self.assertLess(len(queries), 100, len(queries))
+
+
+class MenuTests(TestCase):
+    """Menú por grupos: abre el de la página actual y suma los avisos de cada grupo."""
+
+    def setUp(self):
+        User.objects.create_user("staff", password="pass-12345", is_staff=True)
+        self.client.login(username="staff", password="pass-12345")
+
+    def test_group_of_current_page_is_open_and_others_closed(self):
+        """En «Salud técnica» solo el grupo Supervisión viene abierto."""
+        import re
+        html = self.client.get(reverse("backoffice:technical")).content.decode()
+        opened = re.findall(r'<details class="bo-nav-section" data-group="(\w+)" open>', html)
+        self.assertEqual(opened, ["supervision"])
+
+    def test_every_page_has_a_group(self):
+        """Las páginas principales caen en algún grupo del menú (el dashboard no tiene)."""
+        from .context_processors import NAV_GROUPS
+        names = {n for group in NAV_GROUPS.values() for n in group}
+        for name in ("load", "activity", "features", "usage", "health", "technical", "job_list", "email_log", "unverified_list",
+                     "club_list", "user_list", "task_list", "photo_list", "privacy", "audit_list", "sql_console", "competition_list"):
+            self.assertIn(name, names)
+
+    def test_menu_has_the_toggle_for_small_screens(self):
+        """El botón «Menú» enlaza con el panel que lo contiene, para móvil y teclado."""
+        html = self.client.get(reverse("backoffice:dashboard")).content.decode()
+        self.assertIn('aria-controls="bo-nav-panel"', html)
+        self.assertIn('id="bo-nav-panel"', html)

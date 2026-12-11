@@ -18,46 +18,81 @@
 
 <div class="bo-shell">
     <aside class="bo-side" aria-label="{% translate 'Menú del back-office' %}">
-        <a href="{% url 'backoffice:dashboard' %}" class="z-brand bo-brand" aria-label="{% translate 'Back-office de Zyra' %}">
-            <img src="{% static 'zyra/logo.svg' %}" alt="">
-            <span class="z-wordmark">ZYRA</span>
-        </a>
-        <span class="bo-tag">{% translate "Back-office" %}</span>
+        <div class="bo-side-head">
+            <a href="{% url 'backoffice:dashboard' %}" class="z-brand bo-brand" aria-label="{% translate 'Back-office de Zyra' %}">
+                <img src="{% static 'zyra/logo.svg' %}" alt="">
+                <span class="z-wordmark">ZYRA</span>
+            </a>
+            <span class="bo-tag">{% translate "Back-office" %}</span>
+            <button type="button" class="bo-menu-toggle" aria-expanded="false" aria-controls="bo-nav-panel" aria-label="{% translate 'Abrir o cerrar el menú' %}"><i class="fa-solid fa-bars" aria-hidden="true"></i><span>{% translate "Menú" %}</span></button>
+        </div>
+        <div class="bo-nav-panel" id="bo-nav-panel">
         <form action="{% url 'backoffice:search' %}" method="get" role="search" class="bo-search">
-            <input type="search" name="q" class="form-control form-control-sm" placeholder="{% translate 'Buscar club, usuario o id' %}" aria-label="{% translate 'Buscar club, usuario o id' %}" minlength="2">
+            <input type="search" name="q" class="form-control form-control-sm" placeholder="{% translate 'Buscar club, usuario o id' %}" aria-label="{% translate 'Buscar club, usuario o id' %}" minlength="2" autocomplete="off">
         </form>
         <nav aria-label="{% translate 'Back-office' %}">
             <ul class="bo-nav">
                 <li><a href="{% url 'backoffice:dashboard' %}" class="{% if section == 'dashboard' %}is-active{% endif %}"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i> {% translate "Dashboard" %}</a></li>
-                <li class="bo-nav-group">{% translate "Operación" %}</li>
-                <li><a href="{% url 'backoffice:load' %}" class="{% if section == 'load' %}is-active{% endif %}"><i class="fa-solid fa-signal" aria-hidden="true"></i> {% translate "Carga y conectados" %}</a></li>
-                <li><a href="{% url 'backoffice:activity' %}" class="{% if section == 'activity' %}is-active{% endif %}"><i class="fa-solid fa-users-viewfinder" aria-hidden="true"></i> {% translate "Actividad web y app" %}</a></li>
-                <li><a href="{% url 'backoffice:features' %}" class="{% if section == 'features' %}is-active{% endif %}"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i> {% translate "Uso por función" %}</a></li>
-                <li><a href="{% url 'backoffice:usage' %}" class="{% if section == 'usage' %}is-active{% endif %}"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> {% translate "Uso de la plataforma" %}</a></li>
-                <li><a href="{% url 'backoffice:health' %}" class="{% if section == 'health' %}is-active{% endif %}"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> {% translate "Salud de los servicios" %}{% if bo_counters.reports_failed or bo_counters.results_failed or bo_counters.snp_failing %} <span class="bo-count">{{ bo_counters.reports_failed|add:bo_counters.results_failed|add:bo_counters.snp_failing }}</span>{% endif %}</a></li>
-                <li><a href="{% url 'backoffice:technical' %}" class="{% if section == 'technical' %}is-active{% endif %}"><i class="fa-solid fa-gauge-simple-high" aria-hidden="true"></i> {% translate "Salud técnica" %}</a></li>
-                <li><a href="{% url 'backoffice:privacy' %}" class="{% if section == 'privacy' %}is-active{% endif %}"><i class="fa-solid fa-user-shield" aria-hidden="true"></i> {% translate "Privacidad" %}</a></li>
-                {% if user.is_superuser %}<li><a href="{% url 'backoffice:maintenance' %}" class="{% if section == 'maintenance' %}is-active{% endif %}"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i> {% translate "Mantenimiento" %}{% if maintenance_window %} <span class="bo-count">!</span>{% endif %}</a></li>{% endif %}
-                <li><a href="{% url 'backoffice:services' %}" class="{% if section == 'services' %}is-active{% endif %}"><i class="fa-solid fa-plug-circle-bolt" aria-hidden="true"></i> {% translate "Servicios" %}</a></li>
-                <li><a href="{% url 'backoffice:job_list' %}" class="{% if section == 'jobs' %}is-active{% endif %}"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> {% translate "Procesos" %}{% if bo_counters.jobs_failed or bo_counters.scheduler_late %} <span class="bo-count">{% if bo_counters.scheduler_late %}!{% else %}{{ bo_counters.jobs_failed }}{% endif %}</span>{% endif %}</a></li>
-                <li><a href="{% url 'backoffice:email_log' %}" class="{% if section == 'emails' %}is-active{% endif %}"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> {% translate "Correos enviados" %}</a></li>
-                <li><a href="{% url 'backoffice:email_compose' %}" class="{% if section == 'compose' %}is-active{% endif %}"><i class="fa-solid fa-envelopes-bulk" aria-hidden="true"></i> {% translate "Enviar correo" %}</a></li>
-                <li><a href="{% url 'backoffice:audit_list' %}" class="{% if section == 'audit' %}is-active{% endif %}"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> {% translate "Auditoría" %}</a></li>
-                <li class="bo-nav-group">{% translate "Clientes" %}</li>
-                <li><a href="{% url 'backoffice:club_list' %}" class="{% if section == 'clubs' %}is-active{% endif %}"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> {% translate "Clubes" %}</a></li>
-                <li><a href="{% url 'backoffice:user_list' %}" class="{% if section == 'users' %}is-active{% endif %}"><i class="fa-solid fa-users" aria-hidden="true"></i> {% translate "Usuarios" %}</a></li>
-                <li><a href="{% url 'backoffice:task_list' %}" class="{% if section == 'tasks' %}is-active{% endif %}"><i class="fa-solid fa-list-check" aria-hidden="true"></i> {% translate "Tareas" %}{% if bo_counters.tasks_due %} <span class="bo-count">{{ bo_counters.tasks_due }}</span>{% endif %}</a></li>
-                <li><a href="{% url 'backoffice:snp_request_list' %}" class="{% if section == 'snp_requests' %}is-active{% endif %}"><i class="fa-solid fa-rotate" aria-hidden="true"></i> {% translate "Peticiones de SNP" %}{% if bo_counters.snp_requests %} <span class="bo-count">{{ bo_counters.snp_requests }}</span>{% endif %}</a></li>
-                <li><a href="{% url 'backoffice:unverified_list' %}" class="{% if section == 'unverified' %}is-active{% endif %}"><i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i> {% translate "Emails sin confirmar" %}{% if bo_counters.unverified_overdue %} <span class="bo-count">{{ bo_counters.unverified_overdue }}</span>{% endif %}</a></li>
-                <li class="bo-nav-group">{% translate "Competiciones" %}</li>
-                <li><a href="{% url 'backoffice:competition_list' %}" class="{% if section == 'competitions' %}is-active{% endif %}"><i class="fa-solid fa-trophy" aria-hidden="true"></i> {% translate "Aspecto" %}</a></li>
-                <li class="bo-nav-group">{% translate "Moderación" %}</li>
-                <li><a href="{% url 'backoffice:photo_list' %}" class="{% if section == 'photos' %}is-active{% endif %}"><i class="fa-solid fa-image" aria-hidden="true"></i> {% translate "Fotos" %}{% if bo_counters.photos %} <span class="bo-count">{{ bo_counters.photos }}</span>{% endif %}</a></li>
-                <li><a href="{% url 'backoffice:blocked_email_list' %}" class="{% if section == 'blocked' %}is-active{% endif %}"><i class="fa-solid fa-envelope-circle-check" aria-hidden="true"></i> {% translate "Emails bloqueados" %}</a></li>
+
+                <li><details class="bo-nav-section" data-group="supervision" {% if bo_nav.group == 'supervision' %}open{% endif %}>
+                    <summary>{% translate "Supervisión" %}{% if bo_nav.counts.supervision %} <span class="bo-count">{{ bo_nav.counts.supervision }}</span>{% endif %}</summary>
+                    <ul>
+                        <li><a href="{% url 'backoffice:load' %}" class="{% if section == 'load' %}is-active{% endif %}"><i class="fa-solid fa-signal" aria-hidden="true"></i> {% translate "Carga y conectados" %}</a></li>
+                        <li><a href="{% url 'backoffice:activity' %}" class="{% if section == 'activity' %}is-active{% endif %}"><i class="fa-solid fa-users-viewfinder" aria-hidden="true"></i> {% translate "Actividad web y app" %}</a></li>
+                        <li><a href="{% url 'backoffice:features' %}" class="{% if section == 'features' %}is-active{% endif %}"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i> {% translate "Uso por función" %}</a></li>
+                        <li><a href="{% url 'backoffice:usage' %}" class="{% if section == 'usage' %}is-active{% endif %}"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> {% translate "Uso de la plataforma" %}</a></li>
+                        <li><a href="{% url 'backoffice:health' %}" class="{% if section == 'health' %}is-active{% endif %}"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> {% translate "Salud de los servicios" %}{% if bo_counters.reports_failed or bo_counters.results_failed or bo_counters.snp_failing %} <span class="bo-count">{{ bo_counters.reports_failed|add:bo_counters.results_failed|add:bo_counters.snp_failing }}</span>{% endif %}</a></li>
+                        <li><a href="{% url 'backoffice:technical' %}" class="{% if section == 'technical' %}is-active{% endif %}"><i class="fa-solid fa-gauge-simple-high" aria-hidden="true"></i> {% translate "Salud técnica" %}</a></li>
+                    </ul>
+                </details></li>
+
+                <li><details class="bo-nav-section" data-group="operation" {% if bo_nav.group == 'operation' %}open{% endif %}>
+                    <summary>{% translate "Operación" %}{% if bo_nav.counts.operation %} <span class="bo-count">{% if bo_counters.scheduler_late %}!{% else %}{{ bo_nav.counts.operation }}{% endif %}</span>{% endif %}</summary>
+                    <ul>
+                        <li><a href="{% url 'backoffice:job_list' %}" class="{% if section == 'jobs' %}is-active{% endif %}"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> {% translate "Procesos" %}{% if bo_counters.jobs_failed or bo_counters.scheduler_late %} <span class="bo-count">{% if bo_counters.scheduler_late %}!{% else %}{{ bo_counters.jobs_failed }}{% endif %}</span>{% endif %}</a></li>
+                        <li><a href="{% url 'backoffice:services' %}" class="{% if section == 'services' %}is-active{% endif %}"><i class="fa-solid fa-plug-circle-bolt" aria-hidden="true"></i> {% translate "Servicios" %}</a></li>
+                        {% if user.is_superuser %}<li><a href="{% url 'backoffice:maintenance' %}" class="{% if section == 'maintenance' %}is-active{% endif %}"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i> {% translate "Mantenimiento" %}{% if maintenance_window %} <span class="bo-count">!</span>{% endif %}</a></li>{% endif %}
+                        <li><a href="{% url 'backoffice:competition_list' %}" class="{% if section == 'competitions' %}is-active{% endif %}"><i class="fa-solid fa-trophy" aria-hidden="true"></i> {% translate "Aspecto de competiciones" %}</a></li>
+                    </ul>
+                </details></li>
+
+                <li><details class="bo-nav-section" data-group="mail" {% if bo_nav.group == 'mail' %}open{% endif %}>
+                    <summary>{% translate "Correo" %}{% if bo_nav.counts.mail %} <span class="bo-count">{{ bo_nav.counts.mail }}</span>{% endif %}</summary>
+                    <ul>
+                        <li><a href="{% url 'backoffice:email_log' %}" class="{% if section == 'emails' %}is-active{% endif %}"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> {% translate "Correos enviados" %}</a></li>
+                        <li><a href="{% url 'backoffice:email_compose' %}" class="{% if section == 'compose' %}is-active{% endif %}"><i class="fa-solid fa-envelopes-bulk" aria-hidden="true"></i> {% translate "Enviar correo" %}</a></li>
+                        <li><a href="{% url 'backoffice:unverified_list' %}" class="{% if section == 'unverified' %}is-active{% endif %}"><i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i> {% translate "Emails sin confirmar" %}{% if bo_counters.unverified_overdue %} <span class="bo-count">{{ bo_counters.unverified_overdue }}</span>{% endif %}</a></li>
+                        <li><a href="{% url 'backoffice:blocked_email_list' %}" class="{% if section == 'blocked' %}is-active{% endif %}"><i class="fa-solid fa-envelope-circle-check" aria-hidden="true"></i> {% translate "Emails bloqueados" %}</a></li>
+                    </ul>
+                </details></li>
+
+                <li><details class="bo-nav-section" data-group="clients" {% if bo_nav.group == 'clients' %}open{% endif %}>
+                    <summary>{% translate "Clientes" %}{% if bo_nav.counts.clients %} <span class="bo-count">{{ bo_nav.counts.clients }}</span>{% endif %}</summary>
+                    <ul>
+                        <li><a href="{% url 'backoffice:club_list' %}" class="{% if section == 'clubs' %}is-active{% endif %}"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> {% translate "Clubes" %}</a></li>
+                        <li><a href="{% url 'backoffice:user_list' %}" class="{% if section == 'users' %}is-active{% endif %}"><i class="fa-solid fa-users" aria-hidden="true"></i> {% translate "Usuarios" %}</a></li>
+                        <li><a href="{% url 'backoffice:task_list' %}" class="{% if section == 'tasks' %}is-active{% endif %}"><i class="fa-solid fa-list-check" aria-hidden="true"></i> {% translate "Tareas" %}{% if bo_counters.tasks_due %} <span class="bo-count">{{ bo_counters.tasks_due }}</span>{% endif %}</a></li>
+                        <li><a href="{% url 'backoffice:snp_request_list' %}" class="{% if section == 'snp_requests' %}is-active{% endif %}"><i class="fa-solid fa-rotate" aria-hidden="true"></i> {% translate "Peticiones de SNP" %}{% if bo_counters.snp_requests %} <span class="bo-count">{{ bo_counters.snp_requests }}</span>{% endif %}</a></li>
+                    </ul>
+                </details></li>
+
+                <li><details class="bo-nav-section" data-group="moderation" {% if bo_nav.group == 'moderation' %}open{% endif %}>
+                    <summary>{% translate "Moderación y cumplimiento" %}{% if bo_nav.counts.moderation %} <span class="bo-count">{{ bo_nav.counts.moderation }}</span>{% endif %}</summary>
+                    <ul>
+                        <li><a href="{% url 'backoffice:photo_list' %}" class="{% if section == 'photos' %}is-active{% endif %}"><i class="fa-solid fa-image" aria-hidden="true"></i> {% translate "Fotos" %}{% if bo_counters.photos %} <span class="bo-count">{{ bo_counters.photos }}</span>{% endif %}</a></li>
+                        <li><a href="{% url 'backoffice:privacy' %}" class="{% if section == 'privacy' %}is-active{% endif %}"><i class="fa-solid fa-user-shield" aria-hidden="true"></i> {% translate "Privacidad" %}</a></li>
+                        <li><a href="{% url 'backoffice:audit_list' %}" class="{% if section == 'audit' %}is-active{% endif %}"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> {% translate "Auditoría" %}</a></li>
+                    </ul>
+                </details></li>
+
                 {% if user.is_superuser %}
-                <li class="bo-nav-group">{% translate "Datos" %}</li>
-                <li><a href="{% url 'backoffice:sql_console' %}" class="{% if section == 'sql' %}is-active{% endif %}"><i class="fa-solid fa-database" aria-hidden="true"></i> {% translate "Consola SQL" %}</a></li>
-                <li><a href="{% url 'backoffice:import_list' %}" class="{% if section == 'import' %}is-active{% endif %}"><i class="fa-solid fa-file-import" aria-hidden="true"></i> {% translate "Importar datos" %}</a></li>
+                <li><details class="bo-nav-section" data-group="data" {% if bo_nav.group == 'data' %}open{% endif %}>
+                    <summary>{% translate "Datos" %}</summary>
+                    <ul>
+                        <li><a href="{% url 'backoffice:sql_console' %}" class="{% if section == 'sql' %}is-active{% endif %}"><i class="fa-solid fa-database" aria-hidden="true"></i> {% translate "Consola SQL" %}</a></li>
+                        <li><a href="{% url 'backoffice:import_list' %}" class="{% if section == 'import' %}is-active{% endif %}"><i class="fa-solid fa-file-import" aria-hidden="true"></i> {% translate "Importar datos" %}</a></li>
+                    </ul>
+                </details></li>
                 {% endif %}
             </ul>
         </nav>
@@ -92,6 +127,7 @@
             </div>
             <span class="text-muted small">{{ user.username }}</span>
         </div>
+        </div>
     </aside>
 
     <main class="bo-main" id="contenido" tabindex="-1">
@@ -108,5 +144,6 @@
 <script src="{% static 'js/confirm-modal.js' %}"></script>
 <script src="{% static 'js/custom-select.js' %}"></script>
 <script src="{% static 'js/stats-tips.js' %}"></script>
+<script src="{% static 'js/backoffice-nav.js' %}"></script>
 </body>
 </html>

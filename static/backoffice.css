@@ -35,7 +35,10 @@
 }
 
 /* El menú se desplaza solo; el pie (Volver a la web) queda siempre a la vista */
-.bo-side > nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.bo-nav-panel { display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; min-height: 0; }
+.bo-nav-panel > nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.bo-side-head { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.bo-menu-toggle { display: none; }
 .bo-nav { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 2px; }
 .bo-nav a, .bo-nav span {
     display: flex;
@@ -128,12 +131,17 @@ a.bo-kpi:hover { color: inherit; border-color: var(--z-lime); }
 
 @media (max-width: 860px) {
     .bo-shell { grid-template-columns: minmax(0, 1fr); }
-    .bo-side > nav { flex: 0 0 auto; overflow: visible; }
-    .bo-side { position: static; height: auto; min-width: 0; padding: 16px; border-right: 0; border-bottom: 1px solid var(--z-border); }
-    .bo-nav { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; margin-bottom: 0; }
-    .bo-nav--soon, .bo-nav-title, .bo-tag, .bo-nav-group { display: none; }
-    .bo-side-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 8px; padding-top: 0; border-top: 0; }
+    .bo-side { position: static; height: auto; min-width: 0; padding: 12px 16px; border-right: 0; border-bottom: 1px solid var(--z-border); }
+    .bo-side-head { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+    .bo-tag { display: none; }
+    .bo-menu-toggle { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; padding: 8px 14px; font-weight: 700; color: var(--z-text); background: var(--z-surface-2); border: 1px solid var(--z-border); border-radius: var(--z-radius-sm); }
+    .bo-menu-toggle[aria-expanded="true"] { color: var(--z-lime); border-color: var(--z-lime); }
+    .bo-side.is-js:not(.is-open) .bo-nav-panel { display: none; }
+    .bo-nav-panel { margin-top: 12px; }
+    .bo-nav-panel > nav { overflow: visible; }
+    .bo-side-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 8px; padding-top: 8px; }
     .bo-grid { grid-template-columns: 1fr; }
+}
 }
 
 /* Barras densas (60 minutos, 24 horas) */
@@ -339,3 +347,23 @@ a.bo-kpi:hover { color: inherit; border-color: var(--z-lime); }
 .bo-panel-head a { flex: none; white-space: nowrap; }
 .bo-grid--charts .bo-panel-head { align-items: flex-start; }
 @media (max-width: 560px) { .bo-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bo-kpi b { font-size: 1.4rem; } }
+
+/* Menú por grupos plegables */
+.bo-nav-section > summary { display: flex; align-items: center; gap: 8px; margin: 10px 0 2px; padding: 6px 12px; list-style: none; cursor: pointer; border-radius: var(--z-radius-sm); font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--z-muted); }
+.bo-nav-section > summary::-webkit-details-marker { display: none; }
+.bo-nav-section > summary::after { content: "\f078"; margin-left: auto; font: 900 .6rem "Font Awesome 6 Free"; transition: transform .15s; }
+.bo-nav-section[open] > summary::after { transform: rotate(180deg); }
+.bo-nav-section > summary:hover { color: var(--z-text); }
+.bo-nav-section > summary:focus-visible { outline: 2px solid var(--z-lime); outline-offset: 1px; }
+.bo-nav-section > summary .bo-count { margin-left: 0; }
+.bo-nav-section[open] > summary .bo-count { display: none; }
+.bo-nav-section > ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.bo-nav .bo-count { display: inline-block; padding: 0 6px; line-height: 1.5; font-size: .7rem; }
+.bo-nav-section > ul a { padding: 7px 12px; }
+.bo-nav-section > summary { margin-top: 6px; }
+@media (min-width: 861px) {
+    .bo-side { padding-top: 18px; }
+    .bo-tag { margin-bottom: 6px; }
+    .bo-nav > li > a { padding: 7px 12px; }
+}
+@media (min-width: 861px) and (max-height: 860px) { .bo-tag { display: none; } .bo-nav-section > ul a { padding: 6px 12px; } }

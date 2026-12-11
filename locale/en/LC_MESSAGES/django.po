@@ -18524,3 +18524,21 @@ msgid "%(n)s tarea para hoy"
 msgid_plural "%(n)s tareas para hoy"
 msgstr[0] "%(n)s task for today"
 msgstr[1] "%(n)s tasks for today"
+
+msgid "Supervisión"
+msgstr "Monitoring"
+
+msgid "Correo"
+msgstr "Email"
+
+msgid "Moderación y cumplimiento"
+msgstr "Moderation and compliance"
+
+msgid "Aspecto de competiciones"
+msgstr "Competition styling"
+
+msgid "Abrir o cerrar el menú"
+msgstr "Open or close the menu"
+
+msgid "Menú"
+msgstr "Menu"
