@@ -291,3 +291,24 @@ a.bo-kpi:hover { color: inherit; border-color: var(--z-lime); }
 /* Alertas activas */
 .bo-alert { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; padding: 10px 14px; border: 1px solid #ffb84d; border-radius: 10px; background: rgba(255, 184, 77, .08); }
 .bo-alert.is-critical { border-color: var(--z-danger); background: rgba(255, 107, 107, .10); }
+
+/* Tablas compactas del back-office: texto que se parte, correo que se recorta y filas en tarjeta en móvil */
+.bo-main .z-table-wrap .table.bo-table td { white-space: normal; }
+.bo-table .bo-row-name { display: block; font-weight: 600; }
+.bo-table .bo-truncate { display: block; max-width: 34ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; }
+.bo-table .bo-row-actions { flex-wrap: nowrap; }
+.bo-days { display: inline-flex; flex: none; white-space: nowrap; align-items: center; gap: 8px; margin-left: auto; color: var(--z-muted); font-size: .9rem; }
+.bo-days .form-control { width: 5rem; flex: none; }
+@media (max-width: 760px) {
+    .bo-table--cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .bo-table--cards, .bo-table--cards tbody, .bo-table--cards tr, .bo-table--cards td { display: block; width: 100%; }
+    .bo-table--cards tr { padding: 10px 14px; border-bottom: 1px solid var(--z-border); }
+    .bo-table--cards td { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border: 0; text-align: right; }
+    .bo-table--cards td::before { content: attr(data-label); flex: none; color: var(--z-muted); font-size: .8rem; text-align: left; }
+    .bo-table--cards td:first-child { display: block; text-align: left; }
+    .bo-table--cards td:first-child::before, .bo-table--cards td:last-child::before { content: none; }
+    .bo-table--cards td:last-child { display: block; }
+    .bo-table--cards .bo-row-actions { justify-content: flex-start; margin-top: 6px; }
+    .bo-table .bo-truncate { max-width: 100%; }
+    .bo-days { margin-left: 0; }
+}

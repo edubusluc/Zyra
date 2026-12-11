@@ -18356,3 +18356,30 @@ msgstr "warning"
 
 msgid "Todo en orden."
 msgstr "All clear."
+
+msgid "Cuentas registradas con usuario y contraseña cuyo email no se ha confirmado."
+msgstr "Accounts registered with a username and password whose email has not been confirmed."
+
+msgid "«Avisar» manda un correo con el enlace de confirmación y el plazo. Solo se puede eliminar una cuenta a la que se ha avisado y cuyo plazo ha vencido. Cada aviso y cada eliminación queda en el registro."
+msgstr "“Notify” sends an email with the confirmation link and the deadline. An account can only be deleted after it has been notified and its deadline has passed. Every notice and deletion is kept in the log."
+
+msgid "Plazo del aviso (días)"
+msgstr "Notice deadline (days)"
+
+msgid "Plazo vencido"
+msgstr "Deadline passed"
+
+msgid "Plazo hasta el %(d)s"
+msgstr "Deadline until %(d)s"
+
+msgid "¿Enviar el aviso a %(email)s?"
+msgstr "Send the notice to %(email)s?"
+
+msgid "Eliminar la cuenta"
+msgstr "Delete the account"
+
+msgid "Se borrará la cuenta y no se puede deshacer. Para confirmar, escribe este nombre:"
+msgstr "The account will be deleted and this cannot be undone. To confirm, type this name:"
+
+msgid "Nombre de la cuenta que se elimina"
+msgstr "Name of the account being deleted"
