@@ -18702,3 +18702,11 @@ msgstr "Follow-up"
 
 msgid "Gestión"
 msgstr "Management"
+
+#: core/templates/register_club.html
+msgid "Opcional: hora habitual de juego y escudo propio"
+msgstr "Optional: usual match time and own crest"
+
+#: core/templates/register_club.html
+msgid "o rellena tus datos"
+msgstr "or fill in your details"

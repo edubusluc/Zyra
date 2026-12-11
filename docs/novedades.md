@@ -3,6 +3,15 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 11/12/2026 · Alta de equipo en pantallas pequeñas
+
+- En portátiles, zoom alto y móviles el formulario de «Registrar mi equipo» ya no deja fuera «Atrás», «Siguiente» / «Crear equipo» ni los términos: la **barra de acciones queda fija abajo** (sticky), con los términos justo bajo «Crear equipo» y el resumen «Faltan N campos» dentro de la barra. Con menos de 420 px de alto vuelve al flujo normal.
+- El botón nombra el paso al que lleva («Siguiente: Tu cuenta»; en móvil estrecho, «Siguiente»).
+- «Crear mi cuenta con Google» pasa a **arriba del paso «Tu cuenta»**, antes de los campos (su formulario sigue aparte, enlazado con `form="google-signup"`).
+- El escudo 3D se ajusta a la altura de la ventana (`svh`) y los cuatro datos van en una fila; en móvil es una tarjeta compacta y el formulario entra en la primera pantalla. La cabecera pasa a la columna del formulario.
+- «Hora habitual» y «Escudo propio» van plegados en «Más opciones» (se abren solos si traen error). El resultado de la comprobación de SNP se muestra en el último paso, donde se envía.
+- La pantalla «¿Cómo quieres usar Zyra?» cabe en un portátil de 720 px de alto: título y logotipo escalan con la altura y las notas de cada tarjeta pasan a un «i». Tests en `core/tests_register_layout.py`.
+
 ## 11/12/2026 · Back-office: explicaciones en tooltips «i»
 
 - Los párrafos explicativos bajo los títulos de Actividad, Carga, Uso de la plataforma, Uso por función, Salud técnica, Privacidad, Mantenimiento, Auditoría y la ficha del club pasan a un tooltip «i» junto al título (mismo texto, mismas traducciones). Los avisos de consecuencias (suspender club, entrar como) y los estados vacíos se quedan visibles. La tabla «Total de la plataforma» de Actividad ya no desborda en móvil.

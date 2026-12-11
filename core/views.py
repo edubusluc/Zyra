@@ -39,7 +39,7 @@ from match.phase import phases_for, player_status
 from players.models import Player, SnpAccount, current_season
 
 from .adapters import GOOGLE_NEW_ACCOUNT_KEY
-from .blocklist import is_user_blocked
+from .blocklist import is_blocked, is_user_blocked
 from .decorators import club_admin_required, club_manager_required, club_required
 from .competition_picker import country_names, picker_entries
 from .emails import send_invitation_email, send_welcome_email
@@ -792,8 +792,12 @@ def username_check(request):
     email = request.GET.get("email", "").strip()
     taken = bool(name) and User.objects.filter(username__iexact=name).exists()
     email_taken = bool(email) and User.objects.filter(email__iexact=email).exists()
+    # Un email bloqueado se rechaza al crear la cuenta: se avisa ya, en el paso donde se escribe (mismo texto que el formulario).
+    email_blocked = bool(email) and not email_taken and is_blocked(email.lower())
+    email_message = (str(SignUpForm.EMAIL_TAKEN) if email_taken
+                     else _("Este email no puede registrarse en Zyra.") if email_blocked else "")
     return JsonResponse({"taken": taken, "message": str(SignUpForm.USERNAME_TAKEN) if taken else "",
-                         "email_taken": email_taken, "email_message": str(SignUpForm.EMAIL_TAKEN) if email_taken else ""})
+                         "email_taken": email_taken or email_blocked, "email_message": email_message})
 
 
 def _join(request, invitation, user):

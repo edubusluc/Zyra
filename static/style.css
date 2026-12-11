@@ -2939,7 +2939,21 @@ select.z-select-native {
 .z-role-grid { display: grid; gap: 14px; margin: 18px 0; grid-template-columns: 1fr; }
 @media (min-width: 640px) { .z-role-grid { grid-template-columns: 1fr 1fr; } }
 .z-role-card { display: flex; flex-direction: column; gap: 6px; padding: 20px; text-decoration: none; background: var(--z-surface-2); border: 1px solid var(--z-border); border-radius: var(--z-radius); color: var(--z-text); transition: border-color .15s, background-color .15s; }
-.z-role-card:hover, .z-role-card:focus-visible { border-color: var(--z-lime); background: rgba(var(--z-lime-rgb), .07); color: var(--z-text); }
+.z-role-card { position: relative; }
+.z-role-card:hover, .z-role-card:focus-within { border-color: var(--z-lime); background: rgba(var(--z-lime-rgb), .07); color: var(--z-text); }
+/* Toda la tarjeta se puede pulsar (enlace «estirado»), pero el «i» de la explicación queda por encima como botón propio */
+.z-role-go { text-decoration: none; }
+.z-role-go::after { content: ""; position: absolute; inset: 0; border-radius: var(--z-radius); }
+.z-role-go:focus-visible { outline: none; }
+.z-role-card:has(.z-role-go:focus-visible) { outline: 3px solid var(--z-lime); outline-offset: 2px; }
+.z-role-card .z-tip { position: relative; z-index: 2; }
+/* La pantalla de elección cabe en portátiles bajos: logotipo y título escalan con la altura de la ventana */
+.z-auth-card--choose { padding-block: clamp(20px, 4vh, 36px); }
+.z-auth-card--choose .z-auth-logo { width: clamp(44px, 7vh, 64px); margin-bottom: 8px; }
+.z-auth-card--choose h1 { font-size: clamp(1.9rem, 5.4vh, 3.2rem); }
+.z-auth-card--choose .z-role-grid { margin: clamp(12px, 2.4vh, 18px) 0; }
+.z-auth-card--choose .z-role-card { padding: clamp(14px, 2.6vh, 20px) 20px; }
+.z-auth:has(.z-auth-card--choose) { min-height: 0; }
 .z-role-card > i { font-size: var(--z-fs-xl); color: var(--z-lime); }
 .z-role-card h2 { margin: 4px 0 0; font-size: var(--z-fs-lg); }
 .z-role-card p { margin: 0; color: var(--z-muted); font-size: var(--z-fs-md); }
@@ -3142,14 +3156,34 @@ a.z-hub-card:hover, a.z-hub-card:focus-visible { border-color: var(--z-lime); co
 .z-wizard-summary { margin: 0 0 14px; padding: 10px 14px; border: 1px solid var(--z-danger); border-radius: var(--z-radius-sm); background: rgba(255, 90, 90, .08); color: var(--z-danger); font-weight: 700; font-size: var(--z-fs-md); }
 .z-wizard-summary:focus { outline: none; }
 .z-wizard-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-.is-wizard .z-wizard-actions { flex-direction: column-reverse; }
+/* Con JavaScript, la barra de acciones se queda pegada al borde inferior de la ventana (sticky, no fixed: en Safari iOS
+   fixed se descoloca con el teclado abierto): «Atrás» y «Siguiente» / «Crear equipo» siempre a la vista, con los términos
+   debajo del botón de crear y el resumen de errores encima. Con muy poca altura (zoom alto) vuelve a ir en el flujo. */
+.is-wizard .z-wizard-actions {
+    position: sticky; bottom: 0; z-index: 4;
+    display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "summary summary" "back primary" "legal legal";
+    align-items: center; gap: 8px 0; margin: 12px -4px 0; padding: 12px 4px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(180deg, color-mix(in srgb, var(--z-surface) 0%, transparent), var(--z-surface) 22%);
+}
+.is-wizard .z-wizard-actions .btn { width: auto; }
+.is-wizard .z-wizard-actions .btn-primary { grid-area: primary; }
+.is-wizard .z-wizard-actions .btn-secondary { grid-area: back; margin-right: 10px; padding-inline: 22px; }
+.is-wizard .z-wizard-actions .z-wizard-summary { grid-area: summary; margin: 0 0 4px; padding: 7px 12px; font-size: var(--z-fs-sm); background: color-mix(in srgb, var(--z-danger) 12%, var(--z-surface)); }
+.is-wizard .z-wizard-actions .z-privacy-notice { grid-area: legal; margin: 2px 0 0; font-size: var(--z-fs-xs); line-height: 1.4; color: var(--z-muted); }
+.is-wizard .z-wizard-actions .z-privacy-notice a { color: var(--z-text); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.z-next-dest { font-weight: inherit; }
+@media (max-width: 419.98px) { .z-next-dest { display: none; } }
+@media (max-width: 991.98px) { body:has(.z-bottom-nav) .is-wizard .z-wizard-actions { bottom: calc(var(--z-nav-h) + 8px); } }
+@media (max-height: 420px) { .is-wizard .z-wizard-actions { position: static; background: none; } }
+/* Un campo enfocado no puede quedar tapado por la barra (WCAG 2.4.11) */
+html:has(.is-wizard) { scroll-padding-bottom: calc(var(--z-nav-h) + 120px); }
+@media (min-width: 992px) { html:has(.is-wizard) { scroll-padding-bottom: 120px; } }
+@media (max-height: 420px) { html:has(.is-wizard) { scroll-padding-bottom: 24px; } }
 [aria-invalid="true"].form-control, [aria-invalid="true"].form-select, [aria-invalid="true"].z-select-trigger { border-color: var(--z-danger); }
 .z-snp-match-note { margin: 0 0 12px; }
 @media (max-width: 480px) {
     .z-wizard-title { display: none; }
 }
-.z-role-note { display: flex; gap: 6px; align-items: flex-start; margin-top: 8px; font-size: var(--z-fs-sm); color: var(--z-lime); }
-.z-role-card .z-role-note { margin-bottom: 0; }
 .z-account-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .z-account-actions form { margin: 0; }
 
@@ -4648,16 +4682,69 @@ a.z-eyebrow { display: inline-flex; align-items: center; min-height: 24px; }
 .z-auth-card--stage .z-stage-header .z-auth-logo { width: 48px; margin: 0; }
 .z-auth-card--stage .z-stage-header h1 { margin: 0; }
 .z-auth-card--stage .z-stage-header .z-tip { margin: 0; }
+/* El alta cabe en la ventana: sin hueco vertical sobrante, el escudo se ajusta a la altura (svh: no salta con la barra del navegador) y
+   los datos van en una fila. El HTML conserva el orden de lectura cabecera → escudo → formulario; solo la rejilla lo recoloca. */
+.z-auth:has(.z-auth-card--stage) { min-height: 0; }
+.z-auth-card--stage .z-stage-facts .z-tip { margin-left: 4px; padding: 0; font-size: .8rem; line-height: 1; vertical-align: -2px; }
+/* Rejilla 2×2: cada rótulo y cada dato caben en una sola línea, sin saltos que descuadren las cifras */
+.z-auth-card--stage .z-stage-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.z-auth-card--stage .z-stage-facts dt, .z-auth-card--stage .z-stage-facts .z-stage-types { white-space: nowrap; }
+.z-auth-card--stage .z-stage-facts dt { line-height: 1.3; }
+.z-auth-card--stage .z-stage-facts dd { margin-top: 0; }
+.z-more-options--fields { margin: 0 0 12px; }
+.z-more-options--fields > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.z-more-hint { font-size: var(--z-fs-sm); font-weight: 400; color: var(--z-muted); }
+.z-auth-foot--row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; margin-top: 18px; padding-top: 14px; font-size: var(--z-fs-sm); border-top: 1px solid var(--z-border); }
+.z-auth-foot--row a { text-decoration-thickness: 1px; text-underline-offset: 3px; }
 @media (min-width: 992px) {
-    /* Como el mockup: título arriba, formulario a la izquierda y el escenario 3D grande a la derecha. */
-    .z-auth-card--split.z-auth-card--stage { grid-template-columns: minmax(0, 1fr) minmax(420px, 1.1fr); grid-template-areas: "side side" "main stage"; row-gap: 20px; column-gap: 40px; max-width: 1160px; align-items: stretch; }
-    .z-auth-card--stage .z-auth-side { grid-area: side; justify-content: flex-start; margin: 0; }
-    .z-auth-card--stage .z-auth-side h1 { font-size: var(--z-fs-2xl); text-align: left; }
-    .z-auth-card--stage .z-auth-main { grid-area: main; }
-    .z-auth-card--stage .z-stage { grid-area: stage; align-self: start; position: sticky; top: 24px; grid-template-rows: auto minmax(320px, 1fr) auto; min-height: 560px; margin: 0; }
-    .z-auth-card--stage .z-stage .z-stage-head { padding: 22px 24px 0; }
-    .z-auth-card--stage .z-stage .z-stage-name { font-size: clamp(2.4rem, 4.4vw, 3.6rem); }
-    .z-auth-card--stage .z-stage-facts > div { padding: 14px 14px; }
+    .z-auth-card--split.z-auth-card--stage { grid-template-columns: minmax(0, 1fr) minmax(380px, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "side stage" "main stage"; row-gap: 0; column-gap: 36px; max-width: 1120px; padding: 24px 32px 20px; align-items: start; }
+    .z-auth-card--stage .z-auth-side { grid-area: side; justify-content: flex-start; margin: 0 0 14px; }
+    .z-auth-card--stage .z-stage-header { flex-wrap: nowrap; }
+    .z-auth-card--stage .z-stage-header .z-auth-logo { width: 34px; }
+    .z-auth-card--stage .z-auth-side h1 { font-size: 1.7rem; text-align: left; }
+    .z-auth-card--stage .z-auth-main { grid-area: main; min-width: 0; }
+    .z-auth-card--stage .z-stage { grid-area: stage; position: sticky; top: 16px; margin: 0; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; height: clamp(430px, calc(100vh - 150px), 660px); height: clamp(430px, calc(100svh - 150px), 660px); }
+    .z-auth-card--stage .z-stage .z-stage-head { padding: 18px 20px 0; }
+    .z-auth-card--stage .z-stage .z-stage-name { font-size: clamp(2rem, 3.6vw, 3rem); }
+    .z-auth-card--stage .z-stage-facts > div { padding: 8px 12px 10px; }
+    .z-auth-card--stage .z-stage-facts dt { font-size: .66rem; letter-spacing: .05em; }
+    .z-auth-card--stage .z-stage-facts dd { font-size: 1.4rem; }
+    .z-auth-card--stage .z-stage-facts .z-stage-types { font-size: .8rem; line-height: 1.3; }
+}
+/* Pantallas bajas (portátiles de 13"): campos y rótulos más compactos, sin bajar de 44 px de alto táctil */
+@media (min-width: 992px) and (max-height: 860px) {
+    .z-auth-card--stage .z-auth-main .z-section-title { margin: 6px 0 8px; font-size: 1.5rem; }
+    .z-auth-card--stage .z-auth-main form p { margin-bottom: 10px; }
+    .z-auth-card--stage .z-auth-main label { margin-bottom: 4px; }
+    .z-auth-card--stage .z-auth-main .form-control, .z-auth-card--stage .z-auth-main select, .z-auth-card--stage .z-auth-main .z-select-trigger { min-height: 44px; padding-top: 8px; padding-bottom: 8px; }
+    .z-auth-card--stage .z-auth-main .helptext { font-size: .78rem; }
+    .z-auth-card--stage .z-wizard-progress { margin-bottom: 10px; }
+    .z-auth-card--stage .z-comp-card { padding: 8px 12px; }
+}
+@media (min-width: 992px) and (max-height: 800px) {
+    .z-auth-card--stage .z-wizard-title { display: none; }
+}
+@media (min-width: 992px) and (max-height: 560px) {
+    .z-auth-card--stage .z-stage { position: static; height: auto; grid-template-rows: auto 190px auto; }
+}
+/* Móvil: el escudo es una tarjeta compacta (escudo a la izquierda, nombre a la derecha, datos en una fila) y el formulario entra ya en la primera pantalla */
+@media (max-width: 991.98px) {
+    .z-auth-card--stage { padding: 20px 18px; }
+    .z-auth-card--stage .z-stage-header { justify-content: flex-start; margin-bottom: 10px; }
+    .z-auth-card--stage .z-stage-header .z-auth-logo { width: 34px; }
+    .z-auth-card--stage .z-stage-header h1 { font-size: 1.5rem; }
+    .z-auth-card--stage .z-stage { grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: auto auto; margin-bottom: 12px; }
+    .z-auth-card--stage .z-stage-head { grid-column: 2; grid-row: 1; align-self: center; padding: 12px 12px 4px 0; }
+    .z-auth-card--stage .z-stage-view { grid-column: 1; grid-row: 1; height: 120px; }
+    .z-auth-card--stage .z-stage-photo { inset: 6% 8%; }
+    .z-auth-card--stage .z-stage .z-stage-name { font-size: 1.9rem; }
+    .z-auth-card--stage .z-stage-facts { grid-column: 1 / -1; grid-row: 2; }
+    .z-auth-card--stage .z-stage-facts > div { padding: 6px 6px 6px 10px; }
+    .z-auth-card--stage .z-stage-facts dt { font-size: .54rem; letter-spacing: .02em; }
+    .z-auth-card--stage .z-stage-facts dd { font-size: 1.15rem; }
+    .z-auth-card--stage .z-stage-facts .z-stage-types { font-size: .62rem; line-height: 1.3; }
+    .z-auth-card--stage .z-stage-facts > div:last-child { grid-column: 1 / -1; }
+    .z-auth-card--stage .z-stage-facts > div:last-child { border-bottom-right-radius: var(--z-radius); }
 }
 @media (prefers-reduced-motion: reduce) { .z-comp-card, .z-auth-card--stage .z-stage { transition: none; } }
 
