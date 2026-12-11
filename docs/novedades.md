@@ -3,6 +3,12 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 11/12/2026 · Back-office: dashboard como centro de control
+
+- El dashboard abre con el **estado general** (todo en orden, cosas que revisar o incidencias) y, justo debajo, «Qué atender» (alertas técnicas activas con su antigüedad y asuntos pendientes) junto al **estado de los módulos**: web y app, procesos, correos, sincronización SNP, moderación y cuentas, cada uno con su semáforo y enlace.
+- Nuevas tarjetas con datos que ya se medían: errores 5xx de hoy, tiempo p95 de hoy y comparación de usuarios activos con ayer; se mantienen las tarjetas de clubes, usuarios, correos, conectados y partidos.
+- Nuevos paneles: peticiones por hora de las últimas 24 h y actividad reciente del personal (auditoría). Los resúmenes diarios sin datos ya no explican el proceso que los genera. Código en `backoffice/overview.py`.
+
 ## 11/12/2026 · Back-office: Emails sin confirmar y Actividad web y app
 
 - *Actividad web y app* volvía a perder los paneles «Altas por método y plataforma», «Activación de las cuentas nuevas» y «Versiones de la app» (un bloque de plantilla sin cerrar los metía en el `<title>`). Ahora se ven y un test vigila que ningún título del back-office lleve HTML.
