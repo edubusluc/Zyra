@@ -94,11 +94,29 @@
       });
       progress.append(label, list);
     }
+    // «Siguiente: Tu cuenta»: el botón nombra el paso al que lleva (el destino se oculta en móvil estrecho con CSS).
+    steps.forEach((step, i) => {
+      const nextButton = step.querySelector('[data-wizard-next]');
+      if (!nextButton || !steps[i + 1]) return;
+      const label = document.createElement('span');
+      label.textContent = nextButton.textContent.trim();
+      const destination = document.createElement('span');
+      destination.className = 'z-next-dest';
+      destination.textContent = ': ' + steps[i + 1].dataset.stepTitle;
+      nextButton.replaceChildren(label, destination);
+    });
+    // El resumen de errores vive en la barra de acciones del paso actual: así se ve aunque el paso sea largo
+    // y el botón pulsado esté abajo (WCAG 4.1.3: sigue siendo role="alert").
+    function placeSummary() {
+      const bar = steps[current].querySelector('.z-wizard-actions');
+      if (bar && summary.parentNode !== bar) bar.prepend(summary);
+    }
     function go(index, focusTop) {
       current = Math.max(0, Math.min(steps.length - 1, index));
       // El deslizamiento entre pasos solo al navegar, no al abrir la página (ya entra con su fundido)
       if (booted) form.classList.add('is-stepping');
       steps.forEach((step, i) => { step.hidden = i !== current; });
+      placeSummary();
       renderProgress();
       if (focusTop) {
         // Arriba del todo y con el cursor en el primer campo del paso, listo para escribir.
