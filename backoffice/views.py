@@ -42,7 +42,7 @@ from core.services import CaptaincyError, delete_account, eligible_successors
 from players import snp_import, snp_requests, snp_service
 from players.models import Player, SnpAccount, SnpTeamImport, SnpUpdateRequest
 
-from . import alerts, brevo, features, maintenance, importer, sql, technical, views_crm
+from . import alerts, brevo, features, maintenance, importer, serverhealth, sql, technical, views_crm
 from .audit import audit
 from .csvsafe import csv_safe
 from .decorators import staff_required, superuser_required
@@ -172,6 +172,22 @@ def technical_health(request):
         "section": "technical", "health": technical.endpoint_health(days, platform, order), "days": days, "platform": platform,
         "order": order, "periods": technical.PERIODS, "platforms": technical.PLATFORMS, "orders": technical.ORDERS,
         "events": technical.recent_events(days), "logins": technical.login_health(days, platform), "emails": technical.email_health(days), "sentry": technical.sentry_status(days), "alerts": alerts.active_alerts(), "snp": technical.snp_failures(days), "slow_ms": technical.SLOW_MS,
+    })
+
+
+@staff_required
+def server_health(request):
+    """Disponibilidad y recursos del servidor (solo personal): disponibilidad de la web, caídas, tiempos, disco, memoria y carga, de las muestras de ``check_server_health``."""
+    info = serverhealth.latest()
+    response_series = serverhealth.daily_series("web_ms", use_max=False)
+    disk_series = serverhealth.daily_series("disk_used_pct")
+    return render(request, "backoffice/server.html", {
+        "section": "server", "latest": info, "sample": info["sample"],
+        "availability": [serverhealth.availability(days) for days in serverhealth.PERIODS],
+        "outages": serverhealth.outages(30), "alerts": [(key, text) for key, text in alerts.server_problems().items()],
+        "response_series": [{**row, "value": round(row["value"])} for row in response_series], "response_peak": max((r["value"] for r in response_series), default=0),
+        "disk_series": disk_series, "disk_peak": max((r["value"] for r in disk_series), default=0),
+        "technical_url": reverse("backoffice:technical"), "technical_text": _("Ver salud técnica"), "warn": {"disk": serverhealth.DISK_WARN_PCT, "memory": serverhealth.MEMORY_WARN_PCT},
     })
 
 
