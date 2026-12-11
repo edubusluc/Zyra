@@ -62,8 +62,7 @@
 </div>
 
 <section class="z-panel">
-    <h2 class="h5">{% blocktranslate with days=funnel.days %}Embudo de los clubes creados en {{ days }} días{% endblocktranslate %}</h2>
-    <p class="text-muted small">{% translate "Cuántos de los clubes nuevos llegan a cada paso. Dónde cae la cifra es dónde se pierde la gente." %}</p>
+    <h2 class="h5">{% blocktranslate with days=funnel.days %}Embudo de los clubes creados en {{ days }} días{% endblocktranslate %} <button type="button" class="z-tip" data-tip="{% translate "Cuántos de los clubes nuevos llegan a cada paso. Dónde cae la cifra es dónde se pierde la gente." %}" aria-label="{% translate "Cuántos de los clubes nuevos llegan a cada paso. Dónde cae la cifra es dónde se pierde la gente." %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h2>
     <ol class="bo-funnel list-unstyled mb-0">
         {% for step in funnel.steps %}
         <li class="mb-2">

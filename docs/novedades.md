@@ -3,6 +3,10 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 11/12/2026 · Back-office: explicaciones en tooltips «i»
+
+- Los párrafos explicativos bajo los títulos de Actividad, Carga, Uso de la plataforma, Uso por función, Salud técnica, Privacidad, Mantenimiento, Auditoría y la ficha del club pasan a un tooltip «i» junto al título (mismo texto, mismas traducciones). Los avisos de consecuencias (suspender club, entrar como) y los estados vacíos se quedan visibles. La tabla «Total de la plataforma» de Actividad ya no desborda en móvil.
+
 ## 11/12/2026 · Back-office: ficha del club en pestañas
 
 - La ficha del club (14 bloques apilados) se reparte en cinco pestañas bajo el resumen de cifras: **Resumen** (miembros, partidos, invitaciones), **Seguimiento** (CRM, notas, tareas), **Correo** (reenviar resultado, escribir al capitán, últimos correos), **Configuración** (límites SNP, equipos y jugadores) y **Gestión** (nombre, suspensión). Los enlaces con ancla (`#crm`, `#suspender`…) abren la pestaña que contiene el bloque; sin JavaScript se ven todos. Nuevo `static/js/backoffice-tabs.js`.
