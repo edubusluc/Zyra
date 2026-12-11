@@ -3169,7 +3169,8 @@ a.z-hub-card:hover, a.z-hub-card:focus-visible { border-color: var(--z-lime); co
 .is-wizard .z-wizard-actions .btn-primary { grid-area: primary; }
 .is-wizard .z-wizard-actions .btn-secondary { grid-area: back; margin-right: 10px; padding-inline: 22px; }
 .is-wizard .z-wizard-actions .z-wizard-summary { grid-area: summary; margin: 0 0 4px; padding: 7px 12px; font-size: var(--z-fs-sm); background: color-mix(in srgb, var(--z-danger) 12%, var(--z-surface)); }
-.is-wizard .z-wizard-actions .z-privacy-notice { grid-area: legal; margin: 2px 0 0; font-size: var(--z-fs-xs); line-height: 1.4; }
+.is-wizard .z-wizard-actions .z-privacy-notice { grid-area: legal; margin: 2px 0 0; font-size: var(--z-fs-xs); line-height: 1.4; color: var(--z-muted); }
+.is-wizard .z-wizard-actions .z-privacy-notice a { color: var(--z-text); text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .z-next-dest { font-weight: inherit; }
 @media (max-width: 419.98px) { .z-next-dest { display: none; } }
 @media (max-width: 991.98px) { body:has(.z-bottom-nav) .is-wizard .z-wizard-actions { bottom: calc(var(--z-nav-h) + 8px); } }
@@ -4688,7 +4689,8 @@ a.z-eyebrow { display: inline-flex; align-items: center; min-height: 24px; }
 .z-more-options--fields { margin: 0 0 12px; }
 .z-more-options--fields > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
 .z-more-hint { font-size: var(--z-fs-sm); font-weight: 400; color: var(--z-muted); }
-.z-auth-foot--row { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; margin-top: 10px; }
+.z-auth-foot--row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; margin-top: 18px; padding-top: 14px; font-size: var(--z-fs-sm); border-top: 1px solid var(--z-border); }
+.z-auth-foot--row a { text-decoration-thickness: 1px; text-underline-offset: 3px; }
 @media (min-width: 992px) {
     .z-auth-card--split.z-auth-card--stage { grid-template-columns: minmax(0, 1fr) minmax(380px, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "side stage" "main stage"; row-gap: 0; column-gap: 36px; max-width: 1120px; padding: 24px 32px 20px; align-items: start; }
     .z-auth-card--stage .z-auth-side { grid-area: side; justify-content: flex-start; margin: 0 0 14px; }
