@@ -93,6 +93,21 @@ class RegisterClubLayoutTests(TestCase):
         self.assertIn("['length', 'numeric', 'match']", source)
         self.assertIn(".z-password-rules", source)
 
+    def test_server_password_rules_are_awaited_before_leaving_the_account_step(self):
+        source = _static("js/register-wizard.js")
+        self.assertIn("function serverPasswordProblem", source)
+        self.assertIn("Promise.all([accountTaken(), serverPasswordProblem()])", source)
+
+    def test_blocked_email_is_reported_in_the_account_step_not_at_the_end(self):
+        from core.models import BlockedEmail
+
+        BlockedEmail.objects.create(email="malo@example.com")
+        data = self.client.get(reverse("username_check"), {"username": "nuevo", "email": "Malo@Example.com"}).json()
+        self.assertTrue(data["email_taken"])
+        self.assertEqual(data["email_message"], "Este email no puede registrarse en Zyra.")
+        free = self.client.get(reverse("username_check"), {"username": "nuevo", "email": "libre@example.com"}).json()
+        self.assertFalse(free["email_taken"])
+
     def test_stage_facts_align_their_values(self):
         css = _static("style.css")
         self.assertIn(".z-auth-card--stage .z-stage-facts > div { display: grid; grid-template-rows: 2.7em auto;", css)

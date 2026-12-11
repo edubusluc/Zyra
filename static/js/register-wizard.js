@@ -182,16 +182,49 @@
         if (emailField?.value.trim() && taken.email) forms.setError(controlFor(emailField), taken.email);
       }).catch(() => {});
     }
+    // «No se parece a tu usuario» y «no es común» los responde el servidor: se espera su respuesta antes de dejar avanzar
+    // (si no contesta, no se bloquea: se vuelve a comprobar al crear la cuenta).
+    function serverPasswordProblem() {
+      const rules = steps[current].querySelector('.z-password-rules');
+      const field = steps[current].querySelector('[name=password1]');
+      if (!rules || !field || !field.value || !rules.dataset.passwordCheck) return Promise.resolve(null);
+      const data = new FormData();
+      data.append('password', field.value);
+      ['username', 'email'].forEach((name) => {
+        const input = form.querySelector(`[name=${name}]`);
+        if (input && input.value) data.append(name, input.value);
+      });
+      const token = form.querySelector('[name=csrfmiddlewaretoken]');
+      return fetch(rules.dataset.passwordCheck, { method: 'POST', body: data, headers: { 'X-CSRFToken': token ? token.value : '' } })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((res) => {
+          if (!res) return null;
+          [['similar', res.similar], ['common', res.common]].forEach(([rule, ok]) => {
+            const li = rules.querySelector(`[data-rule="${rule}"]`);
+            if (!li) return;
+            li.classList.toggle('is-ok', ok === true);
+            li.classList.toggle('is-bad', ok === false);
+          });
+          return res.similar === false || res.common === false ? field : null;
+        })
+        .catch(() => null);
+    }
     function next() {
       const result = validate(steps[current]);
       showSummary(result);
       if (result.bad.length) { forms.focusControl(result.bad[0]); return; }
       if (!usernameField || !steps[current].contains(usernameField)) { go(current + 1, true); return; }
       const from = current;
-      accountTaken().then((taken) => {
+      Promise.all([accountTaken(), serverPasswordProblem()]).then(([taken, weak]) => {
         if (current !== from) return;
         const first = showTaken(taken);
-        if (first) { forms.focusControl(controlFor(first)); return; }
+        if (weak) {
+          // Se avisa aquí, en el paso de la contraseña, y no al crear el equipo tres pasos después.
+          forms.setError(controlFor(weak), gettext('La contraseña no cumple todos los requisitos de la lista.'));
+          showSummary({ bad: [controlFor(weak)].concat(first ? [controlFor(first)] : []), allRequired: false });
+        }
+        const target = first || weak;
+        if (target) { forms.focusControl(controlFor(target)); return; }
         go(current + 1, true);
       }).catch(() => {});
     }
