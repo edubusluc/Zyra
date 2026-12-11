@@ -3,6 +3,10 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 11/12/2026 · SNP: ventanas emergentes que tapaban la web
+
+- Si SNP muestra una ventana de publicidad o un aviso encima de su web, el lector ya no se queda parado: tras iniciar sesión y antes de cada paso cierra cualquier diálogo visible (con su botón de cierre o con Escape, sin depender de ninguna campaña concreta) y, si un clic sigue tapado, lo lanza directamente sobre el elemento. Afecta a «Completar equipo», la comprobación del registro y la actualización de puntos (`players/scraper.py`: `_dismiss_overlays`, `_click`; tests en `players/tests_snp_overlay.py`).
+
 ## 11/12/2026 · Back-office: dashboard como centro de control
 
 - El dashboard abre con el **estado general** (todo en orden, cosas que revisar o incidencias) y, justo debajo, «Qué atender» (alertas técnicas activas con su antigüedad y asuntos pendientes) junto al **estado de los módulos**: web y app, procesos, correos, sincronización SNP, moderación y cuentas, cada uno con su semáforo y enlace.
