@@ -110,7 +110,7 @@ class RegisterClubLayoutTests(TestCase):
 
     def test_stage_facts_align_their_values(self):
         css = _static("style.css")
-        self.assertIn(".z-auth-card--stage .z-stage-facts > div { display: grid; grid-template-rows: 2.7em auto;", css)
+        self.assertIn(".z-auth-card--stage .z-stage-facts dt, .z-auth-card--stage .z-stage-facts .z-stage-types { white-space: nowrap; }", css)
 
     def test_stylesheet_keeps_the_action_bar_in_view_with_safe_fallbacks(self):
         css = _static("style.css")
