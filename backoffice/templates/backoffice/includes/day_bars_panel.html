@@ -1,0 +1,24 @@
+{# Uso: {% include 'backoffice/includes/day_bars_panel.html' with series=... peak=... title=... label=... link_url=... link_text=... tone="" footer="" %} #}
+{% load i18n l10n %}
+<section class="z-panel">
+    <div class="bo-panel-head">
+        <h2 class="h5">{{ title }}</h2>
+        <a href="{{ link_url }}">{{ link_text }}</a>
+    </div>
+    {% if series %}
+    <div class="bo-daychart">
+        <span class="bo-daychart-max text-muted small">{% blocktranslate with n=peak %}Máximo: {{ n }}{% endblocktranslate %}</span>
+        <ol class="bo-bars bo-bars--days {{ tone }}" style="--n: {{ series|length }}" aria-label="{{ label }}">
+            {% for d in series %}
+            <li title="{{ d.date|date:'j M' }}: {{ d.value }}">
+                <span class="bo-bar" style="--h: {{ d.pct|unlocalize }}%"></span>
+                {% if forloop.last or forloop.counter0|divisibleby:7 %}<small>{{ d.date|date:"j M" }}</small>{% endif %}
+            </li>
+            {% endfor %}
+        </ol>
+    </div>
+    {% if footer %}<p class="text-muted small mb-0">{{ footer }}</p>{% endif %}
+    {% else %}
+    <p class="text-muted mb-0">{% translate "Aún no hay resúmenes diarios." %}</p>
+    {% endif %}
+</section>

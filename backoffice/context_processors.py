@@ -22,7 +22,7 @@ def impersonation(request):
 
 # Grupo del menú de cada página (por el nombre de su URL) y qué contadores suma cada grupo.
 NAV_GROUPS = {
-    "supervision": {"load", "activity", "features", "usage", "health", "technical"},
+    "supervision": {"supervision", "load", "activity", "features", "usage", "health", "technical"},
     "operation": {"job_list", "run_list", "run_detail", "job_detail", "maintenance", "services", "competition_list"},
     "mail": {"email_log", "email_compose", "email_queue", "unverified_list", "blocked_email_list"},
     "clients": {"club_list", "club_detail", "user_list", "user_detail", "task_list", "snp_request_list", "search"},

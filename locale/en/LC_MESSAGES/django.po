@@ -18542,3 +18542,39 @@ msgstr "Open or close the menu"
 
 msgid "Menú"
 msgstr "Menu"
+
+msgid "Salud"
+msgstr "Health"
+
+msgid "Peticiones hoy"
+msgstr "Requests today"
+
+msgid "%(n)s endpoints lentos"
+msgstr "%(n)s slow endpoints"
+
+msgid "Errores 5xx por día (30 días)"
+msgstr "5xx errors per day (30 days)"
+
+msgid "Errores 5xx por día"
+msgstr "5xx errors per day"
+
+msgid "Ver salud"
+msgstr "View health"
+
+msgid "No hay alertas activas."
+msgstr "There are no active alerts."
+
+msgid "Incidencias recientes (%(days)s días)"
+msgstr "Recent incidents (%(days)s days)"
+
+msgid "Ver detalle"
+msgstr "View details"
+
+msgid "Pantallas más usadas (7 días)"
+msgstr "Most used screens (7 days)"
+
+msgid "Ver uso por función"
+msgstr "View usage by feature"
+
+msgid "Máximo: %(n)s"
+msgstr "Peak: %(n)s"

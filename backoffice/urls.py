@@ -7,6 +7,7 @@ app_name = "backoffice"
 
 urlpatterns = [
     path("", views.dashboard, name="dashboard"),
+    path("supervision/", views.supervision, name="supervision"),
     path("load/", views.load, name="load"),
     path("activity/", views.activity, name="activity"),
     path("features/", views.feature_usage, name="features"),

@@ -86,3 +86,34 @@ class MenuTests(TestCase):
         html = self.client.get(reverse("backoffice:dashboard")).content.decode()
         self.assertIn('aria-controls="bo-nav-panel"', html)
         self.assertIn('id="bo-nav-panel"', html)
+
+
+class SupervisionTests(TestCase):
+    """Resumen de supervisión y pestañas comunes de Actividad y Salud."""
+
+    def setUp(self):
+        User.objects.create_user("staff", password="pass-12345", is_staff=True)
+        self.client.login(username="staff", password="pass-12345")
+
+    def test_summary_shows_status_charts_and_incidents(self):
+        """El resumen reúne estado, tarjetas, evolución, alertas, módulos, incidencias y pantallas."""
+        html = self.client.get(reverse("backoffice:supervision")).content.decode()
+        for text in ("Estado general", "Errores 5xx por día (30 días)", "Alertas activas", "Estado de los módulos",
+                     "Incidencias recientes", "Pantallas más usadas (7 días)"):
+            self.assertIn(text, html)
+
+    def test_every_supervision_page_has_the_tabs(self):
+        """Las seis páginas de detalle llevan las pestañas y marcan la suya como actual."""
+        pages = {"activity": "Actividad web y app", "load": "Carga y conectados", "features": "Uso por función",
+                 "usage": "Uso de la plataforma", "technical": "Salud técnica", "health": "Salud de los servicios"}
+        for name, label in pages.items():
+            html = self.client.get(reverse(f"backoffice:{name}")).content.decode()
+            self.assertIn('class="bo-tabs"', html, name)
+            self.assertRegex(html, r'<a href="[^"]*" aria-current="page" class="is-active">' + label, name)
+
+    def test_menu_group_is_supervision_for_every_page(self):
+        """El menú abre Supervisión en el resumen y en las páginas de detalle."""
+        import re
+        for name in ("supervision", "activity", "load", "features", "usage", "technical", "health"):
+            html = self.client.get(reverse(f"backoffice:{name}")).content.decode()
+            self.assertEqual(re.findall(r'data-group="(\w+)" open>', html), ["supervision"], name)

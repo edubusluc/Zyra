@@ -12,6 +12,8 @@
     </div>
 </div>
 
+{% include 'backoffice/includes/supervision_tabs.html' with active='load' %}
+
 <section class="bo-kpis" aria-label="{% translate 'Carga actual' %}">
     <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Conectados ahora" %}</span><b>{{ online|length }}</b><small>{% blocktranslate with minutes=online_minutes %}actividad en los últimos {{ minutes }} minutos{% endblocktranslate %}</small></div>
     <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Peticiones última hora" %}</span><b>{{ load.last_hour.requests }}</b><small>{% if load.peak_minute %}{% with peak_time=load.peak_minute.at|date:"H:i" %}{% blocktranslate trimmed with n=load.peak_minute.requests %}pico de {{ n }}/min a las {{ peak_time }}{% endblocktranslate %}{% endwith %}{% else %}{% translate "sin tráfico" %}{% endif %}</small></div>
