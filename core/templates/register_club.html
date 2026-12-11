@@ -79,7 +79,7 @@
                 {% endif %}{% endfor %}
                 {# Campos opcionales plegados: el paso se queda en lo imprescindible, pero siguen a un clic (y se abren solos si traen error). #}
                 <details class="z-more-options z-more-options--fields"{% if club_form.default_time.errors or club_form.photo.errors %} open{% endif %}>
-                    <summary>{% translate "Más opciones" %}<span class="z-more-hint">{% translate "Hora habitual y escudo propio" %}</span></summary>
+                    <summary>{% translate "Más opciones" %} <span class="z-more-hint">{% translate "Opcional: hora habitual de juego y escudo propio" %}</span></summary>
                     {% with field=club_form.default_time %}
                     <p>
                         {{ field.label_tag }}
