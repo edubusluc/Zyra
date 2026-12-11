@@ -41,6 +41,17 @@ TEAM_LINKS = '#form_equipos table.results tbody td:first-child a[href*="/equipo/
 # «Competiciones/Competencias» (en la página del equipo) y la tabla «Clasificación» que abre.
 COMPETITIONS_CARD = '.card-competiciones'
 GROUP_TEAM_CELLS = '.clasificacion_content table tbody td[idequipo]'
+# Ventanas emergentes (publicidad, avisos) que SNP puede poner encima de la web y que tapan los menús. No dependen de
+# ninguna campaña concreta: se reconocen por ser un diálogo y se cierran con su botón de cierre o con Escape.
+OVERLAY_SELECTORS = ('[role="dialog"]', '[role="alertdialog"]', '[aria-modal="true"]', '.modal.show', '.modal.in',
+                     '.modal[style*="display: block"]', '.swal2-container', '.fancybox-container', '.mfp-wrap',
+                     '.featherlight', '.popup', '.pop-up', '.overlay', '.lightbox', '.sweet-alert', '.bootbox')
+CLOSE_SELECTORS = ('[data-dismiss="modal"]', '[data-bs-dismiss="modal"]', 'button.close', '.btn-close', '.close',
+                   '.modal-close', '.swal2-close', '.fancybox-close-small', '.mfp-close', '[aria-label="Close"]',
+                   '[aria-label="Cerrar"]', '[aria-label="close"]', '[title="Cerrar"]', '[title="Close"]',
+                   'button:text-is("×")', 'button:text-is("✕")', 'a:text-is("×")', 'button:text-is("X")',
+                   'button:text-is("Cerrar")', 'a:text-is("Cerrar")', 'button:text-is("No, gracias")')
+CLICK_TIMEOUT_MS = 5_000
 MAX_PAGES = 30
 TIMEOUT_MS = 30_000
 # SNP rellena la tabla de jugadores después de mostrarla (y a veces tarda bastante).
@@ -173,9 +184,70 @@ def _login(page, username, password):
     button.click()
     page.wait_for_load_state("load", timeout=TIMEOUT_MS)
     page.wait_for_timeout(2000)
+    _dismiss_overlays(page, lambda message: None)
     still_on_login = "/usuario/login" in page.url and page.query_selector('input[type="password"]')
     if still_on_login:
         raise SnpScrapeError(ACCOUNT_REJECTED_MESSAGE, kind=SnpScrapeError.ACCOUNT)
+
+
+def _visible_overlay(frame):
+    """Primera ventana emergente visible del frame (diálogo, modal…), o None."""
+    for selector in OVERLAY_SELECTORS:
+        for element in frame.query_selector_all(selector):
+            if element.is_visible():
+                return element
+    return None
+
+
+def _dismiss_overlays(page, log):
+    """
+    Cierra las ventanas emergentes de SNP (publicidad, avisos) que tapan la web. Sin conocer su
+    contenido: busca un diálogo visible y pulsa su botón de cierre; si no lo encuentra (o no se
+    cierra) prueba con Escape. Devuelve True si había alguna. Nunca lanza: es solo una ayuda.
+    """
+    closed = False
+    try:
+        for _ in range(3):  # por si salen varias seguidas
+            found = None
+            for frame in page.frames:
+                overlay = _visible_overlay(frame)
+                if overlay is not None:
+                    found = (frame, overlay)
+                    break
+            if found is None:
+                break
+            closed = True
+            frame, overlay = found
+            button = next((b for selector in CLOSE_SELECTORS for b in overlay.query_selector_all(selector)
+                           if b.is_visible()), None)
+            if button is not None:
+                log("Cerrando una ventana emergente de SNP.")
+                button.click(timeout=CLICK_TIMEOUT_MS)
+            else:
+                log("Cerrando una ventana emergente de SNP con Escape.")
+                page.keyboard.press("Escape")
+            page.wait_for_timeout(500)
+    except (PlaywrightError, TypeError, AttributeError) as exc:
+        logger.info("No se ha podido cerrar una ventana emergente de SNP: %s", str(exc).splitlines()[0] if str(exc) else exc)
+    return closed
+
+
+def _click(page, element, log):
+    """
+    Pulsa ``element`` aunque SNP tenga una ventana emergente encima: si el clic no llega (la ventana lo
+    intercepta), la cierra y reintenta; y como último recurso lanza el clic desde la propia página.
+    """
+    try:
+        element.click(timeout=CLICK_TIMEOUT_MS)
+        return
+    except PlaywrightTimeoutError:
+        pass
+    _dismiss_overlays(page, log)
+    try:
+        element.click(timeout=CLICK_TIMEOUT_MS)
+    except PlaywrightTimeoutError:
+        log("El clic está tapado por algo de SNP: se lanza directamente sobre el elemento.")
+        element.evaluate("el => el.click()")
 
 
 def _frame_label(frame, page):
@@ -226,8 +298,9 @@ def _open_country(page, country, log):
     """Series Nacionales → el país del equipo. Devuelve el nombre del país; ahí está la tarjeta «Competiciones»."""
     country_name = snp_country_name(country)
     try:
-        _find(page, SERIES_MENU, "el menú «Series Nacionales»", log)[1].click()
-        _find(page, COUNTRY_LINK.format(country_name), f"la opción «{country_name}»", log)[1].click()
+        _dismiss_overlays(page, log)
+        _click(page, _find(page, SERIES_MENU, "el menú «Series Nacionales»", log)[1], log)
+        _click(page, _find(page, COUNTRY_LINK.format(country_name), f"la opción «{country_name}»", log)[1], log)
     except SnpTemporaryError as exc:
         # El menú de SNP depende del país de la cuenta: con otra nacionalidad en el equipo de Zyra no sale.
         raise SnpTemporaryError(
@@ -246,7 +319,7 @@ def _open_team_page(page, team_id, log, country=None, team_name=None):
     (``team_name``).
     """
     country_name = _open_country(page, country, log)
-    _find(page, MY_TEAMS, "el botón «Mis equipos»", log)[1].click()
+    _click(page, _find(page, MY_TEAMS, "el botón «Mis equipos»", log)[1], log)
     frame, _ = _find(page, TEAM_LINKS, "la tabla «Mis equipos»", log)
 
     teams = {}
@@ -270,7 +343,7 @@ def _open_team_page(page, team_id, log, country=None, team_name=None):
                                  f"pon a tu equipo el mismo nombre que tiene en SNP.", kind=SnpScrapeError.TEAM)
         link = same[0]
 
-    link.click()
+    _click(page, link, log)
     frame, _ = _find(page, RESULTS_TABLE, "la tabla de jugadores", log, url_pattern=r"/equipo/view/\d+")
     return _wait_for_rows(page, frame, log)
 
@@ -512,7 +585,8 @@ def _read_group_teams(page, log):
     Desde la página del equipo, entra en «Competiciones/Competencias» y lee los equipos de la
     tabla «Clasificación» (los del grupo del capitán). Espera a que dos lecturas seguidas coincidan.
     """
-    _find(page, COMPETITIONS_CARD, "la tarjeta «Competiciones/Competencias»", log)[1].click()
+    _dismiss_overlays(page, log)
+    _click(page, _find(page, COMPETITIONS_CARD, "la tarjeta «Competiciones/Competencias»", log)[1], log)
     page.wait_for_load_state("load", timeout=TIMEOUT_MS)
     frame, _ = _find(page, GROUP_TEAM_CELLS, "la tabla «Clasificación»", log)
     waited, last = 0, None
@@ -541,7 +615,7 @@ def _read_all_pages(page, frame, log):
         if not next_button or not next_button.is_visible():
             break
         before = [r["name"] for r in rows]
-        next_button.click()
+        _click(page, next_button, log)
         frame = _wait_for_next_page(page, frame, before, log)
     return players
 

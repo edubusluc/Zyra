@@ -7,6 +7,9 @@ añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la docume
 
 - El menú pasa de 22 entradas en dos bloques a **seis grupos plegables**: Supervisión, Operación, Correo, Clientes, Moderación y cumplimiento y Datos (solo superusuarios). Abre el grupo de la página actual y recuerda los demás; los grupos cerrados muestran la suma de sus avisos. Privacidad y Auditoría pasan a *Moderación y cumplimiento*; Mantenimiento, Servicios y el aspecto de las competiciones, a *Operación*; los correos (enviados, nuevo, sin confirmar y bloqueados), a *Correo*.
 - En pantallas estrechas el menú es un botón «Menú» que despliega todos los grupos (antes eran una tira horizontal con dos entradas visibles). Nuevo `static/js/backoffice-nav.js`.
+## 11/12/2026 · SNP: ventanas emergentes que tapaban la web
+
+- Si SNP muestra una ventana de publicidad o un aviso encima de su web, el lector ya no se queda parado: tras iniciar sesión y antes de cada paso cierra cualquier diálogo visible (con su botón de cierre o con Escape, sin depender de ninguna campaña concreta) y, si un clic sigue tapado, lo lanza directamente sobre el elemento. Afecta a «Completar equipo», la comprobación del registro y la actualización de puntos (`players/scraper.py`: `_dismiss_overlays`, `_click`; tests en `players/tests_snp_overlay.py`).
 
 ## 11/12/2026 · Back-office: dashboard como centro de control
 
