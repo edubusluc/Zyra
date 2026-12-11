@@ -13,6 +13,7 @@ urlpatterns = [
     path("features/", views.feature_usage, name="features"),
     path("privacy/", views.privacy_page, name="privacy"),
     path("technical/", views.technical_health, name="technical"),
+    path("server/", views.server_health, name="server"),
     path("webhooks/brevo/", views.BrevoWebhookView.as_view(), name="brevo_webhook"),
     path("maintenance/", views.maintenance_page, name="maintenance"),
     path("usage/", views.usage, name="usage"),

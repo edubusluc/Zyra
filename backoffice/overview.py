@@ -9,7 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _, ngettext
 
-from . import alerts, technical
+from . import alerts, serverhealth, technical
 from .audit import ACTIONS
 from .metrics import active_users, attention_counts, attention_items, email_quota
 from .models import AuditLog
@@ -23,7 +23,7 @@ def _module(key, name, level, text, url):
     return {"key": key, "name": name, "level": level, "text": text, "url": url}
 
 
-def modules(counts, quota, health):
+def modules(counts, quota, health, server=None):
     """
     Estado de cada módulo a partir de los contadores de atención, la cuota de correos y la salud de los endpoints de hoy:
     web, procesos, correos, sincronización SNP, moderación y cuentas.
@@ -36,6 +36,9 @@ def modules(counts, quota, health):
     else:
         text, level = _("Sin peticiones medidas hoy"), OK
     rows.append(_module("web", _("Web y app"), level, text, reverse("backoffice:technical")))
+
+    if server is not None:
+        rows.append(server_module(server))
 
     if counts["scheduler_late"]:
         rows.append(_module("jobs", _("Procesos"), BAD, _("El lanzador no está en marcha"), reverse("backoffice:job_list")))
@@ -89,6 +92,24 @@ def modules(counts, quota, health):
     return rows
 
 
+def server_module(server):
+    """Fila «Servidor»: web caída o disco casi lleno (crítico), memoria o disco altos o muestras antiguas (aviso) y, si no, la disponibilidad de 24 h."""
+    url = reverse("backoffice:server")
+    sample = server["sample"]
+    if sample is None:
+        return _module("server", _("Servidor"), OK, _("Sin muestras todavía"), url)
+    problems = alerts.server_problems()
+    if "web_down" in problems or "disk_full" in problems:
+        return _module("server", _("Servidor"), BAD, next(iter(problems.values())), url)
+    if problems:
+        return _module("server", _("Servidor"), WARN, next(iter(problems.values())), url)
+    if server["stale"]:
+        return _module("server", _("Servidor"), WARN, _("Última muestra hace %(n)s min") % {"n": server["age_minutes"]}, url)
+    day = serverhealth.availability(1)
+    text = _("Disponibilidad 24 h: %(pct)s %%") % {"pct": day["pct"]} if day["pct"] is not None else _("Sin comprobación de la web")
+    return _module("server", _("Servidor"), OK, text, url)
+
+
 def recent_actions(limit=RECENT_ACTIONS):
     """Últimas acciones del personal (auditoría), con el texto de cada acción ya traducido."""
     labels = {key: _(text) for key, text in ACTIONS.items()}
@@ -97,7 +118,8 @@ def recent_actions(limit=RECENT_ACTIONS):
 
 # Alertas que ya aparecen en la franja del lanzador o en la bandeja «Qué atender»: no se repiten en la lista.
 COVERED_ALERTS = {"scheduler", "results", "reports", "snp", "snp_requests", "email_quota"}
-ALERT_PAGES = {"jobs": "backoffice:job_list", "jobs_stuck": "backoffice:job_list"}
+ALERT_PAGES = {"jobs": "backoffice:job_list", "jobs_stuck": "backoffice:job_list", "web_down": "backoffice:server", "disk_full": "backoffice:server",
+               "disk_low": "backoffice:server", "memory_high": "backoffice:server"}
 
 
 def extra_alerts(active):
@@ -116,7 +138,7 @@ def overview():
     health = technical.endpoint_health(1)
     active = alerts.active_alerts(counts=counts)
     items = attention_items(counts, quota)
-    module_rows = modules(counts, quota, health)
+    module_rows = modules(counts, quota, health, serverhealth.latest())
     critical = [a for a in active if a["critical"]]
     bad = [m for m in module_rows if m["level"] == BAD]
     if critical or bad:

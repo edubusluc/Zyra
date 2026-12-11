@@ -1,0 +1,83 @@
+{% extends 'backoffice/base.html' %}
+{% load i18n l10n backoffice_tags %}
+{% block title %}{% translate "Servidor y disponibilidad" %}{% endblock %}
+
+{% block content %}
+<div class="z-page-head">
+    <div>
+        <span class="z-eyebrow">{% translate "Toda la plataforma" %}</span>
+        <h1>{% translate "Servidor y disponibilidad" %}<button type="button" class="z-tip" data-tip="{% translate "Cada 5 minutos se comprueba que la web responde en /healthz/ y se mide la base de datos, el disco, la memoria y la carga. La cobertura es el porcentaje de muestras recibidas sobre las esperadas: con poca cobertura la disponibilidad no es fiable." %}" aria-label="{% translate "Cada 5 minutos se comprueba que la web responde en /healthz/ y se mide la base de datos, el disco, la memoria y la carga. La cobertura es el porcentaje de muestras recibidas sobre las esperadas: con poca cobertura la disponibilidad no es fiable." %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h1>
+    </div>
+</div>
+
+{% include 'backoffice/includes/supervision_tabs.html' with active='server' %}
+
+{% for key, text in alerts %}
+<div class="bo-alert {% if key == 'web_down' or key == 'disk_full' %}is-critical{% endif %}" role="status"><span>{{ text }}</span></div>
+{% endfor %}
+
+{% if not sample %}
+<section class="z-panel"><p class="text-muted mb-0">{% translate "Aún no hay muestras." %}</p></section>
+{% else %}
+<section class="bo-kpis" aria-label="{% translate 'Disponibilidad' %}">
+    {% for a in availability %}
+    <div class="bo-kpi {% if a.pct is not None and a.pct < 99 %}bo-kpi--alert{% endif %}">
+        <span class="bo-kpi-label">{% if a.days == 1 %}{% translate "Disponibilidad 24 h" %}{% else %}{% blocktranslate with n=a.days %}Disponibilidad {{ n }} días{% endblocktranslate %}{% endif %}</span>
+        <b>{% if a.pct is None %}—{% else %}{{ a.pct|unlocalize }} %{% endif %}</b>
+        <small>{% if a.pct is None %}{% translate "sin comprobar" %}{% else %}{% blocktranslate trimmed count n=a.failed with c=a.coverage_pct %}{{ n }} caída · cobertura {{ c }} %{% plural %}{{ n }} caídas · cobertura {{ c }} %{% endblocktranslate %}{% endif %}</small>
+    </div>
+    {% endfor %}
+    <div class="bo-kpi">
+        <span class="bo-kpi-label">{% translate "Respuesta de la web" %}</span>
+        <b>{% if sample.web_ms is not None %}{{ sample.web_ms }} ms{% else %}—{% endif %}</b>
+        <small>{% with a=availability.0 %}{% if a.avg_ms is not None %}{% blocktranslate with n=a.avg_ms %}media 24 h: {{ n }} ms{% endblocktranslate %}{% else %}{% translate "sin comprobar" %}{% endif %}{% endwith %}</small>
+    </div>
+    <div class="bo-kpi">
+        <span class="bo-kpi-label">{% translate "Base de datos" %}</span>
+        <b>{% if sample.db_ms is not None %}{{ sample.db_ms }} ms{% else %}—{% endif %}</b>
+        <small>{% translate "consulta de prueba" %}</small>
+    </div>
+    <div class="bo-kpi {% if sample.disk_used_pct is not None and sample.disk_used_pct >= warn.disk %}bo-kpi--alert{% endif %}">
+        <span class="bo-kpi-label">{% translate "Disco usado" %}</span>
+        <b>{% if sample.disk_used_pct is not None %}{{ sample.disk_used_pct|unlocalize }} %{% else %}—{% endif %}</b>
+        <small>{% if sample.disk_free_mb is not None %}{% blocktranslate with n=sample.disk_free_mb|floatformat:0 %}quedan {{ n }} MB{% endblocktranslate %}{% endif %}</small>
+    </div>
+    <div class="bo-kpi {% if sample.mem_used_pct is not None and sample.mem_used_pct >= warn.memory %}bo-kpi--alert{% endif %}">
+        <span class="bo-kpi-label">{% translate "Memoria usada" %}</span>
+        <b>{% if sample.mem_used_pct is not None %}{{ sample.mem_used_pct|unlocalize }} %{% else %}—{% endif %}</b>
+        <small>{% if sample.mem_used_pct is None %}{% translate "no disponible" %}{% endif %}</small>
+    </div>
+    <div class="bo-kpi">
+        <span class="bo-kpi-label">{% translate "Carga (1 min)" %}</span>
+        <b>{% if sample.load_1m is not None %}{{ sample.load_1m|unlocalize }}{% else %}—{% endif %}</b>
+        <small>{% if sample.load_1m is None %}{% translate "no disponible" %}{% endif %}</small>
+    </div>
+</section>
+{% if latest.stale %}
+<div class="bo-alert" role="status"><span>{% blocktranslate with n=latest.age_minutes %}La última muestra es de hace {{ n }} minutos.{% endblocktranslate %}</span></div>
+{% endif %}
+
+<div class="bo-grid bo-grid--charts">
+    {% translate "Respuesta media de la web por día (ms, 30 días)" as resp_title %}{% translate "Respuesta media de la web por día" as resp_label %}
+    {% include 'backoffice/includes/day_bars_panel.html' with series=response_series peak=response_peak title=resp_title label=resp_label link_url=technical_url link_text=technical_text %}
+    {% translate "Disco usado por día (máximo, %)" as disk_title %}{% translate "Disco usado por día" as disk_label %}
+    {% include 'backoffice/includes/day_bars_panel.html' with series=disk_series peak=disk_peak title=disk_title label=disk_label link_url=technical_url link_text=technical_text %}
+</div>
+
+<section class="z-panel">
+    <h2 class="h5">{% translate "Caídas de la web (30 días)" %}</h2>
+    {% if outages %}
+    <div class="z-table-wrap bo-table-wrap"><table class="table align-middle bo-table bo-table--cards">
+        <thead><tr><th>{% translate "Inicio" %}</th><th>{% translate "Duración aproximada" %}</th></tr></thead>
+        <tbody>
+        {% for o in outages %}
+            <tr><td data-label="{% translate 'Inicio' %}">{{ o.start|date:"j M Y H:i" }}</td><td data-label="{% translate 'Duración aproximada' %}">{% blocktranslate with n=o.minutes %}{{ n }} min{% endblocktranslate %}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}
+    <p class="text-muted mb-0"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> {% translate "Sin caídas en este periodo." %}</p>
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}

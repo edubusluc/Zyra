@@ -410,6 +410,31 @@ class SignupInfo(models.Model):
         return f"{self.user} {self.method} {self.platform}"
 
 
+class HealthSample(models.Model):
+    """
+    Muestra de salud del servidor (la guarda ``check_server_health`` cada 5 minutos): si la web respondió a ``/healthz/`` y en
+    cuánto tiempo, lo que tardó la base de datos y el uso de disco, memoria y carga de la máquina. Los valores que no se pudieron
+    medir (sin ``SITE_URL``, sin ``/proc`` en Windows) quedan en blanco: nunca se inventan.
+    """
+    at = models.DateTimeField(db_index=True)
+    web_ok = models.BooleanField(null=True, blank=True)
+    web_ms = models.PositiveIntegerField(null=True, blank=True)
+    db_ms = models.PositiveIntegerField(null=True, blank=True)
+    disk_used_pct = models.FloatField(null=True, blank=True)
+    disk_free_mb = models.PositiveBigIntegerField(null=True, blank=True)
+    mem_used_pct = models.FloatField(null=True, blank=True)
+    load_1m = models.FloatField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-at"]
+        verbose_name = _("muestra de salud del servidor")
+        verbose_name_plural = _("muestras de salud del servidor")
+
+    def __str__(self):
+        """Hora y si la web respondió."""
+        return f"{self.at:%Y-%m-%d %H:%M} {'ok' if self.web_ok else 'caída' if self.web_ok is False else '—'}"
+
+
 class DailyMetric(models.Model):
     """Resumen de un día (lo guarda ``snapshot_daily_metrics`` cada noche) para ver tendencias sin recalcular."""
     date = models.DateField(unique=True)

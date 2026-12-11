@@ -3,7 +3,7 @@
 <nav class="bo-tabs" aria-label="{% translate 'Supervisión' %}">
     <a href="{% url 'backoffice:supervision' %}" {% if active == 'supervision' %}aria-current="page" class="is-active"{% endif %}>{% translate "Resumen" %}</a>
     <a href="{% url 'backoffice:activity' %}" {% if active == 'activity' or active == 'load' or active == 'features' or active == 'usage' %}aria-current="page" class="is-active"{% endif %}>{% translate "Actividad" %}</a>
-    <a href="{% url 'backoffice:technical' %}" {% if active == 'technical' or active == 'health' %}aria-current="page" class="is-active"{% endif %}>{% translate "Salud" %}</a>
+    <a href="{% url 'backoffice:technical' %}" {% if active == 'technical' or active == 'health' or active == 'server' %}aria-current="page" class="is-active"{% endif %}>{% translate "Salud" %}</a>
 </nav>
 {% if active == 'activity' or active == 'load' or active == 'features' or active == 'usage' %}
 <nav class="bo-subtabs" aria-label="{% translate 'Actividad' %}">
@@ -12,9 +12,10 @@
     <a href="{% url 'backoffice:features' %}" {% if active == 'features' %}aria-current="page" class="is-active"{% endif %}>{% translate "Uso por función" %}</a>
     <a href="{% url 'backoffice:usage' %}" {% if active == 'usage' %}aria-current="page" class="is-active"{% endif %}>{% translate "Uso de la plataforma" %}</a>
 </nav>
-{% elif active == 'technical' or active == 'health' %}
+{% elif active == 'technical' or active == 'health' or active == 'server' %}
 <nav class="bo-subtabs" aria-label="{% translate 'Salud' %}">
     <a href="{% url 'backoffice:technical' %}" {% if active == 'technical' %}aria-current="page" class="is-active"{% endif %}>{% translate "Salud técnica" %}</a>
     <a href="{% url 'backoffice:health' %}" {% if active == 'health' %}aria-current="page" class="is-active"{% endif %}>{% translate "Salud de los servicios" %}</a>
+    <a href="{% url 'backoffice:server' %}" {% if active == 'server' %}aria-current="page" class="is-active"{% endif %}>{% translate "Servidor y disponibilidad" %}</a>
 </nav>
 {% endif %}

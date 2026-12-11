@@ -18578,3 +18578,118 @@ msgstr "View usage by feature"
 
 msgid "Máximo: %(n)s"
 msgstr "Peak: %(n)s"
+
+msgid "Servidor"
+msgstr "Server"
+
+msgid "Servidor y disponibilidad"
+msgstr "Server and availability"
+
+msgid "Sin muestras todavía"
+msgstr "No samples yet"
+
+msgid "Sin comprobación de la web"
+msgstr "No web check"
+
+msgid "Disponibilidad 24 h: %(pct)s %%"
+msgstr "Availability 24 h: %(pct)s %%"
+
+msgid "Última muestra hace %(n)s min"
+msgstr "Last sample %(n)s min ago"
+
+msgid "El disco del servidor está al %(pct)s %% (quedan %(free)s MB)."
+msgstr "The server disk is at %(pct)s %% (%(free)s MB left)."
+
+msgid "La memoria del servidor está al %(pct)s %%."
+msgstr "The server memory is at %(pct)s %%."
+
+msgid "La web no responde a la comprobación de disponibilidad (/healthz/)."
+msgstr "The website does not answer the availability check (/healthz/)."
+
+msgid "Guarda cada 5 minutos una muestra de la disponibilidad de la web (/healthz/) y de los recursos del servidor: base de datos, disco, memoria y carga."
+msgstr "Saves a sample every 5 minutes of the website availability (/healthz/) and of the server resources: database, disk, memory and load."
+
+msgid "Ver salud técnica"
+msgstr "View technical health"
+
+msgid "muestra de salud del servidor"
+msgstr "server health sample"
+
+msgid "muestras de salud del servidor"
+msgstr "server health samples"
+
+msgid "Aún no hay muestras."
+msgstr "No samples yet."
+
+msgid "Base de datos"
+msgstr "Database"
+
+msgid "Cada 5 minutos se comprueba que la web responde en /healthz/ y se mide la base de datos, el disco, la memoria y la carga. La cobertura es el porcentaje de muestras recibidas sobre las esperadas: con poca cobertura la disponibilidad no es fiable."
+msgstr "Every 5 minutes the website is checked at /healthz/ and the database, disk, memory and load are measured. Coverage is the share of samples received out of those expected: with low coverage the availability is not reliable."
+
+msgid "Carga (1 min)"
+msgstr "Load (1 min)"
+
+msgid "Caídas de la web (30 días)"
+msgstr "Website outages (30 days)"
+
+msgid "Disco usado por día (máximo, %)"
+msgstr "Disk used per day (peak, %)"
+
+msgid "Disco usado por día"
+msgstr "Disk used per day"
+
+msgid "Disco usado"
+msgstr "Disk used"
+
+msgid "Disponibilidad 24 h"
+msgstr "Availability 24 h"
+
+msgid "Duración aproximada"
+msgstr "Approximate duration"
+
+
+msgid "Memoria usada"
+msgstr "Memory used"
+
+msgid "Respuesta de la web"
+msgstr "Website response"
+
+msgid "Respuesta media de la web por día (ms, 30 días)"
+msgstr "Average website response per day (ms, 30 days)"
+
+msgid "Respuesta media de la web por día"
+msgstr "Average website response per day"
+
+msgid "Sin caídas en este periodo."
+msgstr "No outages in this period."
+
+
+msgid "consulta de prueba"
+msgstr "test query"
+
+msgid "no disponible"
+msgstr "not available"
+
+msgid "sin comprobar"
+msgstr "not checked"
+
+msgid "Disponibilidad %(n)s días"
+msgstr "Availability %(n)s days"
+
+msgid "media 24 h: %(n)s ms"
+msgstr "24 h average: %(n)s ms"
+
+msgid "quedan %(n)s MB"
+msgstr "%(n)s MB left"
+
+msgid "La última muestra es de hace %(n)s minutos."
+msgstr "The last sample is %(n)s minutes old."
+
+msgid "%(n)s min"
+msgstr "%(n)s min"
+
+msgid "%(n)s caída · cobertura %(c)s %%"
+msgid_plural "%(n)s caídas · cobertura %(c)s %%"
+msgstr[0] "%(n)s outage · coverage %(c)s %%"
+msgstr[1] "%(n)s outages · coverage %(c)s %%"

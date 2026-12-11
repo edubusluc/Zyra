@@ -94,6 +94,7 @@ lanzador si está vivo y, si no, lo ejecuta en un hilo. Las ejecuciones sin nada
 | `purge_usage_stats` | `purge_usage_stats` (telemetría por endpoint, inicios de sesión y correos a 400 días; privacidad a 24 meses) | 03:25 diario |
 | `snapshot_daily_metrics` | `snapshot_daily_metrics` (guarda `DailyMetric`) | 23:55 diario |
 | `send_staff_alerts` | `send_staff_alerts` (avisos al personal con `AlertState`) | cada 15 min |
+| `check_server_health` | `check_server_health` (muestra de web, base de datos, disco, memoria y carga en `HealthSample`; avisos `web_down`, `disk_full`, `disk_low`, `memory_high`) | cada 5 min |
 | `send_staff_digest` | `send_staff_digest [--dry-run]` | lunes 08:00 |
 | `send_query_exports` | `send_query_exports` (CSV de `SavedQuery.export_every` a emails del personal) | 07:00 diario |
 | `send_mass_emails` | `send_mass_emails` (cola de `MassEmail`, con el cupo diario) | cada 5 min |

@@ -3,6 +3,11 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 11/12/2026 · Back-office: disponibilidad y recursos del servidor
+
+- Nueva página **Servidor y disponibilidad** (Supervisión › Salud): cada 5 minutos el proceso `check_server_health` comprueba que la web responde en `/healthz/` y mide la base de datos, el disco, la memoria y la carga. La página muestra la disponibilidad de 24 h, 7 y 30 días con su cobertura, la respuesta de la web y el disco por día y las caídas. Solo se enseña lo medido: sin muestras no hay cifras.
+- Nuevos avisos (web caída tras dos comprobaciones seguidas, disco al 85 % y al 95 %, memoria al 90 %) en el dashboard, en Salud técnica y en los correos al personal, y una fila «Servidor» en el estado de los módulos. Requiere el lanzador en marcha y `SITE_URL`; las muestras se purgan a los 90 días (`purge_backoffice_data --health-days`). Modelo `HealthSample`, migración `backoffice/0014`.
+
 ## 11/12/2026 · Back-office: Supervisión
 
 - Nueva sección **Supervisión** con un *Resumen* (estado general, usuarios activos, peticiones, errores 5xx y p95 de hoy, usuarios activos y errores 5xx de 30 días, peticiones por hora, alertas activas, estado de los módulos, incidencias recientes y pantallas más usadas) y dos pestañas: **Actividad** (Actividad web y app, Carga y conectados, Uso por función, Uso de la plataforma) y **Salud** (Salud técnica, Salud de los servicios). Todas las páginas comparten las mismas pestañas; las URLs de siempre siguen funcionando.

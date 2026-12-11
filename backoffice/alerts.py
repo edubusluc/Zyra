@@ -14,7 +14,7 @@ from django.utils.html import format_html
 from core.emails import build_email
 from players import snp_requests
 
-from . import technical
+from . import serverhealth, technical
 from .metrics import attention_counts, email_quota
 from .models import AlertState, DailyMetric, RequestMetric, ScheduledJob
 
@@ -29,7 +29,7 @@ BOUNCE_PCT, BOUNCE_MIN_EVENTS = 5.0, 20
 LOGINS_LOCKED = 20
 APP_DROP_RATIO, APP_DROP_MIN_AVERAGE = 0.5, 5
 # Alertas que el panel de Salud técnica marca como críticas (el resto, como aviso).
-CRITICAL = {"scheduler", "web_errors", "server_errors", "jobs_stuck"}
+CRITICAL = {"scheduler", "web_errors", "server_errors", "jobs_stuck", "web_down", "disk_full"}
 
 
 def current_problems(now=None, counts=None):
@@ -54,6 +54,7 @@ def current_problems(now=None, counts=None):
     if errors >= ERRORS_PER_HOUR:
         problems["web_errors"] = _("%(n)s errores 500 en la última hora.") % {"n": errors}
     problems.update(technical_problems(now))
+    problems.update(server_problems())
     failing = list(ScheduledJob.objects.filter(consecutive_failures__gte=FAILING_JOB_RUNS).values_list("name", flat=True))
     if failing:
         problems["jobs"] = _("Procesos fallando varias veces seguidas: %(jobs)s.") % {"jobs": ", ".join(failing)}
@@ -103,6 +104,22 @@ def technical_problems(now=None):
     if drop:
         problems["app_drop"] = _("Ayer hubo %(last)s usuarios activos en la app, frente a una media de %(avg)s en los 7 días anteriores.") % {
             "last": drop[0], "avg": drop[1]}
+    return problems
+
+
+def server_problems():
+    """Alertas de disponibilidad y recursos con las muestras de ``check_server_health``: web caída, disco casi lleno y memoria alta."""
+    problems = {}
+    if serverhealth.web_is_down():
+        problems["web_down"] = _("La web no responde a la comprobación de disponibilidad (/healthz/).")
+    sample = serverhealth.latest()["sample"]
+    if sample is None:
+        return problems
+    if sample.disk_used_pct is not None and sample.disk_used_pct >= serverhealth.DISK_WARN_PCT:
+        key = "disk_full" if sample.disk_used_pct >= serverhealth.DISK_CRITICAL_PCT else "disk_low"
+        problems[key] = _("El disco del servidor está al %(pct)s %% (quedan %(free)s MB).") % {"pct": sample.disk_used_pct, "free": sample.disk_free_mb}
+    if sample.mem_used_pct is not None and sample.mem_used_pct >= serverhealth.MEMORY_WARN_PCT:
+        problems["memory_high"] = _("La memoria del servidor está al %(pct)s %%.") % {"pct": sample.mem_used_pct}
     return problems
 
 
