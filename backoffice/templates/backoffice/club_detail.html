@@ -32,53 +32,6 @@
 </div>
 {% endif %}
 
-<section class="z-panel" id="snp-unlimited">
-    <h2 class="h5">{% translate "Límites de «Completar equipo»" %}</h2>
-    <p class="text-muted mb-2">{% translate "Los clubes normales solo pueden completar el equipo desde SNP una vez por temporada y con pocas búsquedas al día. Marca este si es un club de pruebas." %}</p>
-    <form method="post" action="{% url 'backoffice:club_toggle_snp_unlimited' club.public_id %}" class="d-flex flex-wrap gap-2 align-items-center" data-loading-text="{% translate 'Guardando el límite SNP…' %}">
-        {% csrf_token %}
-        {% if club.snp_unlimited %}
-        <span class="z-badge z-badge--lime">{% translate "Sin límites" %}</span>
-        <input type="hidden" name="action" value="disable">
-        <button class="btn btn-outline-light btn-sm">{% translate "Aplicar límites normales" %}</button>
-        {% else %}
-        <span class="z-badge">{% translate "Límites normales" %}</span>
-        <input type="hidden" name="action" value="enable">
-        <button class="btn btn-outline-light btn-sm">{% translate "Quitar los límites" %}</button>
-        {% endif %}
-    </form>
-</section>
-
-<section class="z-panel" id="club-config">
-    <h2 class="h5">{% translate "Configuración del club" %}</h2>
-    <p class="text-muted mb-2">{% translate "Edita en persona el equipo, los jugadores y la cuenta SNP. Cada cambio queda en la auditoría." %}</p>
-    <h3 class="h6">{% translate "Completar equipo desde SNP" %}</h3>
-    <p class="mb-2">
-        {% if club.snp_import_failures >= snp_max_failures %}<span class="z-badge z-badge--danger">{% translate "Bloqueado en la web" %}</span>{% else %}<span class="z-badge">{% translate "Disponible en la web" %}</span>{% endif %}
-        {% blocktranslate with n=club.snp_import_failures max=snp_max_failures %}Fallos: {{ n }} de {{ max }}.{% endblocktranslate %}
-        {% if snp_account %}<a href="{% url 'backoffice:snp_account_edit' club.public_id %}" class="btn btn-outline-light btn-sm ms-2">{% translate "Editar cuenta SNP" %}</a>{% else %}<a href="{% url 'backoffice:snp_account_edit' club.public_id %}" class="btn btn-outline-light btn-sm ms-2">{% translate "Añadir cuenta SNP" %}</a>{% endif %}
-    </p>
-    {% if club.snp_import_failures %}
-    <form method="post" action="{% url 'backoffice:snp_import_reset' club.public_id %}" class="mb-3" data-loading-text="{% translate 'Reiniciando la importación…' %}">
-        {% csrf_token %}
-        <button class="btn btn-outline-light btn-sm">{% translate "Reponer la opción en la web" %}</button>
-    </form>
-    {% endif %}
-    <h3 class="h6">{% translate "Equipos" %}</h3>
-    <ul class="list-unstyled mb-3">
-        {% for t in edit_teams %}<li>{{ t.name }}{% if t.is_own %} <span class="z-badge z-badge--lime">{% translate "Propio" %}</span>{% endif %} · <a href="{% url 'backoffice:team_edit' t.public_id %}">{% translate "Editar" %}</a></li>{% endfor %}
-    </ul>
-    <h3 class="h6">{% translate "Jugadores" %}</h3>
-    <h4 class="h6 text-muted">{% translate "En el equipo" %} ({{ players_in_team|length }})</h4>
-    <ul class="list-unstyled mb-3">
-        {% for p in players_in_team %}<li>{{ p.full_name }}{% if p.user %} <span class="text-muted">· {{ p.user.email|default:p.user.username }}</span>{% endif %} · <a href="{% url 'backoffice:player_edit' p.public_id %}">{% translate "Editar" %}</a></li>{% empty %}<li class="text-muted">—</li>{% endfor %}
-    </ul>
-    <h4 class="h6 text-muted">{% translate "Fuera del equipo" %} ({{ players_left|length }})</h4>
-    <ul class="list-unstyled mb-0">
-        {% for p in players_left %}{% with account=p.user|default:p.past_user %}<li>{{ p.full_name }}{% if account %} <span class="text-muted">· {{ account.email|default:account.username }}</span>{% endif %} · <a href="{% url 'backoffice:player_edit' p.public_id %}">{% translate "Editar" %}</a></li>{% endwith %}{% empty %}<li class="text-muted">—</li>{% endfor %}
-    </ul>
-</section>
-
 <section class="bo-kpis" aria-label="{% translate 'Resumen del club' %}">
     <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Miembros" %}</span><b>{{ club.n_members|default:0 }}</b><small>{% with admins=club.n_admins|default:0 %}{% blocktranslate trimmed count n=admins %}{{ n }} capitán{% plural %}{{ n }} capitanes{% endblocktranslate %}{% endwith %}</small></div>
     <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Jugadores" %}</span><b>{{ players_active }}</b><small>{% blocktranslate with total=players_total %}{{ total }} en total, contando bajas{% endblocktranslate %}</small></div>
@@ -86,6 +39,15 @@
     <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Último partido" %}</span><b class="bo-kpi-date">{{ club.last_match|date_day|default:"—" }}</b><small>{% if club.last_match %}{{ club.last_match|ago }}{% else %}{% translate "sin partidos jugados" %}{% endif %}</small></div>
 </section>
 
+<nav class="bo-tabs bo-tabs--club" id="club-tabs" role="tablist" aria-label="{% translate 'Secciones del club' %}" hidden>
+    <button type="button" role="tab" data-tab="resumen">{% translate "Resumen" %}</button>
+    <button type="button" role="tab" data-tab="seguimiento">{% translate "Seguimiento" %}</button>
+    <button type="button" role="tab" data-tab="correo">{% translate "Correo" %}</button>
+    <button type="button" role="tab" data-tab="configuracion">{% translate "Configuración" %}</button>
+    <button type="button" role="tab" data-tab="gestion-club">{% translate "Gestión" %}</button>
+</nav>
+
+<div class="bo-tabpanel" data-tab="resumen" role="tabpanel">
 <section class="z-panel">
     <h2 class="h5">{% translate "Miembros" %}</h2>
     <div class="z-table-wrap"><table class="table align-middle">
@@ -152,6 +114,9 @@
     </table></div>
 </section>
 
+</div>
+
+<div class="bo-tabpanel" data-tab="seguimiento" role="tabpanel">
 <section class="z-panel" id="crm">
     <h2 class="h5">{% translate "Seguimiento (CRM)" %}</h2>
     <form method="post" action="{% url 'backoffice:club_crm_update' club.public_id %}" class="row g-2 align-items-end" data-loading-text="{% translate 'Guardando la ficha…' %}">
@@ -209,6 +174,9 @@
     </section>
 </div>
 
+</div>
+
+<div class="bo-tabpanel" data-tab="correo" role="tabpanel">
 <section class="z-panel" id="aviso-resultado">
     <h2 class="h5">{% translate "Enviar el resultado de un enfrentamiento" %}</h2>
     <p class="text-muted">{% translate "Envía otra vez el correo del resultado a los miembros de este club que lo tengan activado, incluido el capitán. Queda en la auditoría y en «Salud de los servicios»." %}</p>
@@ -268,6 +236,59 @@
 </section>
 {% endif %}
 
+</div>
+
+<div class="bo-tabpanel" data-tab="configuracion" role="tabpanel">
+<section class="z-panel" id="snp-unlimited">
+    <h2 class="h5">{% translate "Límites de «Completar equipo»" %}</h2>
+    <p class="text-muted mb-2">{% translate "Los clubes normales solo pueden completar el equipo desde SNP una vez por temporada y con pocas búsquedas al día. Marca este si es un club de pruebas." %}</p>
+    <form method="post" action="{% url 'backoffice:club_toggle_snp_unlimited' club.public_id %}" class="d-flex flex-wrap gap-2 align-items-center" data-loading-text="{% translate 'Guardando el límite SNP…' %}">
+        {% csrf_token %}
+        {% if club.snp_unlimited %}
+        <span class="z-badge z-badge--lime">{% translate "Sin límites" %}</span>
+        <input type="hidden" name="action" value="disable">
+        <button class="btn btn-outline-light btn-sm">{% translate "Aplicar límites normales" %}</button>
+        {% else %}
+        <span class="z-badge">{% translate "Límites normales" %}</span>
+        <input type="hidden" name="action" value="enable">
+        <button class="btn btn-outline-light btn-sm">{% translate "Quitar los límites" %}</button>
+        {% endif %}
+    </form>
+</section>
+
+<section class="z-panel" id="club-config">
+    <h2 class="h5">{% translate "Configuración del club" %}</h2>
+    <p class="text-muted mb-2">{% translate "Edita en persona el equipo, los jugadores y la cuenta SNP. Cada cambio queda en la auditoría." %}</p>
+    <h3 class="h6">{% translate "Completar equipo desde SNP" %}</h3>
+    <p class="mb-2">
+        {% if club.snp_import_failures >= snp_max_failures %}<span class="z-badge z-badge--danger">{% translate "Bloqueado en la web" %}</span>{% else %}<span class="z-badge">{% translate "Disponible en la web" %}</span>{% endif %}
+        {% blocktranslate with n=club.snp_import_failures max=snp_max_failures %}Fallos: {{ n }} de {{ max }}.{% endblocktranslate %}
+        {% if snp_account %}<a href="{% url 'backoffice:snp_account_edit' club.public_id %}" class="btn btn-outline-light btn-sm ms-2">{% translate "Editar cuenta SNP" %}</a>{% else %}<a href="{% url 'backoffice:snp_account_edit' club.public_id %}" class="btn btn-outline-light btn-sm ms-2">{% translate "Añadir cuenta SNP" %}</a>{% endif %}
+    </p>
+    {% if club.snp_import_failures %}
+    <form method="post" action="{% url 'backoffice:snp_import_reset' club.public_id %}" class="mb-3" data-loading-text="{% translate 'Reiniciando la importación…' %}">
+        {% csrf_token %}
+        <button class="btn btn-outline-light btn-sm">{% translate "Reponer la opción en la web" %}</button>
+    </form>
+    {% endif %}
+    <h3 class="h6">{% translate "Equipos" %}</h3>
+    <ul class="list-unstyled mb-3">
+        {% for t in edit_teams %}<li>{{ t.name }}{% if t.is_own %} <span class="z-badge z-badge--lime">{% translate "Propio" %}</span>{% endif %} · <a href="{% url 'backoffice:team_edit' t.public_id %}">{% translate "Editar" %}</a></li>{% endfor %}
+    </ul>
+    <h3 class="h6">{% translate "Jugadores" %}</h3>
+    <h4 class="h6 text-muted">{% translate "En el equipo" %} ({{ players_in_team|length }})</h4>
+    <ul class="list-unstyled mb-3">
+        {% for p in players_in_team %}<li>{{ p.full_name }}{% if p.user %} <span class="text-muted">· {{ p.user.email|default:p.user.username }}</span>{% endif %} · <a href="{% url 'backoffice:player_edit' p.public_id %}">{% translate "Editar" %}</a></li>{% empty %}<li class="text-muted">—</li>{% endfor %}
+    </ul>
+    <h4 class="h6 text-muted">{% translate "Fuera del equipo" %} ({{ players_left|length }})</h4>
+    <ul class="list-unstyled mb-0">
+        {% for p in players_left %}{% with account=p.user|default:p.past_user %}<li>{{ p.full_name }}{% if account %} <span class="text-muted">· {{ account.email|default:account.username }}</span>{% endif %} · <a href="{% url 'backoffice:player_edit' p.public_id %}">{% translate "Editar" %}</a></li>{% endwith %}{% empty %}<li class="text-muted">—</li>{% endfor %}
+    </ul>
+</section>
+
+</div>
+
+<div class="bo-tabpanel" data-tab="gestion-club" role="tabpanel">
 <section class="z-panel" id="gestion">
     <h2 class="h5">{% translate "Gestión del club" %}</h2>
     <form method="post" action="{% url 'backoffice:club_edit' club.public_id %}" class="d-flex flex-wrap gap-2 mb-3" data-loading-text="{% translate 'Guardando el club…' %}">
@@ -318,4 +339,8 @@
     </form>
 </section>
 {% endif %}
+
+</div>
+
+<script src="{% static 'js/backoffice-tabs.js' %}"></script>
 {% endblock %}
