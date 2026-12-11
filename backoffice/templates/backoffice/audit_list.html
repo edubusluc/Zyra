@@ -6,11 +6,10 @@
 <div class="z-page-head">
     <div>
         <span class="z-eyebrow">{% blocktranslate trimmed count n=page.paginator.count %}{{ n }} día con acciones{% plural %}{{ n }} días con acciones{% endblocktranslate %}</span>
-        <h1>{% translate "Auditoría" %}</h1>
+        <h1>{% translate "Auditoría" %} <button type="button" class="z-tip" data-tip="{% translate "Quién del personal hizo qué, sobre qué y cuándo. Los registros se guardan dos años." %}" aria-label="{% translate "Quién del personal hizo qué, sobre qué y cuándo. Los registros se guardan dos años." %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h1>
     </div>
 </div>
 
-<p class="text-muted">{% translate "Quién del personal hizo qué, sobre qué y cuándo. Los registros se guardan dos años." %}</p>
 
 <form method="get" class="bo-filters" role="search">
     <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="{% translate 'Persona, objeto o id' %}" aria-label="{% translate 'Buscar' %}">

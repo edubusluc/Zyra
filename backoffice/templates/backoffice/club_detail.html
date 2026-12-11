@@ -178,8 +178,7 @@
 
 <div class="bo-tabpanel" data-tab="correo" role="tabpanel">
 <section class="z-panel" id="aviso-resultado">
-    <h2 class="h5">{% translate "Enviar el resultado de un enfrentamiento" %}</h2>
-    <p class="text-muted">{% translate "Envía otra vez el correo del resultado a los miembros de este club que lo tengan activado, incluido el capitán. Queda en la auditoría y en «Salud de los servicios»." %}</p>
+    <h2 class="h5">{% translate "Enviar el resultado de un enfrentamiento" %} <button type="button" class="z-tip" data-tip="{% translate "Envía otra vez el correo del resultado a los miembros de este club que lo tengan activado, incluido el capitán. Queda en la auditoría y en «Salud de los servicios»." %}" aria-label="{% translate "Envía otra vez el correo del resultado a los miembros de este club que lo tengan activado, incluido el capitán. Queda en la auditoría y en «Salud de los servicios»." %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h2>
     {% if closed_matches %}
     <form method="post" action="{% url 'backoffice:club_match_result' club.public_id %}" class="d-flex flex-wrap gap-2 align-items-end" data-loading-text="{% translate 'Enviando el aviso…' %}">
         {% csrf_token %}
@@ -197,8 +196,7 @@
 </section>
 
 <section class="z-panel" id="contactar">
-    <h2 class="h5">{% translate "Escribir al capitán" %}</h2>
-    <p class="text-muted">{% translate "Sale con el formato de los correos de Zyra a los capitanes del club y al contacto de la ficha, y queda en «Correos enviados», en la auditoría y como nota." %}</p>
+    <h2 class="h5">{% translate "Escribir al capitán" %} <button type="button" class="z-tip" data-tip="{% translate "Sale con el formato de los correos de Zyra a los capitanes del club y al contacto de la ficha, y queda en «Correos enviados», en la auditoría y como nota." %}" aria-label="{% translate "Sale con el formato de los correos de Zyra a los capitanes del club y al contacto de la ficha, y queda en «Correos enviados», en la auditoría y como nota." %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h2>
     {{ contact_templates|json_script:"contact-templates" }}
     <form method="post" action="{% url 'backoffice:club_contact' club.public_id %}" id="contact-form" data-loading-text="{% translate 'Registrando el contacto…' %}">
         {% csrf_token %}
@@ -240,8 +238,7 @@
 
 <div class="bo-tabpanel" data-tab="configuracion" role="tabpanel">
 <section class="z-panel" id="snp-unlimited">
-    <h2 class="h5">{% translate "Límites de «Completar equipo»" %}</h2>
-    <p class="text-muted mb-2">{% translate "Los clubes normales solo pueden completar el equipo desde SNP una vez por temporada y con pocas búsquedas al día. Marca este si es un club de pruebas." %}</p>
+    <h2 class="h5">{% translate "Límites de «Completar equipo»" %} <button type="button" class="z-tip" data-tip="{% translate "Los clubes normales solo pueden completar el equipo desde SNP una vez por temporada y con pocas búsquedas al día. Marca este si es un club de pruebas." %}" aria-label="{% translate "Los clubes normales solo pueden completar el equipo desde SNP una vez por temporada y con pocas búsquedas al día. Marca este si es un club de pruebas." %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h2>
     <form method="post" action="{% url 'backoffice:club_toggle_snp_unlimited' club.public_id %}" class="d-flex flex-wrap gap-2 align-items-center" data-loading-text="{% translate 'Guardando el límite SNP…' %}">
         {% csrf_token %}
         {% if club.snp_unlimited %}
@@ -257,8 +254,7 @@
 </section>
 
 <section class="z-panel" id="club-config">
-    <h2 class="h5">{% translate "Configuración del club" %}</h2>
-    <p class="text-muted mb-2">{% translate "Edita en persona el equipo, los jugadores y la cuenta SNP. Cada cambio queda en la auditoría." %}</p>
+    <h2 class="h5">{% translate "Configuración del club" %} <button type="button" class="z-tip" data-tip="{% translate "Edita en persona el equipo, los jugadores y la cuenta SNP. Cada cambio queda en la auditoría." %}" aria-label="{% translate "Edita en persona el equipo, los jugadores y la cuenta SNP. Cada cambio queda en la auditoría." %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h2>
     <h3 class="h6">{% translate "Completar equipo desde SNP" %}</h3>
     <p class="mb-2">
         {% if club.snp_import_failures >= snp_max_failures %}<span class="z-badge z-badge--danger">{% translate "Bloqueado en la web" %}</span>{% else %}<span class="z-badge">{% translate "Disponible en la web" %}</span>{% endif %}

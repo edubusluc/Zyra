@@ -35,8 +35,7 @@
 </section>
 
 <section class="z-panel">
-    <h2 class="h5">{% blocktranslate with days=errors.days %}Errores y peticiones lentas ({{ days }} días){% endblocktranslate %}</h2>
-    <p class="text-muted small">{% translate "Se anotan los errores 500 y las peticiones de más de 3 segundos, con su ruta." %}</p>
+    <h2 class="h5">{% blocktranslate with days=errors.days %}Errores y peticiones lentas ({{ days }} días){% endblocktranslate %} <button type="button" class="z-tip" data-tip="{% translate "Se anotan los errores 500 y las peticiones de más de 3 segundos, con su ruta." %}" aria-label="{% translate "Se anotan los errores 500 y las peticiones de más de 3 segundos, con su ruta." %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h2>
     {% if errors.paths %}
     <div class="z-table-wrap"><table class="table align-middle">
         <thead><tr><th>{% translate "Ruta" %}</th><th>{% translate "Eventos" %}</th><th>{% translate "Errores 500" %}</th><th>{% translate "Peor tiempo" %}</th></tr></thead>
@@ -76,8 +75,7 @@
     </table></div>
 </section>
 <section class="z-panel">
-    <h2 class="h5">{% translate "Endpoints más usados hoy" %}</h2>
-    <p class="text-muted small">{% translate "Primera vista de la telemetría por endpoint (web y app juntas). El detalle por plataforma y por rango llegará en «Salud técnica»." %}</p>
+    <h2 class="h5">{% translate "Endpoints más usados hoy" %} <button type="button" class="z-tip" data-tip="{% translate "Primera vista de la telemetría por endpoint (web y app juntas). El detalle por plataforma y por rango llegará en «Salud técnica»." %}" aria-label="{% translate "Primera vista de la telemetría por endpoint (web y app juntas). El detalle por plataforma y por rango llegará en «Salud técnica»." %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h2>
     {% if routes %}
     <div class="table-responsive"><table class="table table-sm align-middle mb-0">
         <thead><tr><th scope="col">{% translate "Endpoint" %}</th><th scope="col" class="text-end">{% translate "Peticiones" %}</th><th scope="col" class="text-end">{% translate "% error" %}</th><th scope="col" class="text-end">p50</th><th scope="col" class="text-end">p95</th></tr></thead>
