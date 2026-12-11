@@ -20,6 +20,31 @@ def impersonation(request):
     }
 
 
+# Grupo del menú de cada página (por el nombre de su URL) y qué contadores suma cada grupo.
+NAV_GROUPS = {
+    "supervision": {"load", "activity", "features", "usage", "health", "technical"},
+    "operation": {"job_list", "run_list", "run_detail", "job_detail", "maintenance", "services", "competition_list"},
+    "mail": {"email_log", "email_compose", "email_queue", "unverified_list", "blocked_email_list"},
+    "clients": {"club_list", "club_detail", "user_list", "user_detail", "task_list", "snp_request_list", "search"},
+    "moderation": {"photo_list", "privacy", "audit_list", "audit_day"},
+    "data": {"sql_console", "sql_log", "import_list", "import_map", "import_preview"},
+}
+
+
+def nav_state(request, counters):
+    """Grupo del menú que contiene la página actual (``group``) y la suma de avisos de cada grupo (``counts``)."""
+    name = getattr(getattr(request, "resolver_match", None), "url_name", "") or ""
+    group = next((key for key, names in NAV_GROUPS.items() if name in names), "")
+    c = counters
+    return {"group": group, "counts": {
+        "supervision": c["reports_failed"] + c["results_failed"] + c["snp_failing"],
+        "operation": c["jobs_failed"] + (1 if c["scheduler_late"] else 0),
+        "mail": c["unverified_overdue"],
+        "clients": c["tasks_due"] + c["snp_requests"],
+        "moderation": c["photos"],
+    }}
+
+
 def menu_counters(request):
     """
     Contadores del menú del back-office (fotos sin validar, cuentas sin confirmar vencidas, procesos
@@ -35,7 +60,7 @@ def menu_counters(request):
         from .metrics import attention_counts
         counters = attention_counts()
         cache.set("backoffice:menu_counters", counters, 60)
-    return {"bo_counters": counters}
+    return {"bo_counters": counters, "bo_nav": nav_state(request, counters)}
 
 
 def maintenance_banner(request):

@@ -3,6 +3,11 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 11/12/2026 · Back-office: menú por grupos
+
+- El menú pasa de 22 entradas en dos bloques a **seis grupos plegables**: Supervisión, Operación, Correo, Clientes, Moderación y cumplimiento y Datos (solo superusuarios). Abre el grupo de la página actual y recuerda los demás; los grupos cerrados muestran la suma de sus avisos. Privacidad y Auditoría pasan a *Moderación y cumplimiento*; Mantenimiento, Servicios y el aspecto de las competiciones, a *Operación*; los correos (enviados, nuevo, sin confirmar y bloqueados), a *Correo*.
+- En pantallas estrechas el menú es un botón «Menú» que despliega todos los grupos (antes eran una tira horizontal con dos entradas visibles). Nuevo `static/js/backoffice-nav.js`.
+
 ## 11/12/2026 · Back-office: dashboard como centro de control
 
 - El dashboard abre con el **estado general** (todo en orden, cosas que revisar o incidencias) y, justo debajo, «Qué atender» (alertas técnicas activas con su antigüedad y asuntos pendientes) junto al **estado de los módulos**: web y app, procesos, correos, sincronización SNP, moderación y cuentas, cada uno con su semáforo y enlace.
