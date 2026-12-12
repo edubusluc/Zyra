@@ -12,7 +12,7 @@ from call.models import Availability, Call
 from core.models import Membership
 from core.services import create_club
 from match.models import Game, Match
-from players.models import Player
+from players.models import Player, SnpTeamImport
 from team.models import Team
 
 User = get_user_model()
@@ -82,6 +82,34 @@ class HomeApiTests(TestCase):
         player = Player.objects.create(club=self.club, name="Sola", last_name="Pérez", user=self.loner)
         self.assertTrue(self.get(self.loner_token).json()["has_player"])
         player.delete()
+
+    def test_snp_welcome_loading_then_pick(self):
+        """Alta con SNP: ``loading`` mientras se trae el equipo y ``pick`` al terminar si el capitán no ha elegido ficha."""
+        self.assertIsNone(self.get(self.captain_token).json()["snp_welcome"])
+        Player.objects.filter(club=self.club, user=self.captain).update(user=None)
+        team_import = SnpTeamImport.objects.create(club=self.club, started_by=self.captain, auto_confirm=True, progress=40)
+        welcome = self.get(self.captain_token).json()["snp_welcome"]
+        self.assertEqual((welcome["state"], welcome["progress"], welcome["team_id"], welcome["import_id"]),
+                         ("loading", 40, str(self.club.public_id), str(team_import.public_id)))
+        team_import.status = SnpTeamImport.DONE
+        team_import.save(update_fields=["status"])
+        welcome = self.get(self.captain_token).json()["snp_welcome"]
+        self.assertEqual((welcome["state"], welcome["progress"]), ("pick", None))
+
+    def test_snp_welcome_ends_when_player_is_chosen_or_not_auto_confirm(self):
+        """Con ficha elegida, o en una búsqueda normal (no del alta), no queda nada pendiente."""
+        player = Player.objects.get(club=self.club, user=self.captain)
+        SnpTeamImport.objects.create(club=self.club, started_by=self.captain, auto_confirm=True, status=SnpTeamImport.DONE)
+        self.assertIsNone(self.get(self.captain_token).json()["snp_welcome"])
+        Player.objects.filter(pk=player.pk).update(user=None)
+        SnpTeamImport.objects.all().update(auto_confirm=False)
+        self.assertIsNone(self.get(self.captain_token).json()["snp_welcome"])
+
+    def test_snp_welcome_only_for_captain(self):
+        """Un jugador del equipo no ve la bienvenida del capitán."""
+        Membership.objects.create(user=self.loner, club=self.club, role=Membership.MEMBER)
+        SnpTeamImport.objects.create(club=self.club, started_by=self.captain, auto_confirm=True)
+        self.assertIsNone(self.get(self.loner_token).json()["snp_welcome"])
 
     def test_suspended_club(self):
         """Con el único club suspendido: ``suspended`` y el nombre del club."""
