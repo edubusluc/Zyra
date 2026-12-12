@@ -3,6 +3,10 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 12/12/2026 · Push de la app iOS: aviso de alineación
+
+- Al guardar las parejas (web y app: `match/lineup.py`) se avisa por push a los jugadores con cuenta: «Ya estás alineado» al crear la alineación y «Tu alineación ha cambiado» solo a quien cambia (otro compañero, otro número de pareja o partido, entra en la alineación o pasa a suplente). Guardar sin cambios no envía nada. Texto con liga, pareja (SNP) o partido (LAPI), compañero, fecha, hora, sede y rival, en el idioma del dispositivo. Sin proceso nuevo: se envía al confirmar el guardado; un fallo de Apple no impide guardar. El de 2 h antes sigue igual.
+
 ## 12/12/2026 · Push de la app iOS: aviso 2 horas antes del enfrentamiento
 
 - Nuevo proceso `send_match_reminders` (cada 5 minutos) que envía por APNs el aviso «¿Estás preparado?» a los jugadores convocados 2 horas antes de su enfrentamiento, con competición, hora, sede, rival y pareja (SNP) o partido (LAPI). Una vez por cuenta y hora de inicio, en el idioma del dispositivo (`PushDevice.language`, del `Accept-Language`). Necesita `APNS_KEY_PATH` (o `APNS_KEY_BASE64`), `APNS_KEY_ID`, `APNS_TEAM_ID` y `APNS_TOPIC`; sin ellos no hace nada. Dependencia nueva: `httpx[http2]` (APNs exige HTTP/2).

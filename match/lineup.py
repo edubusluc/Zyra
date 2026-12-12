@@ -90,6 +90,18 @@ def parse_lineup(raw, call, match_games=None):
     return lineup
 
 
+def _snapshot(match):
+    """Alineación actual (quién juega y con quién), para saber después a quién avisar de un cambio."""
+    from api.push_lineup import lineup_snapshot
+    return lineup_snapshot(match)
+
+
+def _announce(match, before):
+    """Avisa por push de la alineación guardada (``api.push_lineup``) cuando se confirma la transacción."""
+    from api.push_lineup import notify
+    transaction.on_commit(lambda: notify(match.pk, before))
+
+
 def _assign(game, match, n, p1, p2):
     """Pone la pareja en el lado del equipo propio, vacía el otro y fija número y puntos del partido."""
     side, other = ("local", "visiting") if match.own_is_local else ("visiting", "local")
@@ -122,6 +134,7 @@ def create_games(match, lineup):
     for n in range(len(games) + 1, competition_for(match).games + 1):
         games.append(_missing_game(match, n))
     Game.objects.bulk_create(games)
+    _announce(match, {})
     return games
 
 
@@ -140,6 +153,7 @@ def update_games(match, lineup):
     con resultado se quedaría sin pareja (pasaría a «no presentada») no cambia nada y lanza ``LineupError``:
     un resultado ya introducido no se borra sin que el capitán lo haga a propósito.
     """
+    before = _snapshot(match)
     games = [g for g, _p1, _p2 in lineup]
     others = [g for g in Game.objects.filter(match=match).order_by("n_game") if g.pk not in {x.pk for x in games}]
     with_result = [g for g in others if g.results.exists()]
@@ -168,6 +182,7 @@ def update_games(match, lineup):
         game.results.all().delete()
         _assign_none(game, n, competition_for(match))
         game.save()
+    _announce(match, before)
     return games
 
 
