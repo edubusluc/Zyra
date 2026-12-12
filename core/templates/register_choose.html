@@ -6,27 +6,28 @@
 
 {% block content %}
 <div class="z-auth">
-    <div class="z-auth-card z-auth-card--wide">
+    <div class="z-auth-card z-auth-card--wide z-auth-card--choose">
         <img src="{% static 'zyra/logo.svg' %}" alt="Zyra" class="z-auth-logo">
         <h1>{% translate "¿Cómo quieres usar Zyra?" %}</h1>
         <p class="text-muted text-center">{% translate "Elige una opción para empezar. Podrás cambiar más tarde." %}</p>
         <div class="z-role-grid">
-            <a class="z-role-card" href="{% url 'register_account' %}">
+            {% translate "Necesitas la invitación de tu capitán para entrar en su equipo." as tip_player %}
+            {% translate "Serás el encargado del equipo: invitas a los jugadores, creas los rivales y apuntas los resultados. Podrás traspasar la capitanía a otro jugador cuando quieras." as tip_captain %}
+            <div class="z-role-card">
                 <i class="fa-solid fa-user" aria-hidden="true"></i>
                 <h2>{% translate "Registrarme como jugador" %}</h2>
-                <p>{% translate "Crea tu cuenta y únete a tu equipo cuando su capitán te invite." %}</p>
-                <p class="z-role-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> {% translate "Necesitas la invitación de tu capitán para entrar en su equipo." %}</p>
-                <span class="z-role-go">{% translate "Crear mi cuenta" %} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-            </a>
-            <a class="z-role-card" href="{% url 'register_club' %}">
+                <p>{% translate "Crea tu cuenta y únete a tu equipo cuando su capitán te invite." %}{% include 'includes/stat_tip.html' with tip=tip_player %}</p>
+                <a class="z-role-go" href="{% url 'register_account' %}">{% translate "Crear mi cuenta" %} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
+            <div class="z-role-card">
                 <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
                 <h2>{% translate "Registrarme como capitán" %}</h2>
-                <p>{% translate "Registra tu equipo, convoca a tus jugadores y apunta los resultados." %}</p>
-                <p class="z-role-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> {% translate "Serás el encargado del equipo: invitas a los jugadores, creas los rivales y apuntas los resultados. Podrás traspasar la capitanía a otro jugador cuando quieras." %}</p>
-                <span class="z-role-go">{% translate "Crear mi equipo" %} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-            </a>
+                <p>{% translate "Registra tu equipo, convoca a tus jugadores y apunta los resultados." %}{% include 'includes/stat_tip.html' with tip=tip_captain %}</p>
+                <a class="z-role-go" href="{% url 'register_club' %}">{% translate "Crear mi equipo" %} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
         </div>
         <p class="z-auth-foot">{% url 'login' as login_url %}{% blocktranslate trimmed %}¿Ya tienes cuenta? <a href="{{ login_url }}">Inicia sesión</a>{% endblocktranslate %}</p>
     </div>
 </div>
+<script src="{% static 'js/stats-tips.js' %}" defer></script>
 {% endblock %}

@@ -22,8 +22,7 @@
     <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Hasta" %}</span><b>{% if window.ends_at %}{{ window.ends_at|date:"H:i" }}{% else %}–{% endif %}</b>{% if not window.ends_at %}<small>{% translate "hasta terminarlo a mano" %}</small>{% endif %}</div>
 </section>
 <section class="z-panel">
-    <h2 class="h5">{% translate "Mensaje que ven los usuarios" %}</h2>
-    <p class="text-muted small">{% translate "Texto opcional bajo «No disponible». Si el mantenimiento tiene hora de fin, se muestra también la hora de vuelta." %}</p>
+    <h2 class="h5">{% translate "Mensaje que ven los usuarios" %} <button type="button" class="z-tip" data-tip="{% translate "Texto opcional bajo «No disponible». Si el mantenimiento tiene hora de fin, se muestra también la hora de vuelta." %}" aria-label="{% translate "Texto opcional bajo «No disponible». Si el mantenimiento tiene hora de fin, se muestra también la hora de vuelta." %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h2>
     <form method="post" class="bo-filters" data-loading-text="{% translate 'Guardando…' %}">{% csrf_token %}
         <input type="hidden" name="action" value="message">
         <input type="text" name="message" maxlength="300" value="{{ window.message }}" placeholder="{{ default_message }}" class="form-control" aria-label="{% translate 'Mensaje' %}">
@@ -37,8 +36,7 @@
 {% else %}
 <div class="bo-grid">
     <section class="z-panel">
-        <h2 class="h5">{% translate "Activar ahora" %}</h2>
-        <p class="text-muted small">{% translate "Los usuarios con sesión abierta verán «No disponible» en su siguiente petición. Tú y el resto del personal seguís entrando." %}</p>
+        <h2 class="h5">{% translate "Activar ahora" %} <button type="button" class="z-tip" data-tip="{% translate "Los usuarios con sesión abierta verán «No disponible» en su siguiente petición. Tú y el resto del personal seguís entrando." %}" aria-label="{% translate "Los usuarios con sesión abierta verán «No disponible» en su siguiente petición. Tú y el resto del personal seguís entrando." %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h2>
         <form method="post" data-loading-text="{% translate 'Activando…' %}">{% csrf_token %}
             <input type="hidden" name="action" value="start">
             <div class="bo-chips" role="radiogroup" aria-label="{% translate 'Duración' %}">
@@ -49,8 +47,7 @@
         </form>
     </section>
     <section class="z-panel">
-        <h2 class="h5">{% translate "Programar un periodo" %}</h2>
-        <p class="text-muted small">{% translate "Empieza y termina solo. Horas en la zona horaria del servidor (Europe/Madrid)." %}</p>
+        <h2 class="h5">{% translate "Programar un periodo" %} <button type="button" class="z-tip" data-tip="{% translate "Empieza y termina solo. Horas en la zona horaria del servidor (Europe/Madrid)." %}" aria-label="{% translate "Empieza y termina solo. Horas en la zona horaria del servidor (Europe/Madrid)." %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h2>
         <form method="post" data-loading-text="{% translate 'Programando…' %}">{% csrf_token %}
             <input type="hidden" name="action" value="schedule">
             <label class="form-label" for="m-starts">{% translate "Desde" %}</label>

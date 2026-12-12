@@ -20,8 +20,7 @@
 
 <div class="bo-grid">
     <section class="z-panel">
-        <h2 class="h5">{% translate "Por mes" %}</h2>
-        <p class="text-muted small">{% translate "Se muestra por mes, no por día, para que una cifra pequeña no señale a una persona." %}</p>
+        <h2 class="h5">{% translate "Por mes" %} <button type="button" class="z-tip" data-tip="{% translate "Se muestra por mes, no por día, para que una cifra pequeña no señale a una persona." %}" aria-label="{% translate "Se muestra por mes, no por día, para que una cifra pequeña no señale a una persona." %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h2>
         <div class="bo-legend"><span><i class="bo-dot bo-plat-app"></i>{% translate "Cuentas borradas" %}</span><span><i class="bo-dot bo-plat-web"></i>{% translate "Descargas de datos" %}</span></div>
         <ol class="bo-pairs" aria-label="{% translate 'Cuentas borradas y descargas por mes' %}">
             {% for c in privacy.chart %}
@@ -39,8 +38,7 @@
     </section>
 
     <section class="z-panel">
-        <h2 class="h5">{% translate "Estado de las cuentas" %}</h2>
-        <p class="text-muted small">{% translate "Ayuda a decidir el borrado de cuentas inactivas." %}</p>
+        <h2 class="h5">{% translate "Estado de las cuentas" %} <button type="button" class="z-tip" data-tip="{% translate "Ayuda a decidir el borrado de cuentas inactivas." %}" aria-label="{% translate "Ayuda a decidir el borrado de cuentas inactivas." %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h2>
         <div class="bo-row"><span>{% translate "Sin actividad en 12 meses" %}</span><b>{{ privacy.accounts.inactive }}</b></div>
         <div class="bo-row"><span>{% translate "Con el email sin verificar" %}</span><b>{{ privacy.accounts.unverified }}</b></div>
         <div class="bo-row"><span>{% translate "Emails bloqueados" %}</span><b>{{ privacy.accounts.blocked }}</b></div>

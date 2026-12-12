@@ -12,37 +12,47 @@
 
 {% include 'backoffice/includes/scheduler_alert.html' with hide_link=False %}
 
-<section class="z-panel" aria-labelledby="atencion-h">
-    <h2 class="h5" id="atencion-h">{% translate "Qué atender" %}</h2>
-    {% if attention %}
-    <ul class="bo-list">
-        {% for item in attention %}
-        <li><i class="fa-solid {% if item.level == 'danger' %}fa-circle-exclamation text-danger{% else %}fa-circle-info text-warning{% endif %}" aria-hidden="true"></i> <a href="{{ item.url }}">{{ item.text }}</a></li>
-        {% endfor %}
-    </ul>
-    {% else %}
-    <p class="text-muted mb-0"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> {% translate "Todo en orden: no hay nada pendiente." %}</p>
-    {% endif %}
-</section>
+{% include 'backoffice/includes/status_banner.html' %}
+
+<div class="bo-grid bo-grid--status">
+    <section class="z-panel" aria-labelledby="atencion-h">
+        <h2 class="h5" id="atencion-h">{% translate "Qué atender" %}</h2>
+        {% if overview.alerts or attention %}
+        <ul class="bo-list">
+            {% for a in overview.alerts %}
+            <li><i class="fa-solid {% if a.critical %}fa-circle-exclamation text-danger{% else %}fa-circle-info text-warning{% endif %}" aria-hidden="true"></i> <a href="{{ a.url }}">{{ a.text }}</a>{% if a.since %}<small class="text-muted ms-auto">{{ a.since|ago }}</small>{% endif %}</li>
+            {% endfor %}
+            {% for item in attention %}
+            <li><i class="fa-solid {% if item.level == 'danger' %}fa-circle-exclamation text-danger{% else %}fa-circle-info text-warning{% endif %}" aria-hidden="true"></i> <a href="{{ item.url }}">{{ item.text }}</a></li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted mb-0"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> {% translate "No hay nada pendiente." %}</p>
+        {% endif %}
+    </section>
+
+    {% include 'backoffice/includes/module_status.html' %}
+</div>
 
 <section class="bo-kpis" aria-label="{% translate 'Indicadores principales' %}">
-    <a class="bo-kpi {% if email_quota.state != 'ok' %}bo-kpi--alert{% endif %}" href="{% url 'backoffice:email_log' %}">
-        <span class="bo-kpi-label">{% translate "Correos hoy" %} <span tabindex="0" title="{% translate 'Destinatarios con correo enviado hoy sobre el cupo diario del proveedor. Se avisa al personal cuando quedan pocos.' %}" aria-label="{% translate 'Más información' %}"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></span></span>
-        <b>{{ email_quota.used }} / {{ email_quota.limit }}</b>
-        <small>{% blocktranslate trimmed with n=email_quota.remaining %}{{ n }} restantes{% endblocktranslate %}</small>
+    <a class="bo-kpi" href="{% url 'backoffice:activity' %}">
+        <span class="bo-kpi-label">{% translate "Activos hoy" %}</span>
+        <b>{{ kpis.users.active_24h }}</b>
+        <small>{% if kpis.users.active_24h > overview.active_yesterday %}<span class="bo-up">▲ {% blocktranslate trimmed with n=overview.active_yesterday %}ayer {{ n }}{% endblocktranslate %}</span>{% elif kpis.users.active_24h < overview.active_yesterday %}<span class="bo-down">▼ {% blocktranslate trimmed with n=overview.active_yesterday %}ayer {{ n }}{% endblocktranslate %}</span>{% else %}{% blocktranslate trimmed with n=overview.active_yesterday %}ayer {{ n }}{% endblocktranslate %}{% endif %} · {% blocktranslate trimmed with n7=kpis.users.active_7 n30=kpis.users.active_30 %}{{ n7 }} en 7 d · {{ n30 }} en 30 d{% endblocktranslate %}</small>
     </a>
     <a class="bo-kpi" href="{% url 'backoffice:load' %}">
         <span class="bo-kpi-label">{% translate "Conectados ahora" %}</span>
         <b>{{ kpis.users.online }}</b>
-        <small>{% translate "con actividad en los últimos 5 minutos" %}</small>
+        <small>{% translate "últimos 5 minutos" %}</small>
     </a>
+    {% include 'backoffice/includes/kpi_tech.html' with email_quota=email_quota %}
     <a class="bo-kpi" href="{% url 'backoffice:club_list' %}">
         <span class="bo-kpi-label">{% translate "Clubes" %}</span>
         <b>{{ kpis.clubs.total }}</b>
         <small>{% blocktranslate trimmed with active=kpis.clubs.active new=kpis.clubs.new_30 %}{{ active }} activos · +{{ new }} en 30 días{% endblocktranslate %}</small>
     </a>
     {% for c in kpis.clubs.by_competition %}
-    <a class="bo-kpi" href="{% url 'backoffice:club_list' %}?competition={{ c.code }}">
+    <a class="bo-kpi bo-kpi--sub" href="{% url 'backoffice:club_list' %}?competition={{ c.code }}">
         <span class="bo-kpi-label">{% blocktranslate with name=c.name %}Clubes {{ name }}{% endblocktranslate %}</span>
         <b>{{ c.total }}</b>
         <small>{% blocktranslate trimmed with active=c.active new=c.new_30 %}{{ active }} activos · +{{ new }} en 30 días{% endblocktranslate %}</small>
@@ -53,19 +63,18 @@
         <b>{{ kpis.users.total }}</b>
         <small>{% blocktranslate trimmed with new7=kpis.users.new_7 new30=kpis.users.new_30 %}+{{ new7 }} esta semana · +{{ new30 }} en 30 días{% endblocktranslate %}</small>
     </a>
-    <div class="bo-kpi">
-        <span class="bo-kpi-label">{% translate "Activos hoy" %}</span>
-        <b>{{ kpis.users.active_24h }}</b>
-        <small>{% blocktranslate trimmed with n7=kpis.users.active_7 n30=kpis.users.active_30 %}{{ n7 }} en 7 días · {{ n30 }} en 30 días{% endblocktranslate %}</small>
-    </div>
-    <div class="bo-kpi">
+    <a class="bo-kpi" href="{% url 'backoffice:usage' %}">
         <span class="bo-kpi-label">{% translate "Partidos últimos 30 días" %}</span>
         <b>{{ kpis.activity.matches_30 }}</b>
         <small>{% blocktranslate trimmed with upcoming=kpis.activity.matches_upcoming calls=kpis.activity.calls_open %}{{ upcoming }} próximos · {{ calls }} convocatorias abiertas{% endblocktranslate %}</small>
-    </div>
+    </a>
 </section>
 
-<div class="bo-grid">
+<div class="bo-grid bo-grid--charts">
+    {% translate "Usuarios activos por día (30 días)" as dau_title %}{% translate "Usuarios activos por día" as dau_label %}{% translate "Ver actividad" as dau_link %}{% include 'backoffice/includes/day_bars_panel.html' with series=dau_series peak=peak title=dau_title label=dau_label link_url=activity_url link_text=dau_link footer=dau_footer %}
+
+    {% include 'backoffice/includes/hours_panel.html' %}
+
     <section class="z-panel">
         <h2 class="h5">{% translate "Altas de usuarios por semana" %}</h2>
         <ol class="bo-bars" aria-label="{% translate 'Altas por semana, últimas 8 semanas' %}">
@@ -77,6 +86,26 @@
             </li>
             {% endfor %}
         </ol>
+    </section>
+</div>
+
+<div class="bo-grid">
+    <section class="z-panel">
+        <div class="bo-panel-head">
+            <h2 class="h5">{% translate "Actividad reciente del personal" %}</h2>
+            <a href="{% url 'backoffice:audit_list' %}">{% translate "Ver auditoría" %}</a>
+        </div>
+        <ul class="bo-list">
+            {% for r in overview.recent %}
+            <li>
+                <span>{{ r.label }}</span>
+                <span class="text-muted bo-truncate-line">{% if r.log.object_label %}{{ r.log.object_label }} · {% endif %}{{ r.log.username|default:"—" }}</span>
+                <small class="text-muted ms-auto">{{ r.log.created_at|ago }}</small>
+            </li>
+            {% empty %}
+            <li class="text-muted">{% translate "Todavía no hay acciones." %}</li>
+            {% endfor %}
+        </ul>
     </section>
 
     <section class="z-panel">
@@ -90,28 +119,6 @@
         </dl>
     </section>
 </div>
-
-
-<section class="z-panel">
-    <h2 class="h5">{% translate "Usuarios activos por día (30 días)" %}</h2>
-    {% if trend %}
-    <div class="bo-daychart">
-        <span class="bo-daychart-max text-muted small">{% blocktranslate with n=peak %}Máximo: {{ n }}{% endblocktranslate %}</span>
-        <ol class="bo-bars bo-bars--days" style="--n: {{ trend|length }}" aria-label="{% translate 'Usuarios activos por día' %}">
-            {% for d in trend %}
-            <li title="{{ d.date|date:'j M' }}: {{ d.dau }}">
-                <span class="bo-bar" style="--h: {{ d.pct|unlocalize }}%"></span>
-                {% if forloop.last or forloop.counter0|divisibleby:5 %}<small>{{ d.date|date:"j M" }}</small>{% endif %}
-            </li>
-            {% endfor %}
-        </ol>
-    </div>
-    <p class="text-muted small mb-0">{% with last=trend|last %}{% blocktranslate trimmed with wau=last.wau mau=last.mau %}Último resumen: {{ wau }} activos en 7 días y {{ mau }} en 30 días.{% endblocktranslate %}{% endwith %}</p>
-    <p class="text-muted small mb-0">{% with first=trend|first last=trend|last %}{% blocktranslate trimmed with then=first.without_club now=last.without_club since=first.date|date:"j M" %}Cuentas sin club: {{ now }} (el {{ since }}: {{ then }}).{% endblocktranslate %}{% endwith %}</p>
-    {% else %}
-    <p class="text-muted mb-0">{% translate "Aún no hay resúmenes diarios: se guardan cada noche (proceso snapshot_daily_metrics)." %}</p>
-    {% endif %}
-</section>
 
 <div class="bo-grid">
     <section class="z-panel">
@@ -141,7 +148,7 @@
             {% for u in kpis.recent_users %}
             <li>
                 <a href="{% url 'backoffice:user_detail' u.id %}">{{ u.username }}</a>
-                <span class="text-muted">{% if u.email %}{{ u.email }}{% else %}{% translate "sin email" %}{% endif %}</span>
+                <span class="text-muted bo-truncate-line" title="{{ u.email }}">{% if u.email %}{{ u.email }}{% else %}{% translate "sin email" %}{% endif %}</span>
                 <small class="text-muted ms-auto">{{ u.date_joined|ago }}</small>
             </li>
             {% empty %}

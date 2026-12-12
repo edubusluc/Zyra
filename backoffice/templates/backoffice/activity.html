@@ -1,34 +1,6 @@
 {% extends 'backoffice/base.html' %}
 {% load i18n l10n %}
-{% block title %}{% translate "Actividad web y app" %}
-<div class="bo-grid">
-    <section class="z-panel">
-        <h2 class="h5">{% translate "Altas por método y plataforma" %}</h2>
-        <p class="text-muted small">{% blocktranslate with n=signups.days total=signups.total %}Cuentas nuevas en los últimos {{ n }} días: {{ total }}.{% endblocktranslate %}</p>
-        {% include 'backoffice/includes/platform_table.html' with rows=signups.rows %}
-        <p class="text-muted small mt-2 mb-0">{% translate "Las cuentas anteriores a que se guardara el alta salen como «sin clasificar»; su método se deduce de su cuenta de Google o Apple." %}</p>
-    </section>
-    <section class="z-panel">
-        <h2 class="h5">{% blocktranslate with n=activation.days %}Activación de las cuentas nuevas ({{ n }} días){% endblocktranslate %}</h2>
-        <p class="text-muted small">{% translate "Cuántas cuentas nuevas llegan a cada paso, por plataforma de alta." %}</p>
-        {% include 'backoffice/includes/platform_table.html' with rows=activation.steps %}
-    </section>
-</div>
-
-<section class="z-panel">
-    <h2 class="h5">{% translate "Versiones de la app" %}</h2>
-    <p class="text-muted small">{% blocktranslate trimmed count n=clients.total with days=clients.days %}{{ n }} dispositivo con la app en uso en los últimos {{ days }} días.{% plural %}{{ n }} dispositivos con la app en uso en los últimos {{ days }} días.{% endblocktranslate %}</p>
-    {% if clients.total %}
-    <div class="bo-grid">
-        {% translate "Versión de la app" as app_title %}{% include 'backoffice/includes/version_split.html' with title=app_title rows=clients.app tone="bo-plat-app" prefix="" %}
-        {% translate "Versión de iOS" as ios_title %}{% include 'backoffice/includes/version_split.html' with title=ios_title rows=clients.ios tone="bo-plat-web" prefix="iOS " %}
-    </div>
-    <p class="text-muted small mb-0">{% translate "«Desconocida»: dispositivos de una versión de la app anterior a esta medición; se rellena sola al actualizar la app." %}</p>
-    {% else %}
-    <p class="text-muted mb-0">{% translate "Aún no hay dispositivos con la app en uso." %}</p>
-    {% endif %}
-</section>
-{% endblock %}
+{% block title %}{% translate "Actividad web y app" %}{% endblock %}
 
 {% block content %}
 <div class="z-page-head">
@@ -38,6 +10,8 @@
         <p class="text-muted">{% translate "Usuarios distintos con alguna petición en el periodo. La app cuenta la API y la web abierta dentro de la app." %}</p>
     </div>
 </div>
+
+{% include 'backoffice/includes/supervision_tabs.html' with active='activity' %}
 
 <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
     <nav class="bo-seg" aria-label="{% translate 'Periodo' %}">
@@ -94,8 +68,7 @@
     </section>
 
     <section class="z-panel">
-        <h2 class="h5">{% translate "Solapamiento" %}</h2>
-        <p class="text-muted small">{% translate "Quién usa solo la web, solo la app o las dos en el periodo." %}</p>
+        <h2 class="h5">{% translate "Solapamiento" %} <button type="button" class="z-tip" data-tip="{% translate "Quién usa solo la web, solo la app o las dos en el periodo." %}" aria-label="{% translate "Quién usa solo la web, solo la app o las dos en el periodo." %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h2>
         <ul class="bo-adoption">
             {% for part in summary.split %}
             {% if part.key != 'unknown' or part.n %}
@@ -113,9 +86,8 @@
 </div>
 
 <section class="z-panel">
-    <h2 class="h5">{% translate "Total de la plataforma" %}</h2>
-    <p class="text-muted small">{% translate "Las personas que usan web y app cuentan en las dos filas y una sola vez en el total único." %}</p>
-    <table class="table table-sm align-middle mb-0">
+    <h2 class="h5">{% translate "Total de la plataforma" %} <button type="button" class="z-tip" data-tip="{% translate "Las personas que usan web y app cuentan en las dos filas y una sola vez en el total único." %}" aria-label="{% translate "Las personas que usan web y app cuentan en las dos filas y una sola vez en el total único." %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h2>
+    <div class="z-table-wrap"><table class="table table-sm align-middle mb-0">
         <thead><tr><td></td><th scope="col" class="text-end">{% translate "Hoy" %}</th><th scope="col" class="text-end">{% translate "7 días" %}</th><th scope="col" class="text-end">{% translate "30 días" %}</th></tr></thead>
         <tbody>
             <tr><th scope="row" class="fw-normal">{% translate "Web" %}</th>{% for days, w in windows %}<td class="text-end">{{ w.web }}</td>{% endfor %}</tr>
@@ -123,36 +95,29 @@
             <tr><th scope="row" class="fw-normal">{% translate "Ambas" %}</th>{% for days, w in windows %}<td class="text-end">{{ w.both }}</td>{% endfor %}</tr>
             <tr><th scope="row">{% translate "Total único" %}</th>{% for days, w in windows %}<td class="text-end fw-bold">{{ w.total }}</td>{% endfor %}</tr>
         </tbody>
-    </table>
+    </table></div>
 </section>
+
+<div class="bo-grid">
+    <section class="z-panel">
+        <h2 class="h5">{% translate "Altas por método y plataforma" %}</h2>
+        <p class="text-muted small">{% blocktranslate with n=signups.days total=signups.total %}Cuentas nuevas en los últimos {{ n }} días: {{ total }}.{% endblocktranslate %}</p>
+        {% include 'backoffice/includes/platform_table.html' with rows=signups.rows %}
+        <p class="text-muted small mt-2 mb-0">{% translate "Las cuentas anteriores a que se guardara el alta salen como «sin clasificar»; su método se deduce de su cuenta de Google o Apple." %}</p>
+    </section>
+    <section class="z-panel">
+        <h2 class="h5">{% blocktranslate with n=activation.days %}Activación de las cuentas nuevas ({{ n }} días){% endblocktranslate %} <button type="button" class="z-tip" data-tip="{% translate "Cuántas cuentas nuevas llegan a cada paso, por plataforma de alta." %}" aria-label="{% translate "Cuántas cuentas nuevas llegan a cada paso, por plataforma de alta." %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h2>
+        {% include 'backoffice/includes/platform_table.html' with rows=activation.steps %}
+    </section>
+</div>
 
 <section class="z-panel">
     <h2 class="h5">{% translate "Versiones de la app" %}</h2>
     <p class="text-muted small">{% blocktranslate trimmed count n=clients.total with days=clients.days %}{{ n }} dispositivo con la app en uso en los últimos {{ days }} días.{% plural %}{{ n }} dispositivos con la app en uso en los últimos {{ days }} días.{% endblocktranslate %}</p>
     {% if clients.total %}
     <div class="bo-grid">
-        <div>
-            <h3 class="h6">{% translate "Versión de la app" %}</h3>
-            <ul class="bo-adoption">
-                {% for row in clients.app %}
-                <li>
-                    <div class="bo-adoption-head"><span>{% if row.label %}{{ row.label }}{% else %}{% translate "Desconocida" %}{% endif %}</span><b>{{ row.pct }} % · {{ row.n }}</b></div>
-                    <div class="bo-meter"><span class="{% if row.label %}bo-plat-app{% else %}bo-plat-unknown{% endif %}" style="width: {{ row.pct|unlocalize }}%"></span></div>
-                </li>
-                {% endfor %}
-            </ul>
-        </div>
-        <div>
-            <h3 class="h6">{% translate "Versión de iOS" %}</h3>
-            <ul class="bo-adoption">
-                {% for row in clients.ios %}
-                <li>
-                    <div class="bo-adoption-head"><span>{% if row.label %}iOS {{ row.label }}{% else %}{% translate "Desconocida" %}{% endif %}</span><b>{{ row.pct }} % · {{ row.n }}</b></div>
-                    <div class="bo-meter"><span class="{% if row.label %}bo-plat-web{% else %}bo-plat-unknown{% endif %}" style="width: {{ row.pct|unlocalize }}%"></span></div>
-                </li>
-                {% endfor %}
-            </ul>
-        </div>
+        {% translate "Versión de la app" as app_title %}{% include 'backoffice/includes/version_split.html' with title=app_title rows=clients.app tone="bo-plat-app" prefix="" %}
+        {% translate "Versión de iOS" as ios_title %}{% include 'backoffice/includes/version_split.html' with title=ios_title rows=clients.ios tone="bo-plat-web" prefix="iOS " %}
     </div>
     <p class="text-muted small mb-0">{% translate "«Desconocida»: dispositivos de una versión de la app anterior a esta medición; se rellena sola al actualizar la app." %}</p>
     {% else %}

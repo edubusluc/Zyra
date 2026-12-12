@@ -1,0 +1,97 @@
+{% extends 'backoffice/base.html' %}
+{% load i18n l10n backoffice_tags %}
+{% block title %}{% translate "Supervisión" %}{% endblock %}
+
+{% block content %}
+<div class="z-page-head">
+    <div>
+        <span class="z-eyebrow">{% translate "Toda la plataforma" %}</span>
+        <h1>{% translate "Supervisión" %}</h1>
+    </div>
+</div>
+
+{% include 'backoffice/includes/supervision_tabs.html' with active='supervision' %}
+{% include 'backoffice/includes/status_banner.html' %}
+
+<section class="bo-kpis" aria-label="{% translate 'Indicadores principales' %}">
+    <a class="bo-kpi" href="{% url 'backoffice:activity' %}">
+        <span class="bo-kpi-label">{% translate "Activos hoy" %}</span>
+        <b>{{ active.1 }}</b>
+        <small>{% blocktranslate trimmed with n7=active.7 n30=active.30 %}{{ n7 }} en 7 d · {{ n30 }} en 30 d{% endblocktranslate %}</small>
+    </a>
+    <a class="bo-kpi" href="{% url 'backoffice:load' %}">
+        <span class="bo-kpi-label">{% translate "Conectados ahora" %}</span>
+        <b>{{ online }}</b>
+        <small>{% translate "últimos 5 minutos" %}</small>
+    </a>
+    <a class="bo-kpi" href="{% url 'backoffice:technical' %}?d=1">
+        <span class="bo-kpi-label">{% translate "Peticiones hoy" %}</span>
+        <b>{{ overview.health.requests }}</b>
+        <small>{% blocktranslate trimmed with n=overview.health.endpoints %}en {{ n }} endpoints{% endblocktranslate %}</small>
+    </a>
+    {% include 'backoffice/includes/kpi_tech.html' with email_quota=overview.quota %}
+</section>
+
+<div class="bo-grid bo-grid--charts">
+    {% translate "Usuarios activos por día (30 días)" as dau_title %}{% translate "Usuarios activos por día" as dau_label %}{% translate "Ver actividad" as dau_link %}
+    {% include 'backoffice/includes/day_bars_panel.html' with series=dau_series peak=peak title=dau_title label=dau_label link_url=activity_url link_text=dau_link footer=dau_footer %}
+    {% translate "Errores 5xx por día (30 días)" as err_title %}{% translate "Errores 5xx por día" as err_label %}{% translate "Ver salud" as err_link %}
+    {% include 'backoffice/includes/day_bars_panel.html' with series=error_series peak=peak_errors title=err_title label=err_label link_url=technical_url link_text=err_link tone="bo-bars--errors" %}
+
+    {% include 'backoffice/includes/hours_panel.html' %}
+</div>
+
+<div class="bo-grid">
+    <section class="z-panel" aria-labelledby="alertas-h">
+        <div class="bo-panel-head">
+            <h2 class="h5" id="alertas-h">{% translate "Alertas activas" %}</h2>
+            <a href="{% url 'backoffice:technical' %}">{% translate "Ver salud" %}</a>
+        </div>
+        {% if overview.all_alerts %}
+        <ul class="bo-list">
+            {% for a in overview.all_alerts %}
+            <li><i class="fa-solid {% if a.critical %}fa-circle-exclamation text-danger{% else %}fa-circle-info text-warning{% endif %}" aria-hidden="true"></i> <span>{{ a.text }}</span>{% if a.since %}<small class="text-muted ms-auto">{{ a.since|ago }}</small>{% endif %}</li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted mb-0"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> {% translate "No hay alertas activas." %}</p>
+        {% endif %}
+    </section>
+
+    {% include 'backoffice/includes/module_status.html' %}
+</div>
+
+<div class="bo-grid">
+    <section class="z-panel">
+        <div class="bo-panel-head">
+            <h2 class="h5">{% blocktranslate with days=errors.days %}Incidencias recientes ({{ days }} días){% endblocktranslate %}</h2>
+            <a href="{% url 'backoffice:load' %}">{% translate "Ver detalle" %}</a>
+        </div>
+        {% if errors.recent %}
+        <ul class="bo-list">
+            {% for e in errors.recent|slice:":6" %}
+            <li><span><b>{{ e.status }}</b> <code>{{ e.method }} {{ e.path }}</code></span><small class="text-muted ms-auto">{{ e.duration_ms }} ms · {{ e.created_at|ago }}</small></li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted mb-0"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> {% translate "Sin errores ni peticiones lentas." %}</p>
+        {% endif %}
+    </section>
+
+    <section class="z-panel">
+        <div class="bo-panel-head">
+            <h2 class="h5">{% translate "Pantallas más usadas (7 días)" %}</h2>
+            <a href="{% url 'backoffice:features' %}">{% translate "Ver uso por función" %}</a>
+        </div>
+        {% if screens.rows %}
+        <ul class="bo-list">
+            {% for r in screens.rows|slice:":6" %}
+            <li><span>{{ r.label }}</span><b class="ms-auto">{{ r.requests }}</b></li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted mb-0">{% translate "Aún no hay peticiones medidas en este periodo." %}</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

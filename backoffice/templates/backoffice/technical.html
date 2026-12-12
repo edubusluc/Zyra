@@ -11,6 +11,8 @@
     </div>
 </div>
 
+{% include 'backoffice/includes/supervision_tabs.html' with active='technical' %}
+
 <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
     <nav class="bo-seg" aria-label="{% translate 'Periodo' %}">
         {% for d in periods %}<a href="?d={{ d }}&plat={{ platform }}&o={{ order }}" class="{% if d == days %}is-active{% endif %}">{% if d == 1 %}{% translate "Hoy" %}{% else %}{% blocktranslate %}{{ d }} días{% endblocktranslate %}{% endif %}</a>{% endfor %}
@@ -24,8 +26,7 @@
 </div>
 
 <section class="z-panel" aria-label="{% translate 'Alertas activas' %}">
-    <h2 class="h5">{% translate "Alertas activas" %}</h2>
-    <p class="text-muted small">{% translate "Lo que ahora mismo está fuera de lo normal. Cada una avisa por correo al personal al empezar, recuerda a las 24 h si sigue y avisa al resolverse." %}</p>
+    <h2 class="h5">{% translate "Alertas activas" %} <button type="button" class="z-tip" data-tip="{% translate "Lo que ahora mismo está fuera de lo normal. Cada una avisa por correo al personal al empezar, recuerda a las 24 h si sigue y avisa al resolverse." %}" aria-label="{% translate "Lo que ahora mismo está fuera de lo normal. Cada una avisa por correo al personal al empezar, recuerda a las 24 h si sigue y avisa al resolverse." %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h2>
     {% for a in alerts %}
     <div class="bo-alert {% if a.critical %}is-critical{% endif %}" role="status"><span>{{ a.text }}{% if a.since %}<br><small class="text-muted">{% blocktranslate with t=a.since|date:"j M H:i" %}desde {{ t }}{% endblocktranslate %}</small>{% endif %}</span><b class="{% if a.critical %}bo-tone-bad{% else %}bo-tone-warn{% endif %}">{% if a.critical %}{% translate "crítica" %}{% else %}{% translate "aviso" %}{% endif %}</b></div>
     {% empty %}
@@ -42,8 +43,7 @@
 </section>
 
 <section class="z-panel">
-    <h2 class="h5">{% translate "Endpoints" %}</h2>
-    <p class="text-muted small">{% translate "Un endpoint cuenta como lento si su p95 pasa del umbral con al menos 10 peticiones." %}</p>
+    <h2 class="h5">{% translate "Endpoints" %} <button type="button" class="z-tip" data-tip="{% translate "Un endpoint cuenta como lento si su p95 pasa del umbral con al menos 10 peticiones." %}" aria-label="{% translate "Un endpoint cuenta como lento si su p95 pasa del umbral con al menos 10 peticiones." %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h2>
     {% if health.rows %}
     <div class="table-responsive"><table class="table table-sm align-middle mb-0">
         <thead><tr><th scope="col">{% translate "Endpoint" %}</th><th scope="col" class="text-end">{% translate "Peticiones" %}</th><th scope="col" class="text-end">4xx</th><th scope="col" class="text-end">5xx</th><th scope="col" class="text-end">{% translate "% error" %}</th><th scope="col" class="text-end">p50</th><th scope="col" class="text-end">p95</th></tr></thead>
@@ -68,8 +68,7 @@
 
 <div class="bo-grid">
     <section class="z-panel">
-        <h2 class="h5">{% translate "Reparto de tiempos" %}</h2>
-        <p class="text-muted small">{% translate "Peticiones según lo que tardaron en responder." %}</p>
+        <h2 class="h5">{% translate "Reparto de tiempos" %} <button type="button" class="z-tip" data-tip="{% translate "Peticiones según lo que tardaron en responder." %}" aria-label="{% translate "Peticiones según lo que tardaron en responder." %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h2>
         <ul class="bo-hist" aria-label="{% translate 'Reparto de tiempos' %}">
             {% for b in health.histogram %}<li class="{{ b.tone }}" title="{{ b.label }}: {{ b.n }}" style="--h: {{ b.pct|unlocalize }}%"><small>{{ b.label }}</small></li>{% endfor %}
         </ul>
@@ -86,8 +85,7 @@
 </div>
 
 <section class="z-panel">
-    <h2 class="h5">{% translate "Inicio de sesión por método" %}</h2>
-    <p class="text-muted small">{% translate "Intentos y fallos de cada forma de entrar. Contadores diarios sin usuario, correo ni IP." %}</p>
+    <h2 class="h5">{% translate "Inicio de sesión por método" %} <button type="button" class="z-tip" data-tip="{% translate "Intentos y fallos de cada forma de entrar. Contadores diarios sin usuario, correo ni IP." %}" aria-label="{% translate "Intentos y fallos de cada forma de entrar. Contadores diarios sin usuario, correo ni IP." %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h2>
     <section class="bo-kpis" aria-label="{% translate 'Inicio de sesión' %}">
         <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Intentos" %}</span><b>{{ logins.attempts }}</b></div>
         <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Correctos" %}</span><b>{{ logins.ok }}</b></div>
@@ -118,8 +116,7 @@
 </section>
 
 <section class="z-panel">
-    <h2 class="h5">{% translate "Correos" %}</h2>
-    <p class="text-muted small">{% translate "Lo que Zyra envía y lo que Brevo informa después. Solo números por tipo de evento: nunca direcciones." %}</p>
+    <h2 class="h5">{% translate "Correos" %} <button type="button" class="z-tip" data-tip="{% translate "Lo que Zyra envía y lo que Brevo informa después. Solo números por tipo de evento: nunca direcciones." %}" aria-label="{% translate "Lo que Zyra envía y lo que Brevo informa después. Solo números por tipo de evento: nunca direcciones." %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h2>
     {% if emails.configured %}
     <section class="bo-kpis" aria-label="{% translate 'Correos' %}">
         <div class="bo-kpi"><span class="bo-kpi-label">{% translate "Enviados por Zyra" %}</span><b>{{ emails.sent }}</b></div>
@@ -155,8 +152,7 @@
 
 <div class="bo-grid">
     <section class="z-panel">
-        <h2 class="h5">{% translate "Errores del servidor (Sentry)" %}</h2>
-        <p class="text-muted small">{% translate "Sentry agrupa los errores 500 con su traza y avisa por email. Zyra no le envía emails, IP, cookies, contraseñas ni claves de URL." %}</p>
+        <h2 class="h5">{% translate "Errores del servidor (Sentry)" %} <button type="button" class="z-tip" data-tip="{% translate "Sentry agrupa los errores 500 con su traza y avisa por email. Zyra no le envía emails, IP, cookies, contraseñas ni claves de URL." %}" aria-label="{% translate "Sentry agrupa los errores 500 con su traza y avisa por email. Zyra no le envía emails, IP, cookies, contraseñas ni claves de URL." %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h2>
         {% if sentry.enabled %}
         <div class="bo-row"><span>{% translate "Estado" %}</span><b class="bo-tone-ok">{% translate "Activo" %}</b></div>
         <div class="bo-row"><span>{% translate "Entorno" %}</span><b>{{ sentry.environment }}</b></div>
@@ -169,8 +165,7 @@
         {% endif %}
     </section>
     <section class="z-panel">
-        <h2 class="h5">{% translate "Cierres de la app (Xcode Organizer)" %}</h2>
-        <p class="text-muted small">{% translate "Los cierres inesperados de la app los recoge Apple y se ven en Xcode, no en Zyra." %}</p>
+        <h2 class="h5">{% translate "Cierres de la app (Xcode Organizer)" %} <button type="button" class="z-tip" data-tip="{% translate "Los cierres inesperados de la app los recoge Apple y se ven en Xcode, no en Zyra." %}" aria-label="{% translate "Los cierres inesperados de la app los recoge Apple y se ven en Xcode, no en Zyra." %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h2>
         <div class="bo-row"><span>{% translate "Dónde verlos" %}</span><b>Xcode → Window → Organizer → Crashes</b></div>
         <div class="bo-row"><span>{% translate "Cuándo hay datos" %}</span><b>{% translate "Con compilaciones en TestFlight o App Store" %}</b></div>
         <div class="bo-row"><span>{% translate "Guía paso a paso" %}</span><b>docs/guia-cierres-app.md</b></div>

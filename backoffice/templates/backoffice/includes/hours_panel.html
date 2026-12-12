@@ -1,0 +1,8 @@
+{% load i18n %}
+    <section class="z-panel">
+        <div class="bo-panel-head">
+            <h2 class="h5">{% translate "Peticiones por hora (24 h)" %}</h2>
+            <a href="{% url 'backoffice:load' %}">{% translate "Ver carga" %}</a>
+        </div>
+        {% translate "Peticiones por hora en las últimas 24 horas" as bars_label %}{% include 'backoffice/includes/bars.html' with rows=hours fmt="H\h" every=6 label=bars_label %}
+    </section>

@@ -11,6 +11,8 @@
     </div>
 </div>
 
+{% include 'backoffice/includes/supervision_tabs.html' with active='features' %}
+
 <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
     <nav class="bo-seg" aria-label="{% translate 'Periodo' %}">
         {% for d in periods %}<a href="?d={{ d }}&plat={{ platform }}" class="{% if d == days %}is-active{% endif %}">{% blocktranslate %}{{ d }} días{% endblocktranslate %}</a>{% endfor %}
@@ -31,8 +33,7 @@
 
 <div class="bo-grid">
     <section class="z-panel">
-        <h2 class="h5">{% translate "Pantallas más usadas" %}</h2>
-        <p class="text-muted small">{% translate "Peticiones por pantalla y variación frente al periodo anterior." %}</p>
+        <h2 class="h5">{% translate "Pantallas más usadas" %} <button type="button" class="z-tip" data-tip="{% translate "Peticiones por pantalla y variación frente al periodo anterior." %}" aria-label="{% translate "Peticiones por pantalla y variación frente al periodo anterior." %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h2>
         <div class="bo-legend"><span><i class="bo-dot bo-plat-web"></i>{% translate "Web" %}</span><span><i class="bo-dot bo-plat-app"></i>{% translate "App" %}</span></div>
         {% if screens.rows %}
         <div class="table-responsive"><table class="table table-sm align-middle mb-0">
@@ -63,8 +64,7 @@
 </div>
 
 <section class="z-panel">
-    <h2 class="h5">{% translate "Funciones" %}</h2>
-    <p class="text-muted small">{% translate "Lo que los clubes hacen en la plataforma, a partir de los datos de cada función." %}</p>
+    <h2 class="h5">{% translate "Funciones" %} <button type="button" class="z-tip" data-tip="{% translate "Lo que los clubes hacen en la plataforma, a partir de los datos de cada función." %}" aria-label="{% translate "Lo que los clubes hacen en la plataforma, a partir de los datos de cada función." %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h2>
     <div class="bo-grid">
         {% for title, rows in groups %}
         <div>

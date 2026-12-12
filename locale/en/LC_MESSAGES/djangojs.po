@@ -443,3 +443,7 @@ msgstr "Checking your SNP account… It usually takes a few seconds."
 
 msgid "Comprobando tu cuenta de SNP…"
 msgstr "Checking your SNP account…"
+
+#: static/js/register-wizard.js
+msgid "La contraseña no cumple todos los requisitos de la lista."
+msgstr "The password does not meet all the requirements in the list."

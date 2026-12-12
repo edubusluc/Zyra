@@ -1,0 +1,16 @@
+{% load i18n %}
+    <section class="z-panel" aria-labelledby="modulos-h">
+    <h2 class="h5" id="modulos-h">{% translate "Estado de los módulos" %}</h2>
+        <ul class="bo-modules">
+            {% for m in overview.modules %}
+            <li>
+                <a href="{{ m.url }}" class="bo-module">
+                    <span class="bo-state bo-state--{{ m.level }}" aria-hidden="true"></span>
+                    <b>{{ m.name }}</b>
+                    <span class="bo-module-text">{{ m.text }}</span>
+                    <span class="visually-hidden">{% if m.level == 'ok' %}{% translate "Correcto" %}{% elif m.level == 'warn' %}{% translate "Requiere atención" %}{% else %}{% translate "Crítico" %}{% endif %}</span>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+    </section>

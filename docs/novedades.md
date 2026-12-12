@@ -3,9 +3,60 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 12/12/2026 · Push de la app iOS: aviso de alineación
+
+- Al guardar las parejas (web y app: `match/lineup.py`) se avisa por push a los jugadores con cuenta: «Ya estás alineado» al crear la alineación y «Tu alineación ha cambiado» solo a quien cambia (otro compañero, otro número de pareja o partido, entra en la alineación o pasa a suplente). Guardar sin cambios no envía nada. Texto con liga, pareja (SNP) o partido (LAPI), compañero, fecha, hora, sede y rival, en el idioma del dispositivo. Sin proceso nuevo: se envía al confirmar el guardado; un fallo de Apple no impide guardar. El de 2 h antes sigue igual.
+
 ## 12/12/2026 · Push de la app iOS: aviso 2 horas antes del enfrentamiento
 
 - Nuevo proceso `send_match_reminders` (cada 5 minutos) que envía por APNs el aviso «¿Estás preparado?» a los jugadores convocados 2 horas antes de su enfrentamiento, con competición, hora, sede, rival y pareja (SNP) o partido (LAPI). Una vez por cuenta y hora de inicio, en el idioma del dispositivo (`PushDevice.language`, del `Accept-Language`). Necesita `APNS_KEY_PATH` (o `APNS_KEY_BASE64`), `APNS_KEY_ID`, `APNS_TEAM_ID` y `APNS_TOPIC`; sin ellos no hace nada. Dependencia nueva: `httpx[http2]` (APNs exige HTTP/2).
+
+## 11/12/2026 · Alta de equipo en pantallas pequeñas
+
+- En portátiles, zoom alto y móviles el formulario de «Registrar mi equipo» ya no deja fuera «Atrás», «Siguiente» / «Crear equipo» ni los términos: la **barra de acciones queda fija abajo** (sticky), con los términos justo bajo «Crear equipo» y el resumen «Faltan N campos» dentro de la barra. Con menos de 420 px de alto vuelve al flujo normal.
+- El botón nombra el paso al que lleva («Siguiente: Tu cuenta»; en móvil estrecho, «Siguiente»).
+- «Crear mi cuenta con Google» pasa a **arriba del paso «Tu cuenta»**, antes de los campos (su formulario sigue aparte, enlazado con `form="google-signup"`).
+- El escudo 3D se ajusta a la altura de la ventana (`svh`) y los cuatro datos van en una fila; en móvil es una tarjeta compacta y el formulario entra en la primera pantalla. La cabecera pasa a la columna del formulario.
+- «Hora habitual» y «Escudo propio» van plegados en «Más opciones» (se abren solos si traen error). El resultado de la comprobación de SNP se muestra en el último paso, donde se envía.
+- La pantalla «¿Cómo quieres usar Zyra?» cabe en un portátil de 720 px de alto: título y logotipo escalan con la altura y las notas de cada tarjeta pasan a un «i». Tests en `core/tests_register_layout.py`.
+
+## 11/12/2026 · Back-office: explicaciones en tooltips «i»
+
+- Los párrafos explicativos bajo los títulos de Actividad, Carga, Uso de la plataforma, Uso por función, Salud técnica, Privacidad, Mantenimiento, Auditoría y la ficha del club pasan a un tooltip «i» junto al título (mismo texto, mismas traducciones). Los avisos de consecuencias (suspender club, entrar como) y los estados vacíos se quedan visibles. La tabla «Total de la plataforma» de Actividad ya no desborda en móvil.
+
+## 11/12/2026 · Back-office: ficha del club en pestañas
+
+- La ficha del club (14 bloques apilados) se reparte en cinco pestañas bajo el resumen de cifras: **Resumen** (miembros, partidos, invitaciones), **Seguimiento** (CRM, notas, tareas), **Correo** (reenviar resultado, escribir al capitán, últimos correos), **Configuración** (límites SNP, equipos y jugadores) y **Gestión** (nombre, suspensión). Los enlaces con ancla (`#crm`, `#suspender`…) abren la pestaña que contiene el bloque; sin JavaScript se ven todos. Nuevo `static/js/backoffice-tabs.js`.
+
+## 11/12/2026 · Back-office: disponibilidad y recursos del servidor
+
+- Nueva página **Servidor y disponibilidad** (Supervisión › Salud): cada 5 minutos el proceso `check_server_health` comprueba que la web responde en `/healthz/` y mide la base de datos, el disco, la memoria y la carga. La página muestra la disponibilidad de 24 h, 7 y 30 días con su cobertura, la respuesta de la web y el disco por día y las caídas. Solo se enseña lo medido: sin muestras no hay cifras.
+- Nuevos avisos (web caída tras dos comprobaciones seguidas, disco al 85 % y al 95 %, memoria al 90 %) en el dashboard, en Salud técnica y en los correos al personal, y una fila «Servidor» en el estado de los módulos. Requiere el lanzador en marcha y `SITE_URL`; las muestras se purgan a los 90 días (`purge_backoffice_data --health-days`). Modelo `HealthSample`, migración `backoffice/0014`.
+
+## 11/12/2026 · Back-office: Supervisión
+
+- Nueva sección **Supervisión** con un *Resumen* (estado general, usuarios activos, peticiones, errores 5xx y p95 de hoy, usuarios activos y errores 5xx de 30 días, peticiones por hora, alertas activas, estado de los módulos, incidencias recientes y pantallas más usadas) y dos pestañas: **Actividad** (Actividad web y app, Carga y conectados, Uso por función, Uso de la plataforma) y **Salud** (Salud técnica, Salud de los servicios). Todas las páginas comparten las mismas pestañas; las URLs de siempre siguen funcionando.
+- El grupo del menú queda en tres entradas: Resumen, Actividad y Salud.
+
+## 11/12/2026 · Back-office: menú por grupos
+
+- El menú pasa de 22 entradas en dos bloques a **seis grupos plegables**: Supervisión, Operación, Correo, Clientes, Moderación y cumplimiento y Datos (solo superusuarios). Abre el grupo de la página actual y recuerda los demás; los grupos cerrados muestran la suma de sus avisos. Privacidad y Auditoría pasan a *Moderación y cumplimiento*; Mantenimiento, Servicios y el aspecto de las competiciones, a *Operación*; los correos (enviados, nuevo, sin confirmar y bloqueados), a *Correo*.
+- En pantallas estrechas el menú es un botón «Menú» que despliega todos los grupos (antes eran una tira horizontal con dos entradas visibles). Nuevo `static/js/backoffice-nav.js`.
+## 11/12/2026 · SNP: ventanas emergentes que tapaban la web
+
+- Si SNP muestra una ventana de publicidad o un aviso encima de su web, el lector ya no se queda parado: tras iniciar sesión y antes de cada paso cierra cualquier diálogo visible (con su botón de cierre o con Escape, sin depender de ninguna campaña concreta) y, si un clic sigue tapado, lo lanza directamente sobre el elemento. Afecta a «Completar equipo», la comprobación del registro y la actualización de puntos (`players/scraper.py`: `_dismiss_overlays`, `_click`; tests en `players/tests_snp_overlay.py`).
+
+## 11/12/2026 · Back-office: dashboard como centro de control
+
+- El dashboard abre con el **estado general** (todo en orden, cosas que revisar o incidencias) y, justo debajo, «Qué atender» (alertas técnicas activas con su antigüedad y asuntos pendientes) junto al **estado de los módulos**: web y app, procesos, correos, sincronización SNP, moderación y cuentas, cada uno con su semáforo y enlace.
+- Nuevas tarjetas con datos que ya se medían: errores 5xx de hoy, tiempo p95 de hoy y comparación de usuarios activos con ayer; se mantienen las tarjetas de clubes, usuarios, correos, conectados y partidos.
+- Nuevos paneles: peticiones por hora de las últimas 24 h y actividad reciente del personal (auditoría). Los resúmenes diarios sin datos ya no explican el proceso que los genera. Código en `backoffice/overview.py`.
+
+## 11/12/2026 · Back-office: Emails sin confirmar y Actividad web y app
+
+- *Actividad web y app* volvía a perder los paneles «Altas por método y plataforma», «Activación de las cuentas nuevas» y «Versiones de la app» (un bloque de plantilla sin cerrar los metía en el `<title>`). Ahora se ven y un test vigila que ningún título del back-office lleve HTML.
+- *Emails sin confirmar* pasa a una tabla de cuatro columnas (cuenta con su correo, registro, estado y acciones) que cabe sin desplazamiento horizontal y en móvil se muestra como tarjetas. El plazo del aviso se escribe una vez arriba en lugar de en cada fila.
+- Eliminar una cuenta abre un único popup con un solo campo (`typed_target`, antes `confirm` en cada fila) y las marcas para que Safari, Chrome y los gestores de claves no lo tomen por un campo de contraseña. Nuevo `static/js/backoffice-unverified.js`.
 
 ## 10/12/2026 · Back-office: alertas, resumen semanal y retención
 

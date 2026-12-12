@@ -14,7 +14,7 @@ from django.utils.html import format_html
 from core.emails import build_email
 from players import snp_requests
 
-from . import technical
+from . import serverhealth, technical
 from .metrics import attention_counts, email_quota
 from .models import AlertState, DailyMetric, RequestMetric, ScheduledJob
 
@@ -29,13 +29,13 @@ BOUNCE_PCT, BOUNCE_MIN_EVENTS = 5.0, 20
 LOGINS_LOCKED = 20
 APP_DROP_RATIO, APP_DROP_MIN_AVERAGE = 0.5, 5
 # Alertas que el panel de Salud técnica marca como críticas (el resto, como aviso).
-CRITICAL = {"scheduler", "web_errors", "server_errors", "jobs_stuck"}
+CRITICAL = {"scheduler", "web_errors", "server_errors", "jobs_stuck", "web_down", "disk_full"}
 
 
-def current_problems(now=None):
-    """Problemas de ahora mismo: dict {clave: texto}. Una clave que no aparece está resuelta."""
+def current_problems(now=None, counts=None):
+    """Problemas de ahora mismo: dict {clave: texto}. Una clave que no aparece está resuelta. ``counts``: contadores ya calculados."""
     now = now or timezone.now()
-    counts = attention_counts()
+    counts = counts or attention_counts()
     problems = {}
     if counts["scheduler_late"]:
         problems["scheduler"] = _("El lanzador de procesos no está en marcha.")
@@ -54,6 +54,7 @@ def current_problems(now=None):
     if errors >= ERRORS_PER_HOUR:
         problems["web_errors"] = _("%(n)s errores 500 en la última hora.") % {"n": errors}
     problems.update(technical_problems(now))
+    problems.update(server_problems())
     failing = list(ScheduledJob.objects.filter(consecutive_failures__gte=FAILING_JOB_RUNS).values_list("name", flat=True))
     if failing:
         problems["jobs"] = _("Procesos fallando varias veces seguidas: %(jobs)s.") % {"jobs": ", ".join(failing)}
@@ -106,9 +107,25 @@ def technical_problems(now=None):
     return problems
 
 
-def active_alerts(now=None):
+def server_problems():
+    """Alertas de disponibilidad y recursos con las muestras de ``check_server_health``: web caída, disco casi lleno y memoria alta."""
+    problems = {}
+    if serverhealth.web_is_down():
+        problems["web_down"] = _("La web no responde a la comprobación de disponibilidad (/healthz/).")
+    sample = serverhealth.latest()["sample"]
+    if sample is None:
+        return problems
+    if sample.disk_used_pct is not None and sample.disk_used_pct >= serverhealth.DISK_WARN_PCT:
+        key = "disk_full" if sample.disk_used_pct >= serverhealth.DISK_CRITICAL_PCT else "disk_low"
+        problems[key] = _("El disco del servidor está al %(pct)s %% (quedan %(free)s MB).") % {"pct": sample.disk_used_pct, "free": sample.disk_free_mb}
+    if sample.mem_used_pct is not None and sample.mem_used_pct >= serverhealth.MEMORY_WARN_PCT:
+        problems["memory_high"] = _("La memoria del servidor está al %(pct)s %%.") % {"pct": sample.mem_used_pct}
+    return problems
+
+
+def active_alerts(now=None, counts=None):
     """Alertas activas para el panel de Salud técnica: ``key``, ``text``, ``critical`` y desde cuándo (``since``, si ya estaba anotada)."""
-    problems = current_problems(now)
+    problems = current_problems(now, counts)
     since = dict(AlertState.objects.filter(active=True, name__in=problems).values_list("name", "since"))
     return [{"key": key, "text": text, "critical": key in CRITICAL, "since": since.get(key)} for key, text in problems.items()]
 

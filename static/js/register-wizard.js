@@ -52,6 +52,18 @@
       forms.setError(controlFor(el), message);
       return message;
     }
+    // Contraseña: la lista de requisitos ya no es solo informativa. Longitud, «no solo números» y coincidencia se leen
+    // aquí; «no se parece a tu usuario» y «no es común» los responde el servidor (si aún no ha contestado, no bloquea:
+    // el servidor lo vuelve a comprobar al crear la cuenta).
+    function passwordFailsRules(scope) {
+      const rules = scope.querySelector('.z-password-rules');
+      const field = scope.querySelector('[name=password1]');
+      if (!rules || !field || !field.value) return null;
+      const local = ['length', 'numeric', 'match'];
+      const failing = Array.from(rules.querySelectorAll('[data-rule]')).some((li) => (
+        local.includes(li.dataset.rule) ? !li.classList.contains('is-ok') : li.classList.contains('is-bad')));
+      return failing ? field : null;
+    }
     function validate(scope) {
       const bad = [];
       let required = 0;
@@ -62,6 +74,11 @@
           if (message === gettext('Este campo es obligatorio.')) required += 1;
         }
       });
+      const weak = passwordFailsRules(scope);
+      if (weak && !bad.includes(controlFor(weak))) {
+        forms.setError(controlFor(weak), gettext('La contraseña no cumple todos los requisitos de la lista.'));
+        bad.push(controlFor(weak));
+      }
       return { bad, allRequired: bad.length === required };
     }
     function showSummary(result) {
@@ -94,11 +111,29 @@
       });
       progress.append(label, list);
     }
+    // «Siguiente: Tu cuenta»: el botón nombra el paso al que lleva (el destino se oculta en móvil estrecho con CSS).
+    steps.forEach((step, i) => {
+      const nextButton = step.querySelector('[data-wizard-next]');
+      if (!nextButton || !steps[i + 1]) return;
+      const label = document.createElement('span');
+      label.textContent = nextButton.textContent.trim();
+      const destination = document.createElement('span');
+      destination.className = 'z-next-dest';
+      destination.textContent = ': ' + steps[i + 1].dataset.stepTitle;
+      nextButton.replaceChildren(label, destination);
+    });
+    // El resumen de errores vive en la barra de acciones del paso actual: así se ve aunque el paso sea largo
+    // y el botón pulsado esté abajo (WCAG 4.1.3: sigue siendo role="alert").
+    function placeSummary() {
+      const bar = steps[current].querySelector('.z-wizard-actions');
+      if (bar && summary.parentNode !== bar) bar.prepend(summary);
+    }
     function go(index, focusTop) {
       current = Math.max(0, Math.min(steps.length - 1, index));
       // El deslizamiento entre pasos solo al navegar, no al abrir la página (ya entra con su fundido)
       if (booted) form.classList.add('is-stepping');
       steps.forEach((step, i) => { step.hidden = i !== current; });
+      placeSummary();
       renderProgress();
       if (focusTop) {
         // Arriba del todo y con el cursor en el primer campo del paso, listo para escribir.
@@ -147,16 +182,49 @@
         if (emailField?.value.trim() && taken.email) forms.setError(controlFor(emailField), taken.email);
       }).catch(() => {});
     }
+    // «No se parece a tu usuario» y «no es común» los responde el servidor: se espera su respuesta antes de dejar avanzar
+    // (si no contesta, no se bloquea: se vuelve a comprobar al crear la cuenta).
+    function serverPasswordProblem() {
+      const rules = steps[current].querySelector('.z-password-rules');
+      const field = steps[current].querySelector('[name=password1]');
+      if (!rules || !field || !field.value || !rules.dataset.passwordCheck) return Promise.resolve(null);
+      const data = new FormData();
+      data.append('password', field.value);
+      ['username', 'email'].forEach((name) => {
+        const input = form.querySelector(`[name=${name}]`);
+        if (input && input.value) data.append(name, input.value);
+      });
+      const token = form.querySelector('[name=csrfmiddlewaretoken]');
+      return fetch(rules.dataset.passwordCheck, { method: 'POST', body: data, headers: { 'X-CSRFToken': token ? token.value : '' } })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((res) => {
+          if (!res) return null;
+          [['similar', res.similar], ['common', res.common]].forEach(([rule, ok]) => {
+            const li = rules.querySelector(`[data-rule="${rule}"]`);
+            if (!li) return;
+            li.classList.toggle('is-ok', ok === true);
+            li.classList.toggle('is-bad', ok === false);
+          });
+          return res.similar === false || res.common === false ? field : null;
+        })
+        .catch(() => null);
+    }
     function next() {
       const result = validate(steps[current]);
       showSummary(result);
       if (result.bad.length) { forms.focusControl(result.bad[0]); return; }
       if (!usernameField || !steps[current].contains(usernameField)) { go(current + 1, true); return; }
       const from = current;
-      accountTaken().then((taken) => {
+      Promise.all([accountTaken(), serverPasswordProblem()]).then(([taken, weak]) => {
         if (current !== from) return;
         const first = showTaken(taken);
-        if (first) { forms.focusControl(controlFor(first)); return; }
+        if (weak) {
+          // Se avisa aquí, en el paso de la contraseña, y no al crear el equipo tres pasos después.
+          forms.setError(controlFor(weak), gettext('La contraseña no cumple todos los requisitos de la lista.'));
+          showSummary({ bad: [controlFor(weak)].concat(first ? [controlFor(first)] : []), allRequired: false });
+        }
+        const target = first || weak;
+        if (target) { forms.focusControl(controlFor(target)); return; }
         go(current + 1, true);
       }).catch(() => {});
     }

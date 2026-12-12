@@ -1,12 +1,12 @@
 {% extends 'backoffice/base.html' %}
-{% load i18n %}{% load zyra_format %}
+{% load i18n static %}{% load zyra_format backoffice_tags %}
 {% block title %}{% translate "Emails sin confirmar" %}{% endblock %}
 
 {% block content %}
 <div class="z-page-head">
     <div>
         <span class="z-eyebrow">{% blocktranslate trimmed count n=page.paginator.count %}{{ n }} cuenta{% plural %}{{ n }} cuentas{% endblocktranslate %}</span>
-        <h1>{% translate "Emails sin confirmar" %}</h1>
+        <h1>{% translate "Emails sin confirmar" %}<button type="button" class="z-tip" data-tip="{% translate "«Avisar» manda un correo con el enlace de confirmación y el plazo. Solo se puede eliminar una cuenta a la que se ha avisado y cuyo plazo ha vencido. Cada aviso y cada eliminación queda en el registro." %}" aria-label="{% translate "«Avisar» manda un correo con el enlace de confirmación y el plazo. Solo se puede eliminar una cuenta a la que se ha avisado y cuyo plazo ha vencido. Cada aviso y cada eliminación queda en el registro." %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h1>
     </div>
 </div>
 
@@ -14,7 +14,7 @@
 <div class="alert-message">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>
 {% endif %}
 
-<p class="text-muted">{% translate "Cuentas registradas con usuario y contraseña cuyo email no se ha confirmado. «Avisar» manda un correo con el enlace de confirmación y el plazo, pasado el cual se podrá eliminar la cuenta; solo se puede eliminar una cuenta a la que se ha avisado y cuyo plazo ha vencido. Cada aviso y cada eliminación queda en el registro de abajo." %}</p>
+<p class="visually-hidden">{% translate "Cuentas registradas con usuario y contraseña cuyo email no se ha confirmado." %}</p>
 
 <form method="get" class="bo-filters" role="search">
     <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="{% translate 'Buscar por usuario o email' %}" aria-label="{% translate 'Buscar cuenta' %}">
@@ -25,36 +25,40 @@
         <option value="overdue" {% if state == 'overdue' %}selected{% endif %}>{% translate "Avisadas, plazo vencido" %}</option>
     </select>
     <button class="btn btn-primary"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> {% translate "Filtrar" %}</button>
+    <label class="bo-days" for="notice-days">{% translate "Plazo del aviso (días)" %}
+        <input id="notice-days" type="number" min="1" max="60" value="{{ default_days }}" class="form-control" data-notice-days autocomplete="off">
+    </label>
 </form>
 
-<div class="z-table-wrap"><table class="table align-middle">
-    <thead><tr><th>{% translate "Usuario" %}</th><th>{% translate "Email" %}</th><th>{% translate "Registro" %}</th><th>{% translate "Último aviso" %}</th><th><span class="visually-hidden">{% translate "Acciones" %}</span></th></tr></thead>
+<div class="z-table-wrap bo-table-wrap"><table class="table align-middle bo-table bo-table--cards">
+    <thead><tr><th>{% translate "Cuenta" %}</th><th>{% translate "Registro" %}</th><th>{% translate "Estado" %}</th><th class="text-end"><span class="visually-hidden">{% translate "Acciones" %}</span></th></tr></thead>
     <tbody>
     {% for u in page %}
         <tr>
-            <td><a href="{% url 'backoffice:user_detail' u.id %}">{{ u.username }}</a></td>
-            <td>{{ u.email }}</td>
-            <td>{{ u.date_joined|date_day_time }}</td>
-            <td>{% if u.last_deadline %}{% blocktranslate with d=u.last_deadline|date_day %}plazo hasta el {{ d }}{% endblocktranslate %}{% if u.overdue %} <span class="z-badge z-badge--danger">{% translate "vencido" %}</span>{% endif %}{% else %}<span class="text-muted">{% translate "sin avisar" %}</span>{% endif %}</td>
+            <td data-label="{% translate 'Cuenta' %}">
+                <a href="{% url 'backoffice:user_detail' u.id %}" class="bo-row-name">{{ u.username }}</a>
+                <span class="bo-truncate text-muted" title="{{ u.email }}">{{ u.email }}</span>
+            </td>
+            <td data-label="{% translate 'Registro' %}" title="{{ u.date_joined|date_day_time }}">{{ u.date_joined|ago }}</td>
+            <td data-label="{% translate 'Estado' %}">
+                {% if not u.last_deadline %}<span class="z-badge">{% translate "Sin avisar" %}</span>
+                {% elif u.overdue %}<span class="z-badge z-badge--danger" title="{% blocktranslate with d=u.last_deadline|date_day %}Plazo hasta el {{ d }}{% endblocktranslate %}">{% translate "Plazo vencido" %}</span>
+                {% else %}<span class="z-badge z-badge--warning">{% blocktranslate with d=u.last_deadline|date_day %}Plazo hasta el {{ d }}{% endblocktranslate %}</span>{% endif %}
+            </td>
             <td class="text-end">
-                <form method="post" action="{% url 'backoffice:unverified_warn' u.id %}" class="d-inline-flex gap-2 align-items-center" data-confirm="{% translate "¿Enviar el aviso a este email?" %}" data-loading-text="{% translate 'Enviando el aviso…' %}">
-                    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-                    <label class="visually-hidden" for="days-{{ u.id }}">{% translate "Días de plazo" %}</label>
-                    <input id="days-{{ u.id }}" type="number" name="days" min="1" max="60" value="{{ default_days }}" class="form-control form-control-sm" style="width:5rem" title="{% translate 'Días de plazo' %}">
-                    <button class="btn btn-outline-light btn-sm"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> {% if u.last_deadline %}{% translate "Avisar de nuevo" %}{% else %}{% translate "Avisar" %}{% endif %}</button>
-                </form>
-                {% if u.overdue %}
-                <form method="post" action="{% url 'backoffice:unverified_delete' u.id %}" class="d-inline-flex gap-2 align-items-center" data-loading-text="{% translate 'Eliminando la cuenta…' %}">
-                    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-                    <label class="visually-hidden" for="confirm-{{ u.id }}">{% translate "Escribe el usuario para confirmar" %}</label>
-                    <input id="confirm-{{ u.id }}" type="text" name="confirm" required autocomplete="off" class="form-control form-control-sm" style="width:9rem" placeholder="{{ u.username }}" title="{% translate 'Escribe el usuario para confirmar' %}">
-                    <button class="btn btn-outline-danger btn-sm"><i class="fa-solid fa-user-xmark" aria-hidden="true"></i> {% translate "Eliminar" %}</button>
-                </form>
-                {% endif %}
+                <div class="bo-row-actions">
+                    <form method="post" action="{% url 'backoffice:unverified_warn' u.id %}" data-confirm="{% blocktranslate with email=u.email %}¿Enviar el aviso a {{ email }}?{% endblocktranslate %}" data-loading-text="{% translate 'Enviando el aviso…' %}">
+                        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="days" value="{{ default_days }}" data-notice-days-copy>
+                        <button class="btn btn-outline-light btn-sm"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> {% if u.last_deadline %}{% translate "Avisar de nuevo" %}{% else %}{% translate "Avisar" %}{% endif %}</button>
+                    </form>
+                    {% if u.overdue %}
+                    <button type="button" class="btn btn-outline-danger btn-sm" data-delete-account data-action="{% url 'backoffice:unverified_delete' u.id %}" data-name="{{ u.username }}"><i class="fa-solid fa-user-xmark" aria-hidden="true"></i> {% translate "Eliminar" %}</button>
+                    {% endif %}
+                </div>
             </td>
         </tr>
     {% empty %}
-        <tr><td colspan="5" class="text-muted">{% translate "No hay cuentas con el email sin confirmar." %}</td></tr>
+        <tr><td colspan="4" class="text-muted">{% translate "No hay cuentas con el email sin confirmar." %}</td></tr>
     {% endfor %}
     </tbody>
 </table></div>
@@ -62,22 +66,45 @@
 
 <section class="z-panel mt-4">
     <h2 class="h5">{% translate "Registro de avisos y eliminaciones" %}</h2>
-    <div class="z-table-wrap"><table class="table align-middle">
-        <thead><tr><th>{% translate "Fecha" %}</th><th>{% translate "Acción" %}</th><th>{% translate "Usuario" %}</th><th>{% translate "Email" %}</th><th>{% translate "Plazo" %}</th><th>{% translate "Por" %}</th></tr></thead>
+    <div class="z-table-wrap bo-table-wrap"><table class="table align-middle bo-table bo-table--cards">
+        <thead><tr><th>{% translate "Fecha" %}</th><th>{% translate "Acción" %}</th><th>{% translate "Cuenta" %}</th><th>{% translate "Plazo" %}</th><th>{% translate "Por" %}</th></tr></thead>
         <tbody>
         {% for e in log %}
             <tr>
-                <td>{{ e.created_at|date_day_time }}</td>
-                <td>{{ e.get_action_display }}{% if e.action == 'warning' and not e.email_sent %} <span class="z-badge z-badge--danger">{% translate "correo no enviado" %}</span>{% endif %}</td>
-                <td>{{ e.username }}</td>
-                <td>{{ e.email|default:"—" }}</td>
-                <td>{% if e.deadline_at %}{{ e.deadline_at|date_day }}{% else %}—{% endif %}</td>
-                <td>{{ e.performed_by_name|default:"—" }}</td>
+                <td data-label="{% translate 'Fecha' %}" title="{{ e.created_at|date_day_time }}">{{ e.created_at|ago }}</td>
+                <td data-label="{% translate 'Acción' %}">{{ e.get_action_display }}{% if e.action == 'warning' and not e.email_sent %} <span class="z-badge z-badge--danger">{% translate "correo no enviado" %}</span>{% endif %}</td>
+                <td data-label="{% translate 'Cuenta' %}"><span class="bo-row-name">{{ e.username }}</span><span class="bo-truncate text-muted" title="{{ e.email }}">{{ e.email|default:"—" }}</span></td>
+                <td data-label="{% translate 'Plazo' %}">{% if e.deadline_at %}{{ e.deadline_at|date_day }}{% else %}—{% endif %}</td>
+                <td data-label="{% translate 'Por' %}">{{ e.performed_by_name|default:"—" }}</td>
             </tr>
         {% empty %}
-            <tr><td colspan="6" class="text-muted">{% translate "Todavía no se ha avisado ni eliminado ninguna cuenta." %}</td></tr>
+            <tr><td colspan="5" class="text-muted">{% translate "Todavía no se ha avisado ni eliminado ninguna cuenta." %}</td></tr>
         {% endfor %}
         </tbody>
     </table></div>
 </section>
+
+<div class="modal fade z-messages-modal" id="deleteAccountModal" tabindex="-1" aria-labelledby="deleteAccountTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+        <form method="post" id="deleteAccountForm" autocomplete="off" data-loading-text="{% translate 'Eliminando la cuenta…' %}">
+            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="deleteAccountTitle">{% translate "Eliminar la cuenta" %}</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Cerrar' %}"></button>
+            </div>
+            <div class="modal-body">
+                <p>{% translate "Se borrará la cuenta y no se puede deshacer. Para confirmar, escribe este nombre:" %} <strong class="bo-mono" data-delete-name></strong></p>
+                <label class="visually-hidden" for="delete-typed-target">{% translate "Nombre de la cuenta que se elimina" %}</label>
+                <input id="delete-typed-target" type="text" name="typed_target" required class="form-control"
+                       autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+                       data-1p-ignore data-lpignore="true" data-bwignore="true" data-form-type="other">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">{% translate "Cancelar" %}</button>
+                <button class="btn btn-danger"><i class="fa-solid fa-user-xmark" aria-hidden="true"></i> {% translate "Eliminar" %}</button>
+            </div>
+        </form>
+    </div></div>
+</div>
+<script src="{% static 'js/backoffice-unverified.js' %}"></script>
 {% endblock %}

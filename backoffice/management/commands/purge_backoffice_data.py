@@ -5,7 +5,7 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from backoffice.models import (
-    AuditLog, DailyActivity, EmailLog, ErrorEvent, ImportJob, QueryLog,
+    AuditLog, DailyActivity, EmailLog, ErrorEvent, HealthSample, ImportJob, QueryLog,
 )
 
 
@@ -22,6 +22,7 @@ class Command(BaseCommand):
         parser.add_argument("--email-days", type=int, default=180, help="Registro de correos (180).")
         parser.add_argument("--error-days", type=int, default=30, help="Eventos de error y lentitud (30).")
         parser.add_argument("--activity-days", type=int, default=400, help="Actividad diaria (400).")
+        parser.add_argument("--health-days", type=int, default=90, help="Muestras de salud del servidor (90).")
 
     def handle(self, *args, **options):
         """Aplica cada plazo y escribe cuántas filas ha tocado."""
@@ -41,7 +42,8 @@ class Command(BaseCommand):
         emails = EmailLog.objects.filter(created_at__lt=before(options["email_days"])).delete()[0]
         errors = ErrorEvent.objects.filter(created_at__lt=before(options["error_days"])).delete()[0]
         activity = DailyActivity.objects.filter(date__lt=timezone.localdate() - datetime.timedelta(days=options["activity_days"])).delete()[0]
+        samples = HealthSample.objects.filter(at__lt=before(options["health_days"])).delete()[0]
         self.stdout.write(
-            f"Consultas SQL: {queries} · importaciones vaciadas: {imports} · borradores: {drafts} · "
+            f"Muestras de salud: {samples} · Consultas SQL: {queries} · importaciones vaciadas: {imports} · borradores: {drafts} · "
             f"auditoría: {audit} · correos: {emails} · errores: {errors} · actividad diaria: {activity}"
         )

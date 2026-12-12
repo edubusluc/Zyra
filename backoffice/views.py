@@ -42,15 +42,16 @@ from core.services import CaptaincyError, delete_account, eligible_successors
 from players import snp_import, snp_requests, snp_service
 from players.models import Player, SnpAccount, SnpTeamImport, SnpUpdateRequest
 
-from . import alerts, brevo, features, maintenance, importer, sql, technical, views_crm
+from . import alerts, brevo, features, maintenance, importer, serverhealth, sql, technical, views_crm
 from .audit import audit
 from .csvsafe import csv_safe
 from .decorators import staff_required, superuser_required
 from .metrics import (
-    AT_RISK_DAYS, ONLINE_MINUTES, accounts_without_club, activation_funnel, active_by_platform, app_clients, activity_summary, activity_trend, annotate_clubs, attention_counts, attention_items, daily_trend, dashboard_kpis, email_quota,
+    AT_RISK_DAYS, ONLINE_MINUTES, accounts_without_club, active_users, activation_funnel, active_by_platform, app_clients, activity_summary, activity_trend, annotate_clubs, daily_trend, dashboard_kpis,
     error_summary, funnel, google_user_ids, health_metrics, load_metrics, online_users, privacy_summary, route_stats, signups_by_method, usage_metrics,
 )
 from .middleware import SLOW_MS, flush_metrics
+from .overview import dau_footer, day_series, overview
 from .models import AccountNoticeLog, ClubCrm, EmailLog, ImportJob, JobRun, MaintenanceWindow, QueryLog, SavedQuery, ScheduledJob
 from .scheduler import SCHEDULER_TIME_ZONE, request_manual_run, scheduler_status, sync_jobs
 from .templatetags.backoffice_tags import duration as duration_filter
@@ -78,11 +79,33 @@ def dashboard(request):
     muestra las cifras generales, los procesos fallidos en 24 h y si el lanzador va con retraso.
     """
     flush_metrics()
-    counts = attention_counts()
+    summary = overview()
     return render(request, "backoffice/dashboard.html", {
-        "section": "dashboard", "kpis": dashboard_kpis(), "at_risk_days": AT_RISK_DAYS,
-        "attention": attention_items(counts), "trend": (trend := daily_trend(30)), "peak": max((d["dau"] for d in trend), default=0),
-        "scheduler": scheduler_status(), "email_quota": email_quota(),
+        "section": "dashboard", "kpis": dashboard_kpis(), "at_risk_days": AT_RISK_DAYS, "overview": summary,
+        "attention": summary["attention"], "dau_series": day_series(trend := daily_trend(30), "dau", "pct"), "dau_footer": dau_footer(trend),
+        "peak": max((d["dau"] for d in trend), default=0), "activity_url": reverse("backoffice:activity"),
+        "scheduler": scheduler_status(), "email_quota": summary["quota"], "hours": load_metrics()["hours"],
+    })
+
+
+@staff_required
+def supervision(request):
+    """
+    Resumen de supervisión (solo personal): estado de la plataforma, usuarios activos, errores y tiempos de hoy, evolución de
+    30 días, incidencias recientes y pantallas más usadas. Solo recompone datos de las páginas de Actividad y Salud, donde está el detalle.
+    """
+    flush_metrics()
+    trend = daily_trend(30)
+    peak_errors = max((d["errors"] for d in trend), default=0) or 1
+    for day in trend:
+        day["err_pct"] = round(100 * day["errors"] / peak_errors)
+    return render(request, "backoffice/supervision.html", {
+        "section": "supervision", "overview": overview(), "dau_series": day_series(trend, "dau", "pct"), "dau_footer": dau_footer(trend),
+        "error_series": day_series(trend, "errors", "err_pct"), "activity_url": reverse("backoffice:activity"), "technical_url": reverse("backoffice:technical"),
+        "peak": max((d["dau"] for d in trend), default=0),
+        "peak_errors": max((d["errors"] for d in trend), default=0), "hours": load_metrics()["hours"],
+        "active": {1: active_users(1), 7: active_users(7), 30: active_users(30)}, "online": online_users().count(),
+        "errors": error_summary(7), "screens": features.screen_usage(7),
     })
 
 
@@ -149,6 +172,22 @@ def technical_health(request):
         "section": "technical", "health": technical.endpoint_health(days, platform, order), "days": days, "platform": platform,
         "order": order, "periods": technical.PERIODS, "platforms": technical.PLATFORMS, "orders": technical.ORDERS,
         "events": technical.recent_events(days), "logins": technical.login_health(days, platform), "emails": technical.email_health(days), "sentry": technical.sentry_status(days), "alerts": alerts.active_alerts(), "snp": technical.snp_failures(days), "slow_ms": technical.SLOW_MS,
+    })
+
+
+@staff_required
+def server_health(request):
+    """Disponibilidad y recursos del servidor (solo personal): disponibilidad de la web, caídas, tiempos, disco, memoria y carga, de las muestras de ``check_server_health``."""
+    info = serverhealth.latest()
+    response_series = serverhealth.daily_series("web_ms", use_max=False)
+    disk_series = serverhealth.daily_series("disk_used_pct")
+    return render(request, "backoffice/server.html", {
+        "section": "server", "latest": info, "sample": info["sample"],
+        "availability": [serverhealth.availability(days) for days in serverhealth.PERIODS],
+        "outages": serverhealth.outages(30), "alerts": [(key, text) for key, text in alerts.server_problems().items()],
+        "response_series": [{**row, "value": round(row["value"])} for row in response_series], "response_peak": max((r["value"] for r in response_series), default=0),
+        "disk_series": disk_series, "disk_peak": max((r["value"] for r in disk_series), default=0),
+        "technical_url": reverse("backoffice:technical"), "technical_text": _("Ver salud técnica"), "warn": {"disk": serverhealth.DISK_WARN_PCT, "memory": serverhealth.MEMORY_WARN_PCT},
     })
 
 
@@ -1257,7 +1296,7 @@ def unverified_delete(request, user_id):
     member = _pending_user_or_404(user_id)
     if member.last_deadline is None or member.last_deadline > timezone.now():
         messages.error(request, _("Solo se puede eliminar una cuenta a la que se ha avisado y cuyo plazo ha vencido."))
-    elif request.POST.get("confirm", "").strip().casefold() != member.username.casefold():
+    elif request.POST.get("typed_target", "").strip().casefold() != member.username.casefold():
         messages.error(request, _("Escribe el nombre de usuario para confirmar la eliminación."))
     else:
         entry = AccountNoticeLog(

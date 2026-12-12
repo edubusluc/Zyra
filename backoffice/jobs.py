@@ -99,6 +99,13 @@ JOBS = [
         schedule="55 23 * * *",
     ),
     JobSpec(
+        name="check_server_health",
+        description=_("Guarda cada 5 minutos una muestra de la disponibilidad de la web (/healthz/) y de los recursos del servidor: base de datos, disco, memoria y carga."),
+        command="check_server_health",
+        schedule="*/5 * * * *",
+        idle_output=("Sin incidencias.",),
+    ),
+    JobSpec(
         name="send_staff_alerts",
         description=_("Avisa por correo al personal cuando empieza un problema (informes fallidos, SNP, errores, procesos) y cuando se resuelve."),
         command="send_staff_alerts",
