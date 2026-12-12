@@ -18724,3 +18724,79 @@ msgstr "%(competition)s match: you play at %(time)s at %(place)s"
 #, python-format
 msgid "Partido %(competition)s: juegas a las %(time)s"
 msgstr "%(competition)s match: you play at %(time)s"
+
+#: api/lineup_push.py
+#, python-format
+msgid "el %(weekday)s %(day)s de %(month)s"
+msgstr "%(weekday)s %(day)s %(month)s"
+
+#: api/lineup_push.py
+#, python-format
+msgid "%(day)s a las %(time)s"
+msgstr "%(day)s at %(time)s"
+
+#: api/lineup_push.py
+#, python-format
+msgid "jornada %(n)s"
+msgstr "matchday %(n)s"
+
+#: api/lineup_push.py
+#, python-format
+msgid "Liga %(competition)s"
+msgstr "%(competition)s league"
+
+#: api/lineup_push.py
+msgid "pasas a suplente"
+msgstr "you are now a substitute"
+
+#: api/lineup_push.py
+msgid "ya no estás alineado"
+msgstr "you are no longer in the lineup"
+
+#: api/lineup_push.py
+msgid "Cambio en tu alineación"
+msgstr "Your lineup has changed"
+
+#: api/lineup_push.py
+#, python-format
+msgid "juegas en la pareja %(n)s"
+msgstr "you play in pair %(n)s"
+
+#: api/lineup_push.py
+#, python-format
+msgid "juegas el partido %(n)s"
+msgstr "you play game %(n)s"
+
+#: api/lineup_push.py
+#, python-format
+msgid "%(play)s con %(partner)s"
+msgstr "%(play)s with %(partner)s"
+
+#: api/lineup_push.py
+#, python-format
+msgid " en %(place)s"
+msgstr " at %(place)s"
+
+#: api/lineup_push.py
+msgid "Estás alineado"
+msgstr "You are in the lineup"
+
+#: api/lineup_push.py
+msgid "tu pareja se ha modificado."
+msgstr "your pair has changed."
+
+#: api/lineup_push.py
+msgid "tu partido se ha modificado."
+msgstr "your game has changed."
+
+#: api/lineup_push.py
+msgid "tu pareja ha cambiado de número."
+msgstr "your pair number has changed."
+
+#: api/lineup_push.py
+msgid "tu partido ha cambiado de número."
+msgstr "your game number has changed."
+
+#: api/lineup_push.py
+msgid "Ahora"
+msgstr "Now"

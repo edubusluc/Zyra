@@ -12,6 +12,7 @@ import json
 from django.db import transaction
 from django.utils.translation import gettext as _
 
+from api import lineup_push
 from core.competitions import competition_for
 
 from .models import Game
@@ -101,6 +102,11 @@ def _assign(game, match, n, p1, p2):
     game.score = game_points(n, competition_for(match))
 
 
+def _push_on_commit(match, before):
+    """Cuando las parejas queden guardadas, avisa a la app de lo que ha cambiado respecto a ``before``."""
+    transaction.on_commit(lambda: lineup_push.lineup_saved(match.pk, before), robust=True)
+
+
 @transaction.atomic
 def create_games(match, lineup):
     """Crea los partidos del enfrentamiento a partir de la alineación ya validada.
@@ -115,6 +121,7 @@ def create_games(match, lineup):
     if Game.objects.filter(match=match).exists():
         raise LineupError(_("Los partidos de este enfrentamiento ya estaban creados."))
     games = []
+    _push_on_commit(match, {})
     for n, (_game, p1, p2) in enumerate(lineup, start=1):
         game = Game(match=match, draft_mode=True, winner=None)
         _assign(game, match, n, p1, p2)
@@ -154,6 +161,7 @@ def update_games(match, lineup):
                 or {getattr(game, f"player_1_{side}_id"), getattr(game, f"player_2_{side}_id")} != {p1.id, p2.id}):
             raise LineupError(_("El partido %(n)s ya tiene resultado: no se pueden cambiar su pareja ni su orden. "
                                 "Borra antes su resultado.") % {"n": game.n_game})
+    _push_on_commit(match, lineup_push.snapshot(match))
     # Primero se libera el número de cada partido para poder reordenarlos sin
     # chocar con la restricción de número único por enfrentamiento.
     Game.objects.filter(pk__in=[g.pk for g in games]).update(n_game=None)

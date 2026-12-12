@@ -286,6 +286,7 @@ Respuesta **201**: `{"url": "https://…/app/session/<ticket>/", "expires_at": "
 - Si ese token de APNs estaba en otra cuenta del mismo teléfono, pasa a esta.
 - `DELETE` responde `{"registered": false}` aunque no hubiera registro.
 - Aviso **2 horas antes** del enfrentamiento (`send_match_reminders`, cada 5 minutos, con `APNS_KEY_PATH` (o `APNS_KEY_BASE64`), `APNS_KEY_ID`, `APNS_TEAM_ID` y `APNS_TOPIC`): título «¿Estás preparado?» y cuerpo «Partido SNP: juegas a las 18:00 en Pistas Norte VS Club Sur · Pareja 2» (en LAPI, «Partido LAPI: … · Partido 2»; sin sede o sin número esa parte no sale). Lo reciben los convocados con la convocatoria cerrada que juegan (con su pareja, o sin parejas aún); los suplentes no. Una vez por cuenta y hora de inicio: si cambia la hora se avisa de nuevo. `collapse-id` por enfrentamiento y caducidad en el inicio. Apple devuelve token inexistente (410 `Unregistered`, `BadDeviceToken`): se borra el registro.
+- Aviso de **alineación** (al guardar las parejas, web o app): «Estás alineado» a quien entra en una pareja («Liga SNP: juegas en la pareja 2 con Marcos VS Club Sur, el sábado 12 de diciembre a las 18:00 en Pistas Norte.»; LAPI: «Liga LAPI, jornada 4: juegas el partido 1…») y «Cambio en tu alineación» solo a quien cambia de compañero o de número, pasa a suplente o sale de la convocatoria. `collapse-id` por enfrentamiento y caducidad en el inicio. No se envía para enfrentamientos pasados.
 
 ### `POST /account/delete`
 
