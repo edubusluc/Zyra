@@ -183,6 +183,15 @@ JOBS = [
         idle_output=("No hay informes pendientes de enviar.",),
     ),
     JobSpec(
+        name="send_match_reminders",
+        description=_("Avisa por notificación push a los jugadores convocados 2 horas antes de su enfrentamiento (con la "
+                      "hora, la sede, el rival y su pareja). Una sola vez por cuenta y hora de inicio. Hace falta la "
+                      "clave de APNs (APNS_*)."),
+        command="send_match_reminders",
+        schedule="*/5 * * * *",
+        idle_output=("Sin avisos que enviar.", "Notificaciones push sin configurar (APNS_*)."),
+    ),
+    JobSpec(
         name="send_monthly_reports",
         description=_("Envía a cada jugador con cuenta su informe PDF del mes anterior (el día 1 a las 09:00). Es "
                       "idempotente: no repite el correo de un mes ya enviado y reintenta los que fallaron. Hace falta SITE_URL."),
