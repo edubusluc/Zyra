@@ -1,4 +1,5 @@
 """Tests del aviso push «2 horas antes» (``api.apns``, ``api.push_reminders`` y el comando ``send_match_reminders``)."""
+import base64
 import datetime
 import json
 import tempfile
@@ -213,6 +214,19 @@ class CommandTests(ReminderBase):
     def test_not_configured(self):
         """Sin la clave de APNs no hace nada ni falla."""
         self.assertIn("sin configurar", self.run_command())
+
+    def test_key_can_come_as_base64(self):
+        """La clave puede ir en base64 en el .env (Docker) en lugar de en un fichero."""
+        encoded = base64.b64encode(Path(KEY_PATH).read_bytes()).decode()
+        with override_settings(APNS_KEY_PATH="", APNS_KEY_BASE64=encoded):
+            self.assertTrue(apns.configured())
+            report, _ = self.send()
+        self.assertEqual(report.sent, 1)
+
+    def test_bad_base64_key_fails(self):
+        """Un base64 roto se avisa con un error claro, no con un fallo oscuro de firma."""
+        with override_settings(APNS_KEY_PATH="", APNS_KEY_BASE64="no es base64!"), self.assertRaises(apns.ApnsError):
+            self.send()
 
     def test_unreadable_key_fails(self):
         """Con la clave ilegible la pasada falla para que se note."""

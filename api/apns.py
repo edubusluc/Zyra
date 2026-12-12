@@ -4,6 +4,7 @@ Envío de notificaciones push a Apple (APNs) por HTTP/2, autenticado con un toke
 Sin dependencias de las vistas: ``ApnsClient.send`` manda un aviso a un ``PushDevice`` y devuelve qué pasó. Los ajustes
 (``APNS_*``) vienen de ``settings``; sin ellos ``configured()`` es falso y no se envía nada.
 """
+import base64
 import time
 from pathlib import Path
 
@@ -27,8 +28,22 @@ class ApnsError(Exception):
 
 
 def configured():
-    """Verdadero si están los cuatro ajustes de APNs."""
-    return all((settings.APNS_KEY_PATH, settings.APNS_KEY_ID, settings.APNS_TEAM_ID, settings.APNS_TOPIC))
+    """Verdadero si están la clave (fichero o base64), su Key ID, el Team ID y el topic."""
+    return bool(settings.APNS_KEY_PATH or settings.APNS_KEY_BASE64) and all(
+        (settings.APNS_KEY_ID, settings.APNS_TEAM_ID, settings.APNS_TOPIC))
+
+
+def _read_key():
+    """Contenido de la clave .p8: ``APNS_KEY_BASE64`` si está, y si no el fichero de ``APNS_KEY_PATH``."""
+    if settings.APNS_KEY_BASE64:
+        try:
+            return base64.b64decode(settings.APNS_KEY_BASE64, validate=True).decode()
+        except (ValueError, UnicodeDecodeError) as exc:
+            raise ApnsError("APNS_KEY_BASE64 no es base64 válido de la clave .p8.") from exc
+    try:
+        return Path(settings.APNS_KEY_PATH).read_text()
+    except OSError as exc:
+        raise ApnsError(f"No se puede leer la clave de APNs: {exc}") from exc
 
 
 class ApnsClient:
@@ -58,10 +73,7 @@ class ApnsClient:
         now = time.time()
         if self._jwt is None or now - self._jwt_at > JWT_TTL_SECONDS:
             if self._key is None:
-                try:
-                    self._key = Path(settings.APNS_KEY_PATH).read_text()
-                except OSError as exc:
-                    raise ApnsError(f"No se puede leer la clave de APNs: {exc}") from exc
+                self._key = _read_key()
             try:
                 self._jwt = jwt.encode({"iss": settings.APNS_TEAM_ID, "iat": int(now)}, self._key, algorithm="ES256",
                                        headers={"kid": settings.APNS_KEY_ID})

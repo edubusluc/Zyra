@@ -268,8 +268,10 @@ API_WEB_SESSION_LIMIT_PER_MINUTE = config('API_WEB_SESSION_LIMIT_PER_MINUTE', de
 APPLE_CLIENT_IDS = config('APPLE_CLIENT_IDS', default='')
 APPLE_JWKS_URL = config('APPLE_JWKS_URL', default='https://appleid.apple.com/auth/keys')
 # Notificaciones push (APNs, ``api.apns``): clave .p8 de Apple (fuera del repositorio), su Key ID, el Team ID y el
-# bundle id de la app. Sin las cuatro no se envía nada (el proceso ``send_match_reminders`` lo dice y termina).
+# bundle id de la app. Sin ellos (la clave va en APNS_KEY_PATH o en APNS_KEY_BASE64) no se envía nada (el proceso ``send_match_reminders`` lo dice y termina).
 APNS_KEY_PATH = config('APNS_KEY_PATH', default='')
+# Alternativa a APNS_KEY_PATH para el servidor con Docker: la misma clave .p8 en base64 (``base64 -w0 AuthKey_XXX.p8``) en una línea.
+APNS_KEY_BASE64 = config('APNS_KEY_BASE64', default='')
 APNS_KEY_ID = config('APNS_KEY_ID', default='')
 APNS_TEAM_ID = config('APNS_TEAM_ID', default='')
 APNS_TOPIC = config('APNS_TOPIC', default='')
