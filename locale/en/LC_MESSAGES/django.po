@@ -18776,3 +18776,39 @@ msgstr "Your lineup has changed"
 #, python-format
 msgid "Partido %(competition)s: %(who)s. %(when)s"
 msgstr "%(competition)s match: %(who)s. %(when)s"
+
+msgid "Entras con Google o con Apple"
+msgstr "You sign in with Google or Apple"
+
+msgid "Entras con Apple"
+msgstr "You sign in with Apple"
+
+msgid "Apple ID vinculado"
+msgstr "Apple ID linked"
+
+msgid "Confirma tu email para cambiar cómo entras en Zyra."
+msgstr "Confirm your email to change how you sign in to Zyra."
+
+msgid "Desvinculando…"
+msgstr "Unlinking…"
+
+msgid "Dejarás de poder entrar con Apple. ¿Desvincular?"
+msgstr "You will no longer be able to sign in with Apple. Unlink?"
+
+msgid "Desvincular"
+msgstr "Unlink"
+
+msgid "Apple ID desvinculado."
+msgstr "Apple ID unlinked."
+
+msgid "Confirma tu email antes de cambiar cómo entras en Zyra."
+msgstr "Confirm your email before changing how you sign in to Zyra."
+
+msgid "Ese Apple ID ya está vinculado a otra cuenta de Zyra."
+msgstr "That Apple ID is already linked to another Zyra account."
+
+msgid "Tu cuenta ya tiene otro Apple ID vinculado. Desvincúlalo antes."
+msgstr "Your account already has another Apple ID linked. Unlink it first."
+
+msgid "Apple es tu única forma de entrar. Añade una contraseña antes de desvincularlo."
+msgstr "Apple is your only way to sign in. Add a password before unlinking it."
