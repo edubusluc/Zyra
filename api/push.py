@@ -1,14 +1,14 @@
 """
 Registro de dispositivos para notificaciones push (token de APNs). Lógica sin HTTP.
 
-Solo guarda y retira registros: el envío no está implementado todavía.
+Guarda y retira registros; el envío está en ``api.apns`` y los avisos en ``api.push_reminders``.
 """
 from django.db import IntegrityError, transaction
 
 from .models import PushDevice
 
 
-def register(device, apns_token, environment=PushDevice.PRODUCTION, app_version=""):
+def register(device, apns_token, environment=PushDevice.PRODUCTION, app_version="", language="es"):
     """
     Registra (o actualiza) el token de APNs del dispositivo y devuelve ``(PushDevice, creado)``. Si ese token de
     APNs estaba registrado en otro dispositivo (el mismo teléfono con otra cuenta) pasa a este. Dos altas a la
@@ -20,7 +20,8 @@ def register(device, apns_token, environment=PushDevice.PRODUCTION, app_version=
                 PushDevice.objects.filter(apns_token=apns_token).exclude(device_token=device).delete()
                 return PushDevice.objects.update_or_create(
                     device_token=device,
-                    defaults={"apns_token": apns_token, "environment": environment, "app_version": app_version},
+                    defaults={"apns_token": apns_token, "environment": environment, "app_version": app_version,
+                              "language": language},
                 )
         except IntegrityError:
             if attempt == 2:

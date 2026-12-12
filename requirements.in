@@ -1,6 +1,6 @@
 # Dependencias directas de la aplicación; requirements.txt las fija con versiones y hashes.
 gunicorn==23.0.0
-Django==5.2.18
+Django==5.2.20
 python-decouple==3.8
 playwright==1.48.0
 cryptography>=43
@@ -13,3 +13,4 @@ dj-database-url==2.3.0
 psycopg[binary]==3.2.3
 boto3==1.43.108
 whitenoise==6.11.0
+httpx[http2]>=0.28,<1

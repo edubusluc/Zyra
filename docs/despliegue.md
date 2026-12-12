@@ -46,6 +46,19 @@ Para saber la pública de una privada que ya tienes: `ssh-keygen -y -f RUTA_DE_L
    y variable `DEPLOY_ENABLED=true`. Los paquetes de GHCR (`zyra` y `zyra-scheduler`) deben poder leerse desde el servidor (`docker login ghcr.io`).
 6. Primer arranque: `./deploy.sh <sha-completo-del-commit>` en el servidor, o un push a `main`.
 
+## Notificaciones push (APNs)
+
+El proceso `send_match_reminders` (cada 5 minutos) envía el aviso de 2 horas antes del enfrentamiento. Necesita en `/opt/zyra/.env`:
+
+```
+APNS_KEY_BASE64=<salida de: base64 -w0 AuthKey_XXXXXXXXXX.p8>
+APNS_KEY_ID=<Key ID de la clave en developer.apple.com>
+APNS_TEAM_ID=<Team ID>
+APNS_TOPIC=<bundle id de la app>
+```
+
+La clave va en base64 y en una sola línea (con Docker no hace falta montar ficheros; `.env` ya lo lee solo el usuario `zyra` y va cifrado en las copias de seguridad). No guardes la `.p8` en el repositorio. Después de editar `.env`: `cd /opt/zyra && docker compose up -d --force-recreate scheduler`. Sin estas variables el proceso no hace nada ni da error. Comprobar: `docker compose exec scheduler python manage.py send_match_reminders` (dice «Sin avisos que enviar.» si no hay nada en ventana).
+
 ## Copias de seguridad
 
 `backup.sh` se ejecuta **antes de cada despliegue** (`deploy.sh`) y **cada día a las 03:30** (copia programada, `backup.sh daily`; sin argumentos equivale al modo despliegue y copia las fotos cada vez). Hace

@@ -18710,3 +18710,17 @@ msgstr "Optional: usual match time and own crest"
 #: core/templates/register_club.html
 msgid "o rellena tus datos"
 msgstr "or fill in your details"
+
+#: api/push_reminders.py
+msgid "¿Estás preparado?"
+msgstr "Are you ready?"
+
+#: api/push_reminders.py
+#, python-format
+msgid "Partido %(competition)s: juegas a las %(time)s en %(place)s"
+msgstr "%(competition)s match: you play at %(time)s at %(place)s"
+
+#: api/push_reminders.py
+#, python-format
+msgid "Partido %(competition)s: juegas a las %(time)s"
+msgstr "%(competition)s match: you play at %(time)s"

@@ -80,8 +80,25 @@ class PushDevice(models.Model):
     apns_token = models.CharField(max_length=200, unique=True)
     environment = models.CharField(max_length=10, default=PRODUCTION)
     app_version = models.CharField(max_length=32, blank=True)
+    # Idioma de la app al registrarse (``es`` o ``en``): los avisos se escriben en él.
+    language = models.CharField(max_length=5, default="es")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+
+class MatchPushNotice(models.Model):
+    """
+    Aviso push «2 horas antes» ya enviado a una cuenta para un enfrentamiento (``api.push_reminders``). Hace de
+    registro para no repetirlo; ``start_at`` es el momento de inicio avisado, así que si cambia la hora se avisa
+    de nuevo a la nueva. Desaparece con el enfrentamiento o la cuenta.
+    """
+    match = models.ForeignKey("match.Match", on_delete=models.CASCADE, related_name="push_notices")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="match_push_notices")
+    start_at = models.DateTimeField()
+    sent_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["match", "user", "start_at"], name="unique_match_push_notice")]
 
 
 class AppleIdentity(models.Model):
