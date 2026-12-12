@@ -3,6 +3,10 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 12/12/2026 · Push de la app iOS: aviso 2 horas antes del enfrentamiento
+
+- Nuevo proceso `send_match_reminders` (cada 5 minutos) que envía por APNs el aviso «¿Estás preparado?» a los jugadores convocados 2 horas antes de su enfrentamiento, con competición, hora, sede, rival y pareja (SNP) o partido (LAPI). Una vez por cuenta y hora de inicio, en el idioma del dispositivo (`PushDevice.language`, del `Accept-Language`). Necesita `APNS_KEY_PATH`, `APNS_KEY_ID`, `APNS_TEAM_ID` y `APNS_TOPIC`; sin ellos no hace nada. Dependencia nueva: `httpx[http2]` (APNs exige HTTP/2).
+
 ## 10/12/2026 · Back-office: alertas, resumen semanal y retención
 
 - Nuevas alertas por correo al personal (mismo mecanismo que las existentes: aviso al empezar, recordatorio a las 24 h y aviso al resolverse): errores 5xx ≥ 2 % con al menos 100 peticiones, endpoint con p95 > 2 s, spam o rebotes de Brevo, inicios de sesión bloqueados y caída de usuarios activos en la app. Los umbrales son constantes en `backoffice/alerts.py`.

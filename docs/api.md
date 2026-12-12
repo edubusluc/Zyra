@@ -280,12 +280,12 @@ Respuesta **201**: `{"url": "https://…/app/session/<ticket>/", "expires_at": "
 
 ### `POST /devices` y `DELETE /devices`
 
-`POST` cuerpo: `{"apns_token": "<hex>", "environment": "production" | "sandbox", "app_version": "1.0.0"}` (`environment` por defecto `production`; `app_version` opcional).
+`POST` cuerpo: `{"apns_token": "<hex>", "environment": "production" | "sandbox", "app_version": "1.0.0"}` (`environment` por defecto `production`; `app_version` opcional). El idioma de los avisos (`es` o `en`) sale del `Accept-Language` de la petición.
 
 - Respuesta `{"registered": true, "environment": "production"}`: **201** la primera vez y **200** al repetirlo o si APNs cambia el token (idempotente).
 - Si ese token de APNs estaba en otra cuenta del mismo teléfono, pasa a esta.
 - `DELETE` responde `{"registered": false}` aunque no hubiera registro.
-- Todavía **no se envía ninguna notificación**: solo se guardan los tokens.
+- Aviso **2 horas antes** del enfrentamiento (`send_match_reminders`, cada 5 minutos, con `APNS_KEY_PATH`, `APNS_KEY_ID`, `APNS_TEAM_ID` y `APNS_TOPIC`): título «¿Estás preparado?» y cuerpo «Partido SNP: juegas a las 18:00 en Pistas Norte VS Club Sur · Pareja 2» (en LAPI, «Partido LAPI: … · Partido 2»; sin sede o sin número esa parte no sale). Lo reciben los convocados con la convocatoria cerrada que juegan (con su pareja, o sin parejas aún); los suplentes no. Una vez por cuenta y hora de inicio: si cambia la hora se avisa de nuevo. `collapse-id` por enfrentamiento y caducidad en el inicio. Apple devuelve token inexistente (410 `Unregistered`, `BadDeviceToken`): se borra el registro.
 
 ### `POST /account/delete`
 

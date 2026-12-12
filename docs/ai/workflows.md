@@ -89,6 +89,7 @@ lanzador si está vivo y, si no, lo ejecuta en un hilo. Las ejecuciones sin nada
 | `update_snp_scores` | `update_snp_scores [--club X] [--all] [--batch-size N] [--headed]` | lunes, martes y miércoles 05:00 |
 | `send_snp_reminders` | `send_snp_reminders` | diario 11:00 |
 | `send_call_reports` | `send_call_reports` | cada 5 min (informes de convocatoria y avisos de resultado) |
+| `send_match_reminders` | `send_match_reminders` | cada 5 min (aviso push 2 h antes del enfrentamiento; sin `APNS_*` no hace nada) |
 | `send_monthly_reports` | `send_monthly_reports [--month AAAA-MM] [--dry-run] [--limit N]` | día 1 a las 09:00 |
 | `purge_backoffice_data` | `purge_backoffice_data` (consultas, auditoría 2 años, correos 6 meses, errores, actividad) | 03:20 diario |
 | `purge_usage_stats` | `purge_usage_stats` (telemetría por endpoint, inicios de sesión y correos a 400 días; privacidad a 24 meses) | 03:25 diario |

@@ -267,6 +267,12 @@ API_WEB_SESSION_LIMIT_PER_MINUTE = config('API_WEB_SESSION_LIMIT_PER_MINUTE', de
 # por comas; el bundle id de la app). Vacío = desactivado (el endpoint responde 404). Claves públicas de Apple.
 APPLE_CLIENT_IDS = config('APPLE_CLIENT_IDS', default='')
 APPLE_JWKS_URL = config('APPLE_JWKS_URL', default='https://appleid.apple.com/auth/keys')
+# Notificaciones push (APNs, ``api.apns``): clave .p8 de Apple (fuera del repositorio), su Key ID, el Team ID y el
+# bundle id de la app. Sin las cuatro no se envía nada (el proceso ``send_match_reminders`` lo dice y termina).
+APNS_KEY_PATH = config('APNS_KEY_PATH', default='')
+APNS_KEY_ID = config('APNS_KEY_ID', default='')
+APNS_TEAM_ID = config('APNS_TEAM_ID', default='')
+APNS_TOPIC = config('APNS_TOPIC', default='')
 # Enlaces universales de iOS (api.views_invitations.apple_app_site_association): ``<ID de equipo>.<bundle id>`` de la app,
 # separados por comas. Vacío = el fichero de asociación responde 404.
 APPLE_APP_LINK_IDS = config('APPLE_APP_LINK_IDS', default='')

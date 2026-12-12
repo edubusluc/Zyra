@@ -18356,3 +18356,17 @@ msgstr "warning"
 
 msgid "Todo en orden."
 msgstr "All clear."
+
+#: api/push_reminders.py
+msgid "¿Estás preparado?"
+msgstr "Are you ready?"
+
+#: api/push_reminders.py
+#, python-format
+msgid "Partido %(competition)s: juegas a las %(time)s en %(place)s"
+msgstr "%(competition)s match: you play at %(time)s at %(place)s"
+
+#: api/push_reminders.py
+#, python-format
+msgid "Partido %(competition)s: juegas a las %(time)s"
+msgstr "%(competition)s match: you play at %(time)s"
