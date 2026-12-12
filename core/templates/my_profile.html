@@ -64,10 +64,10 @@
     </div>
     {% if google_only %}
     <div class="z-account-row">
-        <i class="fa-brands fa-google" aria-hidden="true"></i>
+        <i class="fa-brands {% if uses_google %}fa-google{% else %}fa-apple{% endif %}" aria-hidden="true"></i>
         <div class="z-account-body">
             <span class="z-account-label">{% translate "Acceso" %}</span>
-            <span class="z-account-value">{% translate "Entras con Google" %}</span>
+            <span class="z-account-value">{% if uses_google and uses_apple %}{% translate "Entras con Google o con Apple" %}{% elif uses_apple %}{% translate "Entras con Apple" %}{% else %}{% translate "Entras con Google" %}{% endif %}</span>
             <span class="z-account-note">{% translate "Aún no tienes contraseña: añádela para entrar también con tu usuario o email." %}</span>
         </div>
         <a href="{% url 'account_set_password' %}" class="btn btn-outline-secondary btn-sm" aria-label="{% translate 'Añadir una contraseña' %}"><i class="fa-solid fa-plus" aria-hidden="true"></i><span class="z-account-btn-text"> {% translate "Añadir contraseña" %}</span></a>
@@ -81,6 +81,21 @@
             {% if uses_google %}<span class="z-account-note">{% translate "También puedes entrar con Google." %}</span>{% endif %}
         </div>
         <a href="{% url 'account_change_password' %}" class="btn btn-outline-secondary btn-sm" aria-label="{% translate 'Cambiar la contraseña' %}"><i class="fa-solid fa-pen" aria-hidden="true"></i><span class="z-account-btn-text"> {% translate "Cambiar" %}</span></a>
+    </div>
+    {% endif %}
+    {% if uses_apple %}
+    <div class="z-account-row">
+        <i class="fa-brands fa-apple" aria-hidden="true"></i>
+        <div class="z-account-body">
+            <span class="z-account-label">Apple</span>
+            <span class="z-account-value">{% translate "Apple ID vinculado" %}</span>
+            {% if not access_email_verified %}<span class="z-account-note">{% translate "Confirma tu email para cambiar cómo entras en Zyra." %}</span>{% endif %}
+        </div>
+        <form method="post" action="{% url 'unlink_apple' %}" data-loading-text="{% translate 'Desvinculando…' %}"
+              data-confirm="{% translate 'Dejarás de poder entrar con Apple. ¿Desvincular?' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-secondary btn-sm"{% if not access_email_verified %} disabled{% endif %}>{% translate "Desvincular" %}</button>
+        </form>
     </div>
     {% endif %}
     {% endif %}

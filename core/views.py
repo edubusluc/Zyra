@@ -51,6 +51,7 @@ from backoffice.models import LoginStat
 from .data_export import EXPORT_LIMIT, EXPORT_WINDOW, export_user_data
 from .models import REPORT_SCOPES, Club, Invitation, Membership, UserPreference
 from .onboarding import onboarding_for
+from api import access as api_access
 from api import tokens as api_tokens
 from . import email_verification, login_throttle, ratelimit, seo, sessions
 from players import copy as player_copy, snp_service
@@ -1033,6 +1034,7 @@ def my_profile(request):
     """
     user = request.user
     google_only = not user.has_usable_password()
+    access_state = api_access.methods(user)
     email_form = None
     is_captain = bool(request.membership and request.membership.is_admin)
     if request.method == "POST" and ("report_scope" in request.POST or "monthly_form" in request.POST
@@ -1068,6 +1070,8 @@ def my_profile(request):
     return render(request, "my_profile.html", {
         "google_only": google_only,
         "uses_google": SocialAccount.objects.filter(user=user, provider="google").exists(),
+        "uses_apple": access_state["apple"],
+        "access_email_verified": access_state["email_verified"],
         "email_form": email_form,
         "is_captain": is_captain,
         "report_scopes": REPORT_SCOPES,
@@ -1082,6 +1086,24 @@ def my_profile(request):
         "email_unverified": email_needs_confirmation(user),
         "related_sheets": player_copy.related_unlinked(user),
     })
+
+
+@login_required
+@require_POST
+def unlink_apple(request):
+    """
+    «Desvincular» el Apple ID en «Mi perfil» (solo POST). Pide el email confirmado y que quede otra forma de entrar
+    (contraseña o Google); si no, avisa del motivo y no cambia nada.
+    """
+    from api.errors import ApiError
+
+    try:
+        api_access.unlink_apple(request.user)
+    except ApiError as error:
+        messages.error(request, str(error.detail))
+    else:
+        messages.success(request, _("Apple ID desvinculado."))
+    return redirect("my_profile")
 
 
 def _profile_sheets(request, user):
