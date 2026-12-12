@@ -42,9 +42,11 @@ class ApnsClient:
         self._jwt_at = 0.0
 
     def __enter__(self):
+        """Entra en el gestor de contexto: el propio cliente."""
         return self
 
     def __exit__(self, *exc):
+        """Sale del gestor de contexto cerrando la conexión."""
         self.close()
 
     def close(self):
