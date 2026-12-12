@@ -3,6 +3,7 @@ import datetime
 
 from django.db.models import Q
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from call import availability as availability_logic
@@ -15,7 +16,8 @@ from data_analyse import my_form as my_form_stats
 from match.models import Game, Match
 from match.phase import CLOSE_MATCH, CREATE_CALL, CREATE_GAMES, ENTER_RESULTS, phases_for, player_status
 from players import copy as player_copy
-from players.models import Player, current_season
+from players import claim as player_claim
+from players.models import Player, SnpTeamImport, current_season
 
 from .fields import invalid
 from .teams import active_memberships
@@ -52,6 +54,35 @@ def _team(membership):
         "division": team.division if team is not None else "",
         "division_label": str(team.get_division_display()) if team is not None and team.division else None,
     }
+
+#: Cuánto tiempo después del alta con SNP se sigue pidiendo «¿Quién eres?» si el capitán no ha elegido ficha.
+SNP_WELCOME_DAYS = 30
+
+
+def _snp_welcome(user, active):
+    """
+    Alta de un equipo con SNP (búsqueda con ``auto_confirm``) de la que el capitán aún tiene algo pendiente: ``loading`` mientras
+    se trae el equipo y ``pick`` cuando ya está y no ha elegido quién es. ``None`` si no hay nada pendiente. Un solo equipo (el
+    primero), con ``import_id`` para que la app recuerde que ya lo preguntó, y ``progress`` (0-100) mientras carga.
+    """
+    since = timezone.now() - datetime.timedelta(days=SNP_WELCOME_DAYS)
+    for membership in active:
+        if membership.role != Membership.ADMIN:
+            continue
+        club = membership.club
+        team_import = (SnpTeamImport.objects.filter(club=club, source=SnpTeamImport.WEB, auto_confirm=True, created_at__gte=since)
+                       .order_by("-created_at").first())
+        if team_import is None:
+            continue
+        if team_import.status in (SnpTeamImport.RUNNING, SnpTeamImport.READY):
+            state = "loading"
+        elif team_import.status == SnpTeamImport.DONE and player_claim.own_player(user, club) is None:
+            state = "pick"
+        else:
+            continue
+        return {"team_id": str(club.public_id), "team_name": club.name, "import_id": str(team_import.public_id), "state": state,
+                "progress": team_import.progress if state == "loading" else None}
+    return None
 
 
 def _week_end(day):
@@ -388,6 +419,7 @@ class HomeView(ApiView):
             "my_form": _my_form(user, active, today),
             "notices": _notices(user, active),
             "setup": setup_blocks(active),
+            "snp_welcome": _snp_welcome(user, active),
             "pending_count": len(rows) + len(todos),
             "has_player": players.filter(user=user, club__in=[m.club_id for m in active]).exists(),
             "has_history": players.exists(),
