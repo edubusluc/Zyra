@@ -50,7 +50,7 @@
           </div>
           <div class="st-balance-rate"><b class="st-balance-pct">{{ percentage_won|floatformat:0 }}%</b><span>{% blocktranslate count n=total_matches %}de {{ n }} enfrentamiento{% plural %}de {{ n }} enfrentamientos{% endblocktranslate %}</span></div>
         </div>
-        <div class="st-balance-track" role="img" aria-label="{% blocktranslate with pct=percentage_won %}{{ pct }} % de enfrentamientos ganados{% endblocktranslate %}"><span style="width: {% widthratio won_matches total_matches 100 %}%"></span>{% if drawn_matches %}<span class="st-balance-track-draw" style="width: {% widthratio drawn_matches total_matches 100 %}%"></span>{% endif %}</div>
+        <div class="st-balance-track" role="img" aria-label="{% blocktranslate with pct=percentage_won %}{{ pct }} % de enfrentamientos ganados{% endblocktranslate %}">{% if won_matches %}<span style="width: {% widthratio won_matches total_matches 100 %}%"></span>{% endif %}{% if drawn_matches %}<span class="st-balance-track-draw" style="width: {% widthratio drawn_matches total_matches 100 %}%"></span>{% endif %}{% if lost_matches or not total_matches %}<span class="st-balance-track-loss"></span>{% endif %}</div>
         {% if team_form %}
         <div class="st-balance-form">
           <span class="st-balance-form-label">{% translate "Forma" %}</span>
