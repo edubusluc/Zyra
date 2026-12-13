@@ -24,7 +24,7 @@ from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from api import access, apple, apple_accounts, apple_link_code, apple_tokens
 from api.errors import ApiError
@@ -37,6 +37,7 @@ STATE_SALT = "core.apple-web-state"
 STATE_COOKIE = "zyra_apple_state"
 STATE_MAX_AGE = 10 * 60
 SESSION_KEY = "apple_link_code"
+CHOICE_TEMPLATE = "apple_choice.html"
 LOGIN_BACKEND = "django.contrib.auth.backends.ModelBackend"
 REGISTER_LIMIT = 10
 REGISTER_WINDOW = 3600
@@ -89,7 +90,9 @@ def _names(request):
         return "", ""
 
 
-@csrf_exempt
+# Apple vuelve con un POST de otro sitio (``response_mode=form_post``), que no puede llevar el token CSRF de Django. La protección
+# equivalente es el ``state`` firmado más la cookie propia del navegador que inició el acceso (se comprueban antes de nada).
+@csrf_exempt  # NOSONAR: exención necesaria y compensada con ``state`` firmado y cookie ligada al navegador
 @require_POST
 def callback(request):
     """Vuelta de Apple (``form_post``): comprueba ``state`` y token y entra, enlaza o pregunta «¿Ya tienes cuenta?»."""
@@ -153,15 +156,15 @@ def choice(request):
     needs_name = not (first_name or last_name)
     context = {"needs_name": needs_name, "link_url": f"{reverse('login')}?next={reverse('apple_link')}"}
     if request.method == "GET":
-        return render(request, "apple_choice.html", context)
+        return render(request, CHOICE_TEMPLATE, context)
     first_name = request.POST.get("first_name", "").strip()[:150] or first_name
     last_name = request.POST.get("last_name", "").strip()[:150] or last_name
     if not (first_name or last_name):
         context["error"] = _("Dinos cómo te llamas.")
-        return render(request, "apple_choice.html", context, status=400)
+        return render(request, CHOICE_TEMPLATE, context, status=400)
     if ratelimit.too_many(request, "register-account", REGISTER_LIMIT, REGISTER_WINDOW):
         context["error"] = _("Demasiados intentos. Inténtalo más tarde.")
-        return render(request, "apple_choice.html", context, status=429)
+        return render(request, CHOICE_TEMPLATE, context, status=429)
     with logins.tracking(signup.APPLE):
         try:
             user = apple_accounts.create_account(claims, first_name, last_name)
@@ -175,6 +178,7 @@ def choice(request):
 
 
 @login_required
+@require_GET
 def link(request):
     """«Sí, entrar con mi cuenta»: ya con sesión, enlaza el Apple ID guardado (mismas reglas que vincular desde el perfil)."""
     pending = _pending(request)
