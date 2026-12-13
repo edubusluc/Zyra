@@ -11,7 +11,7 @@ from django.utils.translation import gettext as _
 
 from core.emails import send_welcome_email
 from core.models import Invitation, Membership
-from core.services import InvitationError, accept_invitation, club_of, one_space_message
+from core.services import InvitationError, accept_invitation, club_of, invitation_problem, one_space_message
 
 from .errors import ApiError
 from .responses import json_ok
@@ -39,13 +39,14 @@ class InvitationView(ApiView):
     def get(self, request, token):
         """
         ``{"club": {name, competition, crest, captains}, "can_join", "message"}``. 404 si el token no existe; 410
-        ``invitation_invalid`` si ya se usó, caducó o el club está suspendido. Con la cuenta ya en un equipo de esa competición
+        ``invitation_invalid`` si ya se usó, la sustituyó otro enlace, caducó o el club está suspendido (``detail`` dice cuál y qué hacer). Con la cuenta ya en un equipo de esa competición
         responde 200 con ``can_join`` falso y el motivo en ``message``.
         """
         invitation = _invitation(token)
         club = invitation.club
-        if not invitation.is_valid or club.is_suspended:
-            raise ApiError("invitation_invalid", _("Esta invitación ya se ha usado o ha caducado."), 410)
+        problem = invitation_problem(invitation)
+        if problem or club.is_suspended:
+            raise ApiError("invitation_invalid", problem or _("Este club está suspendido y no admite nuevos miembros."), 410)
         message = ""
         if Membership.objects.filter(user=request.user, club=club).exists():
             message = _("Ya eres miembro de %(club)s.") % {"club": club.name}

@@ -129,6 +129,20 @@ class InvitationError(Exception):
 
 
 @transaction.atomic
+def invitation_problem(invitation):
+    """
+    Por qué una invitación ya no se puede aceptar, en una frase para quien abrió el enlace, o ``None`` si vale: usada, sustituida por
+    otro enlace del capitán o caducada (las invitaciones valen 24 horas). Siempre acaba diciendo qué hacer.
+    """
+    if invitation.is_used:
+        return _("Esta invitación ya se ha usado. Pide a tu capitán que te envíe otra.")
+    if invitation.is_replaced:
+        return _("Este enlace ya no vale porque tu capitán ha creado uno nuevo. Pídele el nuevo enlace.")
+    if invitation.is_expired:
+        return _("Esta invitación ha caducado (valen 24 horas). Pide a tu capitán que te envíe otra.")
+    return None
+
+
 def accept_invitation(invitation, user):
     """
     Da de alta a ``user`` como miembro del club de la invitación y apunta el uso. La
@@ -138,8 +152,9 @@ def accept_invitation(invitation, user):
     ficha copiada (``Invitation.player``), enlaza esa ficha a la cuenta.
     """
     invitation = Invitation.objects.select_for_update().select_related("club").get(pk=invitation.pk)
-    if not invitation.is_valid:
-        raise InvitationError(_("Esta invitación ya se ha usado o ha caducado."))
+    problem = invitation_problem(invitation)
+    if problem:
+        raise InvitationError(problem)
     if invitation.club.is_suspended:
         raise InvitationError(_("Este club está suspendido y no admite nuevos miembros."))
     if invitation.player_id and invitation.player.past_user_id not in (None, user.pk):
