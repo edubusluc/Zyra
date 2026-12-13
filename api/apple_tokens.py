@@ -107,7 +107,8 @@ def remember(user, claims, authorization_code):
         except ValueError:
             refresh = None
     if not refresh:
-        logger.warning("Apple no dio refresh_token al canjear el código (%s)", _reason(response))
+        logger.warning("Apple no dio refresh_token al canjear el código (%s) client_id=%s iss=%s código=%d caracteres",
+                       _reason(response), client_id, claims.get("iss", ""), len(authorization_code))
         return False
     identity.client_id = client_id
     identity.refresh_token = _fernet().encrypt(refresh.encode()).decode()
