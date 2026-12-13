@@ -260,14 +260,14 @@ Comprueba el usuario y la contraseña de SNP **antes** de crear el club, como el
 
 ### `GET /invitations/<token>` y `POST /invitations/<token>/accept`
 
-Con token. `<token>` es el de la invitación del enlace web `/invite/<token>/` (la app acepta el enlace entero o solo el código).
+Con token. `<token>` es el de la invitación del enlace web `/core/invite/<token>/` (también vale `/invite/<token>/`) (la app acepta el enlace entero o solo el código).
 
 - `GET`: 200 `{"club": {"name", "competition", "crest", "captains": [..]}, "can_join": bool, "message": "…"}`. `can_join` es falso (con `message`) si la cuenta ya está en ese equipo o ya tiene sitio en esa competición. `404 not_found` si el código no existe; `410 invitation_invalid` si ya se usó, caducó o el club está suspendido.
 - `POST`: une a la cuenta al equipo con las mismas reglas que la web y manda el correo de bienvenida. 201 `{"club", "team", "next_path"}`; `next_path` es la página web donde se elige qué jugador eres (se abre con `/auth/web-session`). `409 invitation_error` si no se puede (ya usada, ya es miembro, ya tiene equipo en la competición).
 
 ### `GET /.well-known/apple-app-site-association`
 
-Fuera de `/api/v1/`. Para los enlaces universales: responde 404 hasta definir `APPLE_APP_LINK_IDS` (`TEAMID.bundle.id`, separados por comas); con ello sirve el JSON que Apple pide, con la ruta `/invite/*`. Hace falta además la capacidad Associated Domains en la app (cuenta de pago de Apple).
+Fuera de `/api/v1/`. Para los enlaces universales: responde 404 hasta definir `APPLE_APP_LINK_IDS` (`TEAMID.bundle.id`, separados por comas); con ello sirve el JSON que Apple pide, con las rutas `/core/invite/*` (la de la web) y `/invite/*`. Hace falta además la capacidad Associated Domains en la app (cuenta de pago de Apple).
 
 ### `POST /auth/logout`
 
