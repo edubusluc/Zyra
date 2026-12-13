@@ -99,14 +99,14 @@ class AppleAppSiteAssociationTests(TestCase):
             self.assertEqual(self.client.get("/.well-known/apple-app-site-association").status_code, 404)
 
     def test_serves_invitation_paths(self):
-        """Con el identificador de la app, asocia ``/core/invite/*`` (la ruta real) y ``/invite/*`` con ella y responde JSON."""
+        """Con el identificador de la app, asocia ``/core/invite/*`` (la ruta real), ``/invite/*`` y ``/match/disponibilidad/*`` con ella y responde JSON."""
         with override_settings(APPLE_APP_LINK_IDS="ABCDE12345.com.example.zyra"):
             response = self.client.get("/.well-known/apple-app-site-association")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response["Content-Type"], "application/json")
         details = json.loads(response.content)["applinks"]["details"][0]
         self.assertEqual(details["appIDs"], ["ABCDE12345.com.example.zyra"])
-        self.assertEqual(details["components"], [{"/": "/core/invite/*"}, {"/": "/invite/*"}])
+        self.assertEqual(details["components"], [{"/": "/core/invite/*"}, {"/": "/invite/*"}, {"/": "/match/disponibilidad/*"}])
 
 
 class PingTeamTests(TestCase):

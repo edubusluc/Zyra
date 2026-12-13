@@ -59,6 +59,7 @@ urlpatterns = [
     re_path(r"^matches/(?P<match_id>[\w-]+)/call/?$", views_call.MatchCallView.as_view(), name="api_match_call"),
     re_path(r"^matches/(?P<match_id>[\w-]+)/availability-link/?$", views_match.AvailabilityLinkView.as_view(),
             name="api_match_availability_link"),
+    re_path(r"^availability/(?P<token>[\w-]+)/?$", views_match.AvailabilityTokenView.as_view(), name="api_availability_token"),
     re_path(r"^matches/(?P<match_id>[\w-]+)/availability/remind/?$", views_match.AvailabilityRemindView.as_view(),
             name="api_match_availability_remind"),
     re_path(r"^home/dismiss/?$", views_notices.DismissNoticeView.as_view(), name="api_home_dismiss"),

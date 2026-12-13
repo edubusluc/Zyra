@@ -87,11 +87,11 @@ class AcceptInvitationView(ApiView):
 @require_GET
 def apple_app_site_association(request):
     """
-    ``/.well-known/apple-app-site-association``: asocia los enlaces de invitación (``/core/invite/…``, la ruta real de la web, y ``/invite/…``) con la app de iOS para que
+    ``/.well-known/apple-app-site-association``: asocia los enlaces de invitación (``/core/invite/…``, la ruta real de la web, y ``/invite/…``) y los de disponibilidad (``/match/disponibilidad/…``) con la app de iOS para que
     se abran en ella (enlaces universales). Se activa con ``APPLE_APP_LINK_IDS`` (``<ID de equipo>.<bundle id>``, separados
     por comas); vacío = 404. La app necesita además la capacidad Associated Domains (cuenta de pago de Apple).
     """
     app_ids = [item.strip() for item in settings.APPLE_APP_LINK_IDS.split(",") if item.strip()]
     if not app_ids:
         raise Http404
-    return JsonResponse({"applinks": {"details": [{"appIDs": app_ids, "components": [{"/": "/core/invite/*"}, {"/": "/invite/*"}]}]}})
+    return JsonResponse({"applinks": {"details": [{"appIDs": app_ids, "components": [{"/": "/core/invite/*"}, {"/": "/invite/*"}, {"/": "/match/disponibilidad/*"}]}]}})

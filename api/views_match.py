@@ -461,6 +461,28 @@ class AvailabilityLinkView(ApiView):
                         "open": availability_logic.is_open(match)})
 
 
+class AvailabilityTokenView(ApiView):
+    """``GET /api/v1/availability/<token>``: a qué enfrentamiento lleva un enlace de disponibilidad (enlaces universales)."""
+
+    def get(self, request, token):
+        """
+        ``{"match", "team", "open"}`` con los identificadores públicos del enfrentamiento y su equipo (la app abre la ficha) y
+        si aún se puede responder. Mismas reglas que la página web ``/match/disponibilidad/<token>/``: 404 ``not_found`` si el
+        enlace no existe o el capitán lo sustituyó, 403 ``suspended`` si el equipo está suspendido y 403 ``not_member`` si la
+        cuenta no es del equipo (no se devuelve ningún dato del enfrentamiento).
+        """
+        match = Match.objects.select_related("club").filter(availability_token=token).first()
+        if match is None:
+            raise ApiError("not_found", _("Este enlace de disponibilidad no es válido."), 404)
+        active, suspended = _memberships(request.user)
+        if not any(m.club_id == match.club_id for m in active):
+            if any(club.id == match.club_id for club in suspended):
+                raise ApiError("suspended", _("Este equipo está suspendido."), 403)
+            raise ApiError("not_member", _("Este enlace es de un equipo al que no perteneces."), 403)
+        return json_ok({"match": str(match.public_id), "team": str(match.club.public_id),
+                        "open": availability_logic.is_open(match)})
+
+
 class AvailabilityRemindView(ApiView):
     """``POST /api/v1/matches/<id>/availability/remind``: recordatorio por correo a quienes no han respondido."""
 
