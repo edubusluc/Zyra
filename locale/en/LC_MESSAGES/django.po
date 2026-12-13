@@ -18812,3 +18812,15 @@ msgstr "Your account already has another Apple ID linked. Unlink it first."
 
 msgid "Apple es tu única forma de entrar. Añade una contraseña antes de desvincularlo."
 msgstr "Apple is your only way to sign in. Add a password before unlinking it."
+
+#: core/services.py
+msgid "Esta invitación ya se ha usado. Pide a tu capitán que te envíe otra."
+msgstr "This invitation has already been used. Ask your captain to send you another one."
+
+#: core/services.py
+msgid "Este enlace ya no vale porque tu capitán ha creado uno nuevo. Pídele el nuevo enlace."
+msgstr "This link is no longer valid because your captain has created a new one. Ask them for the new link."
+
+#: core/services.py
+msgid "Esta invitación ha caducado (valen 24 horas). Pide a tu capitán que te envíe otra."
+msgstr "This invitation has expired (they last 24 hours). Ask your captain to send you another one."

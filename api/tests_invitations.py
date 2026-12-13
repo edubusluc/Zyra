@@ -58,6 +58,25 @@ class InvitationApiTests(TestCase):
         response = self.call("get")
         self.assertEqual((response.status_code, response.json()["error"]), (410, "invitation_invalid"))
 
+    def test_invalid_invitation_says_why(self):
+        """Usada, sustituida por otro enlace y caducada dan un motivo distinto, siempre con qué hacer."""
+        url = reverse("api_invitation", args=[self.invitation.token])
+        used = Invitation.objects.create(club=self.club, created_by=self.captain, used_by=self.player, used_at="2026-01-01T00:00:00Z")
+        replaced = Invitation.objects.create(club=self.club, created_by=self.captain, reusable=True)
+        Invitation.objects.filter(pk=replaced.pk).update(expires_at=replaced.created_at)
+        expired = Invitation.objects.create(club=self.club, created_by=self.captain)
+        Invitation.objects.filter(pk=expired.pk).update(expires_at="2000-01-01T00:00:00Z")
+        details = {}
+        for name, invitation in (("used", used), ("replaced", replaced), ("expired", expired)):
+            response = self.call("get", token=invitation.token)
+            self.assertEqual((response.status_code, response.json()["error"]), (410, "invitation_invalid"))
+            details[name] = response.json()["detail"]
+        self.assertIn("ya se ha usado", details["used"])
+        self.assertIn("ha creado uno nuevo", details["replaced"])
+        self.assertIn("ha caducado", details["expired"])
+        self.assertEqual(len(set(details.values())), 3)
+        self.assertEqual(self.client.get(url, HTTP_AUTHORIZATION=f"Bearer {self.token}").status_code, 200)
+
     def test_accept_joins_as_member_and_points_to_player_choice(self):
         """Aceptar crea la membresía de miembro, manda el correo de bienvenida y apunta a la elección de jugador."""
         response = self.accept()
