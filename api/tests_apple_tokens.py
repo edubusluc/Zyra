@@ -81,10 +81,11 @@ class AppleTokensTests(AppleTestCase):
 
     def test_the_log_says_why_apple_refused(self):
         """El aviso lleva el estado y el ``error`` de Apple (nunca el cuerpo entero ni secretos)."""
-        with mock.patch("api.apple_tokens.requests.post", return_value=reply(400, {"error": "invalid_client", "x": "secreto"})):
+        body = {"error": "invalid_client", "error_description": "client_id mismatch", "x": "secreto"}
+        with mock.patch("api.apple_tokens.requests.post", return_value=reply(400, body)):
             with self.assertLogs("api.apple_tokens", "WARNING") as logs:
                 apple_tokens.remember(self.user, self.claims, "c")
-        self.assertIn("400 invalid_client", logs.output[0])
+        self.assertIn("400 invalid_client: client_id mismatch", logs.output[0])
         self.assertNotIn("secreto", logs.output[0])
 
     def store(self):
