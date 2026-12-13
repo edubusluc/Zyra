@@ -66,6 +66,17 @@ def _post(url, data):
         return None
 
 
+def _reason(response):
+    """Motivo de un fallo de Apple para el log: su ``error`` (``invalid_client``, ``invalid_grant``…) y el estado HTTP, nunca el cuerpo."""
+    if response is None:
+        return "sin respuesta"
+    try:
+        error = response.json().get("error")
+    except ValueError:
+        error = None
+    return f"{response.status_code} {error}" if error else str(response.status_code)
+
+
 def remember(user, claims, authorization_code):
     """
     Canjea el ``authorization_code`` que dio Apple al entrar o vincular y guarda su ``refresh_token`` (cifrado) en la
@@ -91,8 +102,7 @@ def remember(user, claims, authorization_code):
         except ValueError:
             refresh = None
     if not refresh:
-        logger.warning("Apple no dio refresh_token al canjear el código (%s)",
-                       response.status_code if response is not None else "sin respuesta")
+        logger.warning("Apple no dio refresh_token al canjear el código (%s)", _reason(response))
         return False
     identity.client_id = client_id
     identity.refresh_token = _fernet().encrypt(refresh.encode()).decode()
@@ -124,7 +134,6 @@ def revoke(user):
     response = _post(settings.APPLE_REVOKE_URL, {
         "client_id": identity.client_id, "client_secret": secret, "token": refresh, "token_type_hint": "refresh_token"})
     if response is None or response.status_code != 200:
-        logger.warning("Apple no revocó el acceso de la cuenta %s (%s)", user.pk,
-                       response.status_code if response is not None else "sin respuesta")
+        logger.warning("Apple no revocó el acceso de la cuenta %s (%s)", user.pk, _reason(response))
         return False
     return True
