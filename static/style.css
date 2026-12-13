@@ -3985,7 +3985,7 @@ a.z-eyebrow { display: inline-flex; align-items: center; min-height: 24px; }
 .st-balance-nums b { font-family: var(--z-display); font-size: clamp(3rem, 9vw, 5.4rem); font-weight: 400; line-height: .95; }
 .st-balance-nums span { font-size: var(--z-fs-xs); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .st-balance-pct { font-family: var(--z-display); font-size: clamp(2.6rem, 8vw, 4.6rem); font-weight: 400; line-height: 1; }
-.st-balance-track { height: 12px; margin: 14px 0 8px; overflow: hidden; background: rgba(10, 10, 10, .2); border-radius: 999px; }
+.st-balance-track { height: 12px; margin: 14px 0 8px; overflow: hidden; border-radius: 999px; }
 .st-balance-track span { display: block; height: 100%; background: var(--z-ink); border-radius: 999px; }
 .st-balance-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin: 0; font-size: var(--z-fs-xs); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .st-big { display: flex; align-items: baseline; gap: 10px; margin: 8px 0 0; font-family: var(--z-display); font-size: clamp(3rem, 8vw, 4.4rem); line-height: 1; color: var(--z-lime); }
@@ -4048,9 +4048,10 @@ a.z-eyebrow { display: inline-flex; align-items: center; min-height: 24px; }
 /* Fase 4 · Comprender: balance de Equipo con forma y racha, bloque Liga, actualización SNP y «Mis estadísticas». */
 .st-balance-rate { display: flex; flex-direction: column; align-items: flex-end; }
 .st-balance-rate span { font-size: var(--z-fs-xs); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-.st-balance-track { display: flex; }
-.st-balance-track span { flex: none; }
-.st-balance-track .st-balance-track-draw { background: rgba(10, 10, 10, .45); border-radius: 0; }
+.st-balance-track { display: flex; gap: 3px; }
+.st-balance-track span { flex: none; min-width: 6px; background: rgba(10, 10, 10, .82); border-radius: 999px; }
+.st-balance-track .st-balance-track-draw { background: rgba(10, 10, 10, .5); }
+.st-balance-track .st-balance-track-loss { flex: 1 1 0; background: rgba(10, 10, 10, .24); }
 .st-balance-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 8px; }
 .st-balance-form .st-form { margin: 0; gap: 6px; }
 .st-balance-form-label, .st-balance-streak { font-size: var(--z-fs-xs); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
