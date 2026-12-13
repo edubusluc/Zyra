@@ -2,7 +2,7 @@
 from django.http import Http404
 from django.utils.translation import gettext as _
 
-from . import access, apple
+from . import access, apple, apple_tokens
 from .errors import ApiError
 from .fields import text_field
 from .responses import json_ok
@@ -23,7 +23,7 @@ class AppleLinkView(ApiView):
 
     def post(self, request):
         """
-        Cuerpo ``{"identity_token", "nonce"}`` como en ``/auth/apple``. Vincula sin mirar el email de Apple. 404 si Apple
+        Cuerpo ``{"identity_token", "nonce", "authorization_code"?}`` como en ``/auth/apple``. Vincula sin mirar el email de Apple. 404 si Apple
         no está configurado; 401 ``invalid_apple_token``; 503 ``apple_unavailable``; 403 ``email_unconfirmed``; 409
         ``apple_already_linked``. Devuelve los métodos de acceso.
         """
@@ -32,6 +32,7 @@ class AppleLinkView(ApiView):
         body = self.json_body(request)
         token = text_field(body, "identity_token", max_length=MAX_TOKEN_LENGTH)
         nonce = text_field(body, "nonce", max_length=256)
+        code = text_field(body, "authorization_code", required=False, max_length=MAX_TOKEN_LENGTH)
         try:
             claims = apple.verify_identity_token(token, nonce)
         except apple.AppleTokenError:
@@ -39,6 +40,7 @@ class AppleLinkView(ApiView):
         except apple.AppleUnavailable:
             raise ApiError("apple_unavailable", _("Apple no responde. Inténtalo de nuevo en un momento."), 503)
         access.link_apple(request.user, claims)
+        apple_tokens.remember(request.user, claims, code)
         return json_ok(access.methods(request.user))
 
     def delete(self, request):

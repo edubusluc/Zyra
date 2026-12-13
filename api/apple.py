@@ -76,7 +76,7 @@ def _digest(value):
 
 def verify_identity_token(token, raw_nonce, fetch=None):
     """
-    Valida el token (``fetch`` descarga las claves; por defecto ``fetch_jwks``) y devuelve sus datos ``{"sub", "email", "email_verified"}`` (email en minúsculas, ``""`` si Apple
+    Valida el token (``fetch`` descarga las claves; por defecto ``fetch_jwks``) y devuelve sus datos ``{"sub", "aud", "email", "email_verified"}`` (``aud`` es la app o Services ID que lo pidió) (email en minúsculas, ``""`` si Apple
     no lo da). Lanza ``AppleTokenError`` si no es válido o ya se usó y ``AppleUnavailable`` si no hay claves de Apple.
     """
     try:
@@ -94,8 +94,11 @@ def verify_identity_token(token, raw_nonce, fetch=None):
     ttl = max(60, int(claims["exp"] - time.time()))
     if not cache.add(f"api:apple-used:{_digest(token)}", 1, ttl):
         raise AppleTokenError("Token ya usado")
+    audience = claims["aud"]
+    if isinstance(audience, list):  # varias apps en un token: la nuestra
+        audience = next((a for a in audience if a in client_ids()), "")
     return {
-        "sub": str(claims["sub"]), "email": str(claims.get("email") or "").strip().lower(),
+        "sub": str(claims["sub"]), "aud": str(audience), "email": str(claims.get("email") or "").strip().lower(),
         # Apple lo envía como booleano o como el texto «true».
         "email_verified": str(claims.get("email_verified", "")).lower() == "true",
     }

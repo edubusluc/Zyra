@@ -3,6 +3,10 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 13/12/2026 · Borrar la cuenta revoca el acceso de Apple
+
+- Al entrar o vincular con Apple, la app manda también el `authorization_code`; el servidor lo canjea por un `refresh_token` y lo guarda cifrado en la identidad de Apple (`AppleIdentity.refresh_token` y `client_id`, migración `0007`). Al borrar la cuenta (web y app, `core.services.delete_account`) se revoca ese token en Apple, como exige la App Store. Si Apple falla o no hay clave, se anota y la cuenta se borra igual. Ajustes nuevos: `APPLE_SIGNIN_KEY_PATH` o `APPLE_SIGNIN_KEY_BASE64`, `APPLE_SIGNIN_KEY_ID` y `APPLE_TEAM_ID` (o `APNS_TEAM_ID`). Código en `api/apple_tokens.py`.
+
 ## 12/12/2026 · Cómo entras: Apple en «Mi perfil»
 
 - Nueva API `GET /account/access`, `POST`/`DELETE /account/apple` para vincular y desvincular el Apple ID con la sesión iniciada (no se mira el email de Apple, así que sirve con «Ocultar mi correo»). Mientras el email de la cuenta no esté confirmado no se puede vincular ni desvincular, y nunca se quita Apple si es la única forma de entrar.

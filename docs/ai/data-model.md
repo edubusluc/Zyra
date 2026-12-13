@@ -45,7 +45,7 @@ entero sigue siendo la clave de los FK. Excepciones sin `public_id`: `backoffice
   `DeviceToken.objects.active()` = sin revocar y sin caducar. Lógica en `api/tokens.py`.
 - **PushDevice** (sin `public_id`): `device_token` (1:1, `CASCADE`), `apns_token` (único, en minúsculas), `environment` (`production`/`sandbox`), `app_version`, `language` (`es`/`en`, del `Accept-Language` al registrarse). Se borra al revocar el token del dispositivo o eliminar la cuenta; el mismo token de APNs en otra cuenta pasa a esa cuenta, y se borra solo si Apple dice que ya no existe. Lógica en `api/push.py`.
 - **MatchPushNotice** (sin `public_id`): aviso push «2 horas antes» ya enviado a una cuenta (`match`, `user`, `start_at`; único por los tres). Si cambia la hora del enfrentamiento se avisa de nuevo. Lógica en `api/push_reminders.py`.
-- **AppleIdentity** (sin `public_id`): `user` (1:1, `CASCADE`), `subject` (`sub` de Apple, único). Enlaza la cuenta con «Iniciar sesión con Apple». Lógica en `api/apple_accounts.py`.
+- **AppleIdentity** (sin `public_id`): `user` (1:1, `CASCADE`), `subject` (`sub` de Apple, único), `client_id` (app o Services ID) y `refresh_token` (cifrado, para revocar el acceso al borrar la cuenta). Enlaza la cuenta con «Iniciar sesión con Apple». Lógica en `api/apple_accounts.py`, `api/access.py` y `api/apple_tokens.py`.
 - **WebLoginTicket** (sin `public_id`, no sale en URLs): `device_token` (`CASCADE`), `ticket_hash` (SHA-256 único), `next_path`, `expires_at` (60 s), `used_at`, `session_key` (sesión web que creó, para cerrarla al revocar el dispositivo). Lógica en `api/web_session.py`.
 
 ### team (`team/models.py`)

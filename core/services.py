@@ -279,7 +279,7 @@ def account_delete_confirmed(user, typed):
 def delete_account(user, delete_player=False):
     """
     Elimina la cuenta de ``user`` y sus datos personales: membresías, preferencias, correos
-    verificados, cuenta de Google e historial de envíos mensuales. Su ficha de jugador pierde el
+    verificados, cuenta de Google, acceso de Apple (se revoca en Apple) e historial de envíos mensuales. Su ficha de jugador pierde el
     enlace y la foto y se conserva en el club (los partidos y las estadísticas son del club); con
     ``delete_player`` se elimina también (los partidos jugados se conservan con su nombre).
     Lanza ``CaptaincyError`` si todavía es capitán. Si se conserva la ficha, queda fuera de la plantilla (baja)
@@ -288,6 +288,10 @@ def delete_account(user, delete_player=False):
     blocker = account_delete_blocker(user)
     if blocker:
         raise CaptaincyError(blocker)
+    from api import apple_tokens  # import tardío: api importa core
+
+    # La App Store exige revocar el acceso de Apple al borrar la cuenta; si no se puede, se anota y se borra igual.
+    apple_tokens.revoke(user)
     sheets = list(Player.objects.filter(user=user))
     # Borrar la cuenta es salir del equipo: la ficha deja las convocatorias y alineaciones por jugar.
     leave_open_matches([p.pk for p in sheets])

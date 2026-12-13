@@ -109,4 +109,8 @@ class AppleIdentity(models.Model):
     """
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="apple_identity")
     subject = models.CharField(max_length=255, unique=True, editable=False)
+    #: App o Services ID con el que se obtuvo el ``refresh_token`` (Apple exige el mismo para revocarlo).
+    client_id = models.CharField(max_length=255, blank=True, editable=False)
+    #: Token para revocar el acceso al borrar la cuenta, cifrado (``api.apple_tokens``). Vacío si no hay clave .p8.
+    refresh_token = models.TextField(blank=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
