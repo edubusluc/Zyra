@@ -47,7 +47,7 @@ EXEMPT = {
     # Preferencias de la cuenta: no tocan datos de un equipo.
     "toggle_my_form": "preferencia de la cuenta", "dismiss_manager_tip": "preferencia de la cuenta",
     "dismiss_snp_update_tip": "preferencia de la cuenta", "my_profile": "datos de la cuenta",
-    "logout_everywhere": "cuenta", "resend_verification": "cuenta", "delete_account": "cuenta (pide contraseña)", "export_my_data": "cuenta",
+    "logout_everywhere": "cuenta", "resend_verification": "cuenta", "delete_account": "cuenta (pide contraseña)", "export_my_data": "cuenta", "unlink_apple": "cuenta",
     "password_check": "comprobación sin escribir",
     "username_check": "comprobación sin escribir",
     "snp_login_check": "comprobación de la cuenta SNP en el registro, sin equipo ni datos que escribir",

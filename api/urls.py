@@ -1,7 +1,7 @@
 """URLs de ``/api/v1/``. La última ruta recoge lo desconocido y responde 404 en JSON."""
 from django.urls import re_path
 
-from . import (views, views_account, views_apple, views_auth, views_call, views_lineup, views_results, views_club, views_devices, views_google, views_home,
+from . import (views, views_access, views_account, views_apple, views_auth, views_call, views_lineup, views_results, views_club, views_devices, views_google, views_home,
                views_create_match, views_invitations, views_legal, views_match, views_members, views_notices, views_profile, views_own_team, views_penalties, views_rivals, views_roster, views_setup, views_snp, views_stats)
 
 urlpatterns = [
@@ -20,6 +20,8 @@ urlpatterns = [
     re_path(r"^invitations/(?P<token>[\w-]+)/?$", views_invitations.InvitationView.as_view(), name="api_invitation"),
     re_path(r"^auth/logout/?$", views_auth.LogoutView.as_view(), name="api_logout"),
     re_path(r"^auth/web-session/?$", views_auth.WebSessionView.as_view(), name="api_web_session"),
+    re_path(r"^account/access/?$", views_access.AccessView.as_view(), name="api_account_access"),
+    re_path(r"^account/apple/?$", views_access.AppleLinkView.as_view(), name="api_account_apple"),
     re_path(r"^account/delete/?$", views_account.DeleteAccountView.as_view(), name="api_account_delete"),
     re_path(r"^devices/?$", views_devices.DevicesView.as_view(), name="api_devices"),
     re_path(r"^account/resend-verification/?$", views_notices.ResendVerificationView.as_view(),

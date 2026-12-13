@@ -20,8 +20,9 @@ from players import claim
 from players.forms import NewOwnPlayerForm, OwnPlayerForm
 from players.models import Player
 
-from . import tokens
+from . import apple, tokens
 from .errors import ApiError
+from .models import AppleIdentity
 from .fields import invalid, text_field
 from .responses import json_ok
 from .teams import active_memberships, membership_for_team
@@ -85,7 +86,7 @@ class ProfileView(ApiView):
 
     def get(self, request):
         """
-        ``account`` (usuario, email, ``email_verified``, ``has_password``, ``uses_google``), ``sheets`` (jugador enlazado por
+        ``account`` (usuario, email, ``email_verified``, ``has_password``, ``uses_google``, ``uses_apple``, ``apple_available``), ``sheets`` (jugador enlazado por
         equipo), ``preferences`` y ``captaincies`` (equipos que capitanea, con los posibles sucesores).
         """
         user = request.user
@@ -94,7 +95,8 @@ class ProfileView(ApiView):
         return json_ok({
             "account": {"username": user.get_username(), "email": user.email,
                          "email_verified": not email_needs_confirmation(user), "has_password": user.has_usable_password(),
-                         "uses_google": SocialAccount.objects.filter(user=user, provider="google").exists()},
+                         "uses_google": SocialAccount.objects.filter(user=user, provider="google").exists(),
+                         "uses_apple": AppleIdentity.objects.filter(user=user).exists(), "apple_available": apple.enabled()},
             "sheets": _sheets(user, active),
             "preferences": _preferences(user, is_captain),
             "captaincies": _captaincies(active),

@@ -47,6 +47,18 @@ class ProfileApiTests(TestCase):
         self.assertNotIn("report_scope", data["preferences"])
         self.assertEqual(data["captaincies"], [])
 
+    def test_profile_reports_apple(self):
+        """``uses_apple`` refleja el Apple ID vinculado y ``apple_available`` si el servidor lo tiene activado."""
+        from api.models import AppleIdentity
+        account = self.call("get", "api_profile", self.user_token).json()["account"]
+        self.assertFalse(account["uses_apple"])
+        self.assertFalse(account["apple_available"])
+        AppleIdentity.objects.create(user=self.user, subject="s")
+        with self.settings(APPLE_CLIENT_IDS="com.example.app"):
+            account = self.call("get", "api_profile", self.user_token).json()["account"]
+        self.assertTrue(account["uses_apple"])
+        self.assertTrue(account["apple_available"])
+
     def test_profile_captain_lists_successors(self):
         """El capitán ve ``report_scope`` y a quién puede traspasar."""
         data = self.call("get", "api_profile", self.captain_token).json()

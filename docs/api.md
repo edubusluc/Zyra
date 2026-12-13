@@ -28,7 +28,7 @@ va autenticada con un **token de dispositivo**. El código está en `api/`; las 
 | Método y ruta | Público | Para qué |
 |---|---|---|
 | `GET /me` | no | Arranque de la app: cuenta, equipos con rol, temporada y capacidades. Con `ETag` (304 si no cambió) |
-| `GET /me/profile` | no | «Mi perfil»: cuenta, ficha por equipo, preferencias y capitanías con posibles sucesores |
+| `GET /me/profile` | no | «Mi perfil»: cuenta (con `uses_google`, `uses_apple` y `apple_available`), ficha por equipo, preferencias y capitanías con posibles sucesores |
 | `GET /me/export` | no | «Descargar mis datos» (RGPD): cuenta, preferencias, equipos, fichas con histórico SNP, informes mensuales y dispositivos; sin contraseña ni tokens. 5 por hora |
 | `PATCH /me/preferences` | no | Cambia preferencias (booleanos y `monthly_scope`/`report_scope`; este último solo el capitán) |
 | `POST /me/email` | no | Cambia el email con la contraseña actual y envía la confirmación (409 `no_password` en cuentas de Google; 429 a las 5/h) |
@@ -73,6 +73,9 @@ va autenticada con un **token de dispositivo**. El código está en `api/`; las 
 | `POST /auth/web-session` | no | URL de un solo uso para abrir la web ya con la sesión iniciada |
 | `POST /devices` | no | Registra o actualiza el token de APNs de este dispositivo |
 | `DELETE /devices` | no | Retira el registro push |
+| `GET /account/access` | no | Métodos de acceso de la cuenta (contraseña, Google, Apple, email confirmado) |
+| `POST /account/apple` | no | Vincula el Apple ID a la cuenta con sesión (`identity_token` y `nonce`) |
+| `DELETE /account/apple` | no | Desvincula el Apple ID |
 | `POST /account/delete` | no | Elimina la cuenta |
 
 ### `GET /me`
@@ -288,6 +291,15 @@ Respuesta **201**: `{"url": "https://…/app/session/<ticket>/", "expires_at": "
 - `DELETE` responde `{"registered": false}` aunque no hubiera registro.
 - Aviso de **alineación** (`api/push_lineup.py`, al guardar las parejas con `PUT /matches/<id>/lineup` o desde la web): título «Ya estás alineado» y cuerpo «Partido SNP: juegas la Pareja 2 con Marta López. Sábado 20 de diciembre a las 18:00 en Pistas Norte VS Club Sur» (LAPI: «juegas el Partido 3 con…»). Si cambia el compañero o el número, o entra en la alineación, solo a ese jugador: «Tu alineación ha cambiado» y «ahora juegas la Pareja 1 con…»; quien pasa a suplente recibe «ya no juegas, pasas a suplente». Guardar sin cambios no envía nada. `collapse-id` por enfrentamiento.
 - Aviso **2 horas antes** del enfrentamiento (`send_match_reminders`, cada 5 minutos, con `APNS_KEY_PATH` (o `APNS_KEY_BASE64`), `APNS_KEY_ID`, `APNS_TEAM_ID` y `APNS_TOPIC`): título «¿Estás preparado?» y cuerpo «Partido SNP: juegas a las 18:00 en Pistas Norte VS Club Sur · Pareja 2» (en LAPI, «Partido LAPI: … · Partido 2»; sin sede o sin número esa parte no sale). Lo reciben los convocados con la convocatoria cerrada que juegan (con su pareja, o sin parejas aún); los suplentes no. Una vez por cuenta y hora de inicio: si cambia la hora se avisa de nuevo. `collapse-id` por enfrentamiento y caducidad en el inicio. Apple devuelve token inexistente (410 `Unregistered`, `BadDeviceToken`): se borra el registro.
+
+### `GET /account/access`, `POST /account/apple` y `DELETE /account/apple`
+
+`GET` devuelve `{"password", "google", "apple", "email_verified", "apple_available"}` (booleanos); la app pinta «Cómo entras» con ello. `POST` recibe `{"identity_token", "nonce"}` como `/auth/apple` y enlaza ese Apple ID a la cuenta **sin mirar el email de Apple** (la sesión es la prueba). `DELETE` lo quita. Ambos devuelven los mismos booleanos.
+
+- `403 email_unconfirmed`: el email de la cuenta no está confirmado; no se vincula ni desvincula (la app ofrece reenviar el enlace con `POST /account/resend-verification`).
+- `409 apple_already_linked`: ese Apple ID es de otra cuenta, o la cuenta ya tiene otro.
+- `409 last_access_method`: Apple es la única forma de entrar (sin contraseña ni Google); hay que añadir contraseña antes.
+- `401 invalid_apple_token`, `503 apple_unavailable` y `404` sin `APPLE_CLIENT_IDS`, igual que `/auth/apple`. `404` al desvincular sin Apple vinculado.
 
 ### `POST /account/delete`
 
