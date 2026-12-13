@@ -145,6 +145,20 @@ class AppleTokensTests(AppleTestCase):
         self.identity.refresh_from_db()
         self.assertTrue(self.identity.refresh_token)
 
+    def test_first_access_keeps_the_token_until_the_account_exists(self):
+        """Sin cuenta coincidente el código se canjea al llegar y su token se guarda al crear la cuenta."""
+        body = {"identity_token": make_token(sub="sub-nuevo", email="otra@example.com"), "nonce": NONCE,
+                "authorization_code": "code-5", "first_name": "Eva"}
+        with mock.patch("api.apple_tokens.requests.post", return_value=reply(body={"refresh_token": "r-5"})) as post:
+            response = self.client.post(reverse("api_apple"), json.dumps(body), content_type="application/json")
+            self.assertEqual(response.json()["error"], "apple_no_account")
+            created = self.client.post(reverse("api_apple_create"), json.dumps({"link_code": response.json()["link_code"]}),
+                                       content_type="application/json")
+        self.assertEqual(created.status_code, 201)
+        post.assert_called_once()
+        identity = AppleIdentity.objects.get(subject="sub-nuevo")
+        self.assertEqual(apple_tokens._fernet().decrypt(identity.refresh_token.encode()).decode(), "r-5")
+
     def test_link_with_code_stores_token(self):
         """``POST /account/apple`` también guarda el token."""
         self.identity.delete()

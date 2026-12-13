@@ -14,6 +14,7 @@ from django.urls import reverse
 
 from api import apple
 from api.models import AppleIdentity, DeviceToken
+from api.tokens import issue_token
 from core.models import BlockedEmail
 
 User = get_user_model()
@@ -126,9 +127,37 @@ class AppleEndpointTests(AppleTestCase):
         self.assertEqual((response.status_code, response.json()["error"]), (404, "not_found"))
         self.fetch.assert_not_called()
 
+    def create(self, link_code, **extra):
+        """POST a ``/auth/apple/create`` con el código de un ``409 apple_no_account``."""
+        body = {"link_code": link_code, **extra}
+        return self.client.post(reverse("api_apple_create"), json.dumps(body), content_type="application/json")
+
+    def sign_up(self, **extra):
+        """Primer acceso completo: ``/auth/apple`` (409) y ``/auth/apple/create``; devuelve la respuesta de la creación."""
+        code = self.post(first_name="Ana", last_name="Ruiz", **extra).json()["link_code"]
+        return self.create(code)
+
+    def test_no_match_creates_nothing_and_returns_a_code(self):
+        """Sin cuenta con ese email: 409 con código de un solo uso; no se crea nada."""
+        response = self.post(first_name="Ana", last_name="Ruiz")
+        body = response.json()
+        self.assertEqual((response.status_code, body["error"]), (409, "apple_no_account"))
+        self.assertTrue(body["link_code"])
+        self.assertFalse(body["needs_name"])
+        self.assertEqual((User.objects.count(), AppleIdentity.objects.count()), (0, 0))
+
+    def test_no_name_from_apple_asks_for_it(self):
+        """Apple no dio el nombre: ``needs_name`` y la creación pide el nombre (400 ``name_required``)."""
+        body = self.post().json()
+        self.assertTrue(body["needs_name"])
+        response = self.create(body["link_code"])
+        self.assertEqual((response.status_code, response.json()["error"]), (400, "name_required"))
+        self.assertEqual(User.objects.count(), 0)
+
     def test_creates_new_account_without_password(self):
-        """Usuario nuevo: cuenta sin contraseña, email verificado y token de dispositivo."""
-        response = self.post(first_name="Ana", last_name="Ruiz", device_name="iPhone")
+        """«No, crear una cuenta nueva»: cuenta sin contraseña, email verificado y token de dispositivo."""
+        code = self.post(first_name="Ana", last_name="Ruiz").json()["link_code"]
+        response = self.create(code, device_name="iPhone")
         self.assertEqual(response.status_code, 201)
         user = User.objects.get(email="ana@example.com")
         self.assertFalse(user.has_usable_password())
@@ -138,9 +167,50 @@ class AppleEndpointTests(AppleTestCase):
         self.assertEqual(response.json()["user"]["email"], "ana@example.com")
         self.assertTrue(DeviceToken.objects.filter(user=user, device_name="iPhone").exists())
 
+    def test_create_with_name_from_the_body(self):
+        """El nombre que la app pregunta va en el cuerpo de la creación."""
+        code = self.post().json()["link_code"]
+        self.assertEqual(self.create(code, first_name="Beto", last_name="Gil").status_code, 201)
+        self.assertEqual(User.objects.get(email="ana@example.com").first_name, "Beto")
+
+    def test_code_is_single_use(self):
+        """El mismo código no crea dos cuentas: la identidad ya quedó enlazada (409)."""
+        code = self.post(first_name="Ana").json()["link_code"]
+        self.assertEqual(self.create(code).status_code, 201)
+        response = self.create(code)
+        self.assertEqual((response.status_code, response.json()["error"]), (409, "apple_already_linked"))
+        self.assertEqual(User.objects.count(), 1)
+
+    def test_tampered_or_expired_code_is_refused(self):
+        """Un código manipulado o caducado da 401 ``invalid_link_code``."""
+        code = self.post(first_name="Ana").json()["link_code"]
+        self.assertEqual(self.create(code[:-3] + "xyz").json()["error"], "invalid_link_code")
+        with mock.patch("api.apple_link_code.MAX_AGE_SECONDS", -1):
+            self.assertEqual(self.create(code).json()["error"], "invalid_link_code")
+
+    def test_create_refused_if_an_account_appeared_meanwhile(self):
+        """Si entretanto alguien registra ese email, la creación da 409 ``apple_account_exists``."""
+        code = self.post(first_name="Ana").json()["link_code"]
+        User.objects.create_user("ana", "ana@example.com", "pass-12345-x")
+        response = self.create(code)
+        self.assertEqual((response.status_code, response.json()["error"]), (409, "apple_account_exists"))
+
+    def test_link_code_links_after_login(self):
+        """«Sí, entrar con mi cuenta»: con sesión, ``POST /account/apple`` con el código vincula; sin cuenta nueva."""
+        code = self.post(make_token(email="oculto@privaterelay.appleid.com")).json()["link_code"]
+        user = User.objects.create_user("ana", "ana@example.com", "pass-12345-x")
+        EmailAddress.objects.create(user=user, email="ana@example.com", verified=True, primary=True)
+        _, token = issue_token(user, "iPhone")
+        response = self.client.post(reverse("api_account_apple"), json.dumps({"link_code": code}),
+                                    content_type="application/json", HTTP_AUTHORIZATION=f"Bearer {token}")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["apple"])
+        self.assertEqual(AppleIdentity.objects.get().user, user)
+        self.assertEqual(User.objects.count(), 1)
+
     def test_second_login_uses_the_linked_account(self):
         """Volver a entrar (otro token) usa la misma cuenta, aunque Apple ya no dé el email."""
-        self.post()
+        self.sign_up()
         response = self.post(make_token(email=None))
         self.assertEqual(response.status_code, 201)
         self.assertEqual(User.objects.count(), 1)
@@ -187,7 +257,7 @@ class AppleEndpointTests(AppleTestCase):
         """Token falso o repetido: 401 ``invalid_apple_token``."""
         self.assertEqual(self.post(make_token(key=OTHER_KEY)).json()["error"], "invalid_apple_token")
         token = make_token()
-        self.assertEqual(self.post(token).status_code, 201)
+        self.assertEqual(self.post(token).status_code, 409)
         self.assertEqual(self.post(token).status_code, 401)
 
     def test_apple_unavailable(self):
@@ -204,6 +274,6 @@ class AppleEndpointTests(AppleTestCase):
 
     def test_deleting_the_account_removes_the_link(self):
         """Al borrar la cuenta desaparece el enlace con Apple."""
-        self.post()
+        self.sign_up()
         User.objects.get().delete()
         self.assertEqual(AppleIdentity.objects.count(), 0)

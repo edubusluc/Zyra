@@ -4,10 +4,12 @@ from django.utils.translation import gettext as _
 
 from backoffice import logins, signup
 
-from . import apple, apple_accounts, apple_tokens
+from core import ratelimit
+
+from . import apple, apple_accounts, apple_link_code, apple_tokens
 from .errors import ApiError
 from .fields import text_field
-from .views_auth import token_response
+from .views_auth import REGISTER_LIMIT, REGISTER_WINDOW, token_response
 from .views_base import ApiView
 
 MAX_TOKEN_LENGTH = 8192
@@ -40,6 +42,41 @@ class AppleView(ApiView):
                 raise ApiError("invalid_apple_token", _("No se pudo iniciar sesión con Apple."), 401)
             except apple.AppleUnavailable:
                 raise ApiError("apple_unavailable", _("Apple no responde. Inténtalo de nuevo en un momento."), 503)
-            user = apple_accounts.resolve_user(claims, first_name, last_name)
+            try:
+                user = apple_accounts.resolve_user(claims)
+            except apple_accounts.NoAccountYet:
+                link_code = apple_link_code.issue(claims, first_name, last_name, apple_tokens.exchange(claims, code))
+                raise ApiError("apple_no_account", _(
+                    "No hay ninguna cuenta de Zyra con el correo de tu Apple ID. ¿Ya tienes cuenta con otro correo?"), 409,
+                    extra={"link_code": link_code, "needs_name": not (first_name or last_name)})
         apple_tokens.remember(user, claims, code)
+        return token_response(user, device_name)
+
+
+class AppleCreateView(ApiView):
+    """``POST /api/v1/auth/apple/create``: crea la cuenta nueva de una identidad de Apple sin coincidencias."""
+    public = True
+
+    def post(self, request):
+        """
+        Cuerpo ``{"link_code", "first_name"?, "last_name"?, "device_name"?}``. El nombre de Apple (si lo dio) va dentro
+        del código; si no hay ninguno ni en el código ni en el cuerpo, 400 ``name_required`` (la app pregunta «¿Cómo te
+        llamas?»). 201 como el login. 401 ``invalid_link_code``; 403 ``email_blocked``; 409 ``apple_already_linked`` o
+        ``apple_account_exists``; 429 con el mismo límite de altas que el registro.
+        """
+        if not apple.enabled():
+            raise Http404
+        body = self.json_body(request)
+        link_code = text_field(body, "link_code", max_length=MAX_TOKEN_LENGTH)
+        device_name = text_field(body, "device_name", required=False, max_length=100)
+        claims, first_name, last_name, encrypted = apple_link_code.read(link_code)
+        first_name = text_field(body, "first_name", required=False, max_length=150).strip() or first_name
+        last_name = text_field(body, "last_name", required=False, max_length=150).strip() or last_name
+        if not (first_name or last_name):
+            raise ApiError("name_required", _("Dinos cómo te llamas."), 400)
+        if ratelimit.too_many(request, "register-account", REGISTER_LIMIT, REGISTER_WINDOW):
+            raise ApiError("rate_limited", _("Demasiados intentos. Inténtalo más tarde."), 429)
+        with logins.tracking(signup.APPLE):
+            user = apple_accounts.create_account(claims, first_name, last_name)
+        apple_tokens.store(user, claims, encrypted)
         return token_response(user, device_name)

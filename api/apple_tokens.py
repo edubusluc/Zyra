@@ -82,22 +82,19 @@ def _reason(response):
     return " ".join(parts[:2]) + (f": {parts[2]}" if len(parts) > 2 else "")
 
 
-def remember(user, claims, authorization_code):
+def exchange(claims, authorization_code):
     """
-    Canjea el ``authorization_code`` que dio Apple al entrar o vincular y guarda su ``refresh_token`` (cifrado) en la
-    ``AppleIdentity`` de ``user``. No hace nada sin código o sin clave ``.p8``. Devuelve True si quedó guardado.
+    Canjea el ``authorization_code`` que dio Apple por un ``refresh_token`` y lo devuelve **cifrado** (o None si no hay
+    código, ni clave ``.p8``, o Apple lo rechaza; se anota). No guarda nada: ``store`` lo asocia a una cuenta.
     """
-    if not authorization_code or not configured():
-        return False
-    identity = AppleIdentity.objects.filter(user=user, subject=claims["sub"]).first()
     client_id = claims.get("aud", "")
-    if identity is None or not client_id:
-        return False
+    if not authorization_code or not configured() or not client_id:
+        return None
     try:
         secret = client_secret(client_id)
     except (OSError, ValueError, jwt.PyJWTError):
         logger.exception("No se pudo firmar el secreto de cliente de Apple")
-        return False
+        return None
     response = _post(settings.APPLE_TOKEN_URL, {
         "client_id": client_id, "client_secret": secret, "code": authorization_code, "grant_type": "authorization_code"})
     refresh = None
@@ -107,13 +104,32 @@ def remember(user, claims, authorization_code):
         except ValueError:
             refresh = None
     if not refresh:
-        logger.warning("Apple no dio refresh_token al canjear el código (%s) client_id=%s iss=%s código=%d caracteres",
-                       _reason(response), client_id, claims.get("iss", ""), len(authorization_code))
+        logger.warning("Apple no dio refresh_token al canjear el código (%s) client_id=%s código=%d caracteres",
+                       _reason(response), client_id, len(authorization_code))
+        return None
+    return _fernet().encrypt(refresh.encode()).decode()
+
+
+def store(user, claims, encrypted_refresh):
+    """Guarda en la ``AppleIdentity`` de ``user`` el ``refresh_token`` cifrado que devolvió ``exchange``. True si quedó guardado."""
+    identity = AppleIdentity.objects.filter(user=user, subject=claims["sub"]).first()
+    client_id = claims.get("aud", "")
+    if identity is None or not client_id or not encrypted_refresh:
         return False
     identity.client_id = client_id
-    identity.refresh_token = _fernet().encrypt(refresh.encode()).decode()
+    identity.refresh_token = encrypted_refresh
     identity.save(update_fields=["client_id", "refresh_token"])
     return True
+
+
+def remember(user, claims, authorization_code):
+    """
+    Canjea el ``authorization_code`` que dio Apple al entrar o vincular y guarda su ``refresh_token`` (cifrado) en la
+    ``AppleIdentity`` de ``user``. No hace nada sin código o sin clave ``.p8``. Devuelve True si quedó guardado.
+    """
+    if not AppleIdentity.objects.filter(user=user, subject=claims["sub"]).exists():
+        return False
+    return store(user, claims, exchange(claims, authorization_code))
 
 
 def revoke(user):
