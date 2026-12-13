@@ -3,6 +3,10 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 13/12/2026 · Alta de jugador: foco en el campo con error y etiquetas en español
+
+- En «Crear mi jugador», «Nuevo jugador» y «Mi jugador», cada error sale bajo su campo y, al volver con errores, el foco y el scroll van al primer campo erróneo (`static/js/form-errors.js`; un error general recibe el foco si no hay campo). Los avisos usan las etiquetas en español (`PLAYER_LABELS` en `players/forms.py`): «Apellidos: …» en vez de «Last name: …».
+
 ## 13/12/2026 · Borrar la cuenta revoca el acceso de Apple
 
 - Al entrar o vincular con Apple, la app manda también el `authorization_code`; el servidor lo canjea por un `refresh_token` y lo guarda cifrado en la identidad de Apple (`AppleIdentity.refresh_token` y `client_id`, migración `0007`). Al borrar la cuenta (web y app, `core.services.delete_account`) se revoca ese token en Apple, como exige la App Store. Si Apple falla o no hay clave, se anota y la cuenta se borra igual. Ajustes nuevos: `APPLE_SIGNIN_KEY_PATH` o `APPLE_SIGNIN_KEY_BASE64`, `APPLE_SIGNIN_KEY_ID` y `APPLE_TEAM_ID` (o `APNS_TEAM_ID`). Código en `api/apple_tokens.py`.

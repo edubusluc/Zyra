@@ -5,17 +5,6 @@
 {% block content %}
     <script src="{% static 'js/player-picker.js' %}" defer></script>
     <div class="table-container">
-        {% if form.errors %}
-        <div class="alert-message">
-            <ul>
-                {% for field, errors in form.errors.items %}
-                    {% for error in errors %}
-                        <li><strong>{{ field }}:</strong> {{ error }}</li>
-                    {% endfor %}
-                {% endfor %}
-            </ul>
-        </div>
-        {% endif %}
         
         <h1>{% translate "Nuevo jugador" %}</h1>
         {% include 'includes/target_team.html' %}
@@ -23,36 +12,37 @@
             {% csrf_token %}
         <input type="hidden" name="team" value="{{ request.club.public_id }}">
             <input type="hidden" name="confirm_similar" value="">
+            {{ form.non_field_errors }}
 
             <div class="mb-3">
                 <label for="{{ form.name.id_for_label }}" class="form-label">{% translate "Nombre" %}</label>
-                {{ form.name }}  <!-- Se agregó la clase en la vista -->
+                {{ form.name }}{{ form.name.errors }}  <!-- Se agregó la clase en la vista -->
             </div>
 
             <div class="mb-3">
                 <label for="{{ form.last_name.id_for_label }}" class="form-label">{% translate "Apellidos" %}</label>
-                {{ form.last_name }}  <!-- Se agregó la clase en la vista -->
+                {{ form.last_name }}{{ form.last_name.errors }}  <!-- Se agregó la clase en la vista -->
             </div>
 
             <div class="mb-3">
                 <label for="{{ form.position.id_for_label }}" class="form-label">{% translate "Posición" %}</label>
-                {{ form.position }}  <!-- Se agregó la clase en la vista -->
+                {{ form.position }}{{ form.position.errors }}  <!-- Se agregó la clase en la vista -->
             </div>
 
             <div class="mb-3">
                 <label for="{{ form.skillfull_hand.id_for_label }}" class="form-label">{% translate "Mano hábil" %}</label>
-                {{ form.skillfull_hand }}  <!-- Se agregó la clase en la vista -->
+                {{ form.skillfull_hand }}{{ form.skillfull_hand.errors }}  <!-- Se agregó la clase en la vista -->
             </div>
 
             <div class="mb-3">
                 <label for="{{ form.joined_season.id_for_label }}" class="form-label">{% translate "Temporada en la que se unió al equipo" %}</label>
-                {{ form.joined_season }}
+                {{ form.joined_season }}{{ form.joined_season.errors }}
                 <small class="form-text">{% translate "Solo cuenta desde esa temporada en las estadísticas de convocatorias." %}</small>
             </div>
 
             <div class="mb-3">
                 <label for="{{ form.photo.id_for_label }}" class="form-label">{% translate "Foto" %}</label>
-                {{ form.photo }}  <!-- Se agregó la clase en la vista -->
+                {{ form.photo }}{{ form.photo.errors }}  <!-- Se agregó la clase en la vista -->
             </div>
 
             {% if own_team.gender %}
