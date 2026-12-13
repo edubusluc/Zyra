@@ -12,7 +12,7 @@ from django.contrib.auth import get_user_model
 from django.test import override_settings
 from django.urls import reverse
 
-from api import apple_tokens, tokens
+from api import access, apple_tokens, tokens
 from api.models import AppleIdentity
 from api.tests_apple import CLIENT_ID, NONCE, AppleTestCase, make_token
 from core.services import delete_account
@@ -104,6 +104,23 @@ class AppleTokensTests(AppleTestCase):
         self.assertEqual((data["token"], data["token_type_hint"], data["client_id"]), ("r-123", "refresh_token", CLIENT_ID))
         self.assertFalse(AppleIdentity.objects.exists())
         self.assertFalse(User.objects.filter(pk=self.user.pk).exists())
+
+    def test_unlink_revokes_at_apple(self):
+        """Desvincular revoca el refresh_token en Apple y quita la identidad, pero conserva la cuenta."""
+        self.store()
+        with mock.patch("api.apple_tokens.requests.post", return_value=reply()) as post:
+            access.unlink_apple(self.user)
+        self.assertEqual(post.call_args.args[0], "https://appleid.apple.com/auth/revoke")
+        self.assertEqual(post.call_args.kwargs["data"]["token"], "r-123")
+        self.assertFalse(AppleIdentity.objects.exists())
+        self.assertTrue(User.objects.filter(pk=self.user.pk).exists())
+
+    def test_unlink_still_unlinks_if_apple_fails(self):
+        """Si Apple no responde, el vínculo se quita igual."""
+        self.store()
+        with mock.patch("api.apple_tokens.requests.post", side_effect=requests.Timeout()):
+            access.unlink_apple(self.user)
+        self.assertFalse(AppleIdentity.objects.exists())
 
     def test_delete_account_still_deletes_if_apple_fails(self):
         """Si Apple no responde, la cuenta se borra igual."""

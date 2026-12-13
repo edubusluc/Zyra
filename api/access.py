@@ -9,6 +9,7 @@ from django.utils.translation import gettext as _
 
 from core import email_verification
 
+from . import apple_tokens
 from .errors import ApiError
 from .models import AppleIdentity
 
@@ -49,7 +50,8 @@ def link_apple(user, claims):
 def unlink_apple(user):
     """
     Quita el Apple ID de ``user``. 403 ``email_unconfirmed`` si el email no está confirmado; 404 si no tenía; 409
-    ``last_access_method`` si Apple es su único modo de entrar (sin contraseña ni Google).
+    ``last_access_method`` si Apple es su único modo de entrar (sin contraseña ni Google). Revoca antes el acceso en Apple
+    (la app deja de salir en Ajustes > Apple ID); si Apple falla, se anota y la identidad se quita igualmente.
     """
     require_confirmed_email(user)
     identity = AppleIdentity.objects.filter(user=user).first()
@@ -59,4 +61,5 @@ def unlink_apple(user):
     if not (state["password"] or state["google"]):
         raise ApiError("last_access_method", _(
             "Apple es tu única forma de entrar. Añade una contraseña antes de desvincularlo."), 409)
+    apple_tokens.revoke(user)
     identity.delete()

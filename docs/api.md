@@ -75,7 +75,7 @@ va autenticada con un **token de dispositivo**. El código está en `api/`; las 
 | `DELETE /devices` | no | Retira el registro push |
 | `GET /account/access` | no | Métodos de acceso de la cuenta (contraseña, Google, Apple, email confirmado) |
 | `POST /account/apple` | no | Vincula el Apple ID a la cuenta con sesión (`identity_token` y `nonce`) |
-| `DELETE /account/apple` | no | Desvincula el Apple ID |
+| `DELETE /account/apple` | no | Desvincula el Apple ID y revoca su acceso en Apple |
 | `POST /account/delete` | no | Elimina la cuenta |
 
 ### `GET /me`
@@ -296,7 +296,7 @@ Respuesta **201**: `{"url": "https://…/app/session/<ticket>/", "expires_at": "
 
 ### `GET /account/access`, `POST /account/apple` y `DELETE /account/apple`
 
-`GET` devuelve `{"password", "google", "apple", "email_verified", "apple_available"}` (booleanos); la app pinta «Cómo entras» con ello. `POST` recibe `{"identity_token", "nonce"}` como `/auth/apple` y enlaza ese Apple ID a la cuenta **sin mirar el email de Apple** (la sesión es la prueba). `DELETE` lo quita. Ambos devuelven los mismos booleanos.
+`GET` devuelve `{"password", "google", "apple", "email_verified", "apple_available"}` (booleanos); la app pinta «Cómo entras» con ello. `POST` recibe `{"identity_token", "nonce"}` como `/auth/apple` y enlaza ese Apple ID a la cuenta **sin mirar el email de Apple** (la sesión es la prueba). `DELETE` lo quita y revoca antes el acceso en Apple (si guardamos su token; si Apple falla se anota y se desvincula igual). Ambos devuelven los mismos booleanos.
 
 - `403 email_unconfirmed`: el email de la cuenta no está confirmado; no se vincula ni desvincula (la app ofrece reenviar el enlace con `POST /account/resend-verification`).
 - `409 apple_already_linked`: ese Apple ID es de otra cuenta, o la cuenta ya tiene otro.
