@@ -26,6 +26,7 @@ from django.contrib import admin
 from django.urls import path, include, register_converter
 from django.views.i18n import JavaScriptCatalog
 
+from core import apple_web
 from core.public_id import PublicIdConverter
 
 from django.contrib.sitemaps.views import sitemap
@@ -67,6 +68,11 @@ urlpatterns = [
     path('api/v1/', include('api.urls')),
     path('app/', include('api.web_urls')),
     path('core/', include('core.urls')),
+    # Continuar con Apple en la web (vuelta de Apple con form_post, «¿Ya tienes cuenta?» y vincular); antes que allauth.
+    path('accounts/apple/login/', apple_web.start, name='apple_login'),
+    path('accounts/apple/login/callback/', apple_web.callback, name='apple_callback'),
+    path('accounts/apple/choice/', apple_web.choice, name='apple_choice'),
+    path('accounts/apple/link/', apple_web.link, name='apple_link'),
     path('accounts/', include('core.allauth_urls')),
     # Selector de idioma (vista set_language) y traducciones de los textos de static/js.
     path('i18n/', include('django.conf.urls.i18n')),

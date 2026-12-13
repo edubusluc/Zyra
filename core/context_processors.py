@@ -6,6 +6,8 @@ from django.conf import settings
 from django.utils.text import get_text_list
 from django.utils.translation import gettext as _
 
+from api import apple
+
 from . import seo
 from .competitions import COMPETITIONS
 from .spaces import linked_players, my_players, plays_only
@@ -122,10 +124,14 @@ def app_mode(request):
 
 def google_login(request):
     """
-    Si se muestra el botón de iniciar sesión con Google. Dentro de la app no: Google bloquea su pantalla de acceso en
+    Si se muestran los botones de iniciar sesión con Google y con Apple. Dentro de la app no: Google bloquea su pantalla de acceso en
     una WebView (``disallowed_useragent``), así que allí se entra con usuario y contraseña o con Apple.
     """
-    return {"google_login_enabled": settings.GOOGLE_LOGIN_ENABLED and not is_app_request(request)}
+    return {
+        "google_login_enabled": settings.GOOGLE_LOGIN_ENABLED and not is_app_request(request),
+        # «Continuar con Apple» en la web: hace falta el Services ID (APPLE_WEB_CLIENT_ID); en la app, tampoco (allí es nativo).
+        "apple_login_enabled": bool(settings.APPLE_WEB_CLIENT_ID) and apple.enabled() and not is_app_request(request),
+    }
 
 
 def site(request):

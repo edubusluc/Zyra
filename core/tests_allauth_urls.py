@@ -30,7 +30,9 @@ def _accounts_names(resolver=None):
 class ApprovedRoutesTests(TestCase):
     def test_only_approved_allauth_routes_exist(self):
         """Si allauth añade una ruta nueva (o alguien la incluye), este test obliga a aprobarla."""
-        self.assertEqual(_accounts_names() - APPROVED_NAMES - set(REDIRECTED_NAMES), set())
+        # Las rutas propias de «Continuar con Apple» en la web (`core/apple_web.py`) cuelgan de `accounts/apple/` pero no son de allauth.
+        own = {"apple_login", "apple_callback", "apple_choice", "apple_link"}
+        self.assertEqual(_accounts_names() - APPROVED_NAMES - set(REDIRECTED_NAMES) - own, set())
 
 
 class EmailChangeBypassTests(TestCase):
