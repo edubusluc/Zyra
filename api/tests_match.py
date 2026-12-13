@@ -1034,3 +1034,45 @@ class MatchActionsApiTests(TestCase):
         Match.objects.filter(pk=self.match.pk).update(draft_mode=False)
         keys = [a["key"] for a in self.get(self.captain_token).json()["actions"]]
         self.assertIn("reopen_match", keys)
+
+
+class AvailabilityTokenApiTests(TestCase):
+    """``GET /availability/<token>``: el enlace de disponibilidad dice a qué enfrentamiento lleva, con las reglas de la web."""
+
+    setUp = MatchApiTests.setUp
+
+    def get_link(self, token, key):
+        """Llama con el token de API ``key`` al enlace ``token``."""
+        return self.client.get(reverse("api_availability_token", args=[token]), HTTP_AUTHORIZATION=f"Bearer {key}")
+
+    def test_member_gets_the_match(self):
+        """Un miembro recibe el enfrentamiento, su equipo y si se puede responder."""
+        response = self.get_link(self.match.availability_token, self.user_token)
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["match"], str(self.match.public_id))
+        self.assertEqual(data["team"], str(self.match.club.public_id))
+        self.assertIs(data["open"], True)
+
+    def test_unknown_or_replaced_link_is_404(self):
+        """Un enlace que no existe, o que el capitán sustituyó, da 404."""
+        old = self.match.availability_token
+        self.assertEqual(self.get_link("no-existe", self.user_token).status_code, 404)
+        from call import availability as availability_logic
+        availability_logic.regenerate_token(self.match)
+        self.assertEqual(self.get_link(old, self.user_token).status_code, 404)
+
+    def test_outsider_gets_403_without_data(self):
+        """Quien no es del equipo recibe 403 ``not_member`` y ningún dato del enfrentamiento."""
+        from api.tokens import issue_token
+        from django.contrib.auth import get_user_model
+        stranger = get_user_model().objects.create_user("ajeno", "ajeno@example.com", "Clave-Segura-123")
+        _device, key = issue_token(stranger, "iPhone")
+        response = self.get_link(self.match.availability_token, key)
+        self.assertEqual((response.status_code, response.json()["error"]), (403, "not_member"))
+        self.assertNotIn("match", response.json())
+
+    def test_requires_token(self):
+        """Sin token de la app responde 401."""
+        response = self.client.get(reverse("api_availability_token", args=[self.match.availability_token]))
+        self.assertEqual(response.status_code, 401)
