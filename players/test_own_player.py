@@ -45,6 +45,14 @@ class OwnPlayerTests(MediaMixin, TestCase):
         self.other = Player.objects.create(club=self.club, name="Luis", last_name="Pérez")
         self.client.force_login(self.user)
 
+    def test_new_player_errors_under_field_in_spanish(self):
+        response = self.client.post(reverse("my_player"), {"name": "Pepe", "last_name": "123", "position": "NONE", "skillfull_hand": "NONE"})
+        self.assertContains(response, "Escribe al menos una letra")
+        self.assertNotContains(response, "Last name")
+        self.assertNotContains(response, "alert-message")
+        html = response.content.decode()
+        self.assertLess(html.index('name="last_name"'), html.index("Escribe al menos una letra"))
+
     def test_joining_with_invitation_goes_to_choose_player(self):
         newcomer = User.objects.create_user("nuevo", password="pass-12345")
         invitation = Invitation.objects.create(club=self.club, created_by=self.captain)

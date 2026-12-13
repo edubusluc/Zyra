@@ -62,13 +62,21 @@
 
   function init() {
     let first = null;
+    let orphan = null;
     document.querySelectorAll('main form .errorlist').forEach((list) => {
       if (list.hasAttribute('data-js-error') || list.closest('[hidden]')) return;
-      const control = markServerError(list);
+      const control = list.classList.contains('nonfield') ? null : markServerError(list);
       if (control && !first) first = control;
+      // Errores del formulario sin campo propio: si no hay otro, el foco va al aviso
+      if (!control && !orphan) orphan = list;
     });
     // El registro por pasos decide él mismo a qué paso va el foco
     if (first && !document.querySelector('form[data-wizard]')) focusControl(first);
+    else if (orphan && !document.querySelector('form[data-wizard]')) {
+      orphan.setAttribute('tabindex', '-1');
+      orphan.scrollIntoView({ block: 'center', behavior: 'auto' });
+      orphan.focus({ preventScroll: true });
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(init, 0));
   else setTimeout(init, 0);

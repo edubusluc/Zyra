@@ -6,6 +6,13 @@ from core.similarity import same_name
 from core.validators import player_name
 from .models import Player, current_season, season_choices
 
+# Etiquetas en español de los campos del jugador (salen en los avisos de error de los formularios)
+PLAYER_LABELS = {
+    'name': _("Nombre"), 'last_name': _("Apellidos"), 'position': _("Posición"),
+    'skillfull_hand': _("Mano hábil"), 'photo': _("Foto"), 'in_team': _("En el equipo"),
+}
+
+
 def with_placeholder(choices):
     """Las opciones con «NONE» (sin indicar) al principio y rotulada «Elige una opción»."""
     return [("NONE", _("Elige una opción"))] + [c for c in choices if c[0] != "NONE"]
@@ -44,6 +51,7 @@ class PlayerForm (forms.ModelForm):
     class Meta:
         model = Player
         fields = ['name', 'last_name', 'position', 'skillfull_hand', 'joined_season', 'photo']
+        labels = PLAYER_LABELS
 
     def __init__(self, *args, club=None, **kwargs):
         """Pone «Elige una opción» en posición y mano hábil, el selector de temporada y limpia nombre y apellidos."""
@@ -68,6 +76,7 @@ class PlayerEditForm(forms.ModelForm):
     class Meta:
         model = Player
         fields = ['name', 'last_name', 'position', 'skillfull_hand', 'joined_season', 'in_team', 'photo']
+        labels = PLAYER_LABELS
 
     def __init__(self, *args, **kwargs):
         """Pone «Elige una opción» en posición y mano hábil y limpia el texto de nombre y apellidos."""
@@ -88,6 +97,7 @@ class OwnPlayerForm(forms.ModelForm):
     class Meta:
         model = Player
         fields = ['position', 'skillfull_hand', 'photo']
+        labels = PLAYER_LABELS
 
     def __init__(self, *args, **kwargs):
         """Pone «Elige una opción» en posición y mano hábil y las clases de Bootstrap en los campos."""
