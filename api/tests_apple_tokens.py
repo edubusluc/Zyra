@@ -79,6 +79,14 @@ class AppleTokensTests(AppleTestCase):
         self.identity.refresh_from_db()
         self.assertEqual(self.identity.refresh_token, "")
 
+    def test_the_log_says_why_apple_refused(self):
+        """El aviso lleva el estado y el ``error`` de Apple (nunca el cuerpo entero ni secretos)."""
+        with mock.patch("api.apple_tokens.requests.post", return_value=reply(400, {"error": "invalid_client", "x": "secreto"})):
+            with self.assertLogs("api.apple_tokens", "WARNING") as logs:
+                apple_tokens.remember(self.user, self.claims, "c")
+        self.assertIn("400 invalid_client", logs.output[0])
+        self.assertNotIn("secreto", logs.output[0])
+
     def store(self):
         """Guarda un refresh_token como lo haría el login."""
         with mock.patch("api.apple_tokens.requests.post", return_value=reply(body={"refresh_token": "r-123"})):
