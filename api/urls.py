@@ -7,6 +7,7 @@ from . import (views, views_access, views_account, views_apple, views_auth, view
 urlpatterns = [
     re_path(r"^auth/login/?$", views_auth.LoginView.as_view(), name="api_login"),
     re_path(r"^auth/apple/?$", views_apple.AppleView.as_view(), name="api_apple"),
+    re_path(r"^auth/apple/create/?$", views_apple.AppleCreateView.as_view(), name="api_apple_create"),
     re_path(r"^auth/google/?$", views_google.GoogleView.as_view(), name="api_google"),
     re_path(r"^club/options/?$", views_club.ClubOptionsView.as_view(), name="api_club_options"),
     re_path(r"^club/register/?$", views_club.RegisterClubView.as_view(), name="api_club_register"),

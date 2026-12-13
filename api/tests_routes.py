@@ -8,6 +8,7 @@ from api.views_base import ApiView
 PUBLIC_ROUTES = {
     "api_login": "aún no hay token: se obtiene aquí (freno de login compartido con la web)",
     "api_apple": "aún no hay token: se obtiene aquí con el identity_token de Apple (404 si no está configurado)",
+    "api_apple_create": "aún no hay token: se obtiene aquí con el código de un primer acceso con Apple sin cuenta (404 si no está configurado)",
     "api_google": "aún no hay token: se obtiene aquí con el id_token de Google (404 si no está configurado)",
     "api_club_options": "datos del formulario de alta (competiciones, países...): igual que en la web pública",
     "api_club_register": "alta de club y cuenta nueva: aún no hay token, se obtiene aquí (límite por IP como el de la web)",

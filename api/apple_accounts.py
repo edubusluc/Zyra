@@ -18,17 +18,21 @@ from .models import AppleIdentity
 User = get_user_model()
 
 
+class NoAccountYet(Exception):
+    """Apple entra por primera vez y ninguna cuenta de Zyra coincide: la persona debe elegir vincular una o crear otra."""
+
+
 def _invalid():
     """Error genérico: no distingue cuenta desactivada de cuenta inexistente."""
     return ApiError("invalid_apple_token", _("No se pudo iniciar sesión con Apple."), 401)
 
 
-def resolve_user(claims, first_name="", last_name=""):
+def resolve_user(claims):
     """
     Cuenta de ``claims`` (resultado de ``verify_identity_token``). Orden: 1) la ya enlazada a ese ``sub`` (entra aunque
     cambie el email); 2) la que tenga ese email, solo si Apple lo verificó y la cuenta lo tenía verificado (si no,
-    409 ``apple_account_unconfirmed``); 3) una cuenta nueva sin contraseña, con el email ya verificado. Un email
-    bloqueado por el personal o una cuenta desactivada no entran.
+    409 ``apple_account_unconfirmed``); 3) si no hay ninguna, lanza ``NoAccountYet`` sin crear nada (la persona elige
+    entre vincular su cuenta o ``create_account``). Un email bloqueado por el personal o una cuenta desactivada no entran.
     """
     identity = AppleIdentity.objects.select_related("user").filter(subject=claims["sub"]).first()
     if identity is not None:
@@ -42,18 +46,18 @@ def resolve_user(claims, first_name="", last_name=""):
         raise ApiError("email_blocked", _("Este email no puede usarse en Zyra."), 403)
     try:
         with transaction.atomic():
-            return _link_or_create(claims, email, first_name, last_name)
+            return _link_existing(claims, email)
     except IntegrityError:
         # Dos peticiones a la vez con la misma identidad: gana la primera.
-        return resolve_user(claims, first_name, last_name)
+        return resolve_user(claims)
 
 
-def _link_or_create(claims, email, first_name, last_name):
-    """Enlaza ``claims["sub"]`` con la cuenta de ese email o crea una nueva (dentro de una transacción)."""
+def _link_existing(claims, email):
+    """Enlaza ``claims["sub"]`` con la cuenta de ese email (dentro de una transacción) o lanza ``NoAccountYet``."""
     user = User.objects.filter(email__iexact=email).first()
     if user is None:
-        user = create_user(email, first_name, last_name)
-    elif not user.is_active:
+        raise NoAccountYet
+    if not user.is_active:
         raise _invalid()
     elif not email_verification.is_verified(user):
         raise ApiError("apple_account_unconfirmed", _(
@@ -70,4 +74,26 @@ def create_user(email, first_name, last_name, fallback="apple"):
     with signup.via(fallback):
         user.save()
     EmailAddress.objects.create(user=user, email=email, verified=True, primary=True)
+    return user
+
+
+def create_account(claims, first_name, last_name):
+    """
+    Crea la cuenta nueva de una identidad de Apple que no coincidía con ninguna (la persona eligió «No, crear una
+    cuenta nueva»). 409 ``apple_already_linked`` si la identidad ya se usó y 409 ``apple_account_exists`` si, entretanto,
+    apareció una cuenta con ese email; 403 ``email_blocked``.
+    """
+    email = claims["email"]
+    if is_blocked(email):
+        raise ApiError("email_blocked", _("Este email no puede usarse en Zyra."), 403)
+    try:
+        with transaction.atomic():
+            if AppleIdentity.objects.filter(subject=claims["sub"]).exists():
+                raise ApiError("apple_already_linked", _("Ese Apple ID ya está vinculado a una cuenta de Zyra."), 409)
+            if User.objects.filter(email__iexact=email).exists():
+                raise ApiError("apple_account_exists", _("Ya existe una cuenta con ese email. Entra con ella."), 409)
+            user = create_user(email, first_name, last_name)
+            AppleIdentity.objects.create(user=user, subject=claims["sub"])
+    except IntegrityError:
+        raise ApiError("apple_already_linked", _("Ese Apple ID ya está vinculado a una cuenta de Zyra."), 409)
     return user

@@ -64,7 +64,8 @@ va autenticada con un **token de dispositivo**. El código está en `api/`; las 
 | `GET /ping` | no | Comprueba que el token sirve, cuándo caduca y a qué equipo pertenece |
 | `POST /auth/login` | sí | Usuario o email y contraseña → token |
 | `POST /auth/register` | sí | Cuenta de jugador sin club (email y contraseña; el usuario es opcional) → token |
-| `POST /auth/apple` | sí | `identity_token` de Apple → token (desactivado hasta configurarlo) |
+| `POST /auth/apple` | sí | `identity_token` de Apple → token, o `409 apple_no_account` con un `link_code` si no hay cuenta (desactivado hasta configurarlo) |
+| `POST /auth/apple/create` | sí | `link_code` de un `409 apple_no_account` → crea la cuenta nueva y devuelve el token |
 | `POST /auth/google` | sí | `id_token` de Google → token (desactivado hasta configurarlo) |
 | `GET /club/options` | sí | Competiciones, divisiones, países y categorías del alta de club |
 | `POST /club/register` | sí | Crea cuenta (o usa Google) y club en una llamada → token |
@@ -74,7 +75,7 @@ va autenticada con un **token de dispositivo**. El código está en `api/`; las 
 | `POST /devices` | no | Registra o actualiza el token de APNs de este dispositivo |
 | `DELETE /devices` | no | Retira el registro push |
 | `GET /account/access` | no | Métodos de acceso de la cuenta (contraseña, Google, Apple, email confirmado) |
-| `POST /account/apple` | no | Vincula el Apple ID a la cuenta con sesión (`identity_token` y `nonce`) |
+| `POST /account/apple` | no | Vincula el Apple ID a la cuenta con sesión (`identity_token` y `nonce`, o `link_code`) |
 | `DELETE /account/apple` | no | Desvincula el Apple ID y revoca su acceso en Apple |
 | `POST /account/delete` | no | Elimina la cuenta |
 
@@ -210,13 +211,20 @@ Cuerpo: `{"identity_token": "<jwt>", "nonce": "<valor en claro>", "first_name"?,
 
 - **Desactivado por defecto**: sin `APPLE_CLIENT_IDS` responde `404 not_found`.
 - El `identity_token` lo genera iOS (no el servidor). `nonce` es el valor aleatorio **en claro**; a Apple se le pasa su SHA-256 en hexadecimal.
-- Cuenta: la ya enlazada a esa identidad de Apple; si no, la que tenga el mismo email **solo si** Apple lo verificó y la cuenta lo tenía verificado; si no existe, se crea sin contraseña.
+- Cuenta: la ya enlazada a esa identidad de Apple; si no, la que tenga el mismo email **solo si** Apple lo verificó y la cuenta lo tenía verificado; si no hay ninguna, **no se crea nada**: `409 apple_no_account` con `{"link_code", "needs_name"}`. El `link_code` es un código firmado de 10 minutos con la identidad ya verificada (y el token de revocación, si llegó `authorization_code`); `needs_name` es true si Apple no dio nombre. Con él la app pregunta «¿Ya tienes cuenta?»: «Sí» → inicia sesión (`/auth/login` o Google) y llama a `POST /account/apple` con `{"link_code"}` (mismas reglas que vincular, incluido el email confirmado); «No» → `POST /auth/apple/create`. Solo vale una vez: la identidad queda enlazada.
 - `401 invalid_apple_token`: firma, app, caducidad o nonce incorrectos, o token ya usado (cada token vale una vez).
 - `403 apple_email_unverified`, `403 email_blocked`.
 - `409 apple_account_unconfirmed`: existe una cuenta con ese email sin confirmar; no se enlaza ni se crea nada.
 - `503 apple_unavailable`: el servidor no pudo obtener las claves de Apple; reintenta.
 - Apple da nombre y email solo la primera vez que una persona autoriza la app: envía `first_name` y `last_name` en esa primera llamada.
 - `authorization_code` (opcional): el código de un solo uso que da Apple junto al token (`credential.authorizationCode` en iOS). Con la clave `.p8` de «Sign in with Apple» configurada (`APPLE_SIGNIN_*`), el servidor lo canjea por un `refresh_token`, que guarda cifrado para **revocar** el acceso de Apple al borrar la cuenta. Si falla, no impide entrar. `/account/apple` (vincular) lo acepta igual.
+
+### `POST /auth/apple/create`
+
+Cuerpo: `{"link_code", "first_name"?, "last_name"?, "device_name"?}`. Crea la cuenta nueva sin contraseña (como Google) con el email verificado por Apple y responde **201** como el login. El nombre sale del `link_code` (el que dio Apple) o del cuerpo; sin ninguno, `400 name_required` (la app pregunta «¿Cómo te llamas?» y repite con el nombre).
+
+- `401 invalid_link_code`: código manipulado o caducado (10 min); la app vuelve a la hoja de Apple.
+- `403 email_blocked`; `409 apple_already_linked` (código ya usado) y `409 apple_account_exists` (entretanto alguien registró ese email); `429 rate_limited` (mismo límite de altas que `/auth/register`); `404` sin `APPLE_CLIENT_IDS`.
 
 ### `POST /auth/google`
 
@@ -324,6 +332,7 @@ Respuesta 200: `{"deleted": true}`. Revoca todos los dispositivos y borra la cue
 | 400 | `invalid_next` | Destino de `web-session` no válido |
 | 401 | `unauthorized` | Sin token, caducado, revocado o inexistente (`WWW-Authenticate: Bearer`) |
 | 401 | `invalid_credentials` | Login fallido |
+| 401 | `invalid_link_code` | Código de «Continuar con Apple» manipulado o caducado |
 | 401 | `invalid_apple_token` | Token de Apple no válido, repetido o de una cuenta desactivada |
 | 401 | `invalid_google_token` | Token de Google no válido, repetido o de una cuenta desactivada |
 | 403 | `confirmation_failed` | Confirmación de borrado incorrecta |
@@ -332,7 +341,7 @@ Respuesta 200: `{"deleted": true}`. Revoca todos los dispositivos y borra la cue
 | 405 | `method_not_allowed` | Método no permitido (`Allow` lo indica) |
 | 410 | `invitation_invalid` | Invitación usada, caducada o club suspendido |
 | 409 | `invitation_error` | La invitación no se puede aceptar |
-| 409 | `account_blocked`, `apple_account_unconfirmed`, `space_taken` | Ver cada endpoint |
+| 409 | `account_blocked`, `apple_account_unconfirmed`, `apple_no_account`, `apple_account_exists`, `space_taken` | Ver cada endpoint |
 | 429 | `rate_limited` | Demasiadas peticiones (`Retry-After` en segundos) |
 | 429 | `login_locked` | Frenos de login |
 | 503 | `apple_unavailable`, `google_unavailable` | Sin respuesta de Apple o de Google |
