@@ -67,14 +67,19 @@ def _post(url, data):
 
 
 def _reason(response):
-    """Motivo de un fallo de Apple para el log: su ``error`` (``invalid_client``, ``invalid_grant``…) y el estado HTTP, nunca el cuerpo."""
+    """
+    Motivo de un fallo de Apple para el log: el estado HTTP, su ``error`` (``invalid_client``, ``invalid_grant``…) y su
+    ``error_description`` (texto de Apple, p. ej. «client_id mismatch»), nunca el resto del cuerpo.
+    """
     if response is None:
         return "sin respuesta"
     try:
-        error = response.json().get("error")
-    except ValueError:
-        error = None
-    return f"{response.status_code} {error}" if error else str(response.status_code)
+        body = response.json()
+        error, description = body.get("error"), body.get("error_description")
+    except (ValueError, AttributeError):
+        error = description = None
+    parts = [str(response.status_code)] + [str(part)[:200] for part in (error, description) if part]
+    return " ".join(parts[:2]) + (f": {parts[2]}" if len(parts) > 2 else "")
 
 
 def remember(user, claims, authorization_code):
