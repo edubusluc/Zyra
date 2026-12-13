@@ -64,7 +64,7 @@ class TokenVerificationTests(AppleTestCase):
     def test_valid_token(self):
         """Un token correcto devuelve sus datos."""
         claims = apple.verify_identity_token(make_token(), NONCE)
-        self.assertEqual(claims, {"sub": "apple-sub-1", "email": "ana@example.com", "email_verified": True})
+        self.assertEqual(claims, {"sub": "apple-sub-1", "aud": CLIENT_ID, "email": "ana@example.com", "email_verified": True})
 
     def test_email_verified_as_boolean(self):
         """Apple a veces manda ``email_verified`` como booleano."""

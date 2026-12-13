@@ -215,6 +215,7 @@ Cuerpo: `{"identity_token": "<jwt>", "nonce": "<valor en claro>", "first_name"?,
 - `409 apple_account_unconfirmed`: existe una cuenta con ese email sin confirmar; no se enlaza ni se crea nada.
 - `503 apple_unavailable`: el servidor no pudo obtener las claves de Apple; reintenta.
 - Apple da nombre y email solo la primera vez que una persona autoriza la app: envía `first_name` y `last_name` en esa primera llamada.
+- `authorization_code` (opcional): el código de un solo uso que da Apple junto al token (`credential.authorizationCode` en iOS). Con la clave `.p8` de «Sign in with Apple» configurada (`APPLE_SIGNIN_*`), el servidor lo canjea por un `refresh_token`, que guarda cifrado para **revocar** el acceso de Apple al borrar la cuenta. Si falla, no impide entrar. `/account/apple` (vincular) lo acepta igual.
 
 ### `POST /auth/google`
 
@@ -310,7 +311,7 @@ Respuesta 200: `{"deleted": true}`. Revoca todos los dispositivos y borra la cue
 - `409 account_blocked`: el capitán debe traspasar antes la capitanía (o, si es el único miembro, abandonar el club); el personal de Zyra no puede. `detail` trae el motivo para mostrarlo.
 - `403 confirmation_failed`: contraseña (o usuario) incorrectos.
 - `429 rate_limited`: 5 intentos por hora y usuario.
-- **Pendiente para la App Store**: Apple exige revocar su token de Apple al borrar una cuenta creada con Apple; hace falta la clave `.p8` del Developer Portal y todavía no está hecho.
+- **Revocación de Apple**: al borrar una cuenta con Apple vinculado, el servidor revoca en Apple el `refresh_token` guardado (requisito de la App Store). Necesita `APPLE_SIGNIN_KEY_*` y que la app haya mandado `authorization_code` al entrar o vincular; las cuentas anteriores a este cambio no tienen token y no se pueden revocar. Un fallo de Apple se anota y no impide el borrado.
 
 ## Códigos de error
 

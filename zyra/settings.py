@@ -267,6 +267,16 @@ API_WEB_SESSION_LIMIT_PER_MINUTE = config('API_WEB_SESSION_LIMIT_PER_MINUTE', de
 # por comas; el bundle id de la app). Vacío = desactivado (el endpoint responde 404). Claves públicas de Apple.
 APPLE_CLIENT_IDS = config('APPLE_CLIENT_IDS', default='')
 APPLE_JWKS_URL = config('APPLE_JWKS_URL', default='https://appleid.apple.com/auth/keys')
+# Clave .p8 de «Sign in with Apple» (api/apple_tokens.py), con la que se canjea el código de autorización y se REVOCA el
+# acceso al borrar una cuenta creada o vinculada con Apple (requisito de la App Store). Va fuera del repositorio:
+# en APPLE_SIGNIN_KEY_PATH o, para Docker, en APPLE_SIGNIN_KEY_BASE64 (``base64 -w0 AuthKey_XXX.p8``). Sin ella no se
+# revoca nada (el borrado sigue funcionando). El Team ID por defecto es el de APNs.
+APPLE_SIGNIN_KEY_PATH = config('APPLE_SIGNIN_KEY_PATH', default='')
+APPLE_SIGNIN_KEY_BASE64 = config('APPLE_SIGNIN_KEY_BASE64', default='')
+APPLE_SIGNIN_KEY_ID = config('APPLE_SIGNIN_KEY_ID', default='')
+APPLE_TEAM_ID = config('APPLE_TEAM_ID', default='')
+APPLE_TOKEN_URL = config('APPLE_TOKEN_URL', default='https://appleid.apple.com/auth/token')
+APPLE_REVOKE_URL = config('APPLE_REVOKE_URL', default='https://appleid.apple.com/auth/revoke')
 # Notificaciones push (APNs, ``api.apns``): clave .p8 de Apple (fuera del repositorio), su Key ID, el Team ID y el
 # bundle id de la app. Sin ellos (la clave va en APNS_KEY_PATH o en APNS_KEY_BASE64) no se envía nada (el proceso ``send_match_reminders`` lo dice y termina).
 APNS_KEY_PATH = config('APNS_KEY_PATH', default='')
