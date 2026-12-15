@@ -92,7 +92,7 @@ def _names(request):
 
 # Apple vuelve con un POST de otro sitio (``response_mode=form_post``), que no puede llevar el token CSRF de Django. La protección
 # equivalente es el ``state`` firmado más la cookie propia del navegador que inició el acceso (se comprueban antes de nada).
-@csrf_exempt  # NOSONAR(python:S4502)
+@csrf_exempt  # NOSONAR
 @require_POST
 def callback(request):
     """Vuelta de Apple (``form_post``): comprueba ``state`` y token y entra, enlaza o pregunta «¿Ya tienes cuenta?»."""
