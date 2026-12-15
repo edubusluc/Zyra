@@ -266,6 +266,9 @@ API_WEB_SESSION_LIMIT_PER_MINUTE = config('API_WEB_SESSION_LIMIT_PER_MINUTE', de
 # Inicio de sesión con Apple en la app (api/apple.py): identificadores de app aceptados (``aud`` del token, separados
 # por comas; el bundle id de la app). Vacío = desactivado (el endpoint responde 404). Claves públicas de Apple.
 APPLE_CLIENT_IDS = config('APPLE_CLIENT_IDS', default='')
+# Services ID de «Continuar con Apple» en la web (p. ej. com.edubusluc.zyraapp.web). Se acepta como ``aud`` además de
+# APPLE_CLIENT_IDS; sin él no hay botón de Apple en la web.
+APPLE_WEB_CLIENT_ID = config('APPLE_WEB_CLIENT_ID', default='')
 APPLE_JWKS_URL = config('APPLE_JWKS_URL', default='https://appleid.apple.com/auth/keys')
 # Clave .p8 de «Sign in with Apple» (api/apple_tokens.py), con la que se canjea el código de autorización y se REVOCA el
 # acceso al borrar una cuenta creada o vinculada con Apple (requisito de la App Store). Va fuera del repositorio:

@@ -17318,12 +17318,13 @@ msgstr ""
 #: core/templates/registration/login.html:34
 #, python-format
 msgid ""
-"Si entras con Google por primera vez, se creará tu cuenta y aceptas los <a "
+"Si entras con Google o Apple por primera vez, se creará tu cuenta y aceptas "
+"los <a "
 "href=\"%(terms_url)s\" target=\"_blank\" rel=\"noopener\">Términos</a> y la "
 "<a href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">Política de "
 "privacidad</a>."
 msgstr ""
-"If you sign in with Google for the first time, your account will be created "
+"If you sign in with Google or Apple for the first time, your account will be created "
 "and you accept the <a href=\"%(terms_url)s\" target=\"_blank\" "
 "rel=\"noopener\">Terms</a> and the <a href=\"%(privacy_url)s\" "
 "target=\"_blank\" rel=\"noopener\">Privacy Policy</a>."
@@ -18824,3 +18825,47 @@ msgstr "This link is no longer valid because your captain has created a new one.
 #: core/services.py
 msgid "Esta invitación ha caducado (valen 24 horas). Pide a tu capitán que te envíe otra."
 msgstr "This invitation has expired (they last 24 hours). Ask your captain to send you another one."
+
+#: core/apple_web.py
+msgid "Continuar con Apple"
+msgstr "Continue with Apple"
+
+#: core/apple_web.py
+msgid "Conectando con Apple…"
+msgstr "Connecting to Apple…"
+
+#: core/apple_web.py
+msgid "¿Ya tienes cuenta en Zyra?"
+msgstr "Do you already have a Zyra account?"
+
+#: core/apple_web.py
+msgid "No hemos encontrado una cuenta con el correo de tu Apple ID (puede ser un correo oculto). Si ya usas Zyra, entra con ella para vincular Apple."
+msgstr "We couldn't find an account with your Apple ID email (it may be a hidden email). If you already use Zyra, sign in with it to link Apple."
+
+#: core/apple_web.py
+msgid "Sí, entrar con mi cuenta"
+msgstr "Yes, sign in with my account"
+
+#: core/apple_web.py
+msgid "No, crear una cuenta nueva"
+msgstr "No, create a new account"
+
+#: core/apple_web.py
+msgid "Apple no nos ha dado tu nombre. Lo usamos para tu ficha y para que tus compañeros te reconozcan."
+msgstr "Apple didn't give us your name. We use it for your profile so your teammates recognise you."
+
+#: core/apple_web.py
+msgid "No se pudo iniciar sesión con Apple. Inténtalo de nuevo."
+msgstr "Couldn't sign in with Apple. Please try again."
+
+#: core/apple_web.py
+msgid "El acceso con Apple caducó. Vuelve a empezar."
+msgstr "The Apple sign-in expired. Start again."
+
+#: core/apple_web.py
+msgid "Dinos cómo te llamas."
+msgstr "Tell us your name."
+
+#: core/apple_web.py
+msgid "Apple vinculado. La próxima vez podrás entrar solo con Apple."
+msgstr "Apple linked. Next time you can sign in with Apple alone."

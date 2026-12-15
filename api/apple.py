@@ -32,8 +32,10 @@ class AppleUnavailable(Exception):
 
 
 def client_ids():
-    """Identificadores de app aceptados (``APPLE_CLIENT_IDS``, separados por comas)."""
-    return [item.strip() for item in settings.APPLE_CLIENT_IDS.split(",") if item.strip()]
+    """Identificadores aceptados: los de ``APPLE_CLIENT_IDS`` (separados por comas) y el Services ID web (``APPLE_WEB_CLIENT_ID``)."""
+    ids = [item.strip() for item in settings.APPLE_CLIENT_IDS.split(",") if item.strip()]
+    web = settings.APPLE_WEB_CLIENT_ID.strip()
+    return ids + [web] if web and web not in ids else ids
 
 
 def enabled():
