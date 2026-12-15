@@ -61,6 +61,8 @@ Accesibilidad con la web arrancada (Playwright + axe-core):
 - Empezar de cero (destructivo, pide confirmación): `python clear_database.py`
   (`--conservar-fotos` mantiene `media/`) y, opcional, `python populate_db.py` (club de pruebas
   LOS GLADIADORES; pide usuario, email y contraseña del capitán).
+- Cuenta de demostración para el revisor de Apple: `python manage.py create_review_account [--usuario … --email …]`
+  (capitán con club «ZYRA PADEL» ficticio; pide la contraseña por teclado y no toca cuentas existentes).
 - SQLite → PostgreSQL vacío: `python manage.py copy_sqlite_to_db [ruta.sqlite3]`.
 - Comandos de migraciones de datos antiguas: `assign_public_ids`,
   `fill_match_locations`, `fix_duplicate_games [--dry-run]`, `move_photos_to_media`.
