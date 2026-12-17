@@ -47,3 +47,34 @@ class CreateReviewAccountTests(TestCase):
         with self.assertRaises(CommandError):
             self.run_command(password="1234")
         self.assertFalse(User.objects.filter(username="revisor.apple").exists())
+
+
+class SeedReviewDataTests(TestCase):
+    """seed_review_data añade dos enfrentamientos cerrados con resultados, una sola vez."""
+
+    def setUp(self):
+        """Cuenta de demostración ya creada."""
+        with mock.patch("getpass.getpass", side_effect=[PASSWORD, PASSWORD]):
+            call_command("create_review_account", stdout=StringIO())
+
+    def test_adds_two_closed_matches_with_results(self):
+        """Crea dos actas cerradas con cinco partidos y resultado cada una; ejecutarlo otra vez no duplica."""
+        with mock.patch("match.result_email.get_connection") as send:
+            call_command("seed_review_data", stdout=StringIO())
+        send.assert_not_called()
+        club = Club.objects.get(name="ZYRA PADEL")
+        closed = Match.objects.filter(club=club, draft_mode=False)
+        self.assertEqual(closed.count(), 2)
+        for match in closed:
+            self.assertEqual(match.games.count(), 5)
+            self.assertTrue(all(game.results.exists() for game in match.games.all()))
+            self.assertTrue(match.result)
+        out = StringIO()
+        call_command("seed_review_data", stdout=out)
+        self.assertEqual(Match.objects.filter(club=club, draft_mode=False).count(), 2)
+        self.assertIn("no se toca nada", out.getvalue())
+
+    def test_requires_existing_account(self):
+        """Sin la cuenta no hace nada."""
+        with self.assertRaises(CommandError):
+            call_command("seed_review_data", "--usuario", "nadie", stdout=StringIO())
