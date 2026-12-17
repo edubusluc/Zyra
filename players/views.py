@@ -371,6 +371,9 @@ def snp_account(request):
                              and (not new_password or _same_password(account, new_password)))
             if unchanged and must_retype:
                 form.add_error("password", _("Es la misma contraseña que SNP no aceptó. Escribe la correcta."))
+            elif unchanged and from_app:
+                # Datos ya guardados (otro intento anterior): desde la app se sigue igual, lanzando la búsqueda y volviendo.
+                return render(request, "snp_app_done.html", {"started": _start_app_search(request)})
             elif unchanged:
                 messages.info(request, _("No has cambiado ningún dato de la cuenta SNP."))
                 return redirect("snp_account")
