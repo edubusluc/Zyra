@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load tz i18n %}
+{% load tz i18n static %}
 {% block page_title %}{% translate "Cuenta SNP" %} · {% endblock %}
 
 {% block content %}
@@ -39,9 +39,10 @@
     </div>
     {% else %}
     <h2 class="h4 z-heading-plain">{% if account %}{% translate "Cambiar la cuenta" %}{% else %}{% translate "Configurar la cuenta" %}{% endif %}</h2>
-    <form method="post" action="{% url 'snp_account' %}" autocomplete="off" data-loading-text="{% translate 'Guardando la cuenta SNP…' %}">
+    <form method="post" action="{% url 'snp_account' %}" autocomplete="off" data-snp-account-check data-snp-check-url="{% url 'snp_login_check' %}" data-snp-check-status="{% url 'snp_login_check_status' 'SLC000000000000' %}" data-loading-text="{% translate 'Guardando la cuenta SNP…' %}">
         {% csrf_token %}
         <input type="hidden" name="team" value="{{ request.club.public_id }}">
+        {% if from_app %}<input type="hidden" name="from" value="app">{% endif %}
         {% for field in form %}
         <div class="mb-3">
             <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}{% if field.name == 'username' %}{% translate "Es el mismo usuario o correo y la misma contraseña con los que entras en snpgalaxy.com. Se guardan cifrados y solo se usan para leer tu equipo." as snp_tip %} {% include 'includes/stat_tip.html' with tip=snp_tip %}{% endif %}</label>
@@ -50,6 +51,7 @@
             {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
         </div>
         {% endfor %}
+        <div data-snp-check aria-live="polite" hidden></div>
         <p class="small"><a href="https://snpgalaxy.com/usuario/login" target="_blank" rel="noopener noreferrer">{% translate "¿No recuerdas tu contraseña? Recupérala en SNP" %}</a></p>
         <div class="d-flex flex-wrap gap-2">
             <button type="submit" class="btn btn-primary">{% translate "Guardar" %}</button>
@@ -65,4 +67,5 @@
     {% endif %}
     {% endif %}
 </div>
+<script src="{% static 'js/snp-account-check.js' %}" defer></script>
 {% endblock %}

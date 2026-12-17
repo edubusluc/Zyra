@@ -357,6 +357,8 @@ def snp_account(request):
     # SNP rechazó esta cuenta y no se ha tocado desde entonces: hay que escribir la contraseña de nuevo
     # (dejarla vacía mantendría la que SNP no aceptó) y, al guardar, se vuelve a buscar el equipo sola.
     must_retype = account is not None and snp_import.account_unchanged_after_failure(request.club)
+    # Abierta desde la app (SNP apagado en ella): al guardar se lanza la búsqueda del equipo y se invita a volver a la app.
+    from_app = (request.POST.get("from") or request.GET.get("from")) == "app"
     if request.method == "POST":
         stale = _stale_team_form(request, "snp_account")
         if stale:
@@ -382,6 +384,8 @@ def snp_account(request):
                 account.save()
                 # Datos corregidos: el capitán vuelve a poder lanzar «Sincronizar datos» aunque hubiera fallado varias veces.
                 Club.objects.filter(pk=request.club.pk).update(snp_import_failures=0)
+                if from_app:
+                    return render(request, "snp_app_done.html", {"started": _start_app_search(request)})
                 if must_retype:
                     team_import, wait = snp_import.retry_after_account_fix(request.club, request.user)
                     if team_import:
@@ -402,8 +406,22 @@ def snp_account(request):
         form = SnpAccountForm(initial=initial, has_password=account is not None and not must_retype)
     editing = account is None or username is None or request.method == "POST" or request.GET.get("edit") == "1"
     return render(request, "snp_account.html", {
-        "form": form, "account": account, "username": username, "editing": editing,
+        "form": form, "account": account, "username": username, "editing": editing, "from_app": from_app,
     })
+
+
+def _start_app_search(request):
+    """
+    Tras guardar la cuenta SNP desde la web que abre la app: lanza la búsqueda del equipo (se confirma sola, como en el alta)
+    si se puede ahora (SNP encendido, sin otra en curso, sin hacerla ya ni límite). Devuelve True si se ha puesto en marcha;
+    la app, al volver, enseña el avance en el Inicio (``snp_welcome``).
+    """
+    club = request.club
+    if (not snp_service.is_enabled() or snp_import.web_import_done(club) or snp_import.web_blocked(club)
+            or snp_import.active_import(club) or snp_import.search_limit(club)):
+        return False
+    snp_import.start_search(club, request.user, auto_confirm=True)
+    return True
 
 
 def _stale_team_form(request, back):
