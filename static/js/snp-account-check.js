@@ -113,6 +113,6 @@
           : text('SNP no responde ahora mismo, así que no hemos podido comprobar tus datos. Puedes guardarla igualmente.'),
         { skipLabel: text('Guardar sin comprobar') });
       }
-    });
+    }).catch(() => idle());
   });
 }());
