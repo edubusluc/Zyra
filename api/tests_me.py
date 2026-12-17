@@ -47,7 +47,7 @@ class MeApiTests(TestCase):
         self.assertEqual(team["id"], str(self.club.public_id))
         self.assertTrue(team["can_manage"])
         self.assertTrue(team["can_admin"])
-        self.assertEqual(data["capabilities"], {"can_manage_any": True, "can_admin_any": True, "multi_team": False})
+        self.assertEqual(data["capabilities"], {"can_manage_any": True, "can_admin_any": True, "multi_team": False, "snp_in_app": True})
         self.assertTrue(data["has_player"])
 
     def test_member_cannot_manage(self):
@@ -63,7 +63,7 @@ class MeApiTests(TestCase):
         data = self.get(self.loner_token).json()
         self.assertEqual(data["state"], "no_team")
         self.assertEqual(data["teams"], [])
-        self.assertEqual(data["capabilities"], {"can_manage_any": False, "can_admin_any": False, "multi_team": False})
+        self.assertEqual(data["capabilities"], {"can_manage_any": False, "can_admin_any": False, "multi_team": False, "snp_in_app": True})
 
     def test_suspended_club_is_not_a_team(self):
         """Un club suspendido no cuenta como equipo (mismo criterio que la web) y se lista aparte."""

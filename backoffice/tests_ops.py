@@ -980,3 +980,29 @@ class MassEmailTests(StaffTestCase):
         self.deliver()
         self.assertEqual(len(mail.outbox), 0)
         self.assertContains(self.client.get(reverse("backoffice:email_queue")), "Cancelado")
+
+
+class SnpAppSwitchTests(TestCase):
+    """Interruptor «SNP en la app móvil» de Servicios."""
+
+    def setUp(self):
+        """Un miembro del personal con sesión."""
+        from django.contrib.auth import get_user_model
+
+        self.staff = get_user_model().objects.create_user("staffsnp", "staffsnp@example.com", "pass-12345-Xz", is_staff=True)
+        self.client.force_login(self.staff)
+
+    def test_toggle(self):
+        """Apagar y encender cambia ``snp_service.app_enabled`` sin tocar la lectura de SNP."""
+        from players import snp_service
+
+        self.assertTrue(snp_service.app_enabled())
+        self.client.post(reverse("backoffice:service_snp_app_toggle"), {"action": "disable", "reason": "Apple"})
+        self.assertFalse(snp_service.app_enabled())
+        self.assertTrue(snp_service.is_enabled())
+        self.client.post(reverse("backoffice:service_snp_app_toggle"), {"action": "enable"})
+        self.assertTrue(snp_service.app_enabled())
+
+    def test_page_shows_switch(self):
+        """La página de Servicios muestra el interruptor."""
+        self.assertContains(self.client.get(reverse("backoffice:services")), "SNP en la app móvil")

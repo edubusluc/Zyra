@@ -69,6 +69,7 @@ urlpatterns = [
     path("snp-requests/<pid:request_id>/done/", views.snp_request_done, name="snp_request_done"),
     path("services/", views.services, name="services"),
     path("services/snp/toggle/", views.service_snp_toggle, name="service_snp_toggle"),
+    path("services/snp-app/toggle/", views.service_snp_app_toggle, name="service_snp_app_toggle"),
     path("users/", views.user_list, name="user_list"),
     path("users/<int:user_id>/", views.user_detail, name="user_detail"),
     path("users/<int:user_id>/photos/delete/", views.user_photos_delete, name="user_photos_delete"),

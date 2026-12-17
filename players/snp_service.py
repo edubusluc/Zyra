@@ -36,6 +36,19 @@ def is_enabled():
     return ServiceSwitch.is_enabled(ServiceSwitch.SNP)
 
 
+def app_enabled():
+    """True si la app móvil puede usar SNP (cuenta, importar, sincronizar). Es independiente de la lectura de SNP de la web."""
+    return ServiceSwitch.is_enabled(ServiceSwitch.SNP_APP)
+
+
+def set_app_enabled(enabled, user=None, reason=""):
+    """Permite o impide que la app móvil use SNP (lo hace el personal); la web sigue igual."""
+    ServiceSwitch.objects.update_or_create(
+        name=ServiceSwitch.SNP_APP,
+        defaults={"enabled": enabled, "reason": reason[:300], "changed_at": timezone.now(), "changed_by": user},
+    )
+
+
 def set_enabled(enabled, user=None, reason=""):
     """Enciende o apaga la lectura de SNP (lo hace el personal) y reinicia el contador de fallos."""
     ServiceSwitch.objects.update_or_create(

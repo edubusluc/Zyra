@@ -481,8 +481,10 @@ def services(request):
     queued = SnpTeamImport.objects.filter(
         source=SnpTeamImport.WEB, status=SnpTeamImport.RUNNING, started_at__isnull=True,
     ).count()
+    app_switch = ServiceSwitch.objects.filter(name=ServiceSwitch.SNP_APP).select_related("changed_by").first()
     return render(request, "backoffice/services.html", {
         "section": "services", "snp_enabled": snp_service.is_enabled(), "switch": switch, "queued": queued,
+        "snp_app_enabled": snp_service.app_enabled(), "app_switch": app_switch,
         "alert_after": snp_service.ALERT_AFTER_FAILURES,
     })
 
@@ -495,6 +497,22 @@ def service_snp_toggle(request):
     snp_service.set_enabled(enable, user=request.user, reason=request.POST.get("reason", "").strip())
     audit(request, "service.snp", label="SNP", enabled=enable, reason=request.POST.get("reason", "").strip()[:300])
     messages.success(request, _("Servicio de SNP activado.") if enable else _("Servicio de SNP apagado: los capitanes verán que no está disponible."))
+    return redirect("backoffice:services")
+
+
+@staff_required
+@require_POST
+def service_snp_app_toggle(request):
+    """
+    Permite o impide que la app móvil use SNP (cuenta, importar, sincronizar y comprobar la cuenta al registrarse). Apagado,
+    la app lo oculta y manda a la web; la web no cambia.
+    """
+    enable = request.POST.get("action") == "enable"
+    reason = request.POST.get("reason", "").strip()
+    snp_service.set_app_enabled(enable, user=request.user, reason=reason)
+    audit(request, "service.snp_app", label="SNP en la app", enabled=enable, reason=reason[:300])
+    messages.success(request, _("SNP activado en la app móvil.") if enable
+                     else _("SNP apagado en la app móvil: esas opciones se hacen desde la web."))
     return redirect("backoffice:services")
 
 

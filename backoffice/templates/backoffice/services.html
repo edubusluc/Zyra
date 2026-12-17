@@ -37,4 +37,23 @@
         {% endif %}
     </form>
 </section>
+
+<section class="z-panel" id="snp-app">
+    <h2 class="h5">{% translate "SNP en la app móvil" %}
+        {% if snp_app_enabled %}<span class="z-badge z-badge--lime">{% translate "Activo" %}</span>{% else %}<span class="z-badge z-badge--danger">{% translate "Apagado" %}</span>{% endif %}
+    </h2>
+    <p class="text-muted">{% translate "Permite usar SNP desde la app: comprobar la cuenta al registrarse, guardarla, importar el equipo y sincronizar. Apagado, la app oculta esas opciones y manda a la web (zyrapadel.com), donde todo sigue igual. No afecta a la lectura de SNP de la web." %}</p>
+    {% if app_switch.changed_at %}<ul class="mb-3"><li>{% blocktranslate with date=app_switch.changed_at|date_day_time user=app_switch.changed_by.username|default:"—" %}Último cambio: {{ date }} por {{ user }}.{% endblocktranslate %}{% if app_switch.reason %} {% translate "Motivo" %}: {{ app_switch.reason }}{% endif %}</li></ul>{% endif %}
+    <form method="post" action="{% url 'backoffice:service_snp_app_toggle' %}" class="bo-filters" data-loading-text="{% translate 'Guardando el servicio…' %}">
+        {% csrf_token %}
+        {% if snp_app_enabled %}
+        <input type="hidden" name="action" value="disable">
+        <input type="text" name="reason" maxlength="300" class="form-control" placeholder="{% translate 'Motivo (opcional, solo lo ve el personal)' %}" aria-label="{% translate 'Motivo' %}">
+        <button class="btn btn-outline-danger"><i class="fa-solid fa-power-off" aria-hidden="true"></i> {% translate "Apagar SNP en la app" %}</button>
+        {% else %}
+        <input type="hidden" name="action" value="enable">
+        <button class="btn btn-primary"><i class="fa-solid fa-power-off" aria-hidden="true"></i> {% translate "Activar SNP en la app" %}</button>
+        {% endif %}
+    </form>
+</section>
 {% endblock %}

@@ -175,3 +175,56 @@ class SnpImportApiTests(SnpBase):
                                  content_type="application/json", HTTP_AUTHORIZATION=f"Bearer {self.captain_token}")
         self.assertEqual(r.json(), {"started": True, "import_id": "SNI-ABC"})
         self.assertFalse(start.call_args.kwargs["auto_confirm"])
+
+
+class SnpOffInAppTests(SnpBase):
+    """Con SNP apagado en la app móvil (``ServiceSwitch.SNP_APP``) todo se hace desde la web."""
+
+    def setUp(self):
+        """Apaga SNP en la app."""
+        super().setUp()
+        from players import snp_service
+
+        snp_service.set_app_enabled(False)
+
+    def test_snp_routes_answer_web_only(self):
+        """Cuenta, importación, confirmar y cancelar responden 403 ``snp_web_only``."""
+        for method, name, extra in (("get", "api_snp_account", {}), ("put", "api_snp_account", {}),
+                                    ("get", "api_snp_import", {}),
+                                    ("post", "api_snp_import_confirm", {"import_id": "x"}),
+                                    ("post", "api_snp_import_cancel", {"import_id": "x"})):
+            r = self.call(method, name, **extra)
+            self.assertEqual((r.status_code, r.json()["error"]), (403, "snp_web_only"), name)
+
+    def test_delete_account_still_allowed(self):
+        """Borrar la cuenta SNP guardada sigue permitido."""
+        self.assertNotEqual(self.call("delete", "api_snp_account").status_code, 403)
+
+    def test_sync_blocked(self):
+        """«Sincronizar» desde el Inicio responde 403."""
+        r = self.client.post(reverse("api_setup_snp_sync"), {"team_id": self.team}, content_type="application/json",
+                             HTTP_AUTHORIZATION=f"Bearer {self.captain_token}")
+        self.assertEqual((r.status_code, r.json()["error"]), (403, "snp_web_only"))
+
+    def test_options_check_and_me(self):
+        """El alta no ofrece SNP, la comprobación se salta y ``/me`` avisa ``snp_in_app`` falso."""
+        self.assertFalse(self.client.get(reverse("api_club_options")).json()["snp_available"])
+        r = self.client.post(reverse("api_club_snp_check"), {"username": "u", "password": "p"}, content_type="application/json")
+        self.assertEqual(r.json()["status"], "skipped")
+        me = self.client.get(reverse("api_me"), HTTP_AUTHORIZATION=f"Bearer {self.captain_token}").json()
+        self.assertFalse(me["capabilities"]["snp_in_app"])
+
+    def test_on_again(self):
+        """Al encenderlo, vuelve a funcionar y ``/me`` lo dice."""
+        from players import snp_service
+
+        snp_service.set_app_enabled(True)
+        self.assertEqual(self.call("get", "api_snp_account").status_code, 200)
+        me = self.client.get(reverse("api_me"), HTTP_AUTHORIZATION=f"Bearer {self.captain_token}").json()
+        self.assertTrue(me["capabilities"]["snp_in_app"])
+
+    def test_home_flag_and_no_sync_block(self):
+        """``/home`` avisa ``snp_in_app`` falso y el bloque «Sincronizar datos» no sale."""
+        home = self.client.get(reverse("api_home"), HTTP_AUTHORIZATION=f"Bearer {self.captain_token}").json()
+        self.assertFalse(home["snp_in_app"])
+        self.assertTrue(all(block["snp_sync"] is None for block in home["setup"]))
