@@ -229,6 +229,17 @@ class SnpAccountTests(TestCase):
         self.assertTrue(start.call_args.kwargs["auto_confirm"])
         self.assertEqual(SnpAccount.objects.get(club=self.club).username, "capitan")
 
+    def test_saving_the_same_data_from_the_app_still_starts_the_search(self):
+        # Segundo intento con los mismos datos: no se queda en «No has cambiado ningún dato», lanza y vuelve.
+        self.client.login(username="admin", password="pass-12345")
+        form = {"team": self.club.public_id, "username": "capitan", "password": "secreto", "from": "app"}
+        with mock.patch("players.views.snp_import.start_search"):
+            self.client.post(reverse("snp_account"), form)
+        with mock.patch("players.views.snp_import.start_search") as start:
+            response = self.client.post(reverse("snp_account"), form)
+        self.assertContains(response, "zyraapp://snp-listo")
+        start.assert_called_once()
+
     def test_saving_from_the_app_without_search_still_invites_to_go_back(self):
         self.client.login(username="admin", password="pass-12345")
         form = {"team": self.club.public_id, "username": "capitan", "password": "secreto", "from": "app"}
