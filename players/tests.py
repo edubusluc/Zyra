@@ -216,6 +216,36 @@ class SnpAccountTests(TestCase):
         account = SnpAccount.objects.get(club=self.club)
         self.assertEqual((account.username, account.password, account.team_id), ("capitan2", "secreto", ""))
 
+    def test_saving_from_the_app_starts_the_search_and_invites_to_go_back(self):
+        # Web abierta desde la app: al guardar se lanza la búsqueda (confirmación automática) y se enseña «Volver a la app».
+        self.client.login(username="admin", password="pass-12345")
+        form = {"team": self.club.public_id, "username": "capitan", "password": "secreto", "from": "app"}
+        self.assertContains(self.client.get(reverse("snp_account"), {"from": "app"}), 'name="from" value="app"')
+        with mock.patch("players.views.snp_import.start_search") as start:
+            response = self.client.post(reverse("snp_account"), form)
+        self.assertContains(response, "zyraapp://snp-listo")
+        self.assertContains(response, "ya estamos trayendo tu equipo")
+        start.assert_called_once()
+        self.assertTrue(start.call_args.kwargs["auto_confirm"])
+        self.assertEqual(SnpAccount.objects.get(club=self.club).username, "capitan")
+
+    def test_saving_from_the_app_without_search_still_invites_to_go_back(self):
+        self.client.login(username="admin", password="pass-12345")
+        form = {"team": self.club.public_id, "username": "capitan", "password": "secreto", "from": "app"}
+        with mock.patch("players.views.snp_import.start_search") as start, \
+                mock.patch("players.views.snp_import.active_import", return_value=object()):
+            response = self.client.post(reverse("snp_account"), form)
+        start.assert_not_called()
+        self.assertContains(response, "zyraapp://snp-listo")
+        self.assertNotContains(response, "ya estamos trayendo tu equipo")
+
+    def test_web_form_has_the_snp_check_hooks(self):
+        self.client.login(username="admin", password="pass-12345")
+        page = self.client.get(reverse("snp_account")).content.decode()
+        self.assertIn("data-snp-account-check", page)
+        self.assertIn(reverse("snp_login_check"), page)
+        self.assertIn("js/snp-account-check.js", page)
+
     def test_form_does_not_ask_for_the_snp_team(self):
         # El equipo ya no se pide; uno guardado antes se olvida al volver a guardar la cuenta.
         self.client.login(username="admin", password="pass-12345")

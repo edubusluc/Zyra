@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block page_title %}{% translate "Cuenta SNP" %} · {% endblock %}
+
+{% block content %}
+<div class="table-container my-4 text-center">
+    <h1>{% translate "Cuenta SNP guardada" %}</h1>
+    <p>
+        {% if started %}
+        {% translate "SNP ha aceptado tus datos y ya estamos trayendo tu equipo. Vuelve a la app de Zyra: allí verás cómo avanza." %}
+        {% else %}
+        {% translate "SNP ha aceptado tus datos y se han guardado. Vuelve a la app de Zyra; los puntos se actualizarán solos cada semana." %}
+        {% endif %}
+    </p>
+    <a href="zyraapp://snp-listo" class="btn btn-primary btn-lg" data-open-app>{% translate "Volver a la app" %}</a>
+</div>
+<script>
+    // Abre la app sola; si no se abre, queda el botón.
+    setTimeout(function () { window.location.href = 'zyraapp://snp-listo'; }, 600);
+</script>
+{% endblock %}
