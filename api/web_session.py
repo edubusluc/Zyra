@@ -35,29 +35,32 @@ def clean_next(value):
     return value if url_has_allowed_host_and_scheme(value, allowed_hosts=None) else None
 
 
-def issue_ticket(device, next_path="/", now=None):
-    """Crea un ticket para ``device`` y devuelve ``(WebLoginTicket, ticket en claro)``. ``next_path`` ya validado."""
+def issue_ticket(device, next_path="/", now=None, any_browser=False):
+    """
+    Crea un ticket para ``device`` y devuelve ``(WebLoginTicket, ticket en claro)``. ``next_path`` ya validado. Con
+    ``any_browser`` lo canjea el navegador del teléfono (la app lo abre en Safari); si no, solo la app (``ZyraApp/``).
+    """
     now = now or timezone.now()
     _purge(now)
     raw = secrets.token_urlsafe(32)
     ticket = WebLoginTicket.objects.create(
-        device_token=device, ticket_hash=hash_token(raw), next_path=next_path,
+        device_token=device, ticket_hash=hash_token(raw), next_path=next_path, any_browser=any_browser,
         expires_at=now + timedelta(seconds=TICKET_TTL_SECONDS),
     )
     return ticket, raw
 
 
-def consume_ticket(raw, now=None):
+def consume_ticket(raw, now=None, from_app=True):
     """
     Gasta el ticket y lo devuelve (con el dispositivo y la cuenta cargados), o None si no existe, caducó, ya se
-    usó, su token está revocado o caducado, o la cuenta está desactivada. Un ticket que llega a gastarse no se
+    usó (con ``from_app`` falso solo valen los pedidos para el navegador y los demás no se gastan), su token está revocado o caducado, o la cuenta está desactivada. Un ticket que llega a gastarse no se
     puede volver a usar aunque la comprobación posterior falle.
     """
     now = now or timezone.now()
     ticket = (WebLoginTicket.objects.select_related("device_token__user")
               .filter(ticket_hash=hash_token(raw)).first())
-    if ticket is None:
-        return None
+    if ticket is None or not (from_app or ticket.any_browser):
+        return None  # un navegador no gasta un ticket pensado para la app
     claimed = WebLoginTicket.objects.filter(pk=ticket.pk, used_at__isnull=True, expires_at__gt=now).update(used_at=now)
     if not claimed:
         return None

@@ -26,12 +26,12 @@ def _rejected(request):
 def start_web_session(request, ticket):
     """
     ``GET /app/session/<ticket>/``: con un ticket válido inicia la sesión web de la cuenta y redirige a la ruta
-    que se pidió, sin el ticket en la URL final ni en ``Referer``. Solo lo canjea la app (User-Agent ``ZyraApp/``):
-    así un navegador o una vista previa de enlaces no gasta el ticket. Sesión igual que «Mantener la sesión iniciada».
+    que se pidió, sin el ticket en la URL final ni en ``Referer``. Los tickets normales solo los canjea la app (User-Agent
+    ``ZyraApp/``): así un navegador o una vista previa de enlaces no los gasta. Los pedidos con ``browser`` los abre la app
+    en Safari y valen con cualquier User-Agent (siguen siendo de un solo uso y 60 s). Sesión igual que «Mantener la sesión iniciada».
     """
-    if not is_app_request(request):
-        return _rejected(request)
-    used = web_session.consume_ticket(ticket)
+    from_app = is_app_request(request)
+    used = web_session.consume_ticket(ticket, from_app=from_app)
     if used is None:
         return _rejected(request)
     user = used.device_token.user

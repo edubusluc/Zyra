@@ -61,6 +61,8 @@ class WebLoginTicket(models.Model):
     expires_at = models.DateTimeField()
     used_at = models.DateTimeField(null=True, blank=True)
     session_key = models.CharField(max_length=40, blank=True)
+    # Pedido con ``browser``: lo abre el navegador del teléfono (Safari), no la app, así que se canjea con cualquier User-Agent.
+    any_browser = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["-created_at"]
