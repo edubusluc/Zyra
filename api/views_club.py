@@ -26,7 +26,7 @@ from players.models import SnpAccount, SnpLoginCheck
 from players.views import SNP_CHECK_LIMIT, SNP_CHECK_WINDOW
 from team.models import Team
 
-from . import google, google_accounts
+from . import google, google_accounts, snp_app
 from .auth import bearer_token
 from .tokens import resolve_token
 from .errors import ApiError
@@ -60,7 +60,7 @@ class ClubOptionsView(ApiView):
         } for c in COMPETITIONS.values()]
         return json_ok({
             "competitions": competitions, "genders": _labelled(Team.GENDERS), "google": google.enabled(),
-            "snp_available": snp_service.is_enabled(), "taken": taken_spaces(self._optional_user(request)),
+            "snp_available": snp_service.is_enabled() and snp_service.app_enabled(), "taken": taken_spaces(self._optional_user(request)),
         })
 
     @staticmethod
@@ -124,7 +124,7 @@ class SnpCheckView(ApiView):
         body = self.json_body(request)
         username = text_field(body, "username", max_length=254).strip()
         password = text_field(body, "password", max_length=254)
-        if not snp_service.is_enabled():
+        if not snp_service.is_enabled() or not snp_service.app_enabled():
             return json_ok({"status": "skipped"})
         if ratelimit.too_many(request, "snp-login-check", SNP_CHECK_LIMIT, SNP_CHECK_WINDOW):
             raise ApiError("rate_limited", _("Demasiados intentos. Inténtalo más tarde."), 429)
@@ -182,6 +182,8 @@ class RegisterClubView(ApiView):
         # La app no pide la sede en el alta (se rellena después): en la API es opcional; la web sigue exigiéndola.
         club_form.fields["location"].required = False
         use_snp = club_form.rules.has_snp and captain.get("mode") == CaptainSnpForm.SNP
+        if use_snp:
+            snp_app.ensure_available()
         snp_form = CaptainSnpForm({"snp-mode": CaptainSnpForm.SNP if use_snp else CaptainSnpForm.MANUAL,
                                    "snp-username": captain.get("snp_username", ""),
                                    "snp-password": captain.get("snp_password", "")}, prefix="snp")

@@ -16,6 +16,7 @@ from players import snp_import, snp_requests, snp_service
 from players.models import SnpAccount
 from team.forms import default_time_field
 
+from . import snp_app
 from .errors import ApiError
 from .fields import choice_field, invalid, text_field
 from .responses import json_ok
@@ -50,8 +51,8 @@ def _onboarding(membership):
 
 
 def _sync(club, sync):
-    """Estado de «Sincronizar datos» (``snp_import.sync_task``) listo para JSON; None si no hace falta."""
-    if sync is None:
+    """Estado de «Sincronizar datos» (``snp_import.sync_task``) listo para JSON; None si no hace falta o si SNP está apagado en la app móvil (``snp_service.app_enabled``)."""
+    if sync is None or not snp_service.app_enabled():
         return None
     wait = sync["wait"]
     return {
@@ -182,6 +183,7 @@ class SnpSyncView(ApiView):
         un fallo (409 ``same_account``) y espera entre búsquedas (429 ``wait``). Si hay una en curso no crea otra.
         Devuelve ``{"started": bool, "import_id"}``; sin ``review`` la búsqueda se confirma sola al terminar.
         """
+        snp_app.ensure_available()
         body = self.json_body(request)
         m = _membership(request, body, admin=True)
         club = m.club

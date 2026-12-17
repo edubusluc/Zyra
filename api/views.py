@@ -48,6 +48,7 @@ class MeView(ApiView):
         """``state`` (``ok``, ``no_team``, ``suspended``), ``user``, ``season``, ``teams`` y banderas de la cuenta."""
         from django.db.models import Q
 
+        from players import snp_service
         from players.models import Player, current_season
 
         from .teams import active_memberships
@@ -65,7 +66,9 @@ class MeView(ApiView):
             "suspended_clubs": [{"name": club.name} for club in suspended],
             "capabilities": {"can_manage_any": any(t["can_manage"] for t in teams),
                              "can_admin_any": any(t["can_admin"] for t in teams),
-                             "multi_team": len(teams) > 1},
+                             "multi_team": len(teams) > 1,
+                             # False: el personal ha apagado SNP en la app; la app lo oculta y envía a la web.
+                             "snp_in_app": snp_service.app_enabled()},
             "has_player": players.filter(user=user, club__in=[m.club_id for m in active]).exists(),
             "has_history": players.exists(),
         })

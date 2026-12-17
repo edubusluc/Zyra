@@ -330,6 +330,9 @@ ni se editan parejas (`edit_game_match`).
 - [V] Interruptor `ServiceSwitch` «snp» (back-office → Servicios): apagado, se bloquean sincronización y «Completar
   equipo» y el usuario ve que el servicio no está disponible. 3 fallos seguidos avisan por email al administrador
   (`players/snp_service.py`, repetición cada 6 h como máximo).
+- [V] Interruptor `ServiceSwitch` «snp_app» («SNP en la app móvil», back-office → Servicios): apagado, la app no usa SNP
+  (cuenta, importar, sincronizar, comprobar la cuenta al registrarse): la API responde `403 snp_web_only` y la app lo oculta
+  y manda a la web, que no cambia (`api/snp_app.py`, `players/snp_service.app_enabled`). Tests: `api/tests_snp.py`.
 - [V] La temporada empieza el 1 de agosto (`SEASON_START_MONTH`). Al confirmar crea los que faltan y actualiza puntos de los existentes. Además lee en SNP «Competiciones → Clasificación» y crea como `in_group` (género/país/división del equipo propio, sin sede) los equipos del grupo que no existan (`core.similarity.is_similar`, sin duplicar); los existentes fuera del grupo se dan de alta en él, y si el club no tiene equipo propio, el que SNP marca en negrita lo será. Si ese paso falla no bloquea la importación de jugadores. Tests: `players/tests.py`.
 
 ## Estadísticas

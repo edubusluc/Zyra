@@ -13,10 +13,24 @@ from players import snp_import
 from players.forms import SnpAccountForm
 from players.models import Player, SnpAccount, SnpTeamImport
 
+from . import snp_app
 from .errors import ApiError
 from .responses import json_ok
 from .teams import membership_for_team
 from .views_base import ApiView
+
+
+class SnpAppView(ApiView):
+    """
+    Base de las vistas de SNP: si el personal ha apagado SNP en la app móvil (``snp_service.app_enabled``), responden 403
+    ``snp_web_only`` y todo se hace desde la web. Borrar la cuenta SNP guardada sigue permitido.
+    """
+
+    def check_access(self, request):
+        """Autenticación y límites de ``ApiView`` y, después, el interruptor de la app (salvo para borrar)."""
+        super().check_access(request)
+        if request.method != "DELETE":
+            snp_app.ensure_available()
 
 
 def _account_json(account):
@@ -38,7 +52,7 @@ def _fields_error(form):
                     extra={"fields": {name: [str(e) for e in errors] for name, errors in form.errors.items()}})
 
 
-class SnpAccountView(ApiView):
+class SnpAccountView(SnpAppView):
     """``/api/v1/teams/<id>/snp-account``: la cuenta SNP del capitán (solo capitán)."""
 
     def get(self, request, team_id):
@@ -125,7 +139,7 @@ def _team_import(club, import_id):
     return team_import
 
 
-class SnpImportView(ApiView):
+class SnpImportView(SnpAppView):
     """``GET /api/v1/teams/<id>/snp-import``: la última búsqueda de «Completar equipo» del equipo (solo capitán)."""
 
     def get(self, request, team_id):
@@ -146,7 +160,7 @@ class SnpImportView(ApiView):
         return json_ok({"import": _import_json(latest, club) if latest else None, "closed": closed})
 
 
-class SnpImportConfirmView(ApiView):
+class SnpImportConfirmView(SnpAppView):
     """``POST /api/v1/teams/<id>/snp-import/<import>/confirm``: confirma lo encontrado (como ``complete_team_confirm``)."""
 
     def post(self, request, team_id, import_id):
@@ -174,7 +188,7 @@ class SnpImportConfirmView(ApiView):
                         "position_notice": bool(done.created_players)})
 
 
-class SnpImportCancelView(ApiView):
+class SnpImportCancelView(SnpAppView):
     """``POST /api/v1/teams/<id>/snp-import/<import>/cancel``: cancela la búsqueda en curso o pendiente."""
 
     def post(self, request, team_id, import_id):

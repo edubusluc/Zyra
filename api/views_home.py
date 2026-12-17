@@ -17,6 +17,7 @@ from match.models import Game, Match
 from match.phase import CLOSE_MATCH, CREATE_CALL, CREATE_GAMES, ENTER_RESULTS, phases_for, player_status
 from players import copy as player_copy
 from players import claim as player_claim
+from players import snp_service
 from players.models import Player, SnpTeamImport, current_season
 
 from .fields import invalid
@@ -420,6 +421,8 @@ class HomeView(ApiView):
             "notices": _notices(user, active),
             "setup": setup_blocks(active),
             "snp_welcome": _snp_welcome(user, active),
+            # False: el personal ha apagado SNP en la app; la app oculta «Cuenta SNP» y manda a la web.
+            "snp_in_app": snp_service.app_enabled(),
             "pending_count": len(rows) + len(todos),
             "has_player": players.filter(user=user, club__in=[m.club_id for m in active]).exists(),
             "has_history": players.exists(),
