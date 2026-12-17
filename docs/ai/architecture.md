@@ -62,7 +62,7 @@ falla si una ruta no la usa o si es pública (`public = True`) sin declararla.
   personal (`is_staff`/`is_superuser`) duran 12 h como su sesión web (`STAFF_SESSION_AGE`) y no se renuevan por uso.
 - **Puente app → web** (`POST /api/v1/auth/web-session`, `api/web_session.py`): devuelve una URL `/app/session/<ticket>/` de un solo uso y 60 s (`TICKET_TTL_SECONDS`).
   El canje (`api/views_web.py`, vista web, no JSON) crea la sesión web normal (`login()` + duración de «Mantener la sesión iniciada», 12 h si es del personal) y redirige a la ruta `next`
-  sin el ticket en la URL ni en `Referer` (`Referrer-Policy: no-referrer`, sin caché). Solo se canjea con el User-Agent `ZyraApp/` (un navegador o una vista previa de enlaces ni lo gasta). Seguridad:
+  sin el ticket en la URL ni en `Referer` (`Referrer-Policy: no-referrer`, sin caché). Sin `browser` solo se canjea con el User-Agent `ZyraApp/` (un navegador o una vista previa de enlaces ni lo gasta); con `"browser": true` (la app lo abre en Safari: `WebLoginTicket.any_browser`) vale con cualquier User-Agent, también de un solo uso y 60 s. Seguridad:
   ticket de 256 bits guardado como hash; gasto atómico (`UPDATE` condicional); vale solo mientras el token del dispositivo y la cuenta estén activos; `next` solo rutas relativas (sin `//`, dominios, esquemas ni `/api/`), validado al pedir el ticket;
   no se liga a la IP (la red móvil cambia). Revocar el token (`api.tokens.revoke_token`, logout incluido) cierra las sesiones web que abrió ese dispositivo. Límite por token: `API_WEB_SESSION_LIMIT_PER_MINUTE`.
 - **Modo app en la web**: la app muestra páginas de la web (p. ej. tras `web-session`) con el User-Agent `ZyraApp/<versión>`;

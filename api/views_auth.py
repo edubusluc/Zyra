@@ -92,16 +92,18 @@ class WebSessionView(ApiView):
 
     def post(self, request):
         """
-        Cuerpo opcional ``{"next": "/ruta/"}`` (ruta relativa de la web; por defecto ``/``). Devuelve ``{"url",
-        "expires_at"}``; la app debe abrir esa URL de inmediato con su User-Agent ``ZyraApp/``. Límite por token.
+        Cuerpo opcional ``{"next": "/ruta/"}`` (ruta relativa de la web; por defecto ``/``) y ``"browser": true`` si la app va a
+        abrir la URL en Safari (se canjea con cualquier User-Agent). Devuelve ``{"url", "expires_at"}``; la app debe abrir esa URL
+        de inmediato (con su User-Agent ``ZyraApp/`` si no es ``browser``). Límite por token.
         """
-        next_path = web_session.clean_next(self.json_body(request).get("next"))
+        body = self.json_body(request)
+        next_path = web_session.clean_next(body.get("next"))
         if next_path is None:
             raise ApiError("invalid_next", _("La ruta de destino no es válida."), 400)
         if throttle.hit("web-session", request.device_token.pk) > settings.API_WEB_SESSION_LIMIT_PER_MINUTE:
             raise ApiError("rate_limited", _("Demasiadas peticiones. Espera un momento."), 429,
                            {"Retry-After": str(throttle.WINDOW_SECONDS)})
-        ticket, raw = web_session.issue_ticket(request.device_token, next_path)
+        ticket, raw = web_session.issue_ticket(request.device_token, next_path, any_browser=body.get("browser") is True)
         return json_ok({"url": request.build_absolute_uri(reverse("app_web_session", args=[raw])),
                         "expires_at": ticket.expires_at.isoformat()}, status=201)
 

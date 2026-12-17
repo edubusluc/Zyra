@@ -284,12 +284,12 @@ Respuesta 200: `{"revoked": true}`. Revoca también el registro push y las sesio
 
 ### `POST /auth/web-session`
 
-Cuerpo opcional: `{"next": "/ruta/"}` (ruta relativa de la web; por defecto `/`; no puede ser otro dominio, `//` ni la propia API → `400 invalid_next`).
+Cuerpo opcional: `{"next": "/ruta/", "browser": true}` (`next`: ruta relativa de la web, por defecto `/`; no puede ser otro dominio, `//` ni la propia API → `400 invalid_next`; `browser`: la app abrirá la URL en Safari, no en un navegador propio, y el ticket se canjea con cualquier User-Agent).
 
 Respuesta **201**: `{"url": "https://…/app/session/<ticket>/", "expires_at": "…"}`.
 
 - La app debe abrir esa URL **de inmediato** en su navegador interno con el User-Agent `ZyraApp/<versión>` (la web oculta cabecera y menú con ese User-Agent).
-- El ticket dura 60 s y vale una sola vez. Solo se canjea con ese User-Agent, así que un navegador o una vista previa de enlaces no lo gasta.
+- El ticket dura 60 s y vale una sola vez. Sin `browser` solo se canjea con ese User-Agent, así que un navegador o una vista previa de enlaces no lo gasta; con `browser` vale con cualquier User-Agent (la app lo abre en Safari justo al pedirlo y la web se ve con su cabecera y menú normales).
 - Cerrar sesión en la app cierra también esa sesión web. Límite: 10 tickets por minuto y token.
 
 ### `POST /devices` y `DELETE /devices`

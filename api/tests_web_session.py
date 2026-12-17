@@ -281,3 +281,34 @@ class SecondTabKeepsCsrfTests(WebSessionTestCase):
         self.assertEqual(client.cookies.get("csrftoken").value if csrf else None,
                          csrf.value if csrf else None)
         self.assertEqual(int(client.session["_auth_user_id"]), self.user.pk)
+
+
+class BrowserTicketTests(WebSessionTestCase):
+    """Con ``browser`` el ticket lo abre Safari (cualquier User-Agent); los demás siguen siendo solo de la app."""
+    SAFARI_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1"
+
+    def test_browser_ticket_opens_in_safari_once(self):
+        """Entra con el User-Agent de Safari, llega al destino y no se puede repetir."""
+        path = self.ticket_path(next="/players/snp/", browser=True)
+        client = Client()
+        response = self.open(path, user_agent=self.SAFARI_UA, client=client)
+        self.assertRedirects(response, "/players/snp/", fetch_redirect_response=False)
+        self.assertEqual(client.session["_auth_user_id"], str(self.user.pk))
+        self.assertEqual(self.open(path, user_agent=self.SAFARI_UA).status_code, 302)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_normal_ticket_is_not_spent_by_a_browser(self):
+        """Un ticket sin ``browser`` no se gasta con Safari y luego sigue sirviendo a la app."""
+        path = self.ticket_path(next="/players/snp/")
+        browser = Client()
+        self.open(path, user_agent=self.SAFARI_UA, client=browser)
+        self.assertNotIn("_auth_user_id", browser.session)
+        self.assertIsNone(WebLoginTicket.objects.get().used_at)
+        app = Client()
+        self.open(path, client=app)
+        self.assertEqual(app.session["_auth_user_id"], str(self.user.pk))
+
+    def test_browser_flag_must_be_true(self):
+        """Solo ``true`` cuenta: cualquier otro valor deja el ticket solo para la app."""
+        self.ticket_path(browser="true")
+        self.assertFalse(WebLoginTicket.objects.get().any_browser)
