@@ -35,7 +35,7 @@
             <a class="z-store-badge" href="{{ app_store_url }}" rel="noopener">
                 <img src="{% if LANGUAGE_CODE == 'en' %}{% static 'zyra/appstore/badge-en.svg' %}{% else %}{% static 'zyra/appstore/badge-es.svg' %}{% endif %}" width="150" height="50" alt="{% translate 'Descargar Zyra en la App Store' %}">
             </a>
-            <p><strong>{% translate "Zyra en tu iPhone" %}</strong>{% translate "Mismo equipo y mismos datos." %}</p>
+            <p>{% translate "Zyra en tu iPhone" %}</p>
         </div>
         {% endif %}
     </aside>

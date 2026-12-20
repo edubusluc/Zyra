@@ -18870,7 +18870,3 @@ msgstr "Apple linked. Next time you can sign in with Apple alone."
 #: core/templates/landing.html:40
 msgid "Zyra en tu iPhone"
 msgstr "Zyra on your iPhone"
-
-#: core/templates/landing.html:41
-msgid "Mismo equipo y mismos datos."
-msgstr "Same team, same data."
