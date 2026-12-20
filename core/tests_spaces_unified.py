@@ -315,6 +315,8 @@ class UnifiedSpacesTests(TestCase):
         self.assertEqual(chart["years"]["labels"], [season])
         self.assertEqual(chart["years"]["pct"], [[100], [100]])
         self.assertEqual(chart["years"]["played"], [[1], [1]])
+        self.assertEqual(chart["years"]["won"], [[1], [1]])
+        self.assertContains(page, 'id="spacesYearsRows"')
         self.assertEqual(len(chart["attendance"]["series"]), 2)
         self.assertEqual([c["code"] for c in page.context["set_rows"][0]["comps"]], ["snp", "lapi"])
         self.assertContains(page, "js/stats_spaces.js")

@@ -581,6 +581,7 @@ def players_charts(players, logs, season, match_type):
                 "labels": labels,
                 "pct": [[round(100 * per[y]["won"] / per[y]["played"]) if y in per else None for y in labels] for per in years],
                 "played": [[per[y]["played"] if y in per else 0 for y in labels] for per in years],
+                "won": [[per[y]["won"] if y in per else 0 for y in labels] for per in years],
             },
             "attendance": {"labels": att_labels, "series": [[per.get(s) for s in att_labels] for per in attendance]},
             "currentSeason": current_season(),
