@@ -3,6 +3,10 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 20/12/2026 · Convocatorias en las que te apuntas: % sobre cada punto
+
+- Cada punto lleva su % encima, como en «% de victorias por temporada». Si dos ligas tienen el mismo valor en una temporada, sale un solo %; si no cabe encima (choca con otro % o con otro punto), pasa al lado (`static/js/stats_spaces.js`).
+
 ## 20/12/2026 · Gráficos de temporadas más altos
 
 - «Convocatorias en las que te apuntas» y «% de victorias por temporada» ganan altura (320 px; 280 px en móvil) para que las bandas entre guías sean más anchas (`static/style.css`).
