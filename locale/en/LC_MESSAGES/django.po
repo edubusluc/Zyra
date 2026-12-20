@@ -7336,8 +7336,8 @@ msgstr[0] "(%(o)s past due)"
 msgstr[1] "(%(o)s past due)"
 
 #: core/templates/home.html:218
-msgid "Todo al día"
-msgstr "All caught up"
+msgid "Nada urgente en los próximos 14 días"
+msgstr "Nothing urgent in the next 14 days"
 
 #: core/templates/home.html:223
 msgid "Próximo enfrentamiento"

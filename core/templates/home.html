@@ -131,7 +131,7 @@
     {% endif %}
 </div>
 {% else %}
-<div class="z-empty"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>{% translate "Todo al día" %}</div>
+<div class="z-empty"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>{% translate "Nada urgente en los próximos 14 días" %}</div>
 {% endif %}
 {% if pending_far %}
 <p><a href="{% url 'list_match' %}">{% blocktranslate trimmed count n=pending_far %}Ver el calendario completo ({{ n }} enfrentamiento más adelante){% plural %}Ver el calendario completo ({{ n }} enfrentamientos más adelante){% endblocktranslate %}</a></p>
