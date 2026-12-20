@@ -163,8 +163,56 @@
   if (attCanvas) {
     // Con una sola temporada una línea no dibuja nada: barras, una por competición.
     const single = data.attendance.labels.length === 1;
+    // % encima de cada punto, igual que en «% de victorias por temporada». Dos puntos del mismo valor en la misma temporada
+    // se pintan juntos y llevan un solo %. Si el % no cabe encima (choca con otro % o con otro punto), pasa al lado.
+    const attLabels = {
+      id: 'attLabels',
+      afterDatasetsDraw(chart) {
+        if (single) return;
+        const { ctx, chartArea, width } = chart;
+        ctx.save();
+        ctx.font = `800 13px ${Chart.defaults.font.family}`;
+        ctx.fillStyle = '#FFFFFF';
+        const R = 8;
+        const points = [];
+        chart.data.datasets.forEach((ds, i) => {
+          chart.getDatasetMeta(i).data.forEach((pt, j) => {
+            if (ds.data[j] === null || ds.data[j] === undefined) return;
+            points.push({ x: pt.x, y: pt.y, text: `${ds.data[j]}%` });
+          });
+        });
+        // Puntos que coinciden (misma temporada y mismo valor): un solo %.
+        const unique = points.filter((p, k) => points.findIndex((q) => Math.abs(q.x - p.x) < 1 && Math.abs(q.y - p.y) < 1) === k);
+        const boxes = [];
+        const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
+        const markers = unique.map((p) => ({ l: p.x - R, r: p.x + R, t: p.y - R, b: p.y + R }));
+        unique.sort((p, q) => p.y - q.y).forEach((p) => {
+          const w = ctx.measureText(p.text).width, h = 13;
+          const options = [
+            { x: p.x, y: p.y - 13, align: 'center', base: 'bottom' },
+            { x: p.x + R + 6, y: p.y, align: 'left', base: 'middle' },
+            { x: p.x - R - 6, y: p.y, align: 'right', base: 'middle' },
+            { x: p.x, y: p.y + 13, align: 'center', base: 'top' },
+          ];
+          const box = (o) => {
+            const l = o.align === 'center' ? o.x - w / 2 : o.align === 'left' ? o.x : o.x - w;
+            const t = o.base === 'bottom' ? o.y - h : o.base === 'top' ? o.y : o.y - h / 2;
+            return { l, r: l + w, t, b: t + h };
+          };
+          const free = (b) => b.l >= 0 && b.r <= width && b.t >= 0 && b.b <= chartArea.bottom + 4
+            && !boxes.some((x) => hit(x, b)) && !markers.some((m) => hit(m, b));
+          const choice = options.find((o) => free(box(o))) || options[0];
+          boxes.push(box(choice));
+          ctx.textAlign = choice.align;
+          ctx.textBaseline = choice.base;
+          ctx.fillText(p.text, choice.x, choice.y);
+        });
+        ctx.restore();
+      },
+    };
     new Chart(attCanvas, {
       type: single ? 'bar' : 'line',
+      plugins: [attLabels],
       data: {
         // Temporadas abreviadas: 2025-2026 se muestra 25-26.
         labels: data.attendance.labels.map((y) => y.replace(/^\d{2}(\d{2})-\d{2}(\d{2})$/, '$1-$2')),
