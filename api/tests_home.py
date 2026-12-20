@@ -275,7 +275,7 @@ class HomePendingTests(TestCase):
         return self.client.get(reverse("api_home"), HTTP_AUTHORIZATION=f"Bearer {token}").json()
 
     def test_all_clear(self):
-        """Capitán sin nada pendiente: filas y contador a cero («Todo al día»)."""
+        """Capitán sin nada pendiente: filas y contador a cero («Nada urgente en los próximos 14 días»)."""
         data = self.home(self.captain_token)
         self.assertEqual(data["pending"], {"rows": [], "far": 0, "overdue": 0, "page_size": 3})
         self.assertEqual((data["todos"], data["pending_count"]), ([], 0))

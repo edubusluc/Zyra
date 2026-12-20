@@ -473,7 +473,7 @@ class HomeTests(TestCase):
                              start_date=self.today + datetime.timedelta(days=90))
         response = self.client.get(reverse("home"))
         self.assertEqual(response.context["pending_pages"], [])
-        self.assertContains(response, "Todo al día")
+        self.assertContains(response, "Nada urgente en los próximos 14 días")
 
     def test_home_pending_single_page_has_no_selector(self):
         Match.objects.create(club=self.club, local=self.own, visiting=self.rival,
