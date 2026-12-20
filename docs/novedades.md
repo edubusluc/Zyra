@@ -3,6 +3,10 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 20/12/2026 · Convocatorias en las que te apuntas: etiquetas sin solape
+
+- Los porcentajes finales de cada competición se separan cuando sus valores están cerca, y una competición con una sola temporada se marca con un punto en lugar de quedar invisible (`static/js/stats_spaces.js`).
+
 ## 20/12/2026 · Estadísticas: el título va antes que las pestañas y los filtros
 
 - En todas las pantallas de Estadísticas (Mis estadísticas, Equipo, Jugadores, Parejas, Rivales y Advertencias) el encabezado con el título queda arriba, y debajo las pestañas y los filtros, igual que en Enfrentamientos (`data_analyse/templates/*.html`).
