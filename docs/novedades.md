@@ -3,6 +3,10 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 20/12/2026 · Portada: competiciones centradas en su tarjeta
+
+- En la tarjeta oscura del hero, las tarjetas «Liga SNP» y «Liga LAPI» quedan centradas en vertical entre el título y la fila del badge de la App Store (`static/style.css`).
+
 ## 20/12/2026 · La portada anuncia la app en la App Store
 
 - La portada pública (`core/templates/landing.html`) muestra el botón «Descargar en la App Store» en la tarjeta de competiciones, con el enlace a la ficha de la app (ajuste `APP_STORE_URL`, con la ficha de Zyra por defecto). No sale dentro de la app (`is_app`). El título del hero es más pequeño y se quita la nota «Un mismo jugador puede estar en las dos…». La tarjeta «En el móvil» ya no dice «sin instalar nada»: ofrece la app para iPhone o el navegador. Usa el badge oficial de Apple en español e inglés (`static/zyra/appstore/`).

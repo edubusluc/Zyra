@@ -1095,6 +1095,9 @@ a.z-card:hover, .z-card--link:hover {
 .z-hero-comp[data-comp="lapi"] { border-color: var(--z-lapi); }
 .z-hero-comp strong { font-family: var(--z-display); font-size: var(--z-fs-xl); font-weight: 400; line-height: 1; text-transform: uppercase; }
 .z-hero-comp p { grid-column: 1 / -1; margin: 0; font-size: var(--z-fs-sm); color: var(--z-muted); }
+/* Las dos competiciones se centran en el hueco entre el título y la fila del badge. */
+.z-hero-comps .z-hero-comp[data-comp="snp"] { margin-top: auto; }
+.z-hero-comps .z-hero-comp[data-comp="lapi"] { margin-bottom: auto; }
 .z-hero-ios { display: flex; align-items: center; gap: 14px; box-sizing: border-box; height: 68px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--z-border); }
 .z-hero-ios p { margin: 0; font-size: var(--z-fs-base); font-weight: 800; color: var(--z-text); }
 .z-hero-ios .z-store-badge { margin-top: 0; flex: none; }
