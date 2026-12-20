@@ -6,10 +6,12 @@ from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase
+from django.utils import timezone
 
 from core.models import Club, Membership
 from match.models import Match
 from players.models import Player
+from team.models import Team
 
 User = get_user_model()
 PASSWORD = "Zyra-Demo-2026-xk"
@@ -78,3 +80,58 @@ class SeedReviewDataTests(TestCase):
         """Sin la cuenta no hace nada."""
         with self.assertRaises(CommandError):
             call_command("seed_review_data", "--usuario", "nadie", stdout=StringIO())
+
+
+class SeedTeamDataTests(TestCase):
+    """seed_team_data rellena un equipo propio de un club de pruebas con un único usuario, una sola vez."""
+
+    def setUp(self):
+        """Club de pruebas con su capitán."""
+        from core.services import create_club
+        self.user = User.objects.create_user("capi", "capi@example.com", PASSWORD)
+        self.club = create_club("Club Test", "Pistas", self.user, country="ES")
+        self.own = Team.objects.get(club=self.club, is_own=True)
+
+    def run_seed(self, team=None):
+        """Lanza el comando con el correo bloqueado y devuelve lo escrito."""
+        out = StringIO()
+        with mock.patch("match.result_email.get_connection") as send:
+            call_command("seed_team_data", "--team", team or self.own.public_id, stdout=out)
+        send.assert_not_called()
+        return out.getvalue()
+
+    def test_creates_players_rivals_closed_and_upcoming_matches(self):
+        """Crea ocho jugadores, tres actas cerradas con resultados y un enfrentamiento abierto."""
+        self.run_seed()
+        self.assertEqual(Player.objects.filter(club=self.club, team=self.own).count(), 8)
+        closed = Match.objects.filter(club=self.club, draft_mode=False)
+        self.assertEqual(closed.count(), 3)
+        for match in closed:
+            self.assertEqual(match.games.count(), 5)
+            self.assertTrue(all(game.results.exists() for game in match.games.all()))
+            self.assertTrue(match.result)
+        upcoming = Match.objects.get(club=self.club, draft_mode=True)
+        self.assertGreater(upcoming.start_date, timezone.localdate())
+        self.assertEqual(Team.objects.filter(club=self.club, is_own=False).count(), 3)
+
+    def test_keeps_existing_players_and_is_idempotent(self):
+        """Respeta los jugadores que ya hay y no duplica al repetirlo."""
+        Player.objects.create(club=self.club, team=self.own, name="Real", last_name="Uno", position="Derecha", snp_score=70)
+        self.run_seed()
+        self.assertEqual(Player.objects.filter(club=self.club, team=self.own).count(), 8)
+        self.assertTrue(Player.objects.filter(club=self.club, last_name="Uno").exists())
+        self.assertIn("no se toca nada", self.run_seed())
+        self.assertEqual(Match.objects.filter(club=self.club).count(), 4)
+
+    def test_refuses_unknown_rival_or_shared_club(self):
+        """No actúa con un identificador inexistente, un rival ni un club con más usuarios."""
+        with self.assertRaises(CommandError):
+            self.run_seed(team="TEAINEXISTENTE")
+        rival = Team.objects.create(club=self.club, name="Otro", location="X", is_own=False)
+        with self.assertRaises(CommandError):
+            self.run_seed(team=rival.public_id)
+        other = User.objects.create_user("otro", "otro@example.com", PASSWORD)
+        Membership.objects.create(user=other, club=self.club, role=Membership.MEMBER)
+        with self.assertRaises(CommandError):
+            self.run_seed()
+        self.assertFalse(Match.objects.filter(club=self.club).exists())
