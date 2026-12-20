@@ -122,7 +122,7 @@
           labels: labels.map(seasonLabel),
           datasets: comps.map((c, i) => ({
             label: c.name, data: data.years.pct[i], borderColor: color(c.code), backgroundColor: color(c.code),
-            borderWidth: 2, tension: 0, spanGaps: true, pointRadius: 8, pointHoverRadius: 10, pointBorderColor: '#151515', pointBorderWidth: 2, pointHitRadius: 16,
+            borderWidth: 2, tension: 0, spanGaps: true, clip: false, pointRadius: 8, pointHoverRadius: 10, pointBorderColor: '#151515', pointBorderWidth: 2, pointHitRadius: 16,
           })),
         },
         options: {
@@ -139,7 +139,7 @@
           },
           scales: {
             x: { grid: { display: false }, offset: true, ticks: { autoSkip: false, maxRotation: 0, font: { size: 12 } } },
-            y: { min: 0, max: 100, grid: { color: '#2B2E26' }, border: { display: false }, ticks: { stepSize: 50, callback: (v) => `${v}%`, font: { size: 11 } } },
+            y: { min: 0, max: 100, grid: { display: true, color: 'rgba(255, 255, 255, 0.14)' }, border: { display: false, dash: [3, 4] }, ticks: { stepSize: 25, callback: (v) => `${v}%`, font: { size: 11 } } },
           },
         },
       });
@@ -167,6 +167,8 @@
           borderColor: single ? '#151515' : color(c.code),
           backgroundColor: color(c.code),
           spanGaps: true,
+          // Sin recorte: el punto del 100 % se ve entero.
+          clip: false,
           tension: 0,
           borderWidth: single ? 2 : 2.5,
           // Un punto en cada temporada con el color de su competición y un aro del color del fondo.
@@ -203,7 +205,7 @@
         // Guías horizontales cada 25 % para leer el porcentaje de un vistazo.
         scales: {
           x: { grid: { display: false }, ticks: { maxRotation: 45, font: { size: 11 } } },
-          y: { min: 0, max: 100, grid: { color: '#2B2E26' }, border: { display: false }, ticks: { stepSize: 25, callback: (v) => `${v}%`, font: { size: 11 } } },
+          y: { min: 0, max: 100, grid: { display: true, color: 'rgba(255, 255, 255, 0.14)' }, border: { display: false, dash: [3, 4] }, ticks: { stepSize: 25, callback: (v) => `${v}%`, font: { size: 11 } } },
         },
       },
     });
