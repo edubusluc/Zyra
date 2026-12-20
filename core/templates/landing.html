@@ -30,7 +30,14 @@
             <strong>{% translate "Liga LAPI" %}</strong>
             <p>{% translate "Liga, playoffs y fase final, clasificación por puntos (4 / 3 / 1) y estadísticas propias de la competición." %}</p>
         </div>
-        <p class="z-hero-comps-note">{% translate "Un mismo jugador puede estar en las dos. Cada competición tiene su espacio y sus estadísticas, sin mezclar." %}</p>
+        {% if app_store_url and not is_app %}
+        <div class="z-hero-ios">
+            <a class="z-store-badge" href="{{ app_store_url }}" rel="noopener">
+                <img src="{% if LANGUAGE_CODE == 'en' %}{% static 'zyra/appstore/badge-en.svg' %}{% else %}{% static 'zyra/appstore/badge-es.svg' %}{% endif %}" width="150" height="50" alt="{% translate 'Descargar Zyra en la App Store' %}">
+            </a>
+            <p><strong>{% translate "Zyra en tu iPhone" %}</strong>{% translate "Mismo equipo y mismos datos." %}</p>
+        </div>
+        {% endif %}
     </aside>
 </section>
 
@@ -84,7 +91,7 @@
         <div class="z-card z-feature">
             <span class="z-feature-num" aria-hidden="true">6</span>
             <h3>{% translate "En el móvil" %}</h3>
-            <p>{% translate "Funciona en el navegador del móvil y del ordenador, sin instalar nada, en español y en inglés." %}</p>
+            <p>{% translate "Descarga la app para iPhone o úsala en el navegador del móvil y del ordenador, en español y en inglés. Mismo equipo y mismos datos." %}</p>
         </div>
     </div>
 </section>

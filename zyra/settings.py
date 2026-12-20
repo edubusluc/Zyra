@@ -79,6 +79,9 @@ CSRF_TRUSTED_ORIGINS = config('DJANGO_CSRF_TRUSTED_ORIGINS', default='', cast=Cs
 # aquí con un 301 (core.middleware.CanonicalHostMiddleware). Vacía en local.
 SITE_URL = config('SITE_URL', default='').rstrip('/')
 
+# Ficha de la app de Zyra en la App Store (botón «Descargar en la App Store» de la portada).
+APP_STORE_URL = config('APP_STORE_URL', default='https://apps.apple.com/es/app/zyra-p%C3%A1del-en-equipo/id6847764135')
+
 # Datos del responsable de la web que exigen el aviso legal y la política de privacidad
 # (LSSI-CE art. 10 y RGPD art. 13). Mientras falten, las páginas legales lo avisan.
 LEGAL_OWNER_NAME = config('LEGAL_OWNER_NAME', default='')

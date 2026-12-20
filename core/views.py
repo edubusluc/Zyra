@@ -132,6 +132,7 @@ def home(request):
             'faq': seo.landing_faq(),
             'guides': [(g, g.title_for(guides.language_code())) for g in guides.GUIDES],
             'structured_data': seo.landing_structured_data(request),
+            'app_store_url': settings.APP_STORE_URL,
         })
     if request.club is None:
         return redirect('no_club')
