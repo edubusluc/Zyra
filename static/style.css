@@ -4130,7 +4130,9 @@ a.z-eyebrow { display: inline-flex; align-items: center; min-height: 24px; }
 .st-card--venue-mine .z-venue-notes { margin-top: 16px; }
 /* «% de victorias por temporada» de Mis estadísticas: si la tarjeta se estira, el gráfico crece y las barras quedan centradas también en vertical. */
 .st-card--years-mine { display: flex; flex-direction: column; }
-.st-card--years-mine .st-chart--mine { flex: 1 1 220px; min-height: 220px; height: auto; width: 100%; }
+/* Alto mayor: las bandas entre guías (0, 25, 50, 75 y 100 %) quedan más anchas y se leen mejor; mismo alto en los dos gráficos de líneas. */
+.st-card--years-mine .st-chart--mine { flex: 1 1 320px; min-height: 320px; height: auto; width: 100%; }
+@media (max-width: 640px) { .st-card--years-mine .st-chart--mine { flex-basis: 280px; min-height: 280px; } }
 /* Una sola temporada: barras apiladas por competición (ganados lima, perdidos gris, récord dentro). */
 .z-yr-rows[hidden] { display: none; }
 .z-yr-rows { display: flex; flex-direction: column; gap: 10px; }
