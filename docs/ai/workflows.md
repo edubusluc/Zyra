@@ -63,7 +63,7 @@ Accesibilidad con la web arrancada (Playwright + axe-core):
   LOS GLADIADORES; pide usuario, email y contraseña del capitán).
 - Cuenta de demostración para el revisor de Apple: `python manage.py create_review_account [--usuario … --email …]` (pide la contraseña por teclado); `python manage.py seed_review_data [--usuario …]` le añade dos enfrentamientos pasados con resultados y el acta cerrada (sin enviar correo; no repite si ya hay cerrados).
   (capitán con club «ZYRA PADEL» ficticio; pide la contraseña por teclado y no toca cuentas existentes).
-- Datos de prueba para un equipo propio de un club de pruebas (un solo usuario, el capitán): `python manage.py seed_team_data --team TEAXXXXXXXXXXXX` completa hasta ocho jugadores «Jugador Test N», crea tres rivales «Rival Test N», tres enfrentamientos cerrados con resultados y uno futuro por convocar, sin enviar correos; se niega si el equipo es rival o el club tiene más usuarios, y no repite.
+- Datos de prueba para un equipo propio de un club de pruebas (un solo usuario, el capitán): `python manage.py seed_team_data --team TEAXXXXXXXXXXXX` completa hasta ocho jugadores «Jugador Test N», crea tres rivales «Rival Test N», tres enfrentamientos cerrados con resultados y uno futuro por convocar, sin enviar correos; se niega si el equipo es rival o el club tiene más usuarios que el capitán (salvo con `--con-otros-usuarios`), y no repite.
 - SQLite → PostgreSQL vacío: `python manage.py copy_sqlite_to_db [ruta.sqlite3]`.
 - Comandos de migraciones de datos antiguas: `assign_public_ids`,
   `fill_match_locations`, `fix_duplicate_games [--dry-run]`, `move_photos_to_media`.
