@@ -5,15 +5,14 @@
 {% block content %}
   <script src="{% static 'js/player-picker.js' %}" defer></script>
   <div class="st-page">
-    {% include 'includes/stats_tabs.html' %}
-
-    {% include 'includes/filters_row.html' with season=True type=True %}
     <header class="st-head">
       <div>
         <h1 class="st-title">{% if history_view and selected_player %}{{ player.full_name }}{% elif selected_player and hero.is_me %}{% translate "Yo" %}{% else %}{% translate "Jugadores" %}{% endif %}</h1>
         {% if history_view and selected_player %}<p class="st-subtitle">{{ request.club.name }} {% include 'includes/competition_badge.html' with code=request.club.competition name=request.club.rules.name %} · {% translate "Equipo anterior" %}</p>{% endif %}
       </div>
     </header>
+    {% include 'includes/stats_tabs.html' %}
+    {% include 'includes/filters_row.html' with season=True type=True %}
     {% if not history_view %}<form class="st-picker st-picker--bar" method="GET" action="{% url 'player_statistics' %}">
       <label class="st-label" for="player">{% translate "Jugador" %}</label>
       <select class="st-select" name="player" id="player" onchange="this.form.submit()" data-picker data-picker-toggle data-placeholder="{% translate 'Busca o elige un jugador' %}">
