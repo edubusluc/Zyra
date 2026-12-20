@@ -15,6 +15,7 @@ from core.decorators import club_required, not_while_syncing, club_manager_requi
 from django.contrib import messages
 from .forms import MatchForm, MatchDateForm
 from .models import Match, Game, Result
+from .ordering import PLAYED_ORDER, UPCOMING_ORDER
 from . import league, lineup, month_view, pair_no_show, phase as match_phase
 from .notifications import admin_emails, is_old_match, is_past_match, send_call_report, report_filename
 from .result_email import notify_match_closed, recipients as result_recipients
@@ -201,7 +202,7 @@ def list_match(request):
     # Por defecto, la temporada actual; "all" muestra todas. Al buscar, todas.
     season = choose_season(request, seasons, default_all=bool(search or rival))
 
-    matches = club_matches.order_by('-start_date', '-id')
+    matches = club_matches.order_by(*PLAYED_ORDER)
     if season != ALL_SEASONS:
         matches = matches.filter(season=season)
     match_type = selected_match_type(request)
@@ -239,9 +240,9 @@ def list_match(request):
                   for day in dict.fromkeys(d.replace(day=1) for d in far_dates)]
     if hidden_far:
         upcoming_open = upcoming_open.filter(start_date__lte=horizon_end)
-    matches = [*open_matches.filter(start_date__lt=today).order_by('start_date', 'id'),
-               *upcoming_open.order_by('start_date', 'id'),
-               *matches.filter(draft_mode=False).order_by('-start_date', '-id')]
+    matches = [*open_matches.filter(start_date__lt=today).order_by(*UPCOMING_ORDER),
+               *upcoming_open.order_by(*UPCOMING_ORDER),
+               *matches.filter(draft_mode=False).order_by(*PLAYED_ORDER)]
     # Los enfrentamientos abiertos con fecha pasada («Pendientes de acción») solo van aparte para quien gestiona
     # su equipo; para los jugadores son «Próximos». Orden estable: los grupos no se repiten con varios equipos.
     # Quien es capitán en un equipo y jugador en otro: en los que gestiona, todo enfrentamiento sin acta cerrada

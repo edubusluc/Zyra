@@ -34,6 +34,7 @@ from django.views.decorators.http import require_http_methods, require_POST, req
 from data_analyse import my_form as my_form_stats
 from call import availability as availability_logic
 from call.models import Call
+from match.ordering import UPCOMING_ORDER
 from match.models import Match
 from match.phase import phases_for, player_status
 from players.models import Player, SnpAccount, current_season
@@ -144,7 +145,7 @@ def home(request):
     clubs = spaces.user_clubs(request) or [club]
     # Actas abiertas, las más antiguas primero: las pasadas son lo que se quedó a medias (H-02).
     open_matches = list(Match.objects.filter(club__in=clubs, draft_mode=True)
-                        .select_related('local', 'visiting', 'club').order_by('start_date', 'id')[:200])
+                        .select_related('local', 'visiting', 'club').order_by(*UPCOMING_ORDER)[:200])
     phases = phases_for(open_matches)
     next_match = next((m for m in open_matches if m.start_date >= today), None)
     managed = spaces.managed_clubs(request, clubs)
@@ -262,7 +263,7 @@ def member_welcome(request):
                 for m in club.memberships.filter(role=Membership.ADMIN).select_related("user")]
     today = datetime.date.today()
     next_match = (Match.objects.filter(club=club, draft_mode=True, start_date__gte=today)
-                  .select_related("local", "visiting").order_by("start_date", "id").first())
+                  .select_related("local", "visiting").order_by(*UPCOMING_ORDER).first())
     my_player = Player.objects.filter(club=club, user=request.user).first()
     my_status = None
     if next_match and my_player:

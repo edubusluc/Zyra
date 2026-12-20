@@ -80,6 +80,23 @@ class MatchesAndCallsTests(TestCase):
         response = self.client.get(reverse("list_match"), {"season": "all"})
         self.assertEqual(len(response.context["matches"]), 2)
 
+    def test_match_list_orders_same_day_by_time(self):
+        """Mismo día: las 12:30 antes que las 18:00 y los sin hora al final; en jugados, la hora más tardía primero."""
+        day = datetime.date.today() + datetime.timedelta(days=3)
+        mk = lambda **kw: Match.objects.create(club=self.club, local=self.club.own_team, visiting=self.rival, **kw)
+        evening = mk(start_date=day, start_time=datetime.time(18, 0))
+        no_time = mk(start_date=day)
+        noon = mk(start_date=day, start_time=datetime.time(12, 30))
+        response = self.client.get(reverse("list_match"), {"season": "all"})
+        ids = [m.id for m in response.context["matches"]]
+        self.assertEqual([i for i in ids if i in (noon.id, evening.id, no_time.id)], [noon.id, evening.id, no_time.id])
+        past = datetime.date.today() - datetime.timedelta(days=5)
+        kw = dict(draft_mode=False, start_date=past)
+        morning = mk(start_time=datetime.time(10, 0), **kw)
+        late = mk(start_time=datetime.time(20, 0), **kw)
+        ids = [m.id for m in self.client.get(reverse("list_match"), {"season": "all"}).context["matches"]]
+        self.assertLess(ids.index(late.id), ids.index(morning.id))
+
     def test_match_list_hides_far_future_unless_full_calendar(self):
         """Con el calendario cargado entero, el listado enseña vencidos y las próximas 2 semanas; el resto, con ?ver=todo."""
         today = datetime.date.today()
