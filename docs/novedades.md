@@ -3,6 +3,10 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 20/12/2026 · La portada anuncia la app en la App Store
+
+- La portada pública (`core/templates/landing.html`) muestra el botón «Descargar en la App Store» bajo «Registrarme gratis», con el enlace a la ficha de la app (ajuste `APP_STORE_URL`, con la ficha de Zyra por defecto). No sale dentro de la app (`is_app`). La tarjeta «En el móvil» ya no dice «sin instalar nada»: ofrece la app para iPhone o el navegador. El botón está dibujado en CSS; falta sustituirlo por el badge oficial de Apple.
+
 ## 20/12/2026 · `APPLE_SIGNIN_KEY_BASE64` tolerante a comillas y saltos de línea
 
 - Sentry (ZYRA-3, «Excess data after padding»): el valor mal formado de `APPLE_SIGNIN_KEY_BASE64` impedía firmar el secreto de cliente de Apple y no se guardaba el `refresh_token`. Ahora `api/apple_tokens.py` quita comillas, espacios y saltos de línea, acepta también el PEM sin codificar y, si aun así no decodifica, el log dice qué variable revisar. El acceso con Apple no se ve afectado.

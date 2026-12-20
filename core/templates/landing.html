@@ -16,6 +16,12 @@
             <a class="btn btn-primary btn-lg" href="{% url 'register' %}">{% translate "Registrarme gratis" %}</a>
             <a class="btn btn-outline-light btn-lg" href="{% url 'login' %}">{% translate "Ya tengo cuenta" %}</a>
         </div>
+        {% if app_store_url and not is_app %}
+        <a class="z-store-badge" href="{{ app_store_url }}" rel="noopener" aria-label="{% translate 'Descargar Zyra en la App Store' %}">
+            <svg class="z-store-badge-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.700 2.400 2.900 2.300 1.200 0 1.600-.7 3-.7s1.800.7 3 .7c1.300 0 2.100-1.100 2.800-2.300.9-1.300 1.300-2.600 1.300-2.700-.1 0-2.500-1-2.500-3.700zM14.200 5.800c.6-.8 1.100-1.800.9-2.800-.9 0-2 .6-2.600 1.400-.6.700-1.100 1.700-.9 2.700 1 .1 2-.5 2.600-1.300z"/></svg>
+            <span><small>{% translate "Descargar en la" %}</small><strong>App Store</strong></span>
+        </a>
+        {% endif %}
     </div>
     <aside class="z-hero-comps" aria-labelledby="comps-title">
         <span class="z-hero-sticker">{% translate "Gratis" %}</span>
@@ -84,7 +90,7 @@
         <div class="z-card z-feature">
             <span class="z-feature-num" aria-hidden="true">6</span>
             <h3>{% translate "En el móvil" %}</h3>
-            <p>{% translate "Funciona en el navegador del móvil y del ordenador, sin instalar nada, en español y en inglés." %}</p>
+            <p>{% translate "Descarga la app para iPhone o úsala en el navegador del móvil y del ordenador, en español y en inglés. Mismo equipo y mismos datos." %}</p>
         </div>
     </div>
 </section>

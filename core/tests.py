@@ -353,6 +353,15 @@ class HomeTests(TestCase):
         english = self.client.get(reverse("home") + "?lang=en").content.decode()
         self.assertIn("Back to top", english)
 
+    def test_landing_links_to_app_store(self):
+        """La portada pública enlaza con la ficha de la app en la App Store, también en inglés."""
+        self.client.logout()
+        html = self.client.get(reverse("home")).content.decode()
+        self.assertIn('href="https://apps.apple.com/es/app/zyra-p%C3%A1del-en-equipo/id6847764135"', html)
+        self.assertIn("Descargar en la", html)
+        english = self.client.get(reverse("home") + "?lang=en").content.decode()
+        self.assertIn("Download on the", english)
+
     def test_match_copies_local_location(self):
         match = Match.objects.create(club=self.club, local=self.rival, visiting=self.own, start_date=self.today)
         self.assertEqual(match.location, "Calle Real 1, Sevilla")

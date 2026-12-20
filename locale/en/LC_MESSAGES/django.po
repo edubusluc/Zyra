@@ -8017,11 +8017,19 @@ msgstr "On your phone"
 
 #: core/templates/landing.html:56
 msgid ""
-"Funciona en el navegador del móvil y del ordenador, sin instalar nada, en "
-"español y en inglés."
+"Descarga la app para iPhone o úsala en el navegador del móvil y del "
+"ordenador, en español y en inglés. Mismo equipo y mismos datos."
 msgstr ""
-"Works in the browser on your phone and computer, with nothing to install, in"
-" Spanish and English."
+"Download the iPhone app or use it in the browser on your phone and "
+"computer, in Spanish and English. Same team, same data."
+
+#: core/templates/landing.html:20
+msgid "Descargar Zyra en la App Store"
+msgstr "Download Zyra on the App Store"
+
+#: core/templates/landing.html:22
+msgid "Descargar en la"
+msgstr "Download on the"
 
 #: core/templates/landing.html:64
 msgid "Registra tu equipo"
