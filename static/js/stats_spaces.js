@@ -88,9 +88,8 @@
         rows.append(row);
       });
     } else {
-      const narrow = () => yearsCanvas.parentElement.clientWidth < 520;
       const seasonLabel = (y) => {
-        const text = narrow() ? y.replace(/^\d{2}(\d{2})-\d{2}(\d{2})$/, '$1-$2') : y;
+        const text = y.replace(/^\d{2}(\d{2})-\d{2}(\d{2})$/, '$1-$2');
         return y === data.currentSeason ? [text, gettext('en curso')] : text;
       };
       // % encima de cada punto y récord (ganados-perdidos) debajo, en el color de texto (no en el de la serie).
@@ -156,49 +155,11 @@
   if (attCanvas) {
     // Con una sola temporada una línea no dibuja nada: barras, una por competición.
     const single = data.attendance.labels.length === 1;
-    // El último valor de cada línea, en Anton junto a su final (diseño aprobado: sin ejes).
-    const endLabels = {
-      id: 'endLabels',
-      afterDatasetsDraw(chart) {
-        if (single) return;
-        const { ctx, chartArea } = chart;
-        ctx.save();
-        ctx.font = "400 18px 'Anton', 'Archivo', sans-serif";
-        ctx.fillStyle = '#FFFFFF';
-        ctx.textAlign = 'right';
-        ctx.textBaseline = 'bottom';
-        const placed = [];
-        const items = [];
-        chart.data.datasets.forEach((ds, i) => {
-          const points = chart.getDatasetMeta(i).data;
-          for (let j = points.length - 1; j >= 0; j--) {
-            if (ds.data[j] === null || ds.data[j] === undefined) continue;
-            const key = `${Math.round(points[j].x)}-${ds.data[j]}`;
-            if (!placed.includes(key)) {
-              placed.push(key);
-              items.push({ text: `${ds.data[j]}%`, x: Math.min(points[j].x, chartArea.right), y: points[j].y - 10 });
-            }
-            break;
-          }
-        });
-        // Etiquetas casi a la misma altura: se separan (la más alta arriba) para que no se pisen.
-        const gap = 22;
-        items.sort((p, q) => p.y - q.y);
-        for (let k = 1; k < items.length; k++) {
-          if (items[k].y - items[k - 1].y < gap && Math.abs(items[k].x - items[k - 1].x) < 70) items[k].y = items[k - 1].y + gap;
-        }
-        // Si el desplazamiento se sale por abajo, se sube el conjunto.
-        const bottom = items.length ? items[items.length - 1].y : 0;
-        if (bottom > chartArea.bottom) items.forEach((it) => { it.y -= bottom - chartArea.bottom; });
-        items.forEach((it) => ctx.fillText(it.text, it.x, it.y));
-        ctx.restore();
-      },
-    };
     new Chart(attCanvas, {
       type: single ? 'bar' : 'line',
-      plugins: [endLabels],
       data: {
-        labels: data.attendance.labels,
+        // Temporadas abreviadas: 2025-2026 se muestra 25-26.
+        labels: data.attendance.labels.map((y) => y.replace(/^\d{2}(\d{2})-\d{2}(\d{2})$/, '$1-$2')),
         datasets: comps.map((c, i) => ({
           label: c.name,
           data: data.attendance.series[i],
@@ -206,16 +167,15 @@
           borderColor: single ? '#151515' : color(c.code),
           backgroundColor: color(c.code),
           spanGaps: true,
-          tension: 0.3,
-          borderWidth: single ? 2 : 4,
-          // Una competición con una sola temporada no dibuja línea: se marca con un punto.
-          pointRadius: (c) => {
-            const d = c.dataset.data, i = c.dataIndex;
-            return (d[i - 1] ?? null) === null && (d[i + 1] ?? null) === null ? 5 : 0;
-          },
-          pointHoverRadius: 6,
+          tension: 0,
+          borderWidth: single ? 2 : 2.5,
+          // Un punto en cada temporada con el color de su competición y un aro del color del fondo.
+          pointRadius: 5.5,
+          pointHoverRadius: 7.5,
+          pointHitRadius: 16,
           pointBackgroundColor: color(c.code),
-          pointBorderWidth: 0,
+          pointBorderColor: '#151515',
+          pointBorderWidth: 2,
           maxBarThickness: 48,
           borderRadius: 12,
         })),
@@ -223,16 +183,27 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        layout: { padding: { top: 26, right: 8 } },
+        layout: { padding: { top: 10, right: 8 } },
         datasets: { bar: { barPercentage: 1, categoryPercentage: 0.8 } },
         interaction: { mode: 'index', intersect: false },
         plugins: {
           legend: { display: false },
-          tooltip: { callbacks: { label: (c) => (c.parsed.y === null ? null : `${c.dataset.label}: ${c.parsed.y} %`) } },
+          // El % solo sale al pasar el ratón o tocar; cada línea: competición, % y apuntadas/totales de esa temporada.
+          tooltip: {
+            callbacks: {
+              label: (c) => {
+                if (c.parsed.y === null) return null;
+                const signed = data.attendance.signed[c.datasetIndex][c.dataIndex];
+                const total = data.attendance.total[c.datasetIndex][c.dataIndex];
+                return `${c.dataset.label}: ${c.parsed.y} % · ${signed}/${total}`;
+              },
+            },
+          },
         },
+        // Guías horizontales cada 25 % para leer el porcentaje de un vistazo.
         scales: {
           x: { grid: { display: false }, ticks: { maxRotation: 45, font: { size: 11 } } },
-          y: { display: false, min: 0, max: 105 },
+          y: { min: 0, max: 100, grid: { color: '#2B2E26' }, border: { display: false }, ticks: { stepSize: 25, callback: (v) => `${v}%`, font: { size: 11 } } },
         },
       },
     });

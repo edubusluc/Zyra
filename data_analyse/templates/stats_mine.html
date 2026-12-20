@@ -85,14 +85,17 @@
         {% if spaces_chart.attendance.labels %}
         <section class="st-card">
           {% translate "% de las convocatorias cerradas, por competición." as tip_text %}
+          {% if spaces_chart.attendance.labels|length > 1 %}
+          {# Con varias temporadas, el total de cada competición va en el «i» (no hay leyenda sobre el gráfico). #}
+          <h3 class="st-card-title">{% translate "Convocatorias en las que te apuntas" %}<button type="button" class="z-tip" data-tip="{{ tip_text }}{% for c in comp_calls %}{% if c.calls.total %} {{ c.name }}: {% widthratio c.calls.signed c.calls.total 100 %}% · {{ c.calls.signed }}/{{ c.calls.total }}.{% endif %}{% endfor %}" aria-label="{{ tip_text }}{% for c in comp_calls %}{% if c.calls.total %} {{ c.name }}: {% widthratio c.calls.signed c.calls.total 100 %}% · {{ c.calls.signed }}/{{ c.calls.total }}.{% endif %}{% endfor %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h3>
+          <div class="st-chart st-chart--mine" role="img" aria-label="{% translate 'Convocatorias en las que te apuntas' %}"><canvas id="spacesAttendanceChart" aria-hidden="true"></canvas></div>
+          {% else %}
           <h3 class="st-card-title">{% translate "Convocatorias en las que te apuntas" %}{% include 'includes/stat_tip.html' with tip=tip_text %}</h3>
           <ul class="z-commit-list">
             {% for c in comp_calls %}{% if c.calls.total %}
             <li><span><i class="z-dot z-dot--{{ c.code }}" aria-hidden="true"></i> {{ c.name }}</span><b>{% widthratio c.calls.signed c.calls.total 100 %}%</b><small>{{ c.calls.signed }}/{{ c.calls.total }}</small></li>
             {% endif %}{% endfor %}
           </ul>
-          {% if spaces_chart.attendance.labels|length > 1 %}
-          <div class="st-chart st-chart--mine" role="img" aria-label="{% translate 'Convocatorias en las que te apuntas' %}"><canvas id="spacesAttendanceChart" aria-hidden="true"></canvas></div>
           {% endif %}
         </section>
         {% endif %}

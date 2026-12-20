@@ -3,6 +3,10 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 20/12/2026 · Convocatorias en las que te apuntas: puntos, guías y tooltip
+
+- Con varias temporadas, un punto por temporada con el color de su competición (dorado SNP, turquesa LAPI), guías horizontales a 0, 25, 50, 75 y 100 %, sin leyenda superior y sin porcentajes fijos: el % de cada competición y sus apuntadas/totales salen al pasar el ratón o tocar la temporada. El total por competición (p. ej. 77 % · 17/22) pasa al «i» del título. Con una sola temporada sigue la lista con su cifra Las temporadas se escriben abreviadas (25-26) también en «% de victorias por temporada». (`static/js/stats_spaces.js`, `data_analyse/templates/stats_mine.html`; `attendance.signed` y `attendance.total` salen de `data_analyse/views.py`).
+
 ## 20/12/2026 · Mis estadísticas: «% de victorias por temporada» como línea o barras apiladas
 
 - Con varias temporadas, el gráfico pasa de barras verticales a una línea por competición (dorado SNP, turquesa LAPI) con un punto por temporada: el % encima y el récord ganados-perdidos debajo. Con una sola temporada, una barra apilada por competición (ganados en lima, perdidos en gris, récord dentro, % y partidos a la derecha). Sin cifras duplicadas y sin cortar el 100 % (`static/js/stats_spaces.js`, `static/style.css`; el dato `years.won` sale de `data_analyse/views.py`).

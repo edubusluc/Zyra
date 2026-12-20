@@ -536,7 +536,8 @@ def players_charts(players, logs, season, match_type):
                 total[key] = total.get(key, 0) + value
         if season:
             present, total = {season: present.get(season, 0)}, {season: total.get(season, 0)}
-        attendance.append({s: round(present.get(s, 0) / n * 100) for s, n in total.items() if n})
+        attendance.append({s: {"pct": round(present.get(s, 0) / n * 100), "signed": present.get(s, 0), "total": n}
+                           for s, n in total.items() if n})
         comp_calls.append({"code": code, "name": str(first.rules.name), "calls": signup_summary(present, total)})
 
     # Las mismas situaciones de set que en Equipo, Jugador y Pareja (data_analyse.comparison.SET_ROWS).
@@ -583,7 +584,14 @@ def players_charts(players, logs, season, match_type):
                 "played": [[per[y]["played"] if y in per else 0 for y in labels] for per in years],
                 "won": [[per[y]["won"] if y in per else 0 for y in labels] for per in years],
             },
-            "attendance": {"labels": att_labels, "series": [[per.get(s) for s in att_labels] for per in attendance]},
+            # % de convocatorias a las que se apuntó, por temporada y competición, con las cifras (apuntadas y totales)
+            # que salen en el tooltip del gráfico.
+            "attendance": {
+                "labels": att_labels,
+                "series": [[per[s]["pct"] if s in per else None for s in att_labels] for per in attendance],
+                "signed": [[per[s]["signed"] if s in per else None for s in att_labels] for per in attendance],
+                "total": [[per[s]["total"] if s in per else None for s in att_labels] for per in attendance],
+            },
             "currentSeason": current_season(),
         },
     }
