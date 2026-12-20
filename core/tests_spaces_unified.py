@@ -318,6 +318,9 @@ class UnifiedSpacesTests(TestCase):
         self.assertEqual(chart["years"]["won"], [[1], [1]])
         self.assertContains(page, 'id="spacesYearsRows"')
         self.assertEqual(len(chart["attendance"]["series"]), 2)
+        # El tooltip del gráfico enseña apuntadas/totales de cada temporada: cada serie lleva sus cifras.
+        att = chart["attendance"]
+        self.assertEqual([len(att[k]) for k in ("series", "signed", "total")], [2, 2, 2])
         self.assertEqual([c["code"] for c in page.context["set_rows"][0]["comps"]], ["snp", "lapi"])
         self.assertContains(page, "js/stats_spaces.js")
         # Diseño aprobado: tres situaciones de sets, ganados/perdidos por competición y fila de competición.
