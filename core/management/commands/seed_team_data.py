@@ -32,9 +32,12 @@ class Command(BaseCommand):
     @transaction.atomic
     def handle(self, *args, team=None, **options):
         """Valida el equipo y el club, y crea los jugadores, los rivales y los enfrentamientos."""
-        own = Team.objects.select_related("club").filter(public_id=team).first()
-        if own is None:
-            raise CommandError("No existe ningún equipo con ese identificador.")
+        # Sin distinguir mayúsculas: el identificador se copia a menudo en mayúsculas desde pantallas y chats.
+        found = list(Team.objects.select_related("club").filter(public_id__iexact=team.strip())[:2])
+        if len(found) != 1:
+            raise CommandError("No existe ningún equipo con ese identificador." if not found
+                               else "Ese identificador coincide con varios equipos; escríbelo con las mayúsculas exactas.")
+        own = found[0]
         if not own.is_own:
             raise CommandError("Ese equipo es un rival, no el equipo propio de un club; no se toca nada.")
         club = own.club
