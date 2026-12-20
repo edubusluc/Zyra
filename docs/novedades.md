@@ -6,6 +6,9 @@ añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la docume
 ## 20/12/2026 · Mis estadísticas: «% de victorias por temporada» como línea o barras apiladas
 
 - Con varias temporadas, el gráfico pasa de barras verticales a una línea por competición (dorado SNP, turquesa LAPI) con un punto por temporada: el % encima y el récord ganados-perdidos debajo. Con una sola temporada, una barra apilada por competición (ganados en lima, perdidos en gris, récord dentro, % y partidos a la derecha). Sin cifras duplicadas y sin cortar el 100 % (`static/js/stats_spaces.js`, `static/style.css`; el dato `years.won` sale de `data_analyse/views.py`).
+## 20/12/2026 · Convocatorias en las que te apuntas: etiquetas sin solape
+
+- Los porcentajes finales de cada competición se separan cuando sus valores están cerca, y una competición con una sola temporada se marca con un punto en lugar de quedar invisible (`static/js/stats_spaces.js`).
 
 ## 20/12/2026 · Estadísticas: el título va antes que las pestañas y los filtros
 

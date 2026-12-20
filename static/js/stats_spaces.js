@@ -168,6 +168,7 @@
         ctx.textAlign = 'right';
         ctx.textBaseline = 'bottom';
         const placed = [];
+        const items = [];
         chart.data.datasets.forEach((ds, i) => {
           const points = chart.getDatasetMeta(i).data;
           for (let j = points.length - 1; j >= 0; j--) {
@@ -175,11 +176,21 @@
             const key = `${Math.round(points[j].x)}-${ds.data[j]}`;
             if (!placed.includes(key)) {
               placed.push(key);
-              ctx.fillText(`${ds.data[j]}%`, Math.min(points[j].x, chartArea.right), points[j].y - 8);
+              items.push({ text: `${ds.data[j]}%`, x: Math.min(points[j].x, chartArea.right), y: points[j].y - 10 });
             }
             break;
           }
         });
+        // Etiquetas casi a la misma altura: se separan (la más alta arriba) para que no se pisen.
+        const gap = 22;
+        items.sort((p, q) => p.y - q.y);
+        for (let k = 1; k < items.length; k++) {
+          if (items[k].y - items[k - 1].y < gap && Math.abs(items[k].x - items[k - 1].x) < 70) items[k].y = items[k - 1].y + gap;
+        }
+        // Si el desplazamiento se sale por abajo, se sube el conjunto.
+        const bottom = items.length ? items[items.length - 1].y : 0;
+        if (bottom > chartArea.bottom) items.forEach((it) => { it.y -= bottom - chartArea.bottom; });
+        items.forEach((it) => ctx.fillText(it.text, it.x, it.y));
         ctx.restore();
       },
     };
@@ -197,8 +208,14 @@
           spanGaps: true,
           tension: 0.3,
           borderWidth: single ? 2 : 4,
-          pointRadius: 0,
+          // Una competición con una sola temporada no dibuja línea: se marca con un punto.
+          pointRadius: (c) => {
+            const d = c.dataset.data, i = c.dataIndex;
+            return (d[i - 1] ?? null) === null && (d[i + 1] ?? null) === null ? 5 : 0;
+          },
           pointHoverRadius: 6,
+          pointBackgroundColor: color(c.code),
+          pointBorderWidth: 0,
           maxBarThickness: 48,
           borderRadius: 12,
         })),
