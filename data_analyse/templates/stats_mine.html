@@ -8,8 +8,6 @@
 <script src="{% static 'js/chart-style.js' %}"></script>
 {# «Mis estadísticas · Todas» (data_analyse.views.my_statistics): tus partidos de todas tus competiciones y gráficos con cada una al lado de la otra (stats_spaces.js), sin sumar puntos. #}
 <div class="st-page st-page--mine">
-    {% include 'includes/stats_tabs.html' %}
-    {% include 'includes/filters_row.html' with season=True type=True %}
     <header class="st-head">
       <div>
         <h1 class="st-title">{% translate "Mis estadísticas" %}</h1>
@@ -18,6 +16,8 @@
         </p>
       </div>
     </header>
+    {% include 'includes/stats_tabs.html' %}
+    {% include 'includes/filters_row.html' with season=True type=True %}
 
     <section aria-label="{% translate 'Tus partidos' %}" class="st-section">
       <div class="z-space-kpis z-space-kpis--four">

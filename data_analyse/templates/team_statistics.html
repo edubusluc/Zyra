@@ -12,8 +12,6 @@
   <script src="{% static 'js/chart-style.js' %}"></script>
 
   <div class="st-page">
-    {% include 'includes/stats_tabs.html' %}
-    {% include 'includes/filters_row.html' with season=True type=True %}
     <div class="st-layout">
     <div class="st-main">
     <header class="st-head">
@@ -24,6 +22,8 @@
         </p>
       </div>
     </header>
+    {% include 'includes/stats_tabs.html' %}
+    {% include 'includes/filters_row.html' with season=True type=True %}
 
     {% if not total_matches %}
       <div class="st-empty">

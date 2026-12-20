@@ -3,6 +3,10 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 20/12/2026 · Estadísticas: el título va antes que las pestañas y los filtros
+
+- En todas las pantallas de Estadísticas (Mis estadísticas, Equipo, Jugadores, Parejas, Rivales y Advertencias) el encabezado con el título queda arriba, y debajo las pestañas y los filtros, igual que en Enfrentamientos (`data_analyse/templates/*.html`).
+
 ## 20/12/2026 · Inicio: «Nada urgente en los próximos 14 días»
 
 - En «Pendiente» del Inicio, el estado vacío ya no dice «Todo al día» (podía chocar con un próximo enfrentamiento a más de 14 días): ahora dice «Nada urgente en los próximos 14 días» (`core/templates/home.html`).

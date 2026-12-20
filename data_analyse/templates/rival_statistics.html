@@ -4,15 +4,14 @@
 
 {% block content %}
   <div class="st-page">
-    {% include 'includes/stats_tabs.html' %}
-    {% include 'includes/filters_row.html' with season=True type=True %}
-
     <header class="st-head">
       <div>
         <h1 class="st-title">{% translate "Rivales" %} <span class="z-comp-badge z-comp-badge--{{ current_club.competition }}">{{ current_club.rules.name }}</span></h1>
         <p class="st-subtitle">{% translate "Cómo te va contra cada equipo. Solo cuentan los enfrentamientos con el acta cerrada." %}</p>
       </div>
     </header>
+    {% include 'includes/stats_tabs.html' %}
+    {% include 'includes/filters_row.html' with season=True type=True %}
 
     <form method="get" class="st-search" role="search" action="{% url 'rival_statistics' %}">
       {% for name, value in season_keep_fields %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}

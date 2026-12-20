@@ -5,9 +5,6 @@
 {% block content %}
   <script src="{% static 'js/player-picker.js' %}" defer></script>
   <div class="st-page">
-    {% include 'includes/stats_tabs.html' %}
-    {% include 'includes/filters_row.html' with season=True type=True %}
-
     <header class="st-head">
       <div>
         <h1 class="st-title">{% translate "Parejas" %} <span class="z-comp-badge z-comp-badge--{{ current_club.competition }}">{{ current_club.rules.name }}</span></h1>
@@ -47,6 +44,8 @@
         });
       </script>
     </header>
+    {% include 'includes/stats_tabs.html' %}
+    {% include 'includes/filters_row.html' with season=True type=True %}
 
     {% if error %}
       <div class="alert warning">{{ error }}</div>

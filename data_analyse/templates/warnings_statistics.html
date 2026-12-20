@@ -6,8 +6,6 @@
   <script src="{% static 'js/player-picker.js' %}" defer></script>
   <div class="st-page">
     <a href="{% url 'list_players' %}" class="z-eyebrow"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> {% translate "Plantilla" context "equipo" %}</a>
-    {% include 'includes/filters_row.html' with season=True %}
-
     <header class="st-head">
       <div>
         <h1 class="st-title">{% translate "Advertencias" %} <span class="z-comp-badge z-comp-badge--{{ current_club.competition }}">{{ current_club.rules.name }}</span></h1>
@@ -17,6 +15,7 @@
         </p>
       </div>
     </header>
+    {% include 'includes/filters_row.html' with season=True %}
 
 
     {% if not total %}
