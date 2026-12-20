@@ -52,6 +52,23 @@ class AppleTokensTests(AppleTestCase):
         data = jwt.decode(secret, EC_KEY.public_key(), algorithms=["ES256"], audience=apple_tokens.AUDIENCE)
         self.assertEqual((data["iss"], data["sub"]), ("TEAM123456", CLIENT_ID))
 
+    def test_client_secret_tolerates_malformed_base64_setting(self):
+        """Comillas, saltos de línea, espacios o el PEM sin codificar en la variable siguen firmando bien."""
+        good = SIGNIN["APPLE_SIGNIN_KEY_BASE64"]
+        wrapped = "\n".join(good[i:i + 64] for i in range(0, len(good), 64))
+        for value in (f'"{good}"', f"'{good}'", f"  {good}\n", wrapped, PEM, PEM.replace("\n", "\\n")):
+            with self.subTest(value=value[:20]), override_settings(APPLE_SIGNIN_KEY_BASE64=value):
+                secret = apple_tokens.client_secret(CLIENT_ID)
+                jwt.decode(secret, EC_KEY.public_key(), algorithms=["ES256"], audience=apple_tokens.AUDIENCE)
+
+    @override_settings(APPLE_SIGNIN_KEY_BASE64="no-es-base64!!" + "A" * 8 + "=extra")
+    def test_invalid_key_logs_which_setting_to_check_and_does_not_break_login(self):
+        """Una clave irrecuperable se anota nombrando la variable y el canje devuelve None (el acceso no se rompe)."""
+        with self.assertLogs("api.apple_tokens", level="ERROR") as logs:
+            self.assertIsNone(apple_tokens.exchange(self.claims, "code-1"))
+        self.assertIn("No se pudo firmar el secreto de cliente de Apple", logs.output[0])
+        self.assertIn("APPLE_SIGNIN_KEY_BASE64", logs.output[0])
+
     def test_remember_stores_encrypted_refresh_token(self):
         """El código se canjea y el refresh_token se guarda cifrado, con la app que lo pidió."""
         with mock.patch("api.apple_tokens.requests.post", return_value=reply(body={"refresh_token": "r-123"})) as post:

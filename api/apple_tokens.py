@@ -37,10 +37,27 @@ def configured():
         settings.APPLE_SIGNIN_KEY_ID and _team_id())
 
 
+def _decode_key(value):
+    """PEM a partir del valor de ``APPLE_SIGNIN_KEY_BASE64``, tolerando comillas, espacios, saltos de línea y un PEM sin codificar.
+
+    Si no se puede decodificar lanza ``ValueError`` diciendo qué variable revisar (sin incluir el valor, que es secreto).
+    """
+    text = value.strip().strip("\"'").strip()
+    if text.startswith("-----BEGIN"):
+        return text.replace("\\n", "\n")
+    compact = "".join(text.split())
+    try:
+        return base64.b64decode(compact, validate=True).decode()
+    except ValueError as error:
+        raise ValueError(
+            "APPLE_SIGNIN_KEY_BASE64 no es base64 válido: vuelve a generarlo en una sola línea con "
+            "`base64 -w0 AuthKey_XXX.p8` y pégalo sin comillas ni texto añadido") from error
+
+
 def _read_key():
     """Contenido PEM de la clave (de ``APPLE_SIGNIN_KEY_BASE64`` o del archivo ``APPLE_SIGNIN_KEY_PATH``)."""
     if settings.APPLE_SIGNIN_KEY_BASE64:
-        return base64.b64decode(settings.APPLE_SIGNIN_KEY_BASE64, validate=True).decode()
+        return _decode_key(settings.APPLE_SIGNIN_KEY_BASE64)
     return Path(settings.APPLE_SIGNIN_KEY_PATH).read_text()
 
 
