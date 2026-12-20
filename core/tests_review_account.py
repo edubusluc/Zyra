@@ -123,6 +123,11 @@ class SeedTeamDataTests(TestCase):
         self.assertIn("no se toca nada", self.run_seed())
         self.assertEqual(Match.objects.filter(club=self.club).count(), 4)
 
+    def test_team_id_ignores_case(self):
+        """El identificador vale en mayúsculas, como se suele copiar."""
+        self.run_seed(team=self.own.public_id.upper())
+        self.assertEqual(Match.objects.filter(club=self.club).count(), 4)
+
     def test_refuses_unknown_rival_or_shared_club(self):
         """No actúa con un identificador inexistente, un rival ni un club con más usuarios."""
         with self.assertRaises(CommandError):
