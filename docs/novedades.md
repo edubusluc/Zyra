@@ -5,7 +5,7 @@ añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la docume
 
 ## 20/12/2026 · La portada anuncia la app en la App Store
 
-- La portada pública (`core/templates/landing.html`) muestra el botón «Descargar en la App Store» bajo «Registrarme gratis», con el enlace a la ficha de la app (ajuste `APP_STORE_URL`, con la ficha de Zyra por defecto). No sale dentro de la app (`is_app`). La tarjeta «En el móvil» ya no dice «sin instalar nada»: ofrece la app para iPhone o el navegador. El botón está dibujado en CSS; falta sustituirlo por el badge oficial de Apple.
+- La portada pública (`core/templates/landing.html`) muestra el botón «Descargar en la App Store» bajo «Registrarme gratis», con el enlace a la ficha de la app (ajuste `APP_STORE_URL`, con la ficha de Zyra por defecto). No sale dentro de la app (`is_app`). La tarjeta «En el móvil» ya no dice «sin instalar nada»: ofrece la app para iPhone o el navegador. Usa el badge oficial de Apple en español e inglés (`static/zyra/appstore/`).
 
 ## 20/12/2026 · `APPLE_SIGNIN_KEY_BASE64` tolerante a comillas y saltos de línea
 

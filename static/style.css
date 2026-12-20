@@ -1083,12 +1083,9 @@ a.z-card:hover, .z-card--link:hover {
 .z-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .z-hero-main .btn-primary { --bs-btn-color: var(--z-text); --bs-btn-bg: var(--z-ink); --bs-btn-border-color: var(--z-ink); --bs-btn-hover-color: var(--z-lime); --bs-btn-hover-bg: #000; --bs-btn-hover-border-color: #000; --bs-btn-active-color: var(--z-lime); --bs-btn-active-bg: #000; }
 .z-hero-main .btn-outline-light { --bs-btn-color: var(--z-ink); --bs-btn-border-color: var(--z-ink); --bs-btn-hover-color: var(--z-lime); --bs-btn-hover-bg: var(--z-ink); --bs-btn-hover-border-color: var(--z-ink); --bs-btn-active-color: var(--z-lime); --bs-btn-active-bg: var(--z-ink); }
-.z-store-badge { display: inline-flex; align-items: center; gap: 10px; margin-top: 14px; padding: 8px 18px 8px 14px; color: #fff; text-decoration: none; background: #000; border: 1px solid #a6a6a6; border-radius: 10px; line-height: 1.05; }
-.z-store-badge:hover, .z-store-badge:focus-visible { color: #fff; background: #1a1a1a; }
+.z-store-badge { display: inline-block; margin-top: 14px; line-height: 0; border-radius: 10px; }
+.z-store-badge img { display: block; height: 50px; width: auto; }
 .z-store-badge:focus-visible { outline: 3px solid var(--z-ink); outline-offset: 3px; }
-.z-store-badge-icon { width: 28px; height: 28px; }
-.z-store-badge small { display: block; font-size: .7rem; }
-.z-store-badge strong { font-size: 1.35rem; font-weight: 600; letter-spacing: -.01em; }
 .z-hero-comps { position: relative; display: grid; align-content: center; gap: 12px; padding: 24px; background: var(--z-surface-2); border-radius: var(--z-radius-lg); }
 .z-hero-sticker { position: absolute; top: 18px; right: 18px; padding: 8px 16px; font-size: var(--z-fs-sm); font-weight: 800; color: var(--z-ink); background: var(--z-lime); border-radius: 999px; transform: rotate(8deg); }
 .z-hero-comps-title { margin: 0; font-size: var(--z-fs-sm); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--z-lime); }
@@ -1126,7 +1123,6 @@ a.z-card:hover, .z-card--link:hover {
     .z-steps { grid-template-columns: 1fr; }
     .z-landing-section { margin-top: 40px; }
     .z-hero-actions .btn { flex: 1 1 100%; }
-    .z-store-badge { display: flex; justify-content: center; }
     .z-features { grid-template-columns: 1fr; }
 }
 

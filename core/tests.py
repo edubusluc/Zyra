@@ -358,9 +358,9 @@ class HomeTests(TestCase):
         self.client.logout()
         html = self.client.get(reverse("home")).content.decode()
         self.assertIn('href="https://apps.apple.com/es/app/zyra-p%C3%A1del-en-equipo/id6847764135"', html)
-        self.assertIn("Descargar en la", html)
+        self.assertIn("badge-es.svg", html)
         english = self.client.get(reverse("home") + "?lang=en").content.decode()
-        self.assertIn("Download on the", english)
+        self.assertIn("badge-en.svg", english)
 
     def test_match_copies_local_location(self):
         match = Match.objects.create(club=self.club, local=self.rival, visiting=self.own, start_date=self.today)

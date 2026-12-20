@@ -8027,10 +8027,6 @@ msgstr ""
 msgid "Descargar Zyra en la App Store"
 msgstr "Download Zyra on the App Store"
 
-#: core/templates/landing.html:22
-msgid "Descargar en la"
-msgstr "Download on the"
-
 #: core/templates/landing.html:64
 msgid "Registra tu equipo"
 msgstr "Register your team"
