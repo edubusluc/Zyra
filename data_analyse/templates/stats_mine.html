@@ -83,7 +83,7 @@
         {% endif %}
 
         {% if spaces_chart.attendance.labels %}
-        <section class="st-card">
+        <section class="st-card st-card--years-mine">
           {% translate "% de las convocatorias cerradas, por competición." as tip_text %}
           {% if spaces_chart.attendance.labels|length > 1 %}
           {# Con varias temporadas, el total de cada competición va en el «i» (no hay leyenda sobre el gráfico). #}
