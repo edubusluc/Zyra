@@ -7,6 +7,14 @@
   const COLORS = { snp: '#DBA400', lapi: '#61E2C9' };
   const color = (code) => COLORS[code] || '#A3A3A3';
   const comps = data.comps;
+  // Medidas comunes de los dos gráficos de líneas por temporada, para que sus guías horizontales queden a la misma altura:
+  // mismo margen superior, misma franja de temporadas (hasta dos líneas: «26-27» y «en curso») y mismo ancho del eje de %.
+  const LINE_LAYOUT = { padding: { top: 34, bottom: 4, left: 8, right: 16 } };
+  const seasonAxis = { grid: { display: false }, offset: true, ticks: { autoSkip: false, maxRotation: 0, font: { size: 12 } }, afterFit: (axis) => { axis.height = 46; } };
+  const percentAxis = {
+    min: 0, max: 100, grid: { display: true, color: 'rgba(255, 255, 255, 0.14)' }, border: { display: false, dash: [3, 4] },
+    ticks: { stepSize: 25, callback: (v) => `${v}%`, font: { size: 11 } }, afterFit: (axis) => { axis.width = 48; },
+  };
 
   Chart.defaults.font.family = "'Archivo', system-ui, sans-serif";
   Chart.defaults.color = '#A3A3A3';
@@ -128,7 +136,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: { top: 34, bottom: 4, left: 8, right: 16 } },
+          layout: LINE_LAYOUT,
           plugins: {
             legend: { display: false },
             tooltip: {
@@ -138,8 +146,8 @@
             },
           },
           scales: {
-            x: { grid: { display: false }, offset: true, ticks: { autoSkip: false, maxRotation: 0, font: { size: 12 } } },
-            y: { min: 0, max: 100, grid: { display: true, color: 'rgba(255, 255, 255, 0.14)' }, border: { display: false, dash: [3, 4] }, ticks: { stepSize: 25, callback: (v) => `${v}%`, font: { size: 11 } } },
+            x: seasonAxis,
+            y: percentAxis,
           },
         },
       });
@@ -185,7 +193,7 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        layout: { padding: { top: 10, right: 8 } },
+        layout: LINE_LAYOUT,
         datasets: { bar: { barPercentage: 1, categoryPercentage: 0.8 } },
         interaction: { mode: 'index', intersect: false },
         plugins: {
@@ -204,8 +212,8 @@
         },
         // Guías horizontales cada 25 % para leer el porcentaje de un vistazo.
         scales: {
-          x: { grid: { display: false }, ticks: { maxRotation: 45, font: { size: 11 } } },
-          y: { min: 0, max: 100, grid: { display: true, color: 'rgba(255, 255, 255, 0.14)' }, border: { display: false, dash: [3, 4] }, ticks: { stepSize: 25, callback: (v) => `${v}%`, font: { size: 11 } } },
+          x: seasonAxis,
+          y: percentAxis,
         },
       },
     });
