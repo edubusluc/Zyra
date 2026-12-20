@@ -143,13 +143,15 @@ def invitation_problem(invitation):
     return None
 
 
+@transaction.atomic
 def accept_invitation(invitation, user):
     """
     Da de alta a ``user`` como miembro del club de la invitación y apunta el uso. La
     invitación se bloquea mientras tanto, así una invitación de un solo uso (las de
     email) no puede usarse dos veces aunque lleguen dos peticiones a la vez. Los enlaces
     compartidos (``reusable``) siguen valiendo para más personas. Si es la invitación de una
-    ficha copiada (``Invitation.player``), enlaza esa ficha a la cuenta.
+    ficha copiada (``Invitation.player``), enlaza esa ficha a la cuenta. Va en su propia transacción: ``select_for_update``
+    falla en PostgreSQL fuera de una (SQLite lo ignora, por eso los tests no lo detectaban).
     """
     invitation = Invitation.objects.select_for_update().select_related("club").get(pk=invitation.pk)
     problem = invitation_problem(invitation)

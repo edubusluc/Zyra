@@ -4,7 +4,11 @@ import json
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.core.cache import cache, caches
-from django.test import TestCase, override_settings
+from unittest import mock
+
+from django.db import connection
+from django.db.models.query import QuerySet
+from django.test import TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 
 from api.tokens import issue_token
@@ -107,6 +111,32 @@ class InvitationApiTests(TestCase):
         info = self.call("get").json()
         self.assertFalse(info["can_join"])
         self.assertTrue(info["message"])
+
+
+class AcceptInvitationLockTests(TransactionTestCase):
+    """Regresión del 500 en producción: ``select_for_update`` exige transacción en PostgreSQL (SQLite lo ignora)."""
+
+    def test_accept_locks_inside_a_transaction(self):
+        """Sin ``@transaction.atomic`` la vista no estaba en bloque atómico (no hay ATOMIC_REQUESTS) y PostgreSQL daba 500."""
+        cache.clear()
+        caches["ratelimit"].clear()
+        captain = User.objects.create_user("capi2", "capi2@example.com", "Clave-Segura-123")
+        club = create_club("Club Sur", "Gijón", captain)
+        player = User.objects.create_user("pedro", "pedro@example.com", "Clave-Segura-123")
+        _, token = issue_token(player, "iPhone")
+        invitation = Invitation.objects.create(club=club, created_by=captain, reusable=True)
+        seen = []
+        original = QuerySet.select_for_update
+
+        def spy(self, *args, **kwargs):
+            seen.append(connection.in_atomic_block)
+            return original(self, *args, **kwargs)
+
+        with mock.patch.object(QuerySet, "select_for_update", spy):
+            response = self.client.post(reverse("api_invitation_accept", args=[invitation.token]),
+                                        content_type="application/json", HTTP_AUTHORIZATION=f"Bearer {token}")
+        self.assertEqual(response.status_code, 201)
+        self.assertTrue(seen and all(seen))
 
 
 class AppleAppSiteAssociationTests(TestCase):
