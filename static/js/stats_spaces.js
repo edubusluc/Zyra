@@ -88,9 +88,8 @@
         rows.append(row);
       });
     } else {
-      const narrow = () => yearsCanvas.parentElement.clientWidth < 520;
       const seasonLabel = (y) => {
-        const text = narrow() ? y.replace(/^\d{2}(\d{2})-\d{2}(\d{2})$/, '$1-$2') : y;
+        const text = y.replace(/^\d{2}(\d{2})-\d{2}(\d{2})$/, '$1-$2');
         return y === data.currentSeason ? [text, gettext('en curso')] : text;
       };
       // % encima de cada punto y récord (ganados-perdidos) debajo, en el color de texto (no en el de la serie).
