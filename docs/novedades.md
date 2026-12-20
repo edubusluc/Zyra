@@ -3,6 +3,10 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 20/12/2026 · `APPLE_SIGNIN_KEY_BASE64` tolerante a comillas y saltos de línea
+
+- Sentry (ZYRA-3, «Excess data after padding»): el valor mal formado de `APPLE_SIGNIN_KEY_BASE64` impedía firmar el secreto de cliente de Apple y no se guardaba el `refresh_token`. Ahora `api/apple_tokens.py` quita comillas, espacios y saltos de línea, acepta también el PEM sin codificar y, si aun así no decodifica, el log dice qué variable revisar. El acceso con Apple no se ve afectado.
+
 ## 13/12/2026 · Continuar con Apple en la web y en la app (primer acceso)
 
 - La web del inicio de sesión tiene «Continuar con Apple» (con `APPLE_WEB_CLIENT_ID`, el Services ID; `core/apple_web.py`). Si el correo de Apple no coincide con ninguna cuenta, no se crea nada: «¿Ya tienes cuenta en Zyra?» deja entrar con la cuenta de siempre y vincular Apple, o crear una cuenta nueva (pidiendo el nombre si Apple no lo da). La API hace lo mismo: `POST /auth/apple` devuelve `409 apple_no_account` con un `link_code`, `POST /auth/apple/create` crea la cuenta y `POST /account/apple` acepta el `link_code`. Desvincular Apple también revoca el acceso en Apple.
