@@ -5,7 +5,7 @@ añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la docume
 
 ## 20/12/2026 · Convocatorias en las que te apuntas: puntos, guías y tooltip
 
-- Con varias temporadas, un punto por temporada con el color de su competición (dorado SNP, turquesa LAPI), guías horizontales a 0, 25, 50, 75 y 100 %, sin leyenda superior y sin porcentajes fijos: el % de cada competición y sus apuntadas/totales salen al pasar el ratón o tocar la temporada. El total por competición (p. ej. 77 % · 17/22) pasa al «i» del título. Con una sola temporada sigue la lista con su cifra (`static/js/stats_spaces.js`, `data_analyse/templates/stats_mine.html`; `attendance.signed` y `attendance.total` salen de `data_analyse/views.py`).
+- Con varias temporadas, un punto por temporada con el color de su competición (dorado SNP, turquesa LAPI), guías horizontales a 0, 25, 50, 75 y 100 %, sin leyenda superior y sin porcentajes fijos: el % de cada competición y sus apuntadas/totales salen al pasar el ratón o tocar la temporada. El total por competición (p. ej. 77 % · 17/22) pasa al «i» del título. Con una sola temporada sigue la lista con su cifra Las temporadas se escriben abreviadas (25-26). (`static/js/stats_spaces.js`, `data_analyse/templates/stats_mine.html`; `attendance.signed` y `attendance.total` salen de `data_analyse/views.py`).
 
 ## 20/12/2026 · Mis estadísticas: «% de victorias por temporada» como línea o barras apiladas
 

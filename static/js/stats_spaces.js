@@ -159,7 +159,8 @@
     new Chart(attCanvas, {
       type: single ? 'bar' : 'line',
       data: {
-        labels: data.attendance.labels,
+        // Temporadas abreviadas: 2025-2026 se muestra 25-26.
+        labels: data.attendance.labels.map((y) => y.replace(/^\d{2}(\d{2})-\d{2}(\d{2})$/, '$1-$2')),
         datasets: comps.map((c, i) => ({
           label: c.name,
           data: data.attendance.series[i],
