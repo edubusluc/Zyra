@@ -11,6 +11,7 @@ from core.season_choice import ALL_SEASONS
 from data_analyse.pairs import COMPETITIVE, FILTER_VALUES, match_type_lookup
 from match import month_view, phase as match_phase
 from match.models import Game, Match
+from match.ordering import PLAYED_ORDER, UPCOMING_ORDER
 from match.views import (LIST_HORIZON_DAYS, MATCHES_PER_PAGE, club_score, filter_by_rival, match_outcome, rival_names,
                          search_matches)
 from players.models import current_season
@@ -169,9 +170,9 @@ def list_matches(request):
         horizon = today + datetime.timedelta(days=LIST_HORIZON_DAYS)
         hidden_far = upcoming_open.filter(start_date__gt=horizon).count()
         upcoming_open = upcoming_open.filter(start_date__lte=horizon)
-    ordered = [*open_matches.filter(start_date__lt=today).order_by("start_date", "id"),
-               *upcoming_open.order_by("start_date", "id"),
-               *matches.filter(draft_mode=False).order_by("-start_date", "-id")]
+    ordered = [*open_matches.filter(start_date__lt=today).order_by(*UPCOMING_ORDER),
+               *upcoming_open.order_by(*UPCOMING_ORDER),
+               *matches.filter(draft_mode=False).order_by(*PLAYED_ORDER)]
 
     def rank(m):
         """0 acción, 1 próximos, 2 jugados (orden estable)."""

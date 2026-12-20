@@ -9,6 +9,7 @@ import calendar
 import datetime
 import re
 
+from .ordering import UPCOMING_ORDER
 from .models import Match
 
 MONTH_PARAM = "month"
@@ -49,7 +50,7 @@ def month_events(clubs, weeks):
     first, last = weeks[0][0], weeks[-1][-1]
     matches = (Match.objects.filter(club__in=clubs, start_date__range=(first, last))
                .select_related("local", "visiting", "club")
-               .order_by("start_date", "start_time", "id"))
+               .order_by(*UPCOMING_ORDER))
     by_day = {}
     for match in matches:
         by_day.setdefault(match.start_date, []).append(match)

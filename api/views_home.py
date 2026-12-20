@@ -13,6 +13,7 @@ from core import email_verification
 from core.models import Membership, UserPreference
 from core.templatetags.zyra_format import date_short
 from data_analyse import my_form as my_form_stats
+from match.ordering import UPCOMING_ORDER
 from match.models import Game, Match
 from match.phase import CLOSE_MATCH, CREATE_CALL, CREATE_GAMES, ENTER_RESULTS, phases_for, player_status
 from players import copy as player_copy
@@ -138,7 +139,7 @@ def _upcoming(user, memberships, today):
     clubs = [m.club for m in memberships]
     members = {m.club_id: m for m in memberships}
     matches = list(Match.objects.filter(club__in=clubs, draft_mode=True, start_date__gte=today)
-                   .select_related("local", "visiting", "club").order_by("start_date", "id")[:200])
+                   .select_related("local", "visiting", "club").order_by(*UPCOMING_ORDER)[:200])
     if not matches:
         return []
     last = _week_end(matches[0].start_date)
@@ -200,7 +201,7 @@ def _pending(memberships, today):
     if not managed:
         return [], 0
     matches = list(Match.objects.filter(club__in=list(managed), draft_mode=True)
-                   .select_related("local", "visiting", "club").order_by("start_date", "id")[:200])
+                   .select_related("local", "visiting", "club").order_by(*UPCOMING_ORDER)[:200])
     phases = phases_for(matches)
     limit = today + datetime.timedelta(days=PENDING_DAYS)
     rows = []
@@ -271,7 +272,7 @@ def _todos(user, memberships, upcoming, today):
     clubs = [m.club for m in memberships]
     open_matches = list(Match.objects.filter(club__in=clubs, draft_mode=True, start_date__gte=today,
                                              start_date__lte=horizon).select_related("local", "visiting", "club")
-                        .order_by("start_date", "id"))
+                        .order_by(*UPCOMING_ORDER))
     rows = [(m, None) for m, _player in availability_logic.unanswered(list(players.values()), open_matches)]
     rows += [(m, Availability.MAYBE) for m in _maybe_matches(players, open_matches)]
     rows.sort(key=lambda row: (row[0].start_date, row[0].id))

@@ -504,6 +504,24 @@ class MatchesListApiTests(TestCase):
         self.assertTrue(data["can_create"])
         self.assertFalse(any(m["has_lineup"] for m in data["matches"]))
 
+    def test_same_day_is_ordered_by_time(self):
+        """Mismo día: próximos por hora ascendente (sin hora, al final); jugados por hora descendente."""
+        day = datetime.date.today() + datetime.timedelta(days=3)
+        self.match.delete()
+        mk = lambda **kw: Match.objects.create(club=self.club, local=self.club.own_team, visiting=self.rival, **kw)
+        evening = mk(start_date=day, start_time=datetime.time(18, 0))
+        no_time = mk(start_date=day)
+        noon = mk(start_date=day, start_time=datetime.time(12, 30))
+        ids = [m["id"] for m in self.list().json()["matches"]]
+        self.assertEqual(ids, [str(noon.public_id), str(evening.public_id), str(no_time.public_id)])
+        Match.objects.all().delete()
+        past = datetime.date.today() - datetime.timedelta(days=5)
+        kw = dict(draft_mode=False, result=outcomes.LOCAL_WIN, result_points="7/5", start_date=past)
+        morning = mk(start_time=datetime.time(10, 0), **kw)
+        late = mk(start_time=datetime.time(20, 0), **kw)
+        ids = [m["id"] for m in self.list().json()["matches"]]
+        self.assertEqual(ids, [str(late.public_id), str(morning.public_id)])
+
     def test_has_lineup_when_open_with_pairs(self):
         """``has_lineup`` es cierto con el acta abierta y parejas alineadas."""
         Game.objects.create(match=self.match, n_game=1)
