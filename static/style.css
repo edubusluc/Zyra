@@ -4131,6 +4131,19 @@ a.z-eyebrow { display: inline-flex; align-items: center; min-height: 24px; }
 /* «% de victorias por temporada» de Mis estadísticas: si la tarjeta se estira, el gráfico crece y las barras quedan centradas también en vertical. */
 .st-card--years-mine { display: flex; flex-direction: column; }
 .st-card--years-mine .st-chart--mine { flex: 1 1 220px; min-height: 220px; height: auto; width: 100%; }
+/* Una sola temporada: barras apiladas por competición (ganados lima, perdidos gris, récord dentro). */
+.z-yr-rows[hidden] { display: none; }
+.z-yr-rows { display: flex; flex-direction: column; gap: 10px; }
+.z-yr-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 64px; gap: 10px; align-items: center; }
+.z-yr-comp { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 12px; letter-spacing: .06em; }
+.z-yr-bar { display: flex; gap: 2px; height: 30px; }
+.z-yr-seg { display: flex; align-items: center; justify-content: center; min-width: 0; font-weight: 800; font-size: 13px; }
+.z-yr-w { background: var(--z-lime); color: var(--z-ink); border-radius: 5px 2px 2px 5px; }
+.z-yr-l { background: #4B4E46; color: #ECECE6; border-radius: 2px 5px 5px 2px; }
+.z-yr-seg:only-child { border-radius: 5px; }
+.z-yr-pct { text-align: right; line-height: 1.1; }
+.z-yr-pct b { display: block; font-size: 17px; font-weight: 800; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+.z-yr-pct small { font-size: 11px; color: var(--st-muted); }
 .z-commit-list.z-venue-notes li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
 .z-commit-list.z-venue-notes small { text-align: right; }
 .z-commit-list small { min-width: 3.4rem; text-align: right; color: var(--st-muted); }

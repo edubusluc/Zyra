@@ -39,89 +39,116 @@
     });
   }
 
-  // % de victorias por temporada: una barra por competición (agrupadas), con su cifra encima; el tooltip dice
-  // en cuántos partidos se apoya. Una competición sin partidos esa temporada no dibuja barra.
+  // % de victorias por temporada. Con varias temporadas, una línea por competición con un punto grande por temporada
+  // (% arriba, récord ganados-perdidos debajo; una competición sin partidos esa temporada no dibuja punto). Con una sola
+  // temporada una línea no dibuja nada: una barra apilada por competición (ganados en lima, perdidos en gris) con su récord dentro.
   const yearsCanvas = document.getElementById('spacesYearsChart');
   if (yearsCanvas) {
     const labels = data.years.labels;
-    const narrow = () => yearsCanvas.parentElement.clientWidth < 520;
-    const seasonLabel = (y) => {
-      const text = narrow() ? y.replace(/^\d{2}(\d{2})-\d{2}(\d{2})$/, '$1-$2') : y;
-      return y === data.currentSeason ? [text, gettext('en curso')] : text;
-    };
-    const valueOnTop = {
-      id: 'valueOnTop',
-      afterDatasetsDraw(chart) {
-        const { ctx } = chart;
-        ctx.save();
-        ctx.font = `600 12px ${Chart.defaults.font.family}`;
-        ctx.fillStyle = '#FFFFFF';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'bottom';
-        chart.data.datasets.forEach((ds, i) => {
-          chart.getDatasetMeta(i).data.forEach((bar, j) => {
-            if (ds.data[j] === null || ds.data[j] === undefined) return;
-            ctx.font = `600 12px ${Chart.defaults.font.family}`;
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fillText(`${ds.data[j]}%`, bar.x, bar.y - 3);
-            // Los partidos en que se apoya el %, en pequeño sobre la cifra.
-            ctx.font = `400 10px ${Chart.defaults.font.family}`;
-            ctx.fillStyle = '#A8A8A8';
-            ctx.fillText(interpolate(gettext('%(n)s part.'), { n: data.years.played[i][j] }, true), bar.x, bar.y - 17);
+    const won = (i, j) => data.years.won[i][j];
+    const played = (i, j) => data.years.played[i][j];
+    const record = (i, j) => `${won(i, j)}-${played(i, j) - won(i, j)}`;
+    if (labels.length === 1) {
+      const rows = document.getElementById('spacesYearsRows');
+      yearsCanvas.parentElement.hidden = true;
+      rows.hidden = false;
+      comps.forEach((c, i) => {
+        if (!played(i, 0)) return;
+        const w = won(i, 0);
+        const l = played(i, 0) - w;
+        const row = document.createElement('div');
+        row.className = 'z-yr-row';
+        const name = document.createElement('span');
+        name.className = 'z-yr-comp';
+        const dot = document.createElement('i');
+        dot.className = `z-dot z-dot--${c.code}`;
+        dot.setAttribute('aria-hidden', 'true');
+        name.append(dot, c.name);
+        const bar = document.createElement('div');
+        bar.className = 'z-yr-bar';
+        bar.setAttribute('role', 'img');
+        bar.setAttribute('aria-label', `${c.name}: ${w} ${gettext('Ganados')} · ${l} ${gettext('Perdidos')}`);
+        bar.title = bar.getAttribute('aria-label');
+        [[w, 'z-yr-w'], [l, 'z-yr-l']].forEach(([n, cls]) => {
+          if (!n) return;
+          const seg = document.createElement('span');
+          seg.className = `z-yr-seg ${cls}`;
+          seg.style.flexGrow = n;
+          seg.textContent = n;
+          bar.append(seg);
+        });
+        const value = document.createElement('span');
+        value.className = 'z-yr-pct';
+        const pct = document.createElement('b');
+        pct.textContent = `${data.years.pct[i][0]}%`;
+        const small = document.createElement('small');
+        small.textContent = interpolate(gettext('%(n)s part.'), { n: played(i, 0) }, true);
+        value.append(pct, small);
+        row.append(name, bar, value);
+        rows.append(row);
+      });
+    } else {
+      const narrow = () => yearsCanvas.parentElement.clientWidth < 520;
+      const seasonLabel = (y) => {
+        const text = narrow() ? y.replace(/^\d{2}(\d{2})-\d{2}(\d{2})$/, '$1-$2') : y;
+        return y === data.currentSeason ? [text, gettext('en curso')] : text;
+      };
+      // % encima de cada punto y récord (ganados-perdidos) debajo, en el color de texto (no en el de la serie).
+      const pointLabels = {
+        id: 'pointLabels',
+        afterDatasetsDraw(chart) {
+          const { ctx } = chart;
+          ctx.save();
+          ctx.textAlign = 'center';
+          chart.data.datasets.forEach((ds, i) => {
+            chart.getDatasetMeta(i).data.forEach((pt, j) => {
+              if (ds.data[j] === null || ds.data[j] === undefined) return;
+              ctx.font = `800 13px ${Chart.defaults.font.family}`;
+              ctx.fillStyle = '#FFFFFF';
+              ctx.textBaseline = 'bottom';
+              ctx.fillText(`${ds.data[j]}%`, pt.x, pt.y - 13);
+              ctx.font = `400 11px ${Chart.defaults.font.family}`;
+              ctx.fillStyle = '#A8A8A8';
+              ctx.textBaseline = 'top';
+              ctx.fillText(record(i, j), pt.x, pt.y + 13);
+            });
           });
-        });
-        ctx.restore();
-      },
-    };
-    // Si una temporada solo tiene barra de una competición, Chart.js deja hueco para la otra y el grupo queda
-    // descentrado: en cada dibujado (Chart.js recoloca las barras al animar) se recoloca cada grupo (solo las barras que existen) justo bajo la etiqueta de su temporada.
-    const centerGroups = {
-      id: 'centerGroups',
-      beforeDatasetsDraw(chart) {
-        const metas = chart.data.datasets.map((_, i) => chart.getDatasetMeta(i));
-        const first = metas.find((m) => m.data.length);
-        if (!first) return;
-        first.data.forEach((_, j) => {
-          const bars = metas.map((m, i) => ({ bar: m.data[j], v: chart.data.datasets[i].data[j] }))
-            .filter((b) => b.bar && b.v !== null && b.v !== undefined).map((b) => b.bar);
-          if (!bars.length) return;
-          const left = Math.min(...bars.map((b) => b.x - b.width / 2));
-          const right = Math.max(...bars.map((b) => b.x + b.width / 2));
-          const shift = chart.scales.x.getPixelForTick(j) - (left + right) / 2;
-          bars.forEach((b) => { b.x += shift; });
-        });
-      },
-    };
-    const chart = new Chart(yearsCanvas, {
-      type: 'bar',
-      plugins: [centerGroups, valueOnTop],
-      data: {
-        labels: labels.map(seasonLabel),
-        datasets: comps.map((c, i) => ({ label: c.name, data: data.years.pct[i], backgroundColor: color(c.code), maxBarThickness: 48, borderRadius: 10, minBarLength: 6, borderColor: '#151515', borderWidth: 2 })),
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        datasets: { bar: { barPercentage: 1, categoryPercentage: 0.8 } },
-        layout: { padding: { top: 18 } },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            callbacks: {
-              label: (c) => `${c.dataset.label}: ${c.parsed.y} % (${interpolate(gettext('%(n)s partidos'), { n: data.years.played[c.datasetIndex][c.dataIndex] }, true)})`,
+          ctx.restore();
+        },
+      };
+      const chart = new Chart(yearsCanvas, {
+        type: 'line',
+        plugins: [pointLabels],
+        data: {
+          labels: labels.map(seasonLabel),
+          datasets: comps.map((c, i) => ({
+            label: c.name, data: data.years.pct[i], borderColor: color(c.code), backgroundColor: color(c.code),
+            borderWidth: 2, tension: 0, spanGaps: true, pointRadius: 8, pointHoverRadius: 10, pointBorderColor: '#151515', pointBorderWidth: 2, pointHitRadius: 16,
+          })),
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 34, bottom: 4, left: 8, right: 16 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (c) => `${c.dataset.label}: ${c.parsed.y} % · ${won(c.datasetIndex, c.dataIndex)} ${gettext('Ganados')} · ${played(c.datasetIndex, c.dataIndex) - won(c.datasetIndex, c.dataIndex)} ${gettext('Perdidos')} (${interpolate(gettext('%(n)s partidos'), { n: played(c.datasetIndex, c.dataIndex) }, true)})`,
+              },
             },
           },
+          scales: {
+            x: { grid: { display: false }, offset: true, ticks: { autoSkip: false, maxRotation: 0, font: { size: 12 } } },
+            y: { min: 0, max: 100, grid: { color: '#2B2E26' }, border: { display: false }, ticks: { stepSize: 50, callback: (v) => `${v}%`, font: { size: 11 } } },
+          },
         },
-        scales: {
-          x: { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 0, font: { size: 12 } } },
-          y: { display: false, beginAtZero: true, max: 100, grace: '22%' },
-        },
-      },
-    });
-    window.addEventListener('resize', () => {
-      chart.data.labels = labels.map(seasonLabel);
-      chart.update('none');
-    });
+      });
+      window.addEventListener('resize', () => {
+        chart.data.labels = labels.map(seasonLabel);
+        chart.update('none');
+      });
+    }
   }
 
   // Convocatorias en las que te apuntas: una línea por competición, por temporada.
