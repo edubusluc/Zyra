@@ -1,15 +1,13 @@
 """Comando seed_team_data: genera datos de prueba (rivales, actas cerradas y un enfrentamiento futuro) para un equipo propio."""
 import datetime
-from unittest import mock
 
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
-from core.management.commands.seed_review_data import FIRST, POINTS, SECOND
+from core.management.commands.seed_review_data import FIRST, SECOND, create_closed_match
 from core.models import Membership
-from match.models import Game, Match, Result
-from match.views import close_match_now
+from match.models import Match
 from players.models import Player
 from team.models import Team
 
@@ -61,24 +59,7 @@ class Command(BaseCommand):
 
         today = timezone.localdate()
         for days, rival_name, plan in CLOSED:
-            match = Match.objects.create(club=club, local=own, visiting=teams[rival_name], location="Pistas Test",
-                                         rival_name=rival_name, start_date=today + datetime.timedelta(days=days),
-                                         start_time=datetime.time(18, 0))
-            for number, ((first, second), sets) in enumerate(plan, start=1):
-                sets = sets + [(None, None)] * (3 - len(sets))
-                game = Game.objects.create(match=match, n_game=number, score=POINTS[number - 1], draft_mode=False,
-                                           player_1_local=players[first], player_2_local=players[second])
-                result = Result(game=game, draft_mode=False, set1_local=sets[0][0], set1_visiting=sets[0][1],
-                                set2_local=sets[1][0], set2_visiting=sets[1][1],
-                                set3_local=sets[2][0], set3_visiting=sets[2][1])
-                result.save()
-                game.winner = result.determine_winner().split()[-1]
-                game.save(update_fields=["winner"])
-            # Sin correo de resultado: los datos son ficticios y no deben avisar a nadie.
-            with mock.patch("match.views.notify_match_closed"):
-                code, message = close_match_now(match)
-            if code != "closed":
-                raise CommandError(f"No se pudo cerrar el acta: {message}")
+            create_closed_match(club, own, teams[rival_name], rival_name, days, plan, players, "Pistas Test")
 
         days, rival_name = UPCOMING
         Match.objects.create(club=club, local=own, visiting=teams[rival_name], location="Pistas Test", rival_name=rival_name,

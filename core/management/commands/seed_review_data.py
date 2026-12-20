@@ -20,6 +20,29 @@ SECOND = [((0, 3), [(6, 4), (6, 4)]), ((1, 2), [(3, 6), (6, 4), (4, 6)]), ((4, 6
 POINTS = [3, 3, 2, 2, 2]
 
 
+def create_closed_match(club, own, rival, rival_name, days, plan, players, location):
+    """Crea un enfrentamiento ``days`` días respecto a hoy con sus cinco partidos y resultados, y cierra el acta sin enviar correo."""
+    match = Match.objects.create(club=club, local=own, visiting=rival, location=location, rival_name=rival_name,
+                                 start_date=timezone.localdate() + datetime.timedelta(days=days),
+                                 start_time=datetime.time(18, 0))
+    for number, ((first, second), sets) in enumerate(plan, start=1):
+        sets = sets + [(None, None)] * (3 - len(sets))
+        game = Game.objects.create(match=match, n_game=number, score=POINTS[number - 1], draft_mode=False,
+                                   player_1_local=players[first], player_2_local=players[second])
+        result = Result(game=game, draft_mode=False, set1_local=sets[0][0], set1_visiting=sets[0][1],
+                        set2_local=sets[1][0], set2_visiting=sets[1][1],
+                        set3_local=sets[2][0], set3_visiting=sets[2][1])
+        result.save()
+        game.winner = result.determine_winner().split()[-1]
+        game.save(update_fields=["winner"])
+    # Sin correo de resultado: los datos son ficticios y no deben avisar a nadie.
+    with mock.patch("match.views.notify_match_closed"):
+        code, message = close_match_now(match)
+    if code != "closed":
+        raise CommandError(f"No se pudo cerrar el acta: {message}")
+    return match
+
+
 class Command(BaseCommand):
     """Crea dos enfrentamientos pasados, con sus cinco partidos y resultados, y los cierra."""
     help = ("Añade a la cuenta de demostración del revisor (club «ZYRA PADEL») dos enfrentamientos ya jugados y con el acta "
@@ -46,22 +69,5 @@ class Command(BaseCommand):
         for days, rival_name, plan in ((-14, "Rival Prueba", FIRST), (-7, "Club Sur Prueba", SECOND)):
             rival = Team.objects.filter(club=club, name=rival_name).first() or Team.objects.create(
                 club=club, name=rival_name, location="Club Sur", is_own=False)
-            match = Match.objects.create(club=club, local=own, visiting=rival, location="Pistas Norte", rival_name=rival_name,
-                                         start_date=timezone.localdate() + datetime.timedelta(days=days),
-                                         start_time=datetime.time(18, 0))
-            for number, ((first, second), sets) in enumerate(plan, start=1):
-                sets = sets + [(None, None)] * (3 - len(sets))
-                game = Game.objects.create(match=match, n_game=number, score=POINTS[number - 1], draft_mode=False,
-                                           player_1_local=players[first], player_2_local=players[second])
-                result = Result(game=game, draft_mode=False, set1_local=sets[0][0], set1_visiting=sets[0][1],
-                                set2_local=sets[1][0], set2_visiting=sets[1][1],
-                                set3_local=sets[2][0], set3_visiting=sets[2][1])
-                result.save()
-                game.winner = result.determine_winner().split()[-1]
-                game.save(update_fields=["winner"])
-            # Sin correo de resultado: el buzón ficticio del revisor no existe y rebotaría.
-            with mock.patch("match.views.notify_match_closed"):
-                code, message = close_match_now(match)
-            if code != "closed":
-                raise CommandError(f"No se pudo cerrar el acta: {message}")
+            create_closed_match(club, own, rival, rival_name, days, plan, players, "Pistas Norte")
         self.stdout.write(self.style.SUCCESS("Añadidos dos enfrentamientos cerrados con resultados."))
