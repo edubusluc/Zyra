@@ -22,15 +22,17 @@ class Command(BaseCommand):
     """Rellena con datos ficticios un equipo propio de un club de pruebas."""
     help = ("Para el equipo propio TEAM_ID: completa hasta ocho jugadores «Jugador Test N», crea tres rivales «Rival Test N», "
             "tres enfrentamientos pasados con cinco partidos, resultados y acta cerrada, y uno futuro por convocar. "
-            "No envía correos. Se niega si el equipo no es propio o el club tiene más usuarios que el capitán, y no repite "
+            "No envía correos. Se niega si el equipo no es propio o el club tiene más usuarios que el capitán (salvo con --con-otros-usuarios), y no repite "
             "si ya hay enfrentamientos contra los rivales «Rival Test».")
 
     def add_arguments(self, parser):
         """Opción --team (identificador público del equipo, p. ej. TEAXXXXXXXXXXXX)."""
         parser.add_argument("--team", required=True, help="Identificador público del equipo propio.")
+        parser.add_argument("--con-otros-usuarios", action="store_true",
+                            help="Permite rellenar un club que tiene más usuarios que el capitán (confirma que es de pruebas).")
 
     @transaction.atomic
-    def handle(self, *args, team=None, **options):
+    def handle(self, *args, team=None, con_otros_usuarios=False, **options):
         """Valida el equipo y el club, y crea los jugadores, los rivales y los enfrentamientos."""
         # Sin distinguir mayúsculas: el identificador se copia a menudo en mayúsculas desde pantallas y chats.
         found = list(Team.objects.select_related("club").filter(public_id__iexact=team.strip())[:2])
@@ -42,8 +44,8 @@ class Command(BaseCommand):
             raise CommandError("Ese equipo es un rival, no el equipo propio de un club; no se toca nada.")
         club = own.club
         members = list(club.memberships.all())
-        if len(members) != 1 or members[0].role != Membership.ADMIN:
-            raise CommandError("El club tiene más usuarios que el capitán; solo se rellenan clubes de pruebas con un único usuario.")
+        if not con_otros_usuarios and (len(members) != 1 or members[0].role != Membership.ADMIN):
+            raise CommandError("El club tiene más usuarios que el capitán. Si es un club de pruebas, repite el comando con --con-otros-usuarios.")
         if Match.objects.filter(club=club, rival_name__in=RIVALS).exists():
             self.stdout.write("Ya hay enfrentamientos de prueba; no se toca nada.")
             return

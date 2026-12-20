@@ -92,11 +92,11 @@ class SeedTeamDataTests(TestCase):
         self.club = create_club("Club Test", "Pistas", self.user, country="ES")
         self.own = Team.objects.get(club=self.club, is_own=True)
 
-    def run_seed(self, team=None):
+    def run_seed(self, team=None, *options):
         """Lanza el comando con el correo bloqueado y devuelve lo escrito."""
         out = StringIO()
         with mock.patch("match.result_email.get_connection") as send:
-            call_command("seed_team_data", "--team", team or self.own.public_id, stdout=out)
+            call_command("seed_team_data", "--team", team or self.own.public_id, *options, stdout=out)
         send.assert_not_called()
         return out.getvalue()
 
@@ -140,3 +140,5 @@ class SeedTeamDataTests(TestCase):
         with self.assertRaises(CommandError):
             self.run_seed()
         self.assertFalse(Match.objects.filter(club=self.club).exists())
+        self.run_seed(None, "--con-otros-usuarios")
+        self.assertEqual(Match.objects.filter(club=self.club).count(), 4)
