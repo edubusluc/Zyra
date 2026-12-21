@@ -418,8 +418,10 @@ main { scroll-margin-top: 0; }
 .z-bottom-nav [data-ind].is-sliding > li > .is-active { color: var(--z-muted); }
 @media (prefers-reduced-motion: no-preference) {
     .z-nav-ind.is-moving { transition: left .5s var(--z-ease), top .5s var(--z-ease), width .5s var(--z-ease), height .5s var(--z-ease); }
-    /* El color del texto cambia de golpe (cuando el indicador ya está debajo): un fundido dejaría gris sobre lima */
     .z-nav-link, .z-bottom-nav a { transition: background-color .2s var(--z-ease); }
+    /* El texto de la pestaña nueva pasa de claro a oscuro justo cuando el indicador llega debajo (nav.js quita
+       is-sliding a los 0,17 s): fundido corto, sin saltos bruscos. */
+    [data-ind] > li > .is-active { transition: color .17s ease-out, background-color .2s var(--z-ease); }
 }
 /* Cabecera como el mockup: pestañas solo con texto; los iconos quedan para la barra móvil */
 .z-nav-link i { display: none; }

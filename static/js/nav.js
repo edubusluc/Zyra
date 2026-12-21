@@ -56,9 +56,9 @@
       window.requestAnimationFrame(function () {
         bar.ind.classList.add('is-moving');
         place(bar, active);
-        // El texto de la pestaña nueva pasa a oscuro cuando el indicador ya está casi debajo (el deslizamiento
-        // dura 0,5 s y frena al final): nunca queda texto claro sobre lima.
-        setTimeout(function () { bar.list.classList.remove('is-sliding'); }, 240);
+        // El texto de la pestaña nueva se oscurece (fundido de 0,17 s en el CSS) justo cuando el indicador llega
+        // debajo: el deslizamiento dura 0,5 s pero frena al final.
+        setTimeout(function () { bar.list.classList.remove('is-sliding'); }, 170);
         setTimeout(function () { bar.moving = false; relayout(); }, 560);
       });
     });
