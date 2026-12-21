@@ -10690,6 +10690,14 @@ msgstr "%(names)s rest because of their current form."
 #: match/advisor.py:456
 #, python-format
 msgid ""
+"Puntos esperados: %(expected)s de %(total)s (probabilidad estimada de ganar "
+"la eliminatoria: %(pct)s)."
+msgstr ""
+"Expected points: %(expected)s of %(total)s (estimated probability of winning "
+"the tie: %(pct)s)."
+
+#, python-format
+msgid ""
 "Probabilidad estimada de ganar la eliminatoria: %(pct)s (%(expected)s de "
 "%(total)s puntos esperados)."
 msgstr ""

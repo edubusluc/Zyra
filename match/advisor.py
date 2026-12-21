@@ -146,6 +146,16 @@ class PairForm:
         return round(self.a.snp + self.b.snp, 1)
 
     @property
+    def order_key(self):
+        """
+        Clave del orden oficial de las parejas (SNP 15.1): mayor suma de puntos; si empatan, la pareja con el
+        mejor jugador individual (más puntos) y, si persiste, la que tiene al peor jugador mejor. Si aun así
+        empatan, el capitán puede ordenarlas libremente: ahí decide la fuerza estimada.
+        """
+        points = sorted((self.a.snp, self.b.snp))
+        return (self.snp_sum, points[1], points[0], self.strength)
+
+    @property
     def losses(self):
         """Partidos perdidos juntos."""
         return self.played - self.wins
@@ -220,11 +230,15 @@ def get_pair(pairs, forms, a_id, b_id):
     return pairs[key]
 
 
-def win_probability(ps, comp=SNP):
+def win_probability(ps, comp=SNP, decisive=False):
     """
     P(ganar la eliminatoria) y puntos esperados, con las parejas ya ordenadas, según los
     puntos de cada partido de ``comp``. Se construye la distribución de puntos partido a
     partido (más rápido que enumerar todos los resultados posibles).
+
+    Con ``decisive`` (Reto y Play Off de la SNP, normativa 12.2) el empate a puntos no existe: lo decide el
+    partido ``comp.tiebreak_game``, así que el empate suma la probabilidad de ganarlo. Sin él, el empate
+    cuenta como media victoria.
     """
     values = comp.game_points
     dist = {0: 1.0}
@@ -236,7 +250,10 @@ def win_probability(ps, comp=SNP):
         dist = nxt
     half = comp.total_points / 2
     win = sum(prob for pts, prob in dist.items() if pts >= comp.total_points // 2 + 1)
-    win += dist.get(half, 0.0) / 2  # el empate cuenta como media victoria
+    if decisive and comp.tiebreak_game:
+        win += dist.get(half, 0.0) * ps[comp.tiebreak_game - 1]  # lo decide la pareja del partido de desempate
+    else:
+        win += dist.get(half, 0.0) / 2  # el empate cuenta como media victoria
     expected = sum(p * v for p, v in zip(ps, values))
     return win, expected
 
@@ -280,6 +297,8 @@ class Lineup:
     bench: list          # PlayerForm que no juegan
     strategy: str = STRATEGY_BEST
     comp: object = SNP
+    by_points: bool = False     # objetivo principal: puntos esperados (fase regular SNP)
+    decisive: bool = False      # Reto/Play Off: el empate lo decide el partido de desempate
 
     @property
     def title(self):
@@ -300,14 +319,31 @@ class Lineup:
         ]
 
 
-def recommend(forms, pairs, called_ids, comp=SNP):
+def points_first(comp, match_type=None):
     """
-    Devuelve (alineacion_a, alineacion_b) para la competición ``comp``:
-    - A: la que maximiza la probabilidad de ganar la eliminatoria.
+    True si el objetivo principal es sumar puntos esperados y no ganar la eliminatoria: en la fase regular de
+    una competición con empate a puntos (SNP 12.2) la clasificación suma puntos. En Reto y Play Off, o si
+    la competición no puede empatar, lo que importa es ganar.
+    """
+    return comp.has_draws and not comp.is_decisive(match_type)
+
+
+def recommend(forms, pairs, called_ids, comp=SNP, match_type=None):
+    """
+    Devuelve (alineacion_a, alineacion_b) para la competición ``comp`` y el tipo de enfrentamiento ``match_type``:
+    - A: la que maximiza los puntos esperados (fase regular SNP) o la probabilidad de ganar la eliminatoria
+      (Reto, Play Off y competiciones sin empate).
     - B: alternativa que da más peso a parejas con historial juntas y cambia
       al menos dos parejas respecto a A (si es posible).
     """
     size = comp.players_per_lineup
+    decisive = comp.is_decisive(match_type)
+    by_points = points_first(comp, match_type)
+
+    def rank(item):
+        """Orden de preferencia entre candidatas: puntos esperados primero en liga, victoria primero si no."""
+        return (item[1], item[0]) if by_points else (item[0], item[1])
+
     called = [forms[i] for i in called_ids if i in forms]
     if len(called) < size:
         return None, None
@@ -321,7 +357,7 @@ def recommend(forms, pairs, called_ids, comp=SNP):
         pf = get_pair(pairs, forms, a, b)
         # Química: solo cuentan las parejas que ya han jugado juntas y ganan al menos la mitad
         proven = min(pf.played, 6) / 6 if pf.played and pf.wins * 2 >= pf.played else 0
-        order = (pf.snp_sum, pf.strength) if comp.has_snp else (pf.strength,)
+        order = pf.order_key if comp.has_snp else (pf.strength,)
         info[(a, b)] = info[(b, a)] = (order, pf.strength, proven, pf)
 
     best_a = None      # (win, expected, pair_infos)
@@ -330,10 +366,10 @@ def recommend(forms, pairs, called_ids, comp=SNP):
         for template in _templates(size):
             ps = [info[(group[i], group[j])] for i, j in template]
             ps.sort(key=lambda x: x[0], reverse=True)
-            win, expected = win_probability([x[1] for x in ps], comp)
+            win, expected = win_probability([x[1] for x in ps], comp, decisive)
             chemistry = sum(x[2] for x in ps) / len(ps)
             item = (win, expected, chemistry, ps)
-            if best_a is None or (win, expected) > (best_a[0], best_a[1]):
+            if best_a is None or rank(item) > rank(best_a):
                 best_a = item
             candidates.append(item)
 
@@ -341,7 +377,8 @@ def recommend(forms, pairs, called_ids, comp=SNP):
         """Convierte un candidato de la búsqueda en un Lineup con su banquillo."""
         ps = [x[3] for x in item[3]]
         playing = {f.id for p in ps for f in (p.a, p.b)}
-        return Lineup(ps, item[0], item[1], [f for f in called if f.id not in playing], comp=comp)
+        return Lineup(ps, item[0], item[1], [f for f in called if f.id not in playing], comp=comp,
+                      by_points=by_points, decisive=decisive)
 
     a = lineup(best_a)
     options = []
@@ -356,17 +393,19 @@ def recommend(forms, pairs, called_ids, comp=SNP):
     # - si hay parejas con más rodaje juntas que las de A, se priorizan ("consolidadas");
     # - si no y hay partidos que valen más (los dos de 3 puntos de la SNP), se refuerzan;
     # - si no, la segunda mejor.
+    c_scale = comp.total_points if by_points else 1  # la «química» se pondera en la misma escala que el objetivo
     consolidated = [c for c in options if c[2] >= best_a[2] + 0.05]
     top = max(options, key=lambda c: (c[3][0][1] * c[3][1][1], c[0])) if comp.has_snp else None
     if consolidated:
-        b = lineup(max(consolidated, key=lambda c: (c[0] + 0.15 * c[2], c[1])))
+        bonus = 0.15 * c_scale
+        b = lineup(max(consolidated, key=lambda c: (rank(c)[0] + bonus * c[2], rank(c)[1])))
         b.strategy = STRATEGY_CHEMISTRY
     else:
         if top and top[3][0][1] * top[3][1][1] > best_a[3][0][1] * best_a[3][1][1] + 0.02:
             b = lineup(top)
             b.strategy = STRATEGY_TOP
         else:
-            b = lineup(max(options, key=lambda c: (c[0], c[1])))
+            b = lineup(max(options, key=rank))
             b.strategy = STRATEGY_ALTERNATIVE
     return a, b
 
@@ -455,9 +494,14 @@ def explain(lineup, venue_label, compare_to=None):
             "Descansan %(names)s por su momento de forma.")
         sentences.append(text % {"names": ", ".join(f.name for f in resting)})
 
-    closing = _(
-        "Probabilidad estimada de ganar la eliminatoria: %(pct)s "
-        "(%(expected)s de %(total)s puntos esperados)."
-    ) % {"pct": _pct(lineup.win), "expected": number_format(lineup.expected, decimal_pos=1, use_l10n=True), "total": comp.total_points}
+    if lineup.by_points:
+        closing = _(
+            "Puntos esperados: %(expected)s de %(total)s (probabilidad estimada de ganar la eliminatoria: %(pct)s)."
+        ) % {"pct": _pct(lineup.win), "expected": number_format(lineup.expected, decimal_pos=1, use_l10n=True), "total": comp.total_points}
+    else:
+        closing = _(
+            "Probabilidad estimada de ganar la eliminatoria: %(pct)s "
+            "(%(expected)s de %(total)s puntos esperados)."
+        ) % {"pct": _pct(lineup.win), "expected": number_format(lineup.expected, decimal_pos=1, use_l10n=True), "total": comp.total_points}
     # Máximo 4 frases: la última siempre es la probabilidad
     return " ".join(sentences[:3] + [closing])

@@ -29,6 +29,10 @@ class Competition:
     (``league_points``: ganar sin ceder partidos, ganar, perder); None si la competición no tiene.
     ``final_types`` son las fases finales, en las que solo juega quien ha jugado al menos
     ``finals_min_regular`` enfrentamientos de liga esa temporada (reglamento LAPI 8.2).
+    ``regular_types`` son los tipos que cuentan como fase regular para esa regla cuando no hay ``league_type``
+    (SNP, art. 19.3: Enfrentamiento y Reto; el Reto computa como fase regular). ``decisive_types`` son los tipos
+    sin empate en los que decide el partido ``tiebreak_game`` (SNP 12.2: Reto y Play Off); en el resto de tipos la
+    clasificación suma puntos y el empate a puntos existe.
     ``ordered_pairs`` dice si el orden de los partidos significa algo (SNP: las parejas se
     alinean por puntos y cada partido vale distinto); en la LAPI las parejas se cruzan por
     sorteo y Estadísticas no muestra el balance por número de partido ni el de 3 y 2 puntos.
@@ -62,6 +66,8 @@ class Competition:
     league_points: tuple = ()
     final_types: tuple = ()
     finals_min_regular: int = 0
+    regular_types: tuple = ()
+    decisive_types: tuple = ()
     ordered_pairs: bool = True
     no_show: bool = False
     max_roster: int | None = None
@@ -86,6 +92,15 @@ class Competition:
     def total_points(self):
         """Puntos en juego en un enfrentamiento."""
         return sum(self.game_points)
+
+    @property
+    def regular_match_types(self):
+        """Tipos de enfrentamiento que cuentan como fase regular para la regla de las fases finales."""
+        return (self.league_type,) if self.league_type else self.regular_types
+
+    def is_decisive(self, match_type):
+        """True si un enfrentamiento de este tipo no puede acabar en empate: lo decide el partido ``tiebreak_game``."""
+        return match_type in self.decisive_types
 
     @property
     def has_draws(self):
@@ -135,6 +150,12 @@ SNP = Competition(
     no_show=True,
     injury_completes=True,
     pair_no_show=True,
+    # Normativa SNP 19.3: para el Playoff Zonal hay que haber jugado al menos 1 enfrentamiento con el
+    # equipo (el Reto cuenta como fase regular); 12.2: Reto y Play Off se desempatan por la pareja 3.
+    final_types=("playoff",),
+    finals_min_regular=1,
+    regular_types=("enfrentamiento", "reto"),
+    decisive_types=("reto", "playoff"),
     countries=("ES", "MX", "IT", "PT", "SE"),
     neutral_types=("playoff",),
     full_name=_("Series Nacionales de Pádel"),
