@@ -3,7 +3,9 @@ from django.core.management.base import BaseCommand, CommandError
 
 from core.models import Club
 from data_analyse.pairs import COMPETITIVE
-from match.pairing.backtest import evaluate_club, format_results, merge_results, new_results
+from match.pairing.backtest import (
+    evaluate_club, evaluate_grid, format_grid, format_results, merge_results, new_results,
+)
 
 
 class Command(BaseCommand):
@@ -17,6 +19,8 @@ class Command(BaseCommand):
         parser.add_argument("--club", type=int, help="Solo el club con este id.")
         parser.add_argument("--min-history", type=int, default=15,
                             help="Partidos previos mínimos del club para evaluar un enfrentamiento (15).")
+        parser.add_argument("--grid", action="store_true",
+                            help="Prueba variantes de los parámetros (beta, a priori, sinergia…) y las ordena por log-loss.")
         parser.add_argument("--all-types", action="store_true", help="Incluye amistosos (por defecto, solo competitivos).")
 
     def handle(self, *args, **options):
@@ -29,6 +33,9 @@ class Command(BaseCommand):
         if not clubs.exists():
             raise CommandError("No hay ningún club con esos filtros.")
         match_type = None if options["all_types"] else COMPETITIVE
+        if options["grid"]:
+            self.stdout.write(format_grid(evaluate_grid(list(clubs), options["min_history"], match_type)))
+            return
         total, matches, used = new_results(), 0, 0
         for club in clubs:
             results, evaluated = evaluate_club(club, min_history=options["min_history"], match_type=match_type)
