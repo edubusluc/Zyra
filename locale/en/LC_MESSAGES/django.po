@@ -18997,3 +18997,70 @@ msgstr "Reliability"
 #, python-format
 msgid "%(title)s · %(exp)s PUNTOS ESPERADOS"
 msgstr "%(title)s · %(exp)s EXPECTED POINTS"
+
+msgid "FIABILIDAD"
+msgstr "RELIABILITY"
+
+msgid "primera vez juntos"
+msgstr "first time together"
+
+#, python-format
+msgid "Mejor de %(n)s combinaciones valoradas"
+msgstr "Best of %(n)s combinations considered"
+
+msgid "orden fijado por la suma de puntos SNP (art. 15.1)"
+msgstr "order set by the SNP points sum (art. 15.1)"
+
+msgid "PUNTOS ESPERADOS"
+msgstr "EXPECTED POINTS"
+
+msgid "SOBRE UN REPARTO MEDIO"
+msgstr "OVER AN AVERAGE SPLIT"
+
+#, python-format
+msgid "Mejor en el %(pct)s %% de las simulaciones"
+msgstr "Best in %(pct)s %% of the simulations"
+
+msgid "POR QUÉ ESTA ALINEACIÓN"
+msgstr "WHY THIS LINEUP"
+
+msgid "EQUILIBRIO DEL EQUIPO · SUMA SNP"
+msgstr "TEAM BALANCE · SNP SUM"
+
+msgid "EQUILIBRIO DEL EQUIPO · NIVEL"
+msgstr "TEAM BALANCE · LEVEL"
+
+#, python-format
+msgid "Pareja 1 a %(n)s"
+msgstr "Pair 1 to %(n)s"
+
+msgid "IGUAL"
+msgstr "EQUAL"
+
+msgid "PTS"
+msgstr "PTS"
+
+#, python-format
+msgid "%(own)s VS %(rival)s"
+msgstr "%(own)s VS %(rival)s"
+
+#, python-format
+msgid "%(date)s · <font color='#B4F100'><b>%(venue)s</b></font> · temporada %(season)s"
+msgstr "%(date)s · <font color='#B4F100'><b>%(venue)s</b></font> · season %(season)s"
+
+#, python-format
+msgid "%(date)s · jugáis como <font color='#B4F100'><b>%(venue)s</b></font> · temporada %(season)s"
+msgstr "%(date)s · you play as <font color='#B4F100'><b>%(venue)s</b></font> · season %(season)s"
+
+msgid "ALINEACIÓN RECOMENDADA"
+msgstr "RECOMMENDED LINEUP"
+
+msgid "ALTERNATIVAS VALORADAS"
+msgstr "ALTERNATIVES CONSIDERED"
+
+#, python-format
+msgid "Se han descartado %(n)s combinaciones más."
+msgstr "%(n)s more combinations were discarded."
+
+msgid "POCOS DATOS"
+msgstr "FEW DATA"

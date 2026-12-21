@@ -138,8 +138,7 @@ def build_report(call):
 
     comp = competition_for(club)
     analysis = pairing_store.analysis_for(call)
-    # El PDF enseña la recomendada y una alternativa (cabe en dos páginas); la pantalla de parejas ofrece todas
-    lineups = present.lineups(analysis, called, comp)[:2]
+    lineups = present.lineups(analysis, called, comp)
 
     return {
         "club": club,

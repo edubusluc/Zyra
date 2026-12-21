@@ -36,7 +36,7 @@ def _points(value):
 
 
 def _explain(lineup, analysis, comp, names):
-    """Dos a cuatro frases que justifican ``lineup`` con los datos del análisis (sin porcentajes por pareja)."""
+    """Dos a cuatro frases (lista) que justifican ``lineup`` con los datos del análisis (sin porcentajes por pareja)."""
     sentences = []
     pairs = lineup["pairs"]
     if lineup["key"] == "A":
@@ -76,7 +76,7 @@ def _explain(lineup, analysis, comp, names):
         elif lineup["key"] == "A":
             sentences.append(_("Ninguna pareja tiene partidos juntos, así que el reparto se apoya en el nivel de cada "
                                "jugador."))
-    return " ".join(sentences)
+    return sentences
 
 
 def lineups(analysis, called, comp):
@@ -105,12 +105,15 @@ def lineups(analysis, called, comp):
                 "reliability": pair["reliability"], "dots": reliability_dots(pair["reliability"]),
                 "games_together": pair["games_together"],
             })
+        reasons = _explain(lineup, analysis, comp, names)
         out.append({
             "key": lineup["key"], "strategy": lineup["strategy"],
             "title": _("Alineación %(letter)s · %(title)s") % {"letter": lineup["key"], "title": strategy_title(lineup["strategy"])},
             "expected": lineup["expected"], "delta_expected": lineup["delta_expected"], "win": lineup["win"],
             "rows": rows, "bench": [by_id[i] for i in lineup["bench"] if i in by_id],
-            "explanation": _explain(lineup, analysis, comp, names),
+            "changed_pairs": lineup["changed_pairs"],
+            "equivalent": -lineup["delta_expected"] <= engine.EQUIVALENT_TOLERANCE * comp.total_points,
+            "reasons": reasons, "explanation": " ".join(reasons),
         })
     return out
 
@@ -141,7 +144,11 @@ def summary(analysis, comp):
     letters = _("A y B")
     robustness = analysis["robustness"]
     return {
-        "gain": analysis["gain_vs_baseline"], "total": comp.total_points, "equivalent": analysis["equivalent"],
+        "gain": analysis["gain_vs_baseline"], "total": comp.total_points, "mode": analysis["mode"], "considered": analysis["considered"],
+        "robust_pct": None if analysis["robustness"] is None else round(analysis["robustness"] * 100),
+        "levels": {p["id"]: round(p["level"] * LEVEL_SCALE) for p in players},
+        "level_range": (min(round(p["level"] * LEVEL_SCALE) for p in players) - 5,
+                        max(round(p["level"] * LEVEL_SCALE) for p in players) + 5), "equivalent": analysis["equivalent"],
         "equivalent_text": (_("Las alineaciones %(letters)s dan prácticamente los mismos puntos esperados: elegir entre "
                               "ellas es cuestión de preferencias, no de rendimiento.") % {"letters": letters})
         if analysis["equivalent"] else "",
