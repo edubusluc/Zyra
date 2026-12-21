@@ -4,13 +4,15 @@
 <ol class="z-menu{% if not can_manage %} z-menu--short{% endif %}{% if stage_card %} has-focus{% endif %}">
 {% for c in status_cards %}{% if can_manage or forloop.first or forloop.last or forloop.counter == 2 and stage_card.kind == 'pairs' %}
 {% firstof "" as focus %}{% if stage_card %}{% if stage_card.kind == 'pairs' %}{% if forloop.counter == 2 %}{% firstof "1" as focus %}{% endif %}{% elif forloop.counter == 1 %}{% firstof "1" as focus %}{% endif %}{% endif %}
-<li{% if focus %} class="is-focus"{% endif %}>
+{% firstof "" as edit_pencil %}{% if can_manage and forloop.counter == 1 and phase.action == 'close_call' and call_for_match and match.draft_mode %}{% firstof "1" as edit_pencil %}{% endif %}
+<li{% if focus or edit_pencil %} class="{% if focus %}is-focus{% endif %}{% if focus and edit_pencil %} {% endif %}{% if edit_pencil %}has-edit{% endif %}"{% endif %}>
 {% if focus %}<div class="z-menu-focus">{% endif %}
   {% firstof "" as card_url %}
   {% if can_manage %}{% if forloop.counter == 1 %}{% if not call_for_match %}{% url 'create_call' match_id as card_url %}{% elif match.draft_mode %}{% url 'edit_call' call_for_match.public_id as card_url %}{% endif %}
   {% elif forloop.counter == 2 %}{% if games_count %}{% url 'edit_games_match' match.public_id as card_url %}{% elif phase.action == 'create_games' %}{% url 'create_game' match_id as card_url %}{% endif %}
   {% elif forloop.counter == 3 %}{% if games_count %}{% url 'enter_results' match.public_id as card_url %}{% endif %}{% endif %}{% endif %}
-  {% if can_manage and forloop.counter == 1 and phase.action == 'close_call' %}{% include 'includes/ficha_close_call.html' with card=True figure=c.figure %}
+  {% if can_manage and forloop.counter == 1 and phase.action == 'close_call' %}{% include 'includes/ficha_close_call.html' with card=True figure=c.figure %}{% translate 'Editar convocatoria' as edit_label %}
+  {% if results_locked %}{% include 'includes/ficha_call_locked.html' with pencil=True %}{% else %}<a class="z-menu-edit" href="{% url 'edit_call' call_for_match.public_id %}" aria-label="{{ edit_label }}" title="{{ edit_label }}"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>{% endif %}
   {% elif can_manage and forloop.counter == 1 and results_locked and call_for_match and match.draft_mode %}{% include 'includes/ficha_call_locked.html' with card=True c=c %}
   {% elif can_manage and forloop.last and phase.action == 'close_match' %}{% include 'includes/ficha_close_match.html' with card=True figure=c.figure %}
   {% else %}
@@ -24,7 +26,7 @@
 {% if focus %}{% if can_manage and stage_card.kind == 'pairs' %}<a class="z-menu-share" href="https://wa.me/" target="_blank" rel="noopener" data-share-image="{% url 'lineup_image' match.public_id %}" data-share-file="alineacion-zyra.jpg" aria-label="{% translate 'Compartir alineación' %}" title="{% translate 'Compartir alineación' %}"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a><script src="{% static 'js/share-result.js' %}" defer></script>{% endif %}{% include 'includes/stage_card.html' %}</div>{% endif %}
 </li>
 {% endif %}{% endfor %}
-{% if can_manage %}<li>{% include 'includes/ficha_more.html' with card=True %}</li>{% elif must_link %}<li class="z-menu-link">{% include 'includes/availability_link.html' %}</li>{% endif %}
+{% if can_manage %}<li>{% if phase.action == 'close_call' and call_for_match and match.draft_mode %}{% include 'includes/ficha_more.html' with card=True call_pencil=True %}{% else %}{% include 'includes/ficha_more.html' with card=True %}{% endif %}</li>{% elif must_link %}<li class="z-menu-link">{% include 'includes/availability_link.html' %}</li>{% endif %}
 </ol>
 </nav>{% endif %}
 {% if can_manage and phase.missing_players and phase.action == 'close_call' %}<div class="z-menu-hint">{% include 'includes/ficha_hint.html' %}</div>{% endif %}
