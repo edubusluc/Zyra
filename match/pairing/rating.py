@@ -36,7 +36,7 @@ class Params:
     venue_k: float = 8.0             # idem del efecto de sede
     complementary: float = 0.01      # efecto de derecha + revés (se apaga con ``complementary_games`` juntos)
     complementary_games: int = 6
-    beta: float = 2.0                # logit de ganar por cada unidad de diferencia de nivel (6 salió demasiado confiado en el primer backtest)
+    beta: float = 1.0                # logit de ganar por cada unidad de diferencia de nivel (6 y 2 salieron demasiado confiados; 1 fue la mejor del primer --grid, dentro del ruido)
     base_k: float = 6.0              # partidos de confianza de la tasa de victorias del club (0,5)
     min_prior_players: int = 3       # con menos jugadores con puntos no hay a priori relativo
 
