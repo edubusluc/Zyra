@@ -174,3 +174,10 @@ class BacktestTests(TestCase):
         call_command("evaluate_pairing", "--min-history", "6", stdout=out)
         self.assertIn("enfrentamientos evaluados", out.getvalue())
         self.assertEqual(Game.objects.count(), before)
+
+    def test_grid_ranks_the_variants(self):
+        out = io.StringIO()
+        call_command("evaluate_pairing", "--min-history", "6", "--grid", stdout=out)
+        text = out.getvalue()
+        self.assertIn("por defecto", text)
+        self.assertIn("beta 1", text)

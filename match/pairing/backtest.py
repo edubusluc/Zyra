@@ -143,3 +143,52 @@ def format_results(results):
             m = models[name]
             lines.append(f"  {name:<7} log-loss {m.mean_logloss:.4f}   Brier {m.mean_brier:.4f}")
     return "\n".join(lines)
+
+
+# Variantes de ``--grid``: los valores por defecto y un parámetro cada vez, para ver cuál mueve más el resultado.
+GRID = (
+    ("por defecto", {}),
+    ("beta 0,5", {"beta": 0.5}),
+    ("beta 1", {"beta": 1.0}),
+    ("beta 2", {"beta": 2.0}),
+    ("beta 3", {"beta": 3.0}),
+    ("prior_k 8", {"prior_k": 8.0, "prior_k_few": 4.0}),
+    ("prior_k 12", {"prior_k": 12.0, "prior_k_few": 6.0}),
+    ("pair_k 12", {"pair_k": 12.0}),
+    ("win_weight 0,3", {"win_weight": 0.3}),
+    ("win_weight 0,7", {"win_weight": 0.7}),
+    ("half_life 15", {"half_life": 15.0}),
+    ("beta 1 + prior_k 8", {"beta": 1.0, "prior_k": 8.0, "prior_k_few": 4.0}),
+    ("beta 2 + prior_k 8", {"beta": 2.0, "prior_k": 8.0, "prior_k_few": 4.0}),
+)
+
+
+def evaluate_grid(clubs, min_history=15, match_type=COMPETITIVE, grid=GRID):
+    """
+    Evalúa cada variante de ``grid`` sobre ``clubs``: ``[(nombre, resultados)]`` en el mismo orden. Los resultados
+    de las demás líneas (actual, snp con su beta, club, medio) se recalculan en cada variante, así que
+    ``snp`` cambia con la beta y ``actual``, ``club`` y ``medio`` quedan fijos.
+    """
+    from .rating import with_params
+    out = []
+    for name, changes in grid:
+        total = new_results()
+        for club in clubs:
+            results, _evaluated = evaluate_club(club, with_params(**changes), min_history, match_type)
+            merge_results(total, results)
+        out.append((name, total))
+    return out
+
+
+def format_grid(grid_results):
+    """Tabla de texto de ``evaluate_grid``: log-loss del modelo nuevo y de solo SNP por variante, todos y muestra pequeña."""
+    first = grid_results[0][1]
+    lines = [f"Referencias (no dependen de los parámetros): actual {first['todos']['actual'].mean_logloss:.4f}, "
+             f"club {first['todos']['club'].mean_logloss:.4f}, medio {first['todos']['medio'].mean_logloss:.4f} (log-loss, todos)",
+             f"{'variante':<22} {'nuevo':>8} {'snp':>8} {'nuevo (pequeña)':>16}"]
+    for name, results in sorted(grid_results, key=lambda item: item[1]["todos"]["nuevo"].mean_logloss):
+        todos, small = results["todos"], results["pequeña"]
+        small_ll = small["nuevo"].mean_logloss
+        lines.append(f"{name:<22} {todos['nuevo'].mean_logloss:>8.4f} {todos['snp'].mean_logloss:>8.4f} "
+                     f"{(f'{small_ll:.4f}' if small_ll is not None else '—'):>16}")
+    return "\n".join(lines)
