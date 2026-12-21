@@ -599,6 +599,15 @@ class FichaPreviewTests(UxBase):
         self.assertContains(page, "Cerrar convocatoria")
         self.assertNotContains(page, "z-next-main")  # el botón «Siguiente» ya no existe en la vista nueva
 
+    def test_close_call_card_has_an_edit_pencil_and_the_menu_drops_the_entry(self):
+        m = self.match(FUTURE)
+        call = Call.objects.create(match=m, draft_mode=True)
+        call.players.set(self.players[:10])
+        page = self.ficha(m)
+        edit = reverse("edit_call", args=[call.public_id])
+        self.assertContains(page, f'<a class="z-menu-edit" href="{edit}" aria-label="Editar convocatoria"')
+        self.assertNotContains(page, f'<a href="{edit}"><i class="fa-solid fa-pen"')  # fuera del menú «Más»
+
     def test_stage_view_hides_the_page_title_and_the_lists_below(self):
         m = self.match(FUTURE)
         self.closed_call(m)
@@ -678,7 +687,7 @@ class FichaPreviewTests(UxBase):
         call.players.set(self.players[:4])
         html = self.ficha(m).content.decode()
         self.assertIn("has-focus", html)
-        focus = html.index('<li class="is-focus">')
+        focus = html.index('<li class="is-focus')
         self.assertLess(focus, html.index("z-stage-card"))
         self.assertLess(html.index("z-stage-card"), html.index("</li>", focus))  # la lista va dentro de esa tarjeta
         self.assertEqual(html.count('<div class="z-menu-focus">'), 1)

@@ -3,6 +3,10 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 21/12/2026 · Lápiz para editar la convocatoria en la tarjeta «Cerrar convocatoria»
+
+- Con la convocatoria guardada (siguiente paso «Cerrar convocatoria») la tarjeta lleva un lápiz arriba a la derecha (`.z-menu-edit`, `aria-label` «Editar convocatoria») que abre la edición; con resultados guardados abre el popup informativo de siempre. En ese estado «Más» ya no repite «Editar convocatoria»; en el resto de fases sigue ahí. Los jugadores no lo ven.
+
 ## 21/12/2026 · Parejas: análisis guardado al cerrar la convocatoria
 
 - Al cerrar la convocatoria (web o app) se calcula y guarda el análisis de parejas (`PairingAnalysis`, `match/pairing/engine.py` y `store.py`): mejor alineación por puntos esperados, hasta dos alternativas, niveles con fiabilidad y avisos. Se rehace al cambiar los convocados y se borra al reabrir. `python manage.py show_pairing_analysis MAT…` lo muestra.
