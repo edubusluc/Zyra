@@ -27,7 +27,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus.doctemplate import LayoutError
 from reportlab.platypus import (
-    BaseDocTemplate, CondPageBreak, Frame, KeepTogether, PageBreak, PageTemplate, Paragraph, Spacer, Table,
+    BaseDocTemplate, CondPageBreak, Flowable, Frame, KeepTogether, PageBreak, PageTemplate, Paragraph, Spacer, Table,
     TableStyle,
 )
 
@@ -121,6 +121,7 @@ def _register_fonts():
                        ("Archivo-Black", "Archivo-ExtraBold.ttf"), ("Syncopate", "Syncopate-Bold.ttf"),
                        ("Syncopate-Italic", "Syncopate-BoldItalic.ttf"), ("Anton", "Anton-Regular.ttf")):
         pdfmetrics.registerFont(TTFont(name, str(FONT_DIR / file)))
+    pdfmetrics.registerFontFamily("Archivo", normal="Archivo", bold="Archivo-Bold")  # para que <b> sea negrita
     _fonts_ready = True
 
 
@@ -147,15 +148,38 @@ def _styles(layout=Layout()):
         "small_body": ParagraphStyle("small_body", **{**base, "fontSize": 8.5, "leading": 12, "spaceAfter": 3.5}),
         "num": ParagraphStyle("num", fontName="Archivo-Black", fontSize=11, leading=13, textColor=MUTED),
         "hero_title": ParagraphStyle("hero_title", fontName="Archivo-Black", fontSize=10, leading=12, textColor=TEXT),
-        "big": ParagraphStyle("big", fontName="Archivo-Black", fontSize=19, leading=24, textColor=LIME, spaceAfter=1),
+        "big": ParagraphStyle("big", fontName="Archivo-Black", fontSize=19, leading=21, textColor=LIME, spaceAfter=2),
         "big_label": ParagraphStyle("big_label", fontName="Archivo-Bold", fontSize=5.8, leading=7, textColor=MUTED),
         "card_title": ParagraphStyle("card_title", fontName="Archivo-Bold", fontSize=7, leading=9, textColor=MUTED,
-                                     spaceAfter=3 * mm),
+                                     spaceAfter=2 * mm),
         "alt_title": ParagraphStyle("alt_title", fontName="Archivo-Black", fontSize=8.5, leading=10, textColor=TEXT),
         "doc_title": ParagraphStyle("doc_title", fontName="Anton", fontSize=30, leading=33, textColor=TEXT),
         "lineup_title": ParagraphStyle("lineup_title", fontName="Anton", fontSize=11, leading=14,
                                        textColor=LIME, spaceAfter=layout.heading_gap),
     }
+
+
+class Kicker(Flowable):
+    """Etiqueta en mayúsculas pequeñas con espaciado entre letras (cabeceras de las tablas planas)."""
+
+    def __init__(self, text, color=MUTED, size=7, space=0.6):
+        """Guarda el texto (en mayúsculas), el color, el cuerpo y el espaciado entre letras."""
+        super().__init__()
+        self.text, self.color, self.size, self.space = str(text).upper(), color, size, space
+        self.hAlign = "LEFT"
+
+    def wrap(self, avail_w, avail_h):
+        """Ocupa el ancho disponible y la altura de una línea."""
+        return avail_w, self.size + 2
+
+    def draw(self):
+        """Dibuja el texto con el espaciado entre letras."""
+        t = self.canv.beginText(0, 0)
+        t.setFont("Archivo-Bold", self.size)
+        t.setCharSpace(self.space)
+        t.setFillColor(self.color)
+        t.textOut(self.text)
+        self.canv.drawText(t)
 
 
 def _pips(results, size=6.5):
@@ -219,6 +243,7 @@ def _panel(content, padding=PANEL_PAD, width=CONTENT_W, fill=SURFACE, border=BOR
         ("BACKGROUND", (0, 0), (-1, -1), fill),
         ("BOX", (0, 0), (-1, -1), 0.6, border),
         ("ROUNDEDCORNERS", [8, 8, 8, 8]),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("LEFTPADDING", (0, 0), (-1, -1), padding),
         ("RIGHTPADDING", (0, 0), (-1, -1), padding),
         ("TOPPADDING", (0, 0), (-1, -1), padding),
@@ -233,7 +258,7 @@ def _data_table(header, rows, col_widths, st, highlight_first=False, pad=CELL_PA
     ``highlight_first`` marca con una línea lima las dos primeras filas de datos y
     ``pad`` es el relleno vertical de cada fila.
     """
-    data = [[Paragraph(h.upper(), st["kpi_label"]) for h in header]] + rows
+    data = [[Kicker(h, size=7, space=0.6) if plain else Paragraph(h.upper(), st["kpi_label"]) for h in header]] + rows
     t = Table(data, colWidths=col_widths, repeatRows=1, hAlign="LEFT")
     style = [
         ("BACKGROUND", (0, 0), (-1, 0), SURFACE_2),
@@ -343,36 +368,39 @@ def _fit(text, width, font="Archivo-Bold", size=8):
     return text.rstrip() + "…"
 
 
-def _player_label(player, width, font="Archivo-Bold", size=8):
+def _player_label(player, width, font="Archivo-Bold", size=8, upper=True):
     """Nombre corto del jugador en una sola línea de ``width`` puntos.
 
     Si no cabe entero se abrevia el nombre de pila («F. J. FERNÁNDEZ») y, como
     último recurso, se recorta con «…»: así cada jugador ocupa una fila y la
     tabla no crece con los nombres largos.
     """
-    full = player.short_name.upper()
+    full = player.short_name.upper() if upper else player.short_name
     if pdfmetrics.stringWidth(full, font, size) <= width:
         return full
     initials = " ".join(f"{part[0]}." for part in player.name.split() if part)
-    return _fit(f"{initials} {player.get_first_last_name()}".strip().upper(), width, font, size)
+    label = f"{initials} {player.get_first_last_name()}".strip()
+    return _fit(label.upper() if upper else label, width, font, size)
 
 
-def _pair_label(pair, width, font="Archivo-Bold", size=8):
+def _pair_label(pair, width, font="Archivo-Bold", size=8, upper=True):
     """'JUGADOR A / JUGADOR B' en una línea de ``width`` puntos (cada nombre en su mitad si no cabe)."""
-    name = pair.name.upper()
+    name = pair.name.upper() if upper else pair.name
     if pdfmetrics.stringWidth(name, font, size) <= width:
         return name
     half = (width - pdfmetrics.stringWidth(" / ", font, size)) / 2
-    return f"{_player_label(pair.a.player, half, font, size)} / {_player_label(pair.b.player, half, font, size)}"
+    return (f"{_player_label(pair.a.player, half, font, size, upper)} / "
+            f"{_player_label(pair.b.player, half, font, size, upper)}")
 
 
-def _pair_label_text(row, width, font="Archivo-Bold", size=8):
+def _pair_label_text(row, width, font="Archivo-Bold", size=8, upper=True):
     """Como ``_pair_label`` para una fila del análisis (``label`` y los dos ``Player`` en ``players``)."""
-    name = row["label"].upper()
+    name = row["label"].upper() if upper else row["label"]
     if pdfmetrics.stringWidth(name, font, size) <= width:
         return name
     half = (width - pdfmetrics.stringWidth(" / ", font, size)) / 2
-    return f"{_player_label(row['players'][0], half, font, size)} / {_player_label(row['players'][1], half, font, size)}"
+    return (f"{_player_label(row['players'][0], half, font, size, upper)} / "
+            f"{_player_label(row['players'][1], half, font, size, upper)}")
 
 
 def _fmt_points(value):
@@ -438,7 +466,7 @@ def _together(games):
 def _hero_rows(item, summary, snp, width, st, size, same=frozenset(), pad=4):
     """Filas de la alineación destacada: una tarjeta por pareja (partido, valor, nombres, nivel, fiabilidad)."""
     out = []
-    level_w, rel_w, num_w, badge_w = 34 * mm, 20 * mm, 6 * mm, 15 * mm
+    level_w, rel_w, num_w, badge_w = 34 * mm, 20 * mm, 9 * mm, 15 * mm
     for row in item["rows"]:
         top = snp and row["value"] == 3
         repeated = frozenset(p.id for p in row["players"]) in same
@@ -449,11 +477,11 @@ def _hero_rows(item, summary, snp, width, st, size, same=frozenset(), pad=4):
             sub.append(f"<font color='#F4F4F4'><b>{_('= MISMA QUE A')}</b></font>")
         if row["dots"] <= 1:
             sub.append(f"<font color='#FFB020'><b>{_('POCOS DATOS')}</b></font>")
-        pair = [Paragraph(f"<b>{esc(_pair_label_text(row, name_w, size=size + 1))}</b>",
-                          ParagraphStyle("hp", parent=st["cell"], fontSize=size + 1, leading=(size + 1) * 1.3)),
+        pair = [Paragraph(esc(_pair_label_text(row, name_w, "Archivo-Black", size + 1, upper=False)),
+                          ParagraphStyle("hp", parent=st["cell"], fontName="Archivo-Black", fontSize=size + 1, leading=(size + 1) * 1.3)),
                 Spacer(1, 1), Paragraph(" · ".join(sub), st["small"])]
         number = Drawing(num_w, 12)  # el número se centra en vertical dentro de su tarjeta
-        number.add(String(0, 3, str(row["n"]), fontName="Archivo-Black", fontSize=11, fillColor=MUTED))
+        number.add(String(num_w / 2 - 2, 3, str(row["n"]), fontName="Archivo-Black", fontSize=11, fillColor=MUTED, textAnchor="middle"))
         cells = [number]
         widths = [num_w]
         if snp:
@@ -491,7 +519,7 @@ def _hero(item, summary, report, snp, st, layout):
     big_t.setStyle(TableStyle([("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0),
                                ("TOPPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
     head = Table([[left, big_t]], colWidths=[inner_w - 64 * mm, 64 * mm])
-    head.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "BOTTOM"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
+    head.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
                               ("RIGHTPADDING", (0, 0), (-1, -1), 0), ("TOPPADDING", (0, 0), (-1, -1), 0),
                               ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
     chips = []
@@ -530,8 +558,10 @@ def _why_cards(item, summary, snp, st, layout):
     gap = 4 * mm
     w = (CONTENT_W - gap) / 2
     pad = layout.panel_pad
+    bullet = ParagraphStyle("why_bullet", parent=st["small_body"], leftIndent=10, bulletIndent=0, bulletFontName="Archivo-Black",
+                            bulletFontSize=9, bulletColor=LIME)
     left = [Paragraph(_("POR QUÉ ESTA ALINEACIÓN"), st["card_title"])] + [
-        Paragraph(f"<font color='#B4F100' size='13'><b>·</b></font> {esc(reason)}", st["small_body"]) for reason in item["reasons"]]
+        Paragraph(esc(reason), bullet, bulletText="•") for reason in item["reasons"]]
     title = _("EQUILIBRIO DEL EQUIPO · SUMA SNP") if snp else _("EQUILIBRIO DEL EQUIPO · NIVEL")
     legend = _("Pareja 1 a %(n)s") % {"n": len(item["rows"])}
     right = [Paragraph(title, st["card_title"]), _balance_chart(item, summary, snp, w - 2 * pad),
@@ -561,7 +591,7 @@ def _alternative_card(item, first, summary, snp, st, layout):
                                ("RIGHTPADDING", (0, 0), (-1, -1), 0), ("TOPPADDING", (0, 0), (-1, -1), 0),
                                ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
     head = Table([[left, right]], colWidths=[inner_w - 58 * mm, 58 * mm])
-    head.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "BOTTOM"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
+    head.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
                               ("RIGHTPADDING", (0, 0), (-1, -1), 0), ("TOPPADDING", (0, 0), (-1, -1), 0),
                               ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
     same = frozenset(frozenset(p.id for p in row["players"]) for row in first["rows"])
@@ -753,7 +783,7 @@ def _story(report, layout):
         if not items:
             return [Paragraph(_("Nadie con 2 o más resultados seguidos."), st["muted"])]
         return [Paragraph(f"<font color='{color}'><b>{_streak_label(f.streak[0], f.streak[1])}</b></font>  "
-                          f"{esc(_player_label(f.player, streak_w, 'Archivo', layout.body_size))}", st["list"])
+                          f"{esc(_player_label(f.player, streak_w, 'Archivo', layout.body_size, upper=False))}", st["list"])
                 for f in items]
 
     streak_block = [Paragraph(_("JUGADORES EN RACHA"), st["subsection"]),
@@ -792,7 +822,7 @@ def _story(report, layout):
     def player_row(f):
         """Fila de un convocado: nombre, SNP, registros con barra, forma, racha, jugados/convocados y último partido."""
         return [
-            Paragraph(f"<b>{esc(_player_label(f.player, name_w, size=cell_size))}</b>", st["cell"]),
+            Paragraph(f"<b>{esc(_player_label(f.player, name_w, size=cell_size, upper=False))}</b>", st["cell"]),
             *([Paragraph(f"{f.snp:g}" if f.snp else "", st["cell"])] if snp else []),
             _record_bar(f.wins, f.played, st, layout.bars),
             *([] if neutral else [_record_bar(f.venue_wins, f.venue_played, st, layout.bars)]),
@@ -819,7 +849,7 @@ def _story(report, layout):
         story.append(Spacer(1, layout.section_gap))
         section(_("OTRAS COMPETICIONES · TEMPORADA %(season)s") % {"season": match.season})
         other_rows = [[
-            Paragraph(f"<b>{esc(_player_label(r['player'], 70 * mm - CELL_X_PAD, size=cell_size))}</b>", st["cell"]),
+            Paragraph(f"<b>{esc(_player_label(r['player'], 70 * mm - CELL_X_PAD, size=cell_size, upper=False))}</b>", st["cell"]),
             Paragraph(esc(f"{r['club'].rules.name} · {r['club'].name}"), st["cell"]),
             Paragraph(_record(r["wins"], r["played"]) or "0", st["cell"]),
         ] for r in report["other_competitions"]]
@@ -844,7 +874,7 @@ def _story(report, layout):
             verdict = (_("POSITIVO"), "#243300", LIME) if pct >= 60 else (_("NEGATIVO"), "#3A1D1F", CORAL) if pct <= 0 \
                 else (_("MIXTO"), "#3A2A08", AMBER)
             pair_rows.append([
-                Paragraph(f"<b>{esc(_pair_label(p, pair_name_w - (22 if n else 0), size=cell_size))}</b>{tag}", st["cell"]),
+                Paragraph(f"<b>{esc(_pair_label(p, pair_name_w - (22 if n else 0), size=cell_size, upper=False))}</b>{tag}", st["cell"]),
                 *([Paragraph(f"{p.snp_sum:g}", st["cell"])] if snp else []),
                 _record_bar(p.wins, p.played, st, layout.bars),
                 *([] if neutral else [_record_bar(p.venue_wins, p.venue_played, st, layout.bars)]),
