@@ -36,7 +36,7 @@ class Params:
     venue_k: float = 8.0             # idem del efecto de sede
     complementary: float = 0.01      # efecto de derecha + revés (se apaga con ``complementary_games`` juntos)
     complementary_games: int = 6
-    beta: float = 6.0                # logit de ganar por cada unidad de diferencia de nivel
+    beta: float = 1.0                # logit de ganar por cada unidad de diferencia de nivel (6 y 2 salieron demasiado confiados; 1 fue la mejor del primer --grid, dentro del ruido)
     base_k: float = 6.0              # partidos de confianza de la tasa de victorias del club (0,5)
     min_prior_players: int = 3       # con menos jugadores con puntos no hay a priori relativo
 
@@ -210,7 +210,8 @@ def build_model(log, players, own_local, season, params=PARAMS):
             r.evidence = sum(w * o[0] for w, o in zip(weights, obs)) / r.n_eff
             k = params.prior_k_few if len(obs) < params.few_games else params.prior_k
             r.level = (r.n_eff * r.evidence + k * prior) / (r.n_eff + k)
-            r.reliability = r.n_eff / (r.n_eff + k)
+            # La fiabilidad no sube porque el a priori pese menos: se mide siempre contra ``prior_k``
+            r.reliability = r.n_eff / (r.n_eff + params.prior_k)
             venue = [o[0] for o in obs if o[2]]
             if venue and own_local is not None:
                 overall = sum(o[0] for o in obs) / len(obs)

@@ -78,6 +78,11 @@ class PlayerLevelTests(SimpleTestCase):
         self.assertGreater(high.reliability, low.reliability)
         self.assertGreater(low.level, low.prior)
 
+    def test_reliability_is_not_boosted_by_a_lighter_prior(self):
+        model = rating.build_model([_game((1, 9), True)] * 3, [_player(1, 9000), _player(9, 5000), _player(8, 7000)],
+                                   True, SEASON)
+        self.assertLess(model.players[1].reliability, 0.5)
+
     def test_recent_games_weigh_more(self):
         old_wins = [_game((1, 9), True, sets=((6, 0), (6, 0)))] * 6 + [_game((1, 9), False, sets=((0, 6), (0, 6)))] * 6
         recent_wins = list(reversed(old_wins))
@@ -174,3 +179,10 @@ class BacktestTests(TestCase):
         call_command("evaluate_pairing", "--min-history", "6", stdout=out)
         self.assertIn("enfrentamientos evaluados", out.getvalue())
         self.assertEqual(Game.objects.count(), before)
+
+    def test_grid_ranks_the_variants(self):
+        out = io.StringIO()
+        call_command("evaluate_pairing", "--min-history", "6", "--grid", stdout=out)
+        text = out.getvalue()
+        self.assertIn("por defecto", text)
+        self.assertIn("beta 1", text)

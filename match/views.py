@@ -20,6 +20,7 @@ from . import league, lineup, month_view, pair_no_show, phase as match_phase
 from .notifications import admin_emails, is_old_match, is_past_match, send_call_report, report_filename
 from .result_email import notify_match_closed, recipients as result_recipients
 from call.models import ReportDelivery
+from .pairing import store as pairing_store
 from .report import build_report, suggested_lineups
 from .report_pdf import render_report
 from .lineup_image import build_lineup_jpeg
@@ -615,6 +616,7 @@ def close_call(request, match_id):
             messages.info(request, _("La convocatoria ya estaba cerrada."))
             return redirect('call_for_match', call.match.public_id)
         call.draft_mode = False
+        pairing_store.refresh(call)
         if is_past_match(call.match) and not already_sent and not resend:
             messages.success(request, _("Convocatoria cerrada. La fecha del enfrentamiento ya pasó: no se ha enviado el informe "
                                         "por email, pero puedes descargarlo desde esta página."))
@@ -646,6 +648,7 @@ def reopen_call(request, match_id):
     else:
         call.draft_mode = True
         call.save()
+        pairing_store.invalidate(call)
         messages.success(request, _("Convocatoria reabierta."))
     return redirect("call_for_match", call.match.public_id)
 
@@ -767,6 +770,7 @@ def edit_call(request, call_id):
             # Actualizar la convocatoria con los jugadores seleccionados
             call.players.set(selected_players_ids)
             call.save()
+            pairing_store.refresh_if_closed(call)
             messages.success(request, _("Convocatoria actualizada."))
             return redirect('call_for_match', call.match.public_id)
 

@@ -41,6 +41,8 @@ class Competition:
     LAPI: Playoffs y Fase final, que son dos tipos distintos):
     no tienen equipo local ni visitante y no cuentan en las estadísticas de Local y visitante.
 
+    ``rules_version`` identifica la edición de la normativa con la que se decide (se guarda en cada análisis de parejas).
+
     ``max_roster`` es el máximo de jugadores de la plantilla (LAPI 15): al copiar jugadores se avisa
     si se pasa, sin impedirlo. ``no_show`` permite marcar un enfrentamiento como «No presentado» (el que no se presenta
     pierde todos los partidos; no cuenta para jugadores, parejas ni asistencia) y
@@ -77,6 +79,7 @@ class Competition:
     full_name: str = ""
     color: str = "#B4F100"
     neutral_types: tuple = ()
+    rules_version: str = ""
 
     @property
     def games(self):
@@ -160,6 +163,7 @@ SNP = Competition(
     neutral_types=("playoff",),
     full_name=_("Series Nacionales de Pádel"),
     color="#DBA400",
+    rules_version="snp-2026-27",
 )
 
 # Liga LAPI: 3 partidos de 1 punto (al mejor de 3, sin empate posible). En liga, ganar 3-0 da 4
@@ -191,6 +195,7 @@ LAPI = Competition(
     countries=("ES",),
     full_name=_("Liga Amateur de Pádel Internacional"),
     color="#61E2C9",
+    rules_version="lapi-2026-27",
 )
 
 COMPETITIONS = {SNP.code: SNP, LAPI.code: LAPI}
