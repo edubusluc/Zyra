@@ -136,7 +136,7 @@ def build_report(call):
             usage[pid]["calls"] += 1
 
     comp = competition_for(club)
-    lineup_a, lineup_b = advisor.recommend(forms, pairs, [p.id for p in called], comp)
+    lineup_a, lineup_b = advisor.recommend(forms, pairs, [p.id for p in called], comp, match.match_type)
     lineups = []
     for letter, lineup, compare_to in (("A", lineup_a, None), ("B", lineup_b, lineup_a)):
         if lineup:
@@ -229,7 +229,7 @@ def suggested_lineups(call):
     log = [g for g in club_game_log(match.club, match_type=COMPETITIVE if match.report_competitive_only else None)
            if g['date'] < match.start_date]
     forms, pairs = advisor.build_forms(log, called, None if match.neutral_venue else own_local)
-    lineup_a, lineup_b = advisor.recommend(forms, pairs, [p.id for p in called], comp)
+    lineup_a, lineup_b = advisor.recommend(forms, pairs, [p.id for p in called], comp, match.match_type)
     result = []
     for key, lineup, compare_to in (("A", lineup_a, None), ("B", lineup_b, lineup_a)):
         if not lineup:
