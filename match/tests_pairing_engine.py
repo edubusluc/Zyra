@@ -73,6 +73,13 @@ class AnalyseTests(SimpleTestCase):
         self.assertTrue(engine.analyse(_inputs(match_type="playoff"))["decisive"])
         self.assertFalse(engine.analyse(_inputs())["decisive"])
 
+    def test_gain_over_an_average_split_and_equivalent_options(self):
+        data = engine.analyse(_inputs(10, log=[_game((i, i + 1), i % 3 != 0) for i in range(1, 10)] * 3))
+        self.assertGreaterEqual(data["gain_vs_baseline"], 0)
+        self.assertAlmostEqual(data["gain_vs_baseline"], data["lineups"][0]["expected"] - data["baseline_expected"], places=1)
+        self.assertIsInstance(data["equivalent"], bool)
+        self.assertFalse(engine.analyse(_inputs(8))["equivalent"])
+
     def test_not_enough_players(self):
         data = engine.analyse(_inputs(8))
         self.assertEqual((data["status"], data["lineups"]), ("insufficient", []))

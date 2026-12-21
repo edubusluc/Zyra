@@ -38,7 +38,7 @@ def format_analysis(data):
     lines = [f"Estado {data['status']} · modo {data['mode']} · objetivo {data['objective']} · "
              f"{data['club_games']} partidos previos · {data['considered']} combinaciones",
              f"Avisos: {', '.join(data['warnings']) or 'ninguno'} · puntos SNP al {data['snp_updated'] or '—'} · "
-             f"robustez {data['robustness']}"]
+             f"robustez {data['robustness']} · equivalentes {data['equivalent']} · ganancia sobre un reparto medio {data['gain_vs_baseline']} pts"]
     lines.append("Jugadores (nivel, fiabilidad, partidos):")
     for p in sorted(data["players"], key=lambda p: -p["level"]):
         lines.append(f"  {p['name']:<20} {p['level']:.3f}  {p['reliability']:.2f}  {p['games']}  SNP {p['snp'] or '—'}")

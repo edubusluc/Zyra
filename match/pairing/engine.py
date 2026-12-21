@@ -34,7 +34,8 @@ MIN_CHANGED_PAIRS = 2         # una alternativa cambia al menos dos parejas
 SNP_STALE_DAYS = 7            # los puntos SNP más viejos que esto se avisan
 ORDER_MARGIN = 0.02           # suma SNP entre parejas vecinas más cercana que esto: el orden es sensible a los puntos
 SIMULATIONS = 200
-LEVEL_NOISE = 0.10            # desviación del nivel de un jugador sin fiabilidad en la simulación de robustez
+LEVEL_NOISE = 0.25            # desviación del nivel de un jugador sin fiabilidad en la simulación de robustez
+EQUIVALENT_TOLERANCE = 0.02   # alineaciones a menos de este % de los puntos en juego de la mejor se consideran equivalentes
 
 STRATEGY_BEST, STRATEGY_BALANCE, STRATEGY_REINFORCE, STRATEGY_CHEMISTRY = "best", "balance", "reinforce", "chemistry"
 MODE_INITIAL, MODE_BUILDING, MODE_COMPLETE = "initial", "building", "complete"
@@ -232,6 +233,7 @@ def analyse(inputs):
             "has_snp": model.players[p.id].has_snp, "small_sample": model.players[p.id].games < SMALL_SAMPLE,
         } for p in players],
         "warnings": [], "lineups": [], "considered": 0, "robustness": None,
+        "baseline_expected": None, "gain_vs_baseline": None, "equivalent": False,
     }
     if len(players) < comp.players_per_lineup:
         result["status"] = "insufficient"
@@ -256,9 +258,15 @@ def analyse(inputs):
     best = _best(candidates, lambda c: c["rank"])
     alternatives = _alternatives(best, candidates, comp)
     result["considered"] = len(candidates)
+    # Referencia absoluta: los puntos esperados de un reparto cualquiera (media de todas las combinaciones)
+    baseline = sum(c["expected"] for c in candidates) / len(candidates)
+    result["baseline_expected"] = round(baseline, 2)
+    result["gain_vs_baseline"] = round(best["expected"] - baseline, 2)
 
     chosen = [best] + [c for _s, c in alternatives]
     result["robustness"] = _robustness(model, inputs, chosen)
+    result["equivalent"] = bool(alternatives) and all(
+        best["expected"] - c["expected"] <= EQUIVALENT_TOLERANCE * comp.total_points for _s, c in alternatives)
     result["lineups"] = [_render(best, STRATEGY_BEST, "A", best, model, ids, snp)] + [
         _render(c, strategy, key, best, model, ids, snp) for key, (strategy, c) in zip("BC", alternatives)]
 

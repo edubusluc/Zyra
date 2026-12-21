@@ -210,7 +210,8 @@ def build_model(log, players, own_local, season, params=PARAMS):
             r.evidence = sum(w * o[0] for w, o in zip(weights, obs)) / r.n_eff
             k = params.prior_k_few if len(obs) < params.few_games else params.prior_k
             r.level = (r.n_eff * r.evidence + k * prior) / (r.n_eff + k)
-            r.reliability = r.n_eff / (r.n_eff + k)
+            # La fiabilidad no sube porque el a priori pese menos: se mide siempre contra ``prior_k``
+            r.reliability = r.n_eff / (r.n_eff + params.prior_k)
             venue = [o[0] for o in obs if o[2]]
             if venue and own_local is not None:
                 overall = sum(o[0] for o in obs) / len(obs)
