@@ -274,4 +274,5 @@ class _Adapter:
     """Presenta un ``Player`` del motor con los atributos que pide ``rating.build_model``."""
 
     def __init__(self, player):
+        """Copia id, puntos SNP y posición de ``player``."""
         self.id, self.snp_score, self.position = player.id, player.snp_score, player.position
