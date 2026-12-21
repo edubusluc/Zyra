@@ -82,12 +82,13 @@ class Layout:
     section_gap: float = SECTION_GAP
     heading_gap: float = HEADING_GAP
     note_gap: float = NOTE_GAP
-    panel_pad: float = PANEL_PAD
+    panel_pad: float = 13
     cell_pad: float = CELL_PAD
     cell_size: float = 9.5        # cuerpo de letra de las celdas
     body_size: float = 9.5        # cuerpo de letra del texto corrido
     max_players: int = None       # filas de convocados (None = todos)
     flow: bool = False            # sin salto de página forzado ni bloques indivisibles
+    table_pad: float = None       # relleno vertical de las filas de tablas (None = el de las celdas)
     bars: bool = True             # barra de porcentaje de victorias bajo cada registro
 
 
@@ -97,6 +98,9 @@ _TIGHT = replace(_COMPACT, section_gap=2.5 * mm, heading_gap=1 * mm, note_gap=1 
                  cell_size=7.8, body_size=8.3, flow=True)
 LAYOUTS = (
     Layout(),
+    replace(_COMPACT, panel_pad=12, table_pad=3.4, section_gap=4.5 * mm),
+    replace(_COMPACT, panel_pad=12, table_pad=2.6),
+    replace(_COMPACT, panel_pad=11, table_pad=2),
     _COMPACT,
     replace(_COMPACT, flow=True),
     _TIGHT,
@@ -434,7 +438,7 @@ def _together(games):
 def _hero_rows(item, summary, snp, width, st, size, same=frozenset(), pad=4):
     """Filas de la alineación destacada: una tarjeta por pareja (partido, valor, nombres, nivel, fiabilidad)."""
     out = []
-    level_w, rel_w, num_w, badge_w = 36 * mm, 22 * mm, 6 * mm, 15 * mm
+    level_w, rel_w, num_w, badge_w = 34 * mm, 20 * mm, 6 * mm, 15 * mm
     for row in item["rows"]:
         top = snp and row["value"] == 3
         repeated = frozenset(p.id for p in row["players"]) in same
@@ -448,7 +452,9 @@ def _hero_rows(item, summary, snp, width, st, size, same=frozenset(), pad=4):
         pair = [Paragraph(f"<b>{esc(_pair_label_text(row, name_w, size=size + 1))}</b>",
                           ParagraphStyle("hp", parent=st["cell"], fontSize=size + 1, leading=(size + 1) * 1.3)),
                 Spacer(1, 1), Paragraph(" · ".join(sub), st["small"])]
-        cells = [Paragraph(f"<font color='#A3A3A3'><b>{row['n']}</b></font>", st["num"])]
+        number = Drawing(num_w, 12)  # el número se centra en vertical dentro de su tarjeta
+        number.add(String(0, 3, str(row["n"]), fontName="Archivo-Black", fontSize=11, fillColor=MUTED))
+        cells = [number]
         widths = [num_w]
         if snp:
             cells.append(_badge(_("%(n)s PTS") % {"n": row["value"]}, fill=LIME if top else SURFACE_2,
@@ -461,6 +467,7 @@ def _hero_rows(item, summary, snp, width, st, size, same=frozenset(), pad=4):
             ("BACKGROUND", (0, 0), (-1, -1), ROW_FILL), ("BOX", (0, 0), (-1, -1), 0.6, HERO_BORDER if top else BORDER),
             ("ROUNDEDCORNERS", [6, 6, 6, 6]), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
             ("LEFTPADDING", (0, 0), (-1, -1), 6), ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+            ("LEFTPADDING", (0, 0), (0, 0), 10), ("RIGHTPADDING", (-1, 0), (-1, 0), 10),
             ("LEFTPADDING", (-3, 0), (-3, 0), 10), ("TOPPADDING", (0, 0), (-1, -1), pad), ("BOTTOMPADDING", (0, 0), (-1, -1), pad)]))
         out += [t, Spacer(1, 1.6 * mm)]
     return out
@@ -540,7 +547,7 @@ def _why_cards(item, summary, snp, st, layout):
 
 def _alternative_card(item, first, summary, snp, st, layout):
     """Tarjeta de una alternativa: título, por qué es distinta, puntos esperados, etiqueta de diferencia y parejas."""
-    pad = layout.panel_pad
+    pad = min(layout.panel_pad, 9)  # la página 2 va justa de espacio: la alternativa lleva menos relleno que la A
     inner_w = CONTENT_W - 2 * pad
     if item["equivalent"]:
         tag = _badge("= " + _("IGUAL QUE A"), fill=SURFACE_2, fg=MUTED, width=26 * mm)
@@ -558,7 +565,7 @@ def _alternative_card(item, first, summary, snp, st, layout):
                               ("RIGHTPADDING", (0, 0), (-1, -1), 0), ("TOPPADDING", (0, 0), (-1, -1), 0),
                               ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
     same = frozenset(frozenset(p.id for p in row["players"]) for row in first["rows"])
-    block = [head, Spacer(1, 3 * mm), *_hero_rows(item, summary, snp, inner_w, st, layout.cell_size, same, pad=layout.cell_pad)]
+    block = [head, Spacer(1, 3 * mm), *_hero_rows(item, summary, snp, inner_w, st, layout.cell_size, same, pad=max(1.5, layout.cell_pad - 2) if layout.table_pad is None else 2.2)]
     if item["bench"]:
         names = ", ".join(f.short_name for f in item["bench"][:MAX_BENCH_NAMES])
         block.append(Paragraph(esc(_("Descansan: %(names)s") % {"names": names}), st["muted"]))
@@ -593,7 +600,7 @@ def _wl_bar(won, lost, width):
     return d
 
 
-def _kpi_row(items, st):
+def _kpi_row(items, st, pad=10):
     """Fila de indicadores en una tarjeta: etiqueta, valor grande, barra V/D opcional y pie."""
     n = len(items)
     cell_w = CONTENT_W / n
@@ -610,8 +617,8 @@ def _kpi_row(items, st):
     t.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), SURFACE), ("BOX", (0, 0), (-1, -1), 0.6, BORDER),
         ("LINEAFTER", (0, 0), (-2, -1), 0.6, BORDER), ("ROUNDEDCORNERS", [8, 8, 8, 8]), ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("LEFTPADDING", (0, 0), (-1, -1), 9), ("RIGHTPADDING", (0, 0), (-1, -1), 6),
-        ("TOPPADDING", (0, 0), (-1, -1), 8), ("BOTTOMPADDING", (0, 0), (-1, -1), 8)]))
+        ("LEFTPADDING", (0, 0), (-1, -1), 12), ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+        ("TOPPADDING", (0, 0), (-1, -1), pad), ("BOTTOMPADDING", (0, 0), (-1, -1), pad)]))
     return t
 
 
@@ -661,7 +668,7 @@ def _story(report, layout):
     st = _styles(layout)
     match, venue = report["match"], report["venue_label"]
     own = match.local if match.own_is_local else match.visiting
-    cell_size, pad = layout.cell_size, layout.cell_pad
+    cell_size, pad = layout.cell_size, layout.table_pad or layout.cell_pad
     comp = report["competition"]
     snp = comp.has_snp  # sin puntos SNP no hay columnas SNP ni orden de juego
     neutral = match.neutral_venue  # sin local ni visitante no hay columna «Como …»
@@ -709,7 +716,7 @@ def _story(report, layout):
          (prec_w, len(prec) - prec_w) if prec else None, pct_text(prec_w, len(prec)) if prec else _("Sin precedentes")),
         (_("Convocados"), str(len(report["called"])), (with_history, len(report["called"]) - with_history),
          _("%(n)s con partidos esta temporada") % {"n": with_history}),
-    ], st))
+    ], st, pad=max(5, layout.panel_pad * 0.8)))
 
     # Alineación recomendada (la A) con su porqué; la alternativa va en la página 2
     alternatives = lineups[1:2]  # la A y una alternativa: con más no cabe en dos páginas
