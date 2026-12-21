@@ -74,3 +74,17 @@ def get(call):
     if row is None or row.engine_version != engine.ENGINE_VERSION:
         row = refresh(call)
     return row.payload if row else None
+
+
+def analysis_for(call):
+    """
+    Análisis para mostrar el informe o las sugerencias: el guardado si la convocatoria está cerrada y, si está
+    abierta, uno calculado al momento (sin guardarlo). None si el cálculo falla (queda en el log).
+    """
+    if not call.draft_mode:
+        return get(call)
+    try:
+        return engine.analyse(build_inputs(call))
+    except Exception:
+        logger.exception("No se pudo calcular el análisis de parejas de la convocatoria %s", call.pk)
+        return None

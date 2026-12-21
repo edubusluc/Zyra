@@ -212,7 +212,7 @@ class LapiLineupTests(TestCase):
         data = self.client.get(reverse("suggested_lineup", args=[self.match.public_id])).json()
         self.assertEqual(len(data["lineups"][0]["pairs"]), 3)
         self.assertNotIn("SNP", data["lineups"][0]["explanation"])
-        self.assertIn("de 3 puntos esperados", data["lineups"][0]["explanation"])
+        self.assertIn("puntos esperados de 3", data["lineups"][0]["explanation"])
 
     def test_lineup_screen_has_no_points_nor_order(self):
         page = self.client.get(reverse("create_game", args=[self.match.public_id]))
@@ -234,7 +234,7 @@ class LapiLineupTests(TestCase):
         from match.report_pdf import Layout, _register_fonts, _story
         _register_fonts()
         report = build_report(self.call)
-        self.assertEqual(len(report["lineups"][0]["lineup"].pairs), 3)
+        self.assertEqual(len(report["lineups"][0]["rows"]), 3)
         text = " ".join(f.getPlainText() for f in _story(report, Layout()) if isinstance(f, Paragraph))
         self.assertNotIn("Formato SNP", text)
         self.assertIn("Formato LAPI", text)

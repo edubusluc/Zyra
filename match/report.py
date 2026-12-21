@@ -13,6 +13,7 @@ from data_analyse.pairs import COMPETITIVE, club_game_log, match_type_lookup
 from core.competitions import competition_for
 
 from . import advisor, outcomes
+from .pairing import present, store as pairing_store
 from call.models import Call
 
 from .models import Match
@@ -136,15 +137,9 @@ def build_report(call):
             usage[pid]["calls"] += 1
 
     comp = competition_for(club)
-    lineup_a, lineup_b = advisor.recommend(forms, pairs, [p.id for p in called], comp, match.match_type)
-    lineups = []
-    for letter, lineup, compare_to in (("A", lineup_a, None), ("B", lineup_b, lineup_a)):
-        if lineup:
-            lineups.append({
-                "title": _("Alineación %(letter)s · %(title)s") % {"letter": letter, "title": lineup.title},
-                "lineup": lineup,
-                "explanation": advisor.explain(lineup, venue_label, compare_to=compare_to),
-            })
+    analysis = pairing_store.analysis_for(call)
+    # El PDF enseña la recomendada y una alternativa (cabe en dos páginas); la pantalla de parejas ofrece todas
+    lineups = present.lineups(analysis, called, comp)[:2]
 
     return {
         "club": club,
@@ -158,7 +153,8 @@ def build_report(call):
         "pairs": pair_rows,
         "season": season,
         "precedents": precedents,
-        "lineups": lineups,
+        "lineups": lineups,  # ver match.pairing.present.lineups
+        "analysis": present.summary(analysis, comp),  # resumen del análisis (vacío si no hay)
         "usage": usage,  # por id de convocado: {'games', 'calls', 'last'}
         "competitive_only": competitive_only,
         "enough_players": len(called) >= comp.players_per_lineup,
@@ -211,37 +207,35 @@ def other_competitions(called, match):
 
 def suggested_lineups(call):
     """
-    Alineaciones recomendadas (A y, si la hay, B) para rellenar el formulario de parejas.
+    Alineaciones recomendadas (A y, si las hay, B y C) para rellenar el formulario de parejas.
 
-    Usa el mismo recomendador que el informe de la convocatoria, con la historia anterior
-    al enfrentamiento y la ficha de su competición. Devuelve una lista (vacía si no hay
-    convocados para llenar todas las parejas) de
-    {'key', 'title', 'win', 'expected', 'explanation', 'pairs': [[id, id], ...]} con las
-    parejas en orden de juego (partido 1 primero) si la competición lo fija.
+    Lee el análisis guardado al cerrar la convocatoria (``match.pairing``), el mismo que usa el informe. Devuelve una
+    lista (vacía si no hay convocados para llenar todas las parejas) de {'key', 'title', 'win', 'expected', 'explanation',
+    'pairs': [[id, id], ...], 'delta_expected', 'gain', 'total', 'equivalent', 'reliability', 'history'} con las
+    parejas en orden de juego (partido 1 primero) si la competición lo fija. ``win`` es la probabilidad de ganar la
+    eliminatoria del conjunto (no hay porcentaje por pareja) y se mantiene por compatibilidad: la pantalla ya no la enseña.
     """
     match = call.match
     comp = competition_for(match.club)
     called = list(call.players.all())
     if len(called) < comp.players_per_lineup:
         return []
-    own_local = match.own_is_local
-    venue_label = _venue_label(match)
-    log = [g for g in club_game_log(match.club, match_type=COMPETITIVE if match.report_competitive_only else None)
-           if g['date'] < match.start_date]
-    forms, pairs = advisor.build_forms(log, called, None if match.neutral_venue else own_local)
-    lineup_a, lineup_b = advisor.recommend(forms, pairs, [p.id for p in called], comp, match.match_type)
+    analysis = pairing_store.analysis_for(call)
+    summary = present.summary(analysis, comp)
     result = []
-    for key, lineup, compare_to in (("A", lineup_a, None), ("B", lineup_b, lineup_a)):
-        if not lineup:
-            continue
+    for item in present.lineups(analysis, called, comp):
         result.append({
-            "key": key,
-            "title": _("Alineación %(letter)s · %(title)s") % {"letter": key, "title": lineup.title},
-            "win": round(lineup.win * 100),
-            # Con poco historial la cifra es una estimación débil: el formulario la presenta con su base (H-21).
-            "history": len({g["match_id"] for g in log}),
-            "expected": round(lineup.expected, 1),
-            "explanation": advisor.explain(lineup, venue_label, compare_to=compare_to),
-            "pairs": [[p.a.id, p.b.id] for p in lineup.pairs],
+            "key": item["key"],
+            "title": item["title"],
+            "win": round(item["win"] * 100),
+            "history": analysis["club_games"],
+            "expected": round(item["expected"], 1),
+            "delta_expected": item["delta_expected"],
+            "gain": summary["gain"],
+            "total": summary["total"],
+            "equivalent": summary["equivalent"],
+            "reliability": round(sum(r["reliability"] for r in item["rows"]) / len(item["rows"]), 2),
+            "explanation": item["explanation"],
+            "pairs": [[r["players"][0].id, r["players"][1].id] for r in item["rows"]],
         })
     return result

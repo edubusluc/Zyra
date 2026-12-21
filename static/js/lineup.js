@@ -114,10 +114,15 @@
       selects.forEach((s) => s.dispatchEvent(new Event('change', { bubbles: true })));
       // Una línea con el dato clave; el porqué, plegado.
       const thin = lineup.history < 5;
+      const fmt = (n) => Number(n).toLocaleString(document.documentElement.lang || undefined, { maximumFractionDigits: 1 });
+      const gain = lineup.gain > 0 ? interpolate(gettext(' (%(gain)s más que un reparto medio)'),
+        { gain: fmt(lineup.gain) }, true) : '';
+      const base = { title: lineup.title, exp: fmt(lineup.expected), total: lineup.total,
+        gain: gain, n: lineup.history };
       info.textContent = interpolate(
-        thin ? gettext('%(title)s: %(win)s de opciones de ganar, con poca información (%(n)s enfrentamientos de historial). ')
-             : gettext('%(title)s: %(win)s de opciones de ganar (según %(n)s enfrentamientos de historial). '),
-        { title: lineup.title, win: lineup.win + ' %', n: lineup.history }, true
+        thin ? gettext('%(title)s: %(exp)s de %(total)s puntos esperados%(gain)s, con poca información (%(n)s enfrentamientos de historial). ')
+             : gettext('%(title)s: %(exp)s de %(total)s puntos esperados%(gain)s (según %(n)s enfrentamientos de historial). '),
+        base, true
       );
       const why = document.createElement('details');
       why.className = 'z-suggest-why';

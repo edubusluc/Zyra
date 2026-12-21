@@ -324,18 +324,23 @@ msgstr ""
 
 #: static/js/lineup.js:100
 msgid ""
-"%(title)s: %(win)s de opciones de ganar, con poca información (%(n)s "
-"enfrentamientos de historial). "
+"%(title)s: %(exp)s de %(total)s puntos esperados%(gain)s, con poca "
+"información (%(n)s enfrentamientos de historial). "
 msgstr ""
-"%(title)s: %(win)s chance of winning, with little information (%(n)s ties of"
-" history). "
+"%(title)s: %(exp)s of %(total)s expected points%(gain)s, with little "
+"information (%(n)s ties of history). "
 
 #: static/js/lineup.js:101
 msgid ""
-"%(title)s: %(win)s de opciones de ganar (según %(n)s enfrentamientos de "
-"historial). "
+"%(title)s: %(exp)s de %(total)s puntos esperados%(gain)s (según %(n)s "
+"enfrentamientos de historial). "
 msgstr ""
-"%(title)s: %(win)s chance of winning (based on %(n)s ties of history). "
+"%(title)s: %(exp)s of %(total)s expected points%(gain)s (based on %(n)s ties "
+"of history). "
+
+#: static/js/lineup.js:117
+msgid " (%(gain)s más que un reparto medio)"
+msgstr " (%(gain)s more than an average split)"
 
 #: static/js/player-selector.js:55
 msgid "Mínimo %(min)s cumplido"

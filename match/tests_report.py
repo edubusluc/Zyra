@@ -79,18 +79,20 @@ class ReportTests(TestCase):
         report = build_report(self.call)
         self.assertEqual(report["venue_label"], "visitante")
         self.assertEqual(len(report["precedents"]), 2)
-        self.assertEqual(len(report["lineups"]), 2)
+        self.assertGreaterEqual(len(report["lineups"]), 2)
         for item in report["lineups"]:
-            lineup = item["lineup"]
-            players = [f.id for p in lineup.pairs for f in (p.a, p.b)]
+            players = [p.id for row in item["rows"] for p in row["players"]]
             self.assertEqual(len(set(players)), 10)                      # 10 jugadores distintos
             self.assertTrue(set(players) <= {p.id for p in self.players})  # todos convocados
-            sums = [p.snp_sum for p in lineup.pairs]
+            sums = [row["snp_sum"] for row in item["rows"]]
             self.assertEqual(sums, sorted(sums, reverse=True))             # orden oficial SNP
             sentences = [s for s in re.split(r"(?<=[.)])\s+(?=[A-ZÁÉÍÓÚ])", item["explanation"]) if s]
             self.assertLessEqual(len(sentences), 4)
-        a, b = (item["lineup"] for item in report["lineups"])
-        self.assertGreaterEqual(len(b.keys - a.keys), 1)
+            self.assertNotIn("%", item["explanation"])                     # sin porcentajes por pareja
+        a, b = report["lineups"][:2]
+        keys = lambda item: {tuple(sorted(p.id for p in row["players"])) for row in item["rows"]}  # noqa: E731
+        self.assertGreaterEqual(len(keys(b) - keys(a)), 1)
+        self.assertTrue(report["analysis"]["quality"])
 
     def test_report_with_rival_typed_by_hand(self):
         # Amistosos contra un rival fuera del grupo: no hay equipo, solo su nombre en el partido
