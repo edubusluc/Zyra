@@ -703,7 +703,8 @@ def _story(report, layout):
             bench = _bench_line(item, st)
             if bench:
                 story += [Spacer(1, 2 * mm), bench]
-            story[mark:] = [KeepTogether(story[mark:])]  # una alternativa no se parte entre páginas
+            if not layout.flow:  # con el contenido fluido sí puede partirse
+                story[mark:] = [KeepTogether(story[mark:])]  # una alternativa no se parte entre páginas
         at_top = False
 
     # Precedentes contra el rival
