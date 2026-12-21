@@ -6,6 +6,7 @@ from django.utils.translation import gettext as _
 from call import availability as availability_logic
 from call.models import Call
 from core.competitions import competition_for
+from match.pairing import store as pairing_store
 from match import league, phase as match_phase
 from match.views import EMPTY_CALL_ERROR, _edit_call_problem, annotate_availability, selectable_players
 from players.models import Player
@@ -107,4 +108,5 @@ class MatchCallView(ApiView):
             call.players.set(selected)
             if not created:
                 call.save()
+                pairing_store.refresh_if_closed(call)
         return json_ok({"created": created, "count": len(selected)})

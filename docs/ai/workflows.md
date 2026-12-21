@@ -103,6 +103,8 @@ lanzador si está vivo y, si no, lo ejecuta en un hilo. Las ejecuciones sin nada
 | `send_query_exports` | `send_query_exports` (CSV de `SavedQuery.export_every` a emails del personal) | 07:00 diario |
 | `send_mass_emails` | `send_mass_emails` (cola de `MassEmail`, con el cupo diario) | cada 5 min |
 | `complete_snp_team` | `complete_snp_team <TEA...> [--dry-run]` | solo a mano |
+| `show_pairing_analysis` | `show_pairing_analysis <MAT…> [--save]` (muestra el análisis de parejas de la convocatoria; con `--save` lo guarda) | solo a mano |
+| `evaluate_pairing` | `evaluate_pairing [--competition snp] [--min-history N] [--grid]` (backtest del modelo de parejas, solo lectura) | solo a mano |
 | `rotate_encryption_key` | `rotate_encryption_key [--dry-run]` (re-cifra las cuentas SNP con la primera clave de `FIELD_ENCRYPTION_KEY`) | solo a mano, al rotar la clave |
 | `add_group_teams` | `add_group_teams <TEA...> [--dry-run]` | solo a mano |
 

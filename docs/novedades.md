@@ -3,6 +3,10 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 21/12/2026 · Parejas: análisis guardado al cerrar la convocatoria
+
+- Al cerrar la convocatoria (web o app) se calcula y guarda el análisis de parejas (`PairingAnalysis`, `match/pairing/engine.py` y `store.py`): mejor alineación por puntos esperados, hasta dos alternativas, niveles con fiabilidad y avisos. Se rehace al cambiar los convocados y se borra al reabrir. Todavía no cambia el informe ni la pantalla de parejas; `python manage.py show_pairing_analysis MAT…` lo muestra.
+
 ## 21/12/2026 · Parejas: modelo de rendimiento y comando de validación
 
 - Nuevo modelo (`match/pairing/rating.py`) que valora el partido por victoria y reparto de juegos (6-0 6-0 ≠ 6-7 6-7) y mezcla puntos SNP con historial según la muestra. Todavía no cambia el informe. `python manage.py evaluate_pairing` lo compara con el recomendador actual sobre partidos reales (solo lectura).

@@ -106,6 +106,7 @@ entero sigue siendo la clave de los FK. Excepciones sin `public_id`: `backoffice
 - **Call** (`call/models.py`): una por `Match` (`unique_together`), M2M `players`, `draft_mode`
   (True = abierta).
 - **Availability** (`call/models.py`): respuesta de un jugador al enlace de disponibilidad, única por (`match`, `player`); `answer` yes/no/maybe, `comment` (≤200, solo con «Pendiente»; se borra al cerrar el acta). Cambiar fecha u hora del `Match` no la borra. El enlace usa `Match.availability_token` (impredecible; migración `match/0018` lo crea para los enfrentamientos abiertos).
+- **PairingAnalysis** (`call/models.py`): una por `Call` cerrada; `payload` (JSON del motor `match/pairing/engine.py`: alineación recomendada, alternativas, niveles y avisos), `engine_version`, `rules_version` e `inputs_hash`. Se crea al cerrar la convocatoria (`match/pairing/store.py`: `refresh` en `close_call` y en la API), se rehace si cambian los convocados con la convocatoria cerrada y se borra al reabrirla; un fallo del cálculo nunca impide cerrar.
 - **ReportDelivery**: cola de envío del PDF, única por (`call`, `email`); `status`
   pending/sent/failed, `attempts`, `next_attempt_at`.
 - La app `callLog` ya no tiene modelos (`0002_delete_calllog` borró `CallLog`): solo la página de advertencias.

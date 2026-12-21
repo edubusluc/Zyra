@@ -77,3 +77,22 @@ class Availability(models.Model):
     def __str__(self):
         """Jugador, enfrentamiento y respuesta."""
         return f"{self.player} · {self.match} · {self.get_answer_display()}"
+
+
+class PairingAnalysis(models.Model):
+    """
+    Análisis de parejas de una convocatoria cerrada (``match.pairing.engine``): alineación recomendada, alternativas y
+    los datos con los que se decidió. Se calcula al cerrar la convocatoria y se vuelve a calcular si cambian los
+    convocados; se borra al reabrirla. El informe, la pantalla de parejas y la app leen siempre esta fila, así que
+    muestran lo mismo aunque después cambien los puntos SNP.
+    """
+    call = models.OneToOneField(Call, on_delete=models.CASCADE, related_name="pairing_analysis")
+    engine_version = models.PositiveSmallIntegerField()
+    rules_version = models.CharField(max_length=30, blank=True)
+    inputs_hash = models.CharField(max_length=64)
+    payload = models.JSONField()
+    created_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        """Convocatoria y versión del motor."""
+        return f"Análisis de {self.call} (motor {self.engine_version})"
