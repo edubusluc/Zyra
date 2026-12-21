@@ -220,11 +220,11 @@ class ReportTests(TestCase):
         pad = 12  # relleno lateral de las celdas (6 por lado)
         for col, text in ((1, "14062.5"), (2, "10V-9D · 100%"), (3, "10V-9D · 100%"), (7, "27/09/26"), (5, "10V")):
             with self.subTest(text=text):
-                width = pdfmetrics.stringWidth(text, "Archivo", 9.5)
+                width = pdfmetrics.stringWidth(text, "Archivo", report_pdf._BASE.cell_size)
                 self.assertLessEqual(width + pad, report_pdf.PLAYER_COLS[col])
         for col, header in ((3, "COMO VISITANTE"), (6, "JUG./CONV."), (5, "RACHA")):
             with self.subTest(header=header):
-                width = pdfmetrics.stringWidth(header, "Archivo-Bold", 7.5)
+                width = pdfmetrics.stringWidth(header, "Archivo-Bold", 5.8) + 0.5 * len(header)
                 self.assertLessEqual(width + pad, report_pdf.PLAYER_COLS[col])
 
     def test_titles_use_the_display_font(self):

@@ -79,28 +79,30 @@ class Layout:
     aprietan el espaciado y la letra, dejan fluir el contenido sin salto forzado y,
     en último caso, limitan las filas de convocados.
     """
-    section_gap: float = SECTION_GAP
+    section_gap: float = 5 * mm
     heading_gap: float = HEADING_GAP
-    note_gap: float = NOTE_GAP
-    panel_pad: float = 13
-    cell_pad: float = CELL_PAD
-    cell_size: float = 9.5        # cuerpo de letra de las celdas
-    body_size: float = 9.5        # cuerpo de letra del texto corrido
+    note_gap: float = 1.5 * mm
+    panel_pad: float = 12
+    cell_pad: float = 3
+    cell_size: float = 7.2        # cuerpo de letra de las celdas
+    body_size: float = 8          # cuerpo de letra del texto corrido
     max_players: int = None       # filas de convocados (None = todos)
     flow: bool = False            # sin salto de página forzado ni bloques indivisibles
-    table_pad: float = None       # relleno vertical de las filas de tablas (None = el de las celdas)
+    table_pad: float = 2.2        # relleno vertical de las filas de tablas
     bars: bool = True             # barra de porcentaje de victorias bajo cada registro
 
 
-_COMPACT = Layout(section_gap=3.5 * mm, heading_gap=1.5 * mm, note_gap=1.2 * mm, panel_pad=6,
-                  cell_pad=1.6, cell_size=8.5, body_size=9, bars=False)
-_TIGHT = replace(_COMPACT, section_gap=2.5 * mm, heading_gap=1 * mm, note_gap=1 * mm, panel_pad=4, cell_pad=0.7,
-                 cell_size=7.8, body_size=8.3, flow=True)
+# Los tamaños de letra siguen el mockup (794 px de ancho de página = 595 pt, o sea 1 px = 0,75 pt):
+# celdas de 9,5 px = 7,2 pt y relleno de fila de 2,2 px = 1,7 pt sobre una línea de 1,25.
+_BASE = Layout()
+_COMPACT = replace(_BASE, section_gap=3.5 * mm, heading_gap=1.5 * mm, note_gap=1.2 * mm, panel_pad=8, cell_pad=2,
+                   cell_size=6.8, body_size=7.6, table_pad=1.5, bars=False)
+_TIGHT = replace(_COMPACT, section_gap=2.5 * mm, heading_gap=1 * mm, note_gap=1 * mm, panel_pad=5, cell_pad=1,
+                 cell_size=6.4, body_size=7.2, table_pad=1.0, flow=True)
 LAYOUTS = (
-    Layout(),
-    replace(_COMPACT, panel_pad=12, table_pad=3.4, section_gap=4.5 * mm),
-    replace(_COMPACT, panel_pad=12, table_pad=2.6),
-    replace(_COMPACT, panel_pad=11, table_pad=2),
+    _BASE,
+    replace(_BASE, bars=False),
+    replace(_BASE, bars=False, panel_pad=10, table_pad=1.8, section_gap=4 * mm),
     _COMPACT,
     replace(_COMPACT, flow=True),
     _TIGHT,
@@ -162,7 +164,7 @@ def _styles(layout=Layout()):
 class Kicker(Flowable):
     """Etiqueta en mayúsculas pequeñas con espaciado entre letras (cabeceras de las tablas planas)."""
 
-    def __init__(self, text, color=MUTED, size=7, space=0.6):
+    def __init__(self, text, color=MUTED, size=5.8, space=0.5):
         """Guarda el texto (en mayúsculas), el color, el cuerpo y el espaciado entre letras."""
         super().__init__()
         self.text, self.color, self.size, self.space = str(text).upper(), color, size, space
@@ -258,7 +260,7 @@ def _data_table(header, rows, col_widths, st, highlight_first=False, pad=CELL_PA
     ``highlight_first`` marca con una línea lima las dos primeras filas de datos y
     ``pad`` es el relleno vertical de cada fila.
     """
-    data = [[Kicker(h, size=7, space=0.6) if plain else Paragraph(h.upper(), st["kpi_label"]) for h in header]] + rows
+    data = [[Kicker(h, size=5.8, space=0.5) if plain else Paragraph(h.upper(), st["kpi_label"]) for h in header]] + rows
     t = Table(data, colWidths=col_widths, repeatRows=1, hAlign="LEFT")
     style = [
         ("BACKGROUND", (0, 0), (-1, 0), SURFACE_2),
@@ -595,7 +597,7 @@ def _alternative_card(item, first, summary, snp, st, layout):
                               ("RIGHTPADDING", (0, 0), (-1, -1), 0), ("TOPPADDING", (0, 0), (-1, -1), 0),
                               ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
     same = frozenset(frozenset(p.id for p in row["players"]) for row in first["rows"])
-    block = [head, Spacer(1, 3 * mm), *_hero_rows(item, summary, snp, inner_w, st, layout.cell_size, same, pad=max(1.5, layout.cell_pad - 2) if layout.table_pad is None else 2.2)]
+    block = [head, Spacer(1, 3 * mm), *_hero_rows(item, summary, snp, inner_w, st, layout.cell_size, same, pad=min(layout.table_pad, 2.2))]
     if item["bench"]:
         names = ", ".join(f.short_name for f in item["bench"][:MAX_BENCH_NAMES])
         block.append(Paragraph(esc(_("Descansan: %(names)s") % {"names": names}), st["muted"]))
@@ -698,7 +700,7 @@ def _story(report, layout):
     st = _styles(layout)
     match, venue = report["match"], report["venue_label"]
     own = match.local if match.own_is_local else match.visiting
-    cell_size, pad = layout.cell_size, layout.table_pad or layout.cell_pad
+    cell_size, pad = layout.cell_size, layout.table_pad
     comp = report["competition"]
     snp = comp.has_snp  # sin puntos SNP no hay columnas SNP ni orden de juego
     neutral = match.neutral_venue  # sin local ni visitante no hay columna «Como …»
