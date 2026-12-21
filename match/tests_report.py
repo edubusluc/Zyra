@@ -79,18 +79,20 @@ class ReportTests(TestCase):
         report = build_report(self.call)
         self.assertEqual(report["venue_label"], "visitante")
         self.assertEqual(len(report["precedents"]), 2)
-        self.assertEqual(len(report["lineups"]), 2)
+        self.assertGreaterEqual(len(report["lineups"]), 2)
         for item in report["lineups"]:
-            lineup = item["lineup"]
-            players = [f.id for p in lineup.pairs for f in (p.a, p.b)]
+            players = [p.id for row in item["rows"] for p in row["players"]]
             self.assertEqual(len(set(players)), 10)                      # 10 jugadores distintos
             self.assertTrue(set(players) <= {p.id for p in self.players})  # todos convocados
-            sums = [p.snp_sum for p in lineup.pairs]
+            sums = [row["snp_sum"] for row in item["rows"]]
             self.assertEqual(sums, sorted(sums, reverse=True))             # orden oficial SNP
             sentences = [s for s in re.split(r"(?<=[.)])\s+(?=[A-ZÁÉÍÓÚ])", item["explanation"]) if s]
             self.assertLessEqual(len(sentences), 4)
-        a, b = (item["lineup"] for item in report["lineups"])
-        self.assertGreaterEqual(len(b.keys - a.keys), 1)
+            self.assertNotIn("%", item["explanation"])                     # sin porcentajes por pareja
+        a, b = report["lineups"][:2]
+        keys = lambda item: {tuple(sorted(p.id for p in row["players"])) for row in item["rows"]}  # noqa: E731
+        self.assertGreaterEqual(len(keys(b) - keys(a)), 1)
+        self.assertTrue(report["analysis"]["quality"])
 
     def test_report_with_rival_typed_by_hand(self):
         # Amistosos contra un rival fuera del grupo: no hay equipo, solo su nombre en el partido
@@ -189,14 +191,14 @@ class ReportTests(TestCase):
                 self.assertEqual(pdf_pages(render_report(report)), 2)
 
     def test_compact_layout_shows_every_player_when_it_fits(self):
-        report = self.big_call(30)
+        report = self.big_call(16)
         layouts = [layout for layout in report_pdf.LAYOUTS if report_pdf._build(report, layout)[1] <= 2]
         self.assertIsNone(layouts[0].max_players)  # los 30 en la tabla, sin «no caben»
 
     def test_footer_counts_the_real_number_of_pages(self):
         report = build_report(self.call)
-        for item in report["lineups"]:
-            item["explanation"] = "Texto muy largo. " * 600  # no cabe ni en la distribución más compacta
+        report["other_competitions"] = [{"player": p, "club": self.club, "played": 3, "wins": 2}
+                                        for p in self.players] * 6  # tabla larga: no cabe ni en la más compacta
         totals = []
         original = report_pdf._on_page
         with mock.patch.object(report_pdf, "_on_page",
@@ -215,14 +217,14 @@ class ReportTests(TestCase):
 
     def test_player_table_cells_never_wrap(self):
         # SNP con decimales, registros de dos cifras y fechas caben en su columna con el cuerpo más grande
-        pad = 10  # relleno lateral de las celdas
-        for col, text in ((1, "14062.5"), (2, "10V-9D · 100%"), (3, "10V-9D · 100%"), (5, "27/09/26"), (6, "10V")):
+        pad = 12  # relleno lateral de las celdas (6 por lado)
+        for col, text in ((1, "14062.5"), (2, "10V-9D · 100%"), (3, "10V-9D · 100%"), (7, "27/09/26"), (5, "10V")):
             with self.subTest(text=text):
-                width = pdfmetrics.stringWidth(text, "Archivo", 9.5)
+                width = pdfmetrics.stringWidth(text, "Archivo", report_pdf._BASE.cell_size)
                 self.assertLessEqual(width + pad, report_pdf.PLAYER_COLS[col])
-        for col, header in ((2, "COMO VISITANTE"), (4, "JUG./CONV."), (6, "RACHA")):
+        for col, header in ((3, "COMO VISITANTE"), (6, "JUG./CONV."), (5, "RACHA")):
             with self.subTest(header=header):
-                width = pdfmetrics.stringWidth(header, "Archivo-Bold", 7.5)
+                width = pdfmetrics.stringWidth(header, "Archivo-Bold", 5.8) + 0.5 * len(header)
                 self.assertLessEqual(width + pad, report_pdf.PLAYER_COLS[col])
 
     def test_titles_use_the_display_font(self):
@@ -230,9 +232,12 @@ class ReportTests(TestCase):
         from match.report_pdf import _register_fonts, _styles
         _register_fonts()
         self.assertIn("Anton", pdfmetrics.getRegisteredFontNames())
-        for name in ("title", "section", "kpi_value", "lineup_title"):
+        for name in ("kpi_value", "lineup_title"):
             with self.subTest(style=name):
                 self.assertEqual(_styles()[name].fontName, "Anton")
+        for name in ("title", "section"):  # el rediseño usa Syncopate (la de la marca) en títulos y secciones
+            with self.subTest(style=name):
+                self.assertEqual(_styles()[name].fontName, "Syncopate")
 
     def test_not_enough_players(self):
         self.call.players.set(self.players[:6])

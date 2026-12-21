@@ -3,6 +3,20 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 21/12/2026 · Parejas: análisis guardado al cerrar la convocatoria
+
+- Al cerrar la convocatoria (web o app) se calcula y guarda el análisis de parejas (`PairingAnalysis`, `match/pairing/engine.py` y `store.py`): mejor alineación por puntos esperados, hasta dos alternativas, niveles con fiabilidad y avisos. Se rehace al cambiar los convocados y se borra al reabrir. `python manage.py show_pairing_analysis MAT…` lo muestra.
+- El informe de convocatoria (PDF), la sugerencia de parejas de la pantalla y la app leen ese análisis (`match/pairing/present.py`). Ya no hay porcentaje de victoria por pareja: el PDF enseña el orden por suma SNP, los puntos esperados y la ganancia sobre un reparto medio, el nivel de cada pareja con su fiabilidad, el aviso de alternativas equivalentes y la calidad de los datos. Rediseño del PDF según la propuesta de dos páginas: la 1 con cabecera, indicadores con barra V/D, la alineación recomendada (puntos esperados sobre una escala hasta 12, parejas con nivel y fiabilidad), el porqué, el equilibrio del equipo y el contexto (precedentes y rachas); la 2 con la alternativa B (marca las parejas repetidas), los convocados con el partido que juegan en A y B y barras de victorias, las parejas con historial y su veredicto, y las notas de fiabilidad y formato. Si no cabe en dos páginas, la maquetación se compacta sola. La API de sugerencias añade `delta_expected`, `gain`, `total`, `equivalent` y `reliability`.
+
+## 21/12/2026 · Parejas: modelo de rendimiento y comando de validación
+
+- Nuevo modelo (`match/pairing/rating.py`) que valora el partido por victoria y reparto de juegos (6-0 6-0 ≠ 6-7 6-7) y mezcla puntos SNP con historial según la muestra. Todavía no cambia el informe. `python manage.py evaluate_pairing` lo compara con el recomendador actual sobre partidos reales (solo lectura).
+
+## 21/12/2026 · Parejas SNP: orden oficial, objetivo por tipo y regla del Play Off
+
+- La alineación recomendada ordena las parejas con la regla 15.1 de la SNP (suma de puntos; empate: mejor jugador y luego el peor). En liga busca los puntos esperados; en Reto y Play Off, ganar con el desempate de la pareja 3 (`match/advisor.py`, `core/competitions.py`).
+- Convocar a un Play Off a quien no ha jugado ningún enfrentamiento ni reto de la temporada pide «Convocarlos igualmente», como en LAPI (art. 19.3; `match/league.py`).
+
 ## 20/12/2026 · Convocatorias en las que te apuntas: % sobre cada punto
 
 - Cada punto lleva su % encima, como en «% de victorias por temporada». Si dos ligas tienen el mismo valor en una temporada, sale un solo %; si no cabe encima (choca con otro % o con otro punto), pasa al lado (`static/js/stats_spaces.js`).

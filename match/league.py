@@ -43,7 +43,7 @@ def regular_played(match, players):
     slots = ("player_1_local", "player_2_local", "player_1_visiting", "player_2_visiting")
     games = Game.objects.filter(
         match__club=match.club, match__season=match.season, match__draft_mode=False,
-        match__match_type=match.club.rules.league_type,
+        match__match_type__in=match.club.rules.regular_match_types,
     ).exclude(match=match)
     # Un jugador puede salir en dos huecos del mismo enfrentamiento: se cuentan enfrentamientos distintos.
     per_player = {}

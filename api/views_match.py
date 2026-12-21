@@ -19,6 +19,7 @@ from django.utils import timezone
 from match import league, lineup, no_show_backup, outcomes, pair_no_show
 from match.forms import MatchDateForm
 from match.models import Game, Match
+from match.pairing import store as pairing_store
 from match.report import build_report
 from match.report_pdf import render_report
 from match.notifications import admin_emails, is_past_match, report_filename, send_call_report
@@ -432,6 +433,7 @@ class CloseCallView(ApiView):
             if not Call.objects.filter(pk=call.pk, draft_mode=True).update(draft_mode=False):
                 raise ApiError("cannot_close", _("La convocatoria ya estaba cerrada."), 409)
         call.draft_mode = False
+        pairing_store.refresh(call)
         return json_ok({"closed": True, "report": _report_state(call, match, request.user, flags["resend_report"])})
 
 
@@ -609,6 +611,7 @@ class ReopenCallView(ApiView):
             raise ApiError("cannot_reopen", _("Ya hay parejas alineadas: elimínalas antes de reabrir la convocatoria."), 409)
         call.draft_mode = True
         call.save()
+        pairing_store.invalidate(call)
         return json_ok({"reopened": True})
 
 

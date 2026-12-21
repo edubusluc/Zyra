@@ -212,7 +212,7 @@ class LapiLineupTests(TestCase):
         data = self.client.get(reverse("suggested_lineup", args=[self.match.public_id])).json()
         self.assertEqual(len(data["lineups"][0]["pairs"]), 3)
         self.assertNotIn("SNP", data["lineups"][0]["explanation"])
-        self.assertIn("de 3 puntos esperados", data["lineups"][0]["explanation"])
+        self.assertIn("puntos esperados de 3", data["lineups"][0]["explanation"])
 
     def test_lineup_screen_has_no_points_nor_order(self):
         page = self.client.get(reverse("create_game", args=[self.match.public_id]))
@@ -234,10 +234,22 @@ class LapiLineupTests(TestCase):
         from match.report_pdf import Layout, _register_fonts, _story
         _register_fonts()
         report = build_report(self.call)
-        self.assertEqual(len(report["lineups"][0]["lineup"].pairs), 3)
-        text = " ".join(f.getPlainText() for f in _story(report, Layout()) if isinstance(f, Paragraph))
-        self.assertNotIn("Formato SNP", text)
-        self.assertIn("Formato LAPI", text)
+        self.assertEqual(len(report["lineups"][0]["rows"]), 3)
+        from reportlab.platypus import Table
+
+        def paragraphs(flowables):
+            """Los párrafos de la historia, también los de dentro de tablas y columnas."""
+            for f in flowables:
+                if isinstance(f, Paragraph):
+                    yield f
+                elif isinstance(f, Table):
+                    for row in f._cellvalues:
+                        for cell in row:
+                            yield from paragraphs(cell if isinstance(cell, list) else [cell])
+
+        text = " ".join(f.getPlainText() for f in paragraphs(_story(report, Layout())))
+        self.assertNotIn("FORMATO SNP", text)
+        self.assertIn("FORMATO LAPI", text)
         self.assertNotIn("al menos 10", text)
         from match.report_pdf import render_report
         self.assertTrue(render_report(report).startswith(b"%PDF"))

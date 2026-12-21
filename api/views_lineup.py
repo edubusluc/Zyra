@@ -43,7 +43,8 @@ class MatchLineupView(ApiView):
         puntos SNP), ``points`` lo que vale cada partido, ``players[]`` los convocados (``id``, ``name``, ``snp``),
         ``games[]`` las parejas actuales en orden (``id``, ``n``, ``points``, ``players`` con dos ids o ``null`` si no
         se presenta, ``has_result``) y ``suggestions[]`` las alineaciones recomendadas A y B (``key``, ``title``, ``win``,
-        ``expected``, ``explanation``, ``pairs``) solo si se puede alinear.
+        ``expected``, ``explanation``, ``pairs`` y, añadidos, ``delta_expected``, ``gain``, ``total``, ``equivalent``,
+        ``reliability``; ``win`` es la probabilidad del conjunto, sin porcentaje por pareja) solo si se puede alinear.
         """
         match, _membership = _managed_match(request.user, match_id)
         call = Call.objects.filter(match=match).first()
@@ -63,7 +64,8 @@ class MatchLineupView(ApiView):
                 "players": None if _own_ids(match, g) is None else [public.get(i) for i in _own_ids(match, g)],
             } for g in games],
             "suggestions": [] if locked else [{
-                **{k: s[k] for k in ("key", "title", "win", "expected", "explanation")},
+                **{k: s[k] for k in ("key", "title", "win", "expected", "explanation", "delta_expected", "gain", "total",
+                                   "equivalent", "reliability")},
                 "pairs": [[public[i] for i in pair] for pair in s["pairs"]],
             } for s in suggested_lineups(call)],
         }
