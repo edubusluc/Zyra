@@ -37,16 +37,20 @@
   function start(bar, prevIndex) {
     const links = bar.links;
     const active = links[bar.active];
-    if (!active || !active.offsetWidth) return;
-    bar.list.setAttribute('data-ind', '');
+    // Antes de leer ninguna medida (lo que obliga al navegador a calcular estilos) se apaga la pastilla propia
+    // del enlace y se deja su texto claro si va a haber deslizamiento: así no se ve un fundido lima fantasma
+    // sobre la pestaña nueva ni texto a medio cambiar de color.
     const prev = links[prevIndex];
-    if (!prev || prevIndex === bar.active || reduce.matches) {
+    const slide = !!prev && prevIndex !== bar.active && !reduce.matches;
+    bar.list.setAttribute('data-ind', '');
+    if (slide) bar.list.classList.add('is-sliding');
+    if (!active.offsetWidth) { bar.list.classList.remove('is-sliding'); return; }
+    if (!slide) {
       place(bar, active);
       return;
     }
     // Arranca en la pestaña anterior y, en el siguiente fotograma, se desliza a la actual
     place(bar, prev);
-    bar.list.classList.add('is-sliding');
     bar.moving = true;
     window.requestAnimationFrame(function () {
       window.requestAnimationFrame(function () {

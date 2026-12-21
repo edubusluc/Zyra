@@ -395,7 +395,7 @@ main { scroll-margin-top: 0; }
     font-weight: 700;
     color: var(--z-text);
     border-radius: 999px;
-    transition: color .2s var(--z-ease), background-color .2s var(--z-ease), box-shadow .2s var(--z-ease);
+    transition: background-color .2s var(--z-ease), box-shadow .2s var(--z-ease);
 }
 .z-nav-link { position: relative; z-index: 1; }
 .z-nav-link:hover { color: #FFFFFF; background: var(--z-surface-3); }
@@ -404,13 +404,22 @@ main { scroll-margin-top: 0; }
    actual. Solo anima left/width/top/height: nada de transform, de hover/active ni de retrasar la navegación.
    Con el indicador activo (data-ind) la pastilla propia de cada enlace se apaga. */
 .z-nav-ind { position: absolute; z-index: 0; left: 0; top: 0; width: 0; height: 0; border-radius: 999px; background: var(--z-lime); pointer-events: none; }
-[data-ind] > li > .is-active, [data-ind] > li > .is-active:hover { background: transparent; }
+[data-ind] > li > .is-active, [data-ind] > li > .is-active:hover { background: transparent; animation: none; }
+/* Hasta que nav.js toma el relevo (el script se descarga tras la cabecera) la pastilla propia del enlace activo
+   se ve como respaldo, pero solo pasados 0,25 s: si el script llega antes no hay destello lima sobre la pestaña
+   nueva. */
+@keyframes z-nav-late { from { background-color: transparent; color: var(--z-text); } }
+@keyframes z-bn-late { from { background-color: transparent; color: var(--z-muted); } }
+.z-nav-link.is-active { animation: z-nav-late .01s linear .25s backwards; }
+.z-bottom-nav a.is-active { animation: z-bn-late .01s linear .25s backwards; }
+[data-ind] > li > .is-active, [data-ind] > li > .is-active:hover { animation: none; }
 [data-ind] > li > a:not(.is-active):hover { background: var(--z-surface-3); }
 [data-ind].is-sliding > li > .is-active { color: var(--z-text); }
 .z-bottom-nav [data-ind].is-sliding > li > .is-active { color: var(--z-muted); }
 @media (prefers-reduced-motion: no-preference) {
     .z-nav-ind.is-moving { transition: left .5s var(--z-ease), top .5s var(--z-ease), width .5s var(--z-ease), height .5s var(--z-ease); }
-    .z-nav-link, .z-bottom-nav a { transition: color .12s ease, background-color .2s var(--z-ease); }
+    /* El color del texto cambia de golpe (cuando el indicador ya está debajo): un fundido dejaría gris sobre lima */
+    .z-nav-link, .z-bottom-nav a { transition: background-color .2s var(--z-ease); }
 }
 /* Cabecera como el mockup: pestañas solo con texto; los iconos quedan para la barra móvil */
 .z-nav-link i { display: none; }
@@ -499,7 +508,7 @@ main { scroll-margin-top: 0; }
     font-size: var(--z-fs-lg);
     color: var(--z-muted);
     border-radius: 999px;
-    transition: background-color .2s var(--z-ease), color .2s var(--z-ease);
+    transition: background-color .2s var(--z-ease);
 }
 /* Barra oscura: el lima queda reservado a la pestaña activa (como la pastilla de la cabecera) */
 .z-bottom-nav a.is-active { color: var(--z-ink); background: var(--z-lime); }
