@@ -19159,3 +19159,54 @@ msgid "%(n)s punto"
 msgid_plural "%(n)s puntos"
 msgstr[0] "%(n)s point"
 msgstr[1] "%(n)s points"
+
+#, python-format
+msgid "<b>%(date)s</b> · <b>%(n)s</b> convocados"
+msgstr "<b>%(date)s</b> · <b>%(n)s</b> called up"
+
+msgid "CONTEXTO"
+msgstr "CONTEXT"
+
+msgid "5 partidos: los dos primeros valen 3 puntos y los otros tres, 2. Se necesitan <b>7 de 12</b> para ganar. Las parejas se ordenan por la suma de puntos SNP. Nivel: mezcla de SNP y rendimiento real (50 = medio). Estimaciones orientativas, basadas en el historial del club."
+msgstr "5 matches: the first two are worth 3 points and the other three, 2. You need <b>7 of 12</b> to win. Pairs are ordered by the sum of their SNP points. Level: a mix of SNP and real performance (50 = average). Indicative estimates based on the club's history."
+
+msgid "Formato SNP"
+msgstr "SNP format"
+
+#, python-format
+msgid "TEMPORADA %(season)s"
+msgstr "SEASON %(season)s"
+
+#, python-format
+msgid "%(games)s partidos de 1 punto y gana la eliminatoria quien gana <b>%(needed)s</b>. Las parejas se cruzan por sorteo, así que no hay orden de juego. Las alineaciones se basan en el historial y la afinidad de los convocados y son orientativas."
+msgstr "%(games)s matches worth 1 point each; whoever wins <b>%(needed)s</b> takes the tie. Pairs are drawn by lot, so there is no playing order. Lineups are based on the players' history and affinity and are indicative."
+
+#, python-format
+msgid "Formato %(competition)s"
+msgstr "%(competition)s format"
+
+msgid "IGUAL QUE A"
+msgstr "SAME AS A"
+
+#, python-format
+msgid "JUGÁIS COMO %(venue)s"
+msgstr "YOU PLAY AS %(venue)s"
+
+#, python-format
+msgid "Eliminatoria SNP: %(games)s partidos, %(total)s puntos en juego"
+msgstr "SNP tie: %(games)s matches, %(total)s points at stake"
+
+msgid "FIABILIDAD DE LA RECOMENDACIÓN"
+msgstr "RELIABILITY OF THE RECOMMENDATION"
+
+msgid "POSITIVO"
+msgstr "POSITIVE"
+
+msgid "NEGATIVO"
+msgstr "NEGATIVE"
+
+msgid "MIXTO"
+msgstr "MIXED"
+
+msgid "= MISMA QUE A"
+msgstr "= SAME AS A"

@@ -217,25 +217,27 @@ class ReportTests(TestCase):
 
     def test_player_table_cells_never_wrap(self):
         # SNP con decimales, registros de dos cifras y fechas caben en su columna con el cuerpo más grande
-        pad = report_pdf.CELL_X_PAD
-        for col, text in ((1, "14062.5"), (2, "10V-9D · 100%"), (3, "10V-9D · 100%"), (7, "27/09/26")):
+        pad = 10  # relleno lateral de las celdas
+        for col, text in ((1, "14062.5"), (2, "10V-9D · 100%"), (3, "10V-9D · 100%"), (5, "27/09/26"), (6, "10V")):
             with self.subTest(text=text):
                 width = pdfmetrics.stringWidth(text, "Archivo", 9.5)
                 self.assertLessEqual(width + pad, report_pdf.PLAYER_COLS[col])
-        self.assertLessEqual(pdfmetrics.stringWidth("10V", "Archivo", 11.5) + pad, report_pdf.PLAYER_COLS[5])
-        for col, header in ((3, "COMO VISITANTE"), (5, "RACHA"), (6, "JUG./CONV.")):
-            with self.subTest(header=header):  # cabecera en versalitas: 6 pt con 0,7 pt entre letras
-                width = pdfmetrics.stringWidth(header, "Archivo-Bold", 6) + 0.7 * len(header)
+        for col, header in ((2, "COMO VISITANTE"), (4, "JUG./CONV."), (6, "RACHA")):
+            with self.subTest(header=header):
+                width = pdfmetrics.stringWidth(header, "Archivo-Bold", 7.5)
                 self.assertLessEqual(width + pad, report_pdf.PLAYER_COLS[col])
 
-    def test_headings_use_the_editorial_fonts(self):
-        """El PDF editorial usa Archivo en títulos y cifras y deja Syncopate para la marca de la cabecera."""
+    def test_titles_use_the_display_font(self):
+        """El PDF registra Anton (la fuente de títulos de la web) y la usa en títulos, secciones y cifras."""
         from match.report_pdf import _register_fonts, _styles
         _register_fonts()
-        self.assertIn("Syncopate-Italic", pdfmetrics.getRegisteredFontNames())
-        for name in ("headline", "headline_light", "heading", "hero", "fact"):
+        self.assertIn("Anton", pdfmetrics.getRegisteredFontNames())
+        for name in ("kpi_value", "lineup_title"):
             with self.subTest(style=name):
-                self.assertTrue(_styles()[name].fontName.startswith("Archivo"))
+                self.assertEqual(_styles()[name].fontName, "Anton")
+        for name in ("title", "section"):  # el rediseño usa Syncopate (la de la marca) en títulos y secciones
+            with self.subTest(style=name):
+                self.assertEqual(_styles()[name].fontName, "Syncopate")
 
     def test_not_enough_players(self):
         self.call.players.set(self.players[:6])

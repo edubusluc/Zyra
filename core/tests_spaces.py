@@ -248,8 +248,8 @@ class LapiLineupTests(TestCase):
                             yield from paragraphs(cell if isinstance(cell, list) else [cell])
 
         text = " ".join(f.getPlainText() for f in paragraphs(_story(report, Layout())))
-        self.assertNotIn("Formato SNP", text)
-        self.assertIn("Formato LAPI", text)
+        self.assertNotIn("FORMATO SNP", text)
+        self.assertIn("FORMATO LAPI", text)
         self.assertNotIn("al menos 10", text)
         from match.report_pdf import render_report
         self.assertTrue(render_report(report).startswith(b"%PDF"))
