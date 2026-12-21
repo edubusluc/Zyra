@@ -3,6 +3,10 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 21/12/2026 · Cabecera en cápsula flotante con indicador deslizante
+
+- La cabecera es una cápsula fija (60 % del ancho en escritorio, ajustada al contenido en móvil) que flota sobre el contenido y ya no se esconde al bajar. Un indicador lima se desliza de la pestaña anterior a la actual (cabecera y barra inferior, `static/js/nav.js`) y los bloques de la página entran en cascada. Solo opacidad salvo `left/top/width/height` del indicador (sin clics, sin `transform`); con movimiento reducido salta. ([#583](https://github.com/edubusluc/Zyra/pull/583))
+
 ## 21/12/2026 · Lápiz para editar la convocatoria en la tarjeta «Cerrar convocatoria»
 
 - Con la convocatoria guardada (siguiente paso «Cerrar convocatoria») la tarjeta lleva un lápiz arriba a la derecha (`.z-menu-edit`, `aria-label` «Editar convocatoria») que abre la edición; con resultados guardados abre el popup informativo de siempre. En ese estado «Más» ya no repite «Editar convocatoria»; en el resto de fases sigue ahí. Los jugadores no lo ven.
