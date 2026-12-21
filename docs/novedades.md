@@ -3,6 +3,10 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 21/12/2026 · Parejas: modelo de rendimiento y comando de validación
+
+- Nuevo modelo (`match/pairing/rating.py`) que valora el partido por victoria y reparto de juegos (6-0 6-0 ≠ 6-7 6-7) y mezcla puntos SNP con historial según la muestra. Todavía no cambia el informe. `python manage.py evaluate_pairing` lo compara con el recomendador actual sobre partidos reales (solo lectura).
+
 ## 21/12/2026 · Parejas SNP: orden oficial, objetivo por tipo y regla del Play Off
 
 - La alineación recomendada ordena las parejas con la regla 15.1 de la SNP (suma de puntos; empate: mejor jugador y luego el peor). En liga busca los puntos esperados; en Reto y Play Off, ganar con el desempate de la pareja 3 (`match/advisor.py`, `core/competitions.py`).
