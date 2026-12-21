@@ -9,6 +9,7 @@ compacta cabe, el contenido fluye de una página a la siguiente sin saltos forza
 para no dejar huecos grandes.
 """
 import io
+import unicodedata
 from dataclasses import dataclass, replace
 from xml.sax.saxutils import escape as xml_escape
 from pathlib import Path
@@ -58,9 +59,9 @@ GUTTER = 6 * mm            # separación entre columnas
 PANEL_PAD = 9              # relleno interior de las tarjetas (pt)
 CELL_PAD = 3.5             # relleno vertical de las filas de las tablas (pt)
 
-# Anchos de la tabla de convocados (Jugador, SNP, Como sede, Global, Jug./Conv., Último, Racha, Forma):
+# Anchos de la tabla de convocados (Jugador, SNP, Global, Como sede, Forma, Racha, Jug./Conv., Último):
 # el SNP (hasta «14062.5») y los registros caben en una sola línea; el nombre se abrevia solo
-PLAYER_COLS = [36 * mm, 17 * mm, 29 * mm, 29 * mm, 20 * mm, 18 * mm, 15 * mm, 18 * mm]
+PLAYER_COLS = [32 * mm, 17 * mm, 29 * mm, 29 * mm, 18 * mm, 15 * mm, 24 * mm, 18 * mm]
 assert abs(sum(PLAYER_COLS) - CONTENT_W) < 0.01
 # Sin puntos SNP (LAPI) la columna SNP desaparece y su ancho pasa al nombre
 PLAYER_COLS_NO_SNP = [PLAYER_COLS[0] + PLAYER_COLS[1], *PLAYER_COLS[2:]]
@@ -92,8 +93,8 @@ class Layout:
 
 _COMPACT = Layout(section_gap=3.5 * mm, heading_gap=1.5 * mm, note_gap=1.2 * mm, panel_pad=6,
                   cell_pad=1.6, cell_size=8.5, body_size=9, bars=False)
-_TIGHT = replace(_COMPACT, section_gap=3 * mm, heading_gap=1.2 * mm, note_gap=1 * mm, panel_pad=5, cell_pad=1.0,
-                 cell_size=8, body_size=8.5, flow=True)
+_TIGHT = replace(_COMPACT, section_gap=2.5 * mm, heading_gap=1 * mm, note_gap=1 * mm, panel_pad=4, cell_pad=0.7,
+                 cell_size=7.8, body_size=8.3, flow=True)
 LAYOUTS = (
     Layout(),
     _COMPACT,
@@ -139,13 +140,13 @@ def _styles(layout=Layout()):
         "kpi_value": ParagraphStyle("kpi_value", fontName="Anton", fontSize=17, leading=19, textColor=TEXT),
         "kpi_label": ParagraphStyle("kpi_label", fontName="Archivo-Bold", fontSize=7.5, leading=9, textColor=MUTED),
         "small": ParagraphStyle("small", **{**base, "textColor": MUTED, "fontSize": 7.5, "leading": 9.5}),
-        "small_body": ParagraphStyle("small_body", **{**base, "fontSize": 8.5, "leading": 11, "spaceAfter": 2}),
+        "small_body": ParagraphStyle("small_body", **{**base, "fontSize": 8.5, "leading": 12, "spaceAfter": 3.5}),
         "num": ParagraphStyle("num", fontName="Archivo-Black", fontSize=11, leading=13, textColor=MUTED),
         "hero_title": ParagraphStyle("hero_title", fontName="Archivo-Black", fontSize=10, leading=12, textColor=TEXT),
-        "big": ParagraphStyle("big", fontName="Archivo-Black", fontSize=19, leading=21, textColor=LIME),
+        "big": ParagraphStyle("big", fontName="Archivo-Black", fontSize=19, leading=24, textColor=LIME, spaceAfter=1),
         "big_label": ParagraphStyle("big_label", fontName="Archivo-Bold", fontSize=5.8, leading=7, textColor=MUTED),
         "card_title": ParagraphStyle("card_title", fontName="Archivo-Bold", fontSize=7, leading=9, textColor=MUTED,
-                                     spaceAfter=2 * mm),
+                                     spaceAfter=3 * mm),
         "alt_title": ParagraphStyle("alt_title", fontName="Archivo-Black", fontSize=8.5, leading=10, textColor=TEXT),
         "doc_title": ParagraphStyle("doc_title", fontName="Anton", fontSize=30, leading=33, textColor=TEXT),
         "lineup_title": ParagraphStyle("lineup_title", fontName="Anton", fontSize=11, leading=14,
@@ -207,9 +208,9 @@ def _columns(left, right, left_w):
     return t
 
 
-def _panel(content, padding=PANEL_PAD, width=CONTENT_W, fill=SURFACE, border=BORDER):
+def _panel(content, padding=PANEL_PAD, width=CONTENT_W, fill=SURFACE, border=BORDER, height=None):
     """Tarjeta oscura con borde fino (como .z-card); ``fill`` y ``border`` cambian el color (p. ej. la alineación destacada)."""
-    t = Table([[content]], colWidths=[width])
+    t = Table([[content]], colWidths=[width], rowHeights=None if height is None else [height], hAlign="LEFT")
     t.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), fill),
         ("BOX", (0, 0), (-1, -1), 0.6, border),
@@ -222,14 +223,14 @@ def _panel(content, padding=PANEL_PAD, width=CONTENT_W, fill=SURFACE, border=BOR
     return t
 
 
-def _data_table(header, rows, col_widths, st, highlight_first=False, pad=CELL_PAD):
+def _data_table(header, rows, col_widths, st, highlight_first=False, pad=CELL_PAD, plain=False):
     """Tabla con cabecera y filas al estilo de la web.
 
     ``highlight_first`` marca con una línea lima las dos primeras filas de datos y
     ``pad`` es el relleno vertical de cada fila.
     """
     data = [[Paragraph(h.upper(), st["kpi_label"]) for h in header]] + rows
-    t = Table(data, colWidths=col_widths, repeatRows=1)
+    t = Table(data, colWidths=col_widths, repeatRows=1, hAlign="LEFT")
     style = [
         ("BACKGROUND", (0, 0), (-1, 0), SURFACE_2),
         ("BACKGROUND", (0, 1), (-1, -1), SURFACE),
@@ -244,6 +245,12 @@ def _data_table(header, rows, col_widths, st, highlight_first=False, pad=CELL_PA
     ]
     if highlight_first:
         style.append(("LINEBEFORE", (0, 1), (0, 2), 2.5, LIME))
+    if plain:  # como en el mockup: sin tarjeta, solo filetes bajo la cabecera y cada fila
+        style = [
+            ("LINEBELOW", (0, 0), (-1, 0), 0.6, BORDER), ("LINEBELOW", (0, 1), (-1, -1), 0.4, colors.HexColor("#1C1C1C")),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("TOPPADDING", (0, 0), (-1, -1), pad),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), pad), ("LEFTPADDING", (0, 0), (-1, -1), 6),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 6), ("LEFTPADDING", (0, 0), (0, -1), 0)]
     t.setStyle(TableStyle(style))
     return t
 
@@ -439,8 +446,8 @@ def _hero_rows(item, summary, snp, width, st, size, same=frozenset(), pad=4):
         if row["dots"] <= 1:
             sub.append(f"<font color='#FFB020'><b>{_('POCOS DATOS')}</b></font>")
         pair = [Paragraph(f"<b>{esc(_pair_label_text(row, name_w, size=size + 1))}</b>",
-                          ParagraphStyle("hp", parent=st["cell"], fontSize=size + 1, leading=(size + 1) * 1.2)),
-                Paragraph(" · ".join(sub), st["small"])]
+                          ParagraphStyle("hp", parent=st["cell"], fontSize=size + 1, leading=(size + 1) * 1.3)),
+                Spacer(1, 1), Paragraph(" · ".join(sub), st["small"])]
         cells = [Paragraph(f"<font color='#A3A3A3'><b>{row['n']}</b></font>", st["num"])]
         widths = [num_w]
         if snp:
@@ -448,14 +455,14 @@ def _hero_rows(item, summary, snp, width, st, size, same=frozenset(), pad=4):
                                 fg=INK if top else TEXT, width=badge_w))
             widths.append(badge_w)
         cells += [pair, _level_bar(row["level"], summary["level_range"], level_w), _reliability(row["dots"], rel_w)]
-        widths += [name_w, level_w, rel_w]
-        t = Table([cells], colWidths=widths)
+        widths += [width - sum(widths) - level_w - rel_w, level_w, rel_w]  # la fila ocupa justo el ancho interior
+        t = Table([cells], colWidths=widths, hAlign="LEFT")
         t.setStyle(TableStyle([
             ("BACKGROUND", (0, 0), (-1, -1), ROW_FILL), ("BOX", (0, 0), (-1, -1), 0.6, HERO_BORDER if top else BORDER),
             ("ROUNDEDCORNERS", [6, 6, 6, 6]), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
             ("LEFTPADDING", (0, 0), (-1, -1), 6), ("RIGHTPADDING", (0, 0), (-1, -1), 6),
             ("LEFTPADDING", (-3, 0), (-3, 0), 10), ("TOPPADDING", (0, 0), (-1, -1), pad), ("BOTTOMPADDING", (0, 0), (-1, -1), pad)]))
-        out += [t, Spacer(1, 1.1 * mm)]
+        out += [t, Spacer(1, 1.6 * mm)]
     return out
 
 
@@ -488,9 +495,10 @@ def _hero(item, summary, report, snp, st, layout):
         chips.append(_("Descansan: %(names)s") % {"names": names})
     if summary["robust_pct"] is not None:
         chips.append(_("Mejor en el %(pct)s %% de las simulaciones") % {"pct": summary["robust_pct"]})
-    block = [head, Spacer(1, 2 * mm), _ladder(item['expected'], summary['total'], inner_w), Spacer(1, 1 * mm),
+    block = [head, Spacer(1, 3 * mm), _ladder(item['expected'], summary['total'], inner_w), Spacer(1, 2 * mm),
              *_hero_rows(item, summary, snp, inner_w, st, layout.cell_size, pad=layout.cell_pad + 0.5)]
     if chips:
+        block.append(Spacer(1, 1 * mm))
         block.append(Paragraph(esc("  ·  ".join(chips)), st["muted"]))
     return _panel(block, layout.panel_pad, fill=HERO_FILL, border=HERO_BORDER)
 
@@ -520,8 +528,10 @@ def _why_cards(item, summary, snp, st, layout):
     title = _("EQUILIBRIO DEL EQUIPO · SUMA SNP") if snp else _("EQUILIBRIO DEL EQUIPO · NIVEL")
     legend = _("Pareja 1 a %(n)s") % {"n": len(item["rows"])}
     right = [Paragraph(title, st["card_title"]), _balance_chart(item, summary, snp, w - 2 * pad),
-             Paragraph(legend, st["small"])]
-    t = Table([[_panel(left, pad, width=w), "", _panel(right, pad, width=w)]], colWidths=[w, gap, w])
+             Spacer(1, 1.5 * mm), Paragraph(legend, st["small"])]
+    height = max(_panel(side, pad, width=w).wrap(w, 10000)[1] for side in (left, right))  # las dos tarjetas, igual de altas
+    t = Table([[_panel(left, pad, width=w, height=height), "", _panel(right, pad, width=w, height=height)]],
+              colWidths=[w, gap, w])
     t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
                            ("RIGHTPADDING", (0, 0), (-1, -1), 0), ("TOPPADDING", (0, 0), (-1, -1), 0),
                            ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
@@ -548,7 +558,7 @@ def _alternative_card(item, first, summary, snp, st, layout):
                               ("RIGHTPADDING", (0, 0), (-1, -1), 0), ("TOPPADDING", (0, 0), (-1, -1), 0),
                               ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
     same = frozenset(frozenset(p.id for p in row["players"]) for row in first["rows"])
-    block = [head, Spacer(1, 2.5 * mm), *_hero_rows(item, summary, snp, inner_w, st, layout.cell_size, same, pad=layout.cell_pad)]
+    block = [head, Spacer(1, 3 * mm), *_hero_rows(item, summary, snp, inner_w, st, layout.cell_size, same, pad=layout.cell_pad)]
     if item["bench"]:
         names = ", ".join(f.short_name for f in item["bench"][:MAX_BENCH_NAMES])
         block.append(Paragraph(esc(_("Descansan: %(names)s") % {"names": names}), st["muted"]))
@@ -589,10 +599,11 @@ def _kpi_row(items, st):
     cell_w = CONTENT_W / n
     cells = []
     for label, value, bar, caption in items:
-        block = [Paragraph(esc(label.upper()), st["kpi_label"]), Spacer(1, 1.5 * mm), Paragraph(value, st["kpi_value"]),
-                 Spacer(1, 1.2 * mm)]
+        block = [Paragraph(esc(label.upper()), st["kpi_label"]), Spacer(1, 2 * mm), Paragraph(value, st["kpi_value"]),
+                 Spacer(1, 2 * mm)]
         if bar:
             block.append(_wl_bar(bar[0], bar[1], cell_w - 26))
+            block.append(Spacer(1, 1.8 * mm))
         block.append(Paragraph(esc(caption), st["small"]))
         cells.append(block)
     t = Table([cells], colWidths=[cell_w] * n)
@@ -631,6 +642,11 @@ def _record_bar(wins, played, st, bars):
         return ""
     text = Paragraph(_record(wins, played), st["cell"])
     return [text, _bar(round(wins / played * 100))] if bars else text
+
+
+def _sort_key(name):
+    """Clave para ordenar nombres alfabéticamente sin distinguir mayúsculas ni tildes."""
+    return unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().casefold()
 
 
 def esc(value):
@@ -718,7 +734,7 @@ def _story(report, layout):
                      for p in prec]
         prec_block = [Paragraph(prec_title, st["subsection"]),
                       _data_table([_("Fecha"), _("Sede"), _("Puntos"), ""], prec_rows,
-                                  [22 * mm, 22 * mm, 18 * mm, prec_col_w - 62 * mm], st, pad=pad)]
+                                  [22 * mm, 22 * mm, 18 * mm, prec_col_w - 62 * mm], st, pad=pad, plain=True)]
     else:
         prec_block = [Paragraph(prec_title, st["subsection"]),
                       Paragraph(_("Primer enfrentamiento contra este equipo."), st["muted"])]
@@ -752,54 +768,39 @@ def _story(report, layout):
         story.append(Spacer(1, layout.section_gap))
 
     # Convocados
-    players = report["players"]
+    players = sorted(report["players"], key=lambda f: _sort_key(f.player.short_name))
     shown = players[:layout.max_players] if layout.max_players else players
     section(_("CONVOCADOS · RENDIMIENTO") if neutral else _("CONVOCADOS · RENDIMIENTO COMO %(venue)s") % {"venue": venue.upper()})
     widths = list(PLAYER_COLS if snp else PLAYER_COLS_NO_SNP)
-    venue_at = 2 if snp else 1
+    venue_at = 3 if snp else 2
     if neutral:
         widths[0] += widths.pop(venue_at)
     name_w = widths[0] - CELL_X_PAD
     usage = report["usage"]
-    in_a = {p.id: row["n"] for row in (lineups[0]["rows"] if lineups else []) for p in row["players"]}
-    in_b = {p.id: row["n"] for row in (alternatives[0]["rows"] if alternatives else []) for p in row["players"]}
-
-    def tags(player):
-        """Etiquetas 'A·3 B·1' con el partido que juega en cada alineación; devuelve (marcado, ancho)."""
-        parts = [(f"A·{in_a[player.id]}", "#B4F100") if player.id in in_a else None,
-                 (f"B·{in_b[player.id]}", "#A3A3A3") if player.id in in_b else None]
-        parts = [x for x in parts if x]
-        width = sum(pdfmetrics.stringWidth(t, "Archivo-Bold", 6.5) + 4 for t, _c in parts)
-        return "".join(f"&nbsp;<font size='6.5' color='{c}'><b>{t}</b></font>" for t, c in parts), width
-
     def last_played(f):
         """Fecha del último partido disputado por el convocado; vacía si aún no ha jugado."""
         last = usage[f.player.id]["last"]
         return f"{last:%d/%m/%y}" if last else ""
 
     def player_row(f):
-        """Fila de un convocado: nombre con sus etiquetas, SNP, registros con barra, jugados, último, racha y forma."""
-        marks, marks_w = tags(f.player)
+        """Fila de un convocado: nombre, SNP, registros con barra, forma, racha, jugados/convocados y último partido."""
         return [
-            Paragraph(f"<b>{esc(_player_label(f.player, name_w - marks_w, size=cell_size))}</b>{marks}", st["cell"]),
+            Paragraph(f"<b>{esc(_player_label(f.player, name_w, size=cell_size))}</b>", st["cell"]),
             *([Paragraph(f"{f.snp:g}" if f.snp else "", st["cell"])] if snp else []),
-            *([] if neutral else [_record_bar(f.venue_wins, f.venue_played, st, layout.bars)]),
             _record_bar(f.wins, f.played, st, layout.bars),
+            *([] if neutral else [_record_bar(f.venue_wins, f.venue_played, st, layout.bars)]),
+            _pips(f.form),
+            Paragraph(f"<font color='{'#B4F100' if f.streak[0] == 'V' else '#FF5C63'}'><b>{_streak(f.streak)}</b></font>", st["cell"]),
             Paragraph(f"<b>{usage[f.player.id]['games']}</b>/{usage[f.player.id]['calls']}", st["cell"]),
             Paragraph(last_played(f), st["cell"]),
-            Paragraph(f"<font color='{'#B4F100' if f.streak[0] == 'V' else '#FF5C63'}'><b>{_streak(f.streak)}</b></font>", st["cell"]),
-            _pips(f.form),
         ]
 
     story.append(_data_table(
-        [_("Jugador"), *(["SNP"] if snp else []), *([] if neutral else [_("Como %(venue)s") % {"venue": venue}]),
-         _("Global"), _("Jug./Conv."),
-         _("Último"), _("Racha"), _("Forma")],
-        [player_row(f) for f in shown], widths, st, pad=pad))
+        [_("Jugador"), *(["SNP"] if snp else []), _("Global"),
+         *([] if neutral else [_("Como %(venue)s") % {"venue": venue}]), _("Forma"), _("Racha"), _("Jug./Conv."), _("Último")],
+        [player_row(f) for f in shown], widths, st, pad=pad, plain=True))
     note = _("Jug./Conv.: partidos jugados / convocatorias en las que se apuntó esta temporada, sin contar "
              "esta convocatoria ni este partido. Último: fecha del último partido disputado.")
-    if lineups:
-        note += " " + _("A·n y B·n: partido que juega en cada alineación.")
     if report["competitive_only"]:
         note += " " + _("Estadísticas calculadas solo con enfrentamientos competitivos.")
     if len(players) > len(shown):
@@ -816,7 +817,7 @@ def _story(report, layout):
             Paragraph(_record(r["wins"], r["played"]) or "0", st["cell"]),
         ] for r in report["other_competitions"]]
         story.append(_data_table([_("Jugador"), _("Competición"), _("Partidos")], other_rows,
-                                 [70 * mm, CONTENT_W - 110 * mm, 40 * mm], st, pad=pad))
+                                 [70 * mm, CONTENT_W - 110 * mm, 40 * mm], st, pad=pad, plain=True))
         story.append(Spacer(1, layout.note_gap))
         story.append(Paragraph(_("Solo convocados con cuenta enlazada. Es informativo: no cuenta en las "
                                  "alineaciones recomendadas."), st["muted"]))
@@ -824,8 +825,9 @@ def _story(report, layout):
     story.append(Spacer(1, layout.section_gap))
     section(_("PAREJAS CON HISTORIAL ENTRE LOS CONVOCADOS"))
     if report["pairs"]:
-        pair_col = (64 if snp else 82) * mm
-        pair_name_w = pair_col - CELL_X_PAD
+        fixed = [*([22 * mm] if snp else []), 30 * mm, *([] if neutral else [30 * mm]), 15 * mm, 20 * mm]
+        pair_widths = [CONTENT_W - sum(fixed), *fixed]  # ocupa todo el ancho, como el resto de tablas
+        pair_name_w = pair_widths[0] - CELL_X_PAD
         a_pairs = {frozenset(p.id for p in row["players"]): row["n"] for row in (lineups[0]["rows"] if lineups else [])}
         pair_rows = []
         for p in report["pairs"]:
@@ -837,16 +839,14 @@ def _story(report, layout):
             pair_rows.append([
                 Paragraph(f"<b>{esc(_pair_label(p, pair_name_w - (22 if n else 0), size=cell_size))}</b>{tag}", st["cell"]),
                 *([Paragraph(f"{p.snp_sum:g}", st["cell"])] if snp else []),
-                *([] if neutral else [_record_bar(p.venue_wins, p.venue_played, st, False)]),
                 _record_bar(p.wins, p.played, st, layout.bars),
+                *([] if neutral else [_record_bar(p.venue_wins, p.venue_played, st, layout.bars)]),
                 Paragraph(_streak(p.streak), st["cell"]),
                 _badge(verdict[0], fill=colors.HexColor(verdict[1]), fg=verdict[2], width=17 * mm),
             ])
-        story.append(_data_table([_("Pareja"), *([_("Suma SNP")] if snp else []),
-                                  *([] if neutral else [_("Como %(venue)s") % {"venue": venue}]), _("Juntos"), _("Racha"), ""],
-                                 pair_rows, [pair_col + (30 * mm if neutral else 0), *([18 * mm] if snp else []),
-                                             *([] if neutral else [30 * mm]), 30 * mm, 15 * mm, 20 * mm - (0 if snp else 18 * mm)],
-                                 st, pad=pad))
+        story.append(_data_table([_("Pareja"), *([_("Suma SNP")] if snp else []), _("Juntos"),
+                                  *([] if neutral else [_("Como %(venue)s") % {"venue": venue}]), _("Racha"), ""],
+                                 pair_rows, pair_widths, st, pad=pad, plain=True))
     else:
         story.append(Paragraph(_("Ninguna pareja de convocados ha jugado junta todavía."), st["muted"]))
 
