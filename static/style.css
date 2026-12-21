@@ -468,7 +468,7 @@ main { scroll-margin-top: 0; }
 
 .z-user-menu .dropdown-menu { min-width: 240px; padding: 8px; }
 /* Menús de la cápsula (usuario, idioma): misma tipografía que los enlaces de la barra */
-.z-header .dropdown-menu { --bs-dropdown-font-size: var(--z-fs-sm); }
+.z-header .dropdown-menu { --bs-dropdown-font-size: var(--z-fs-sm); --bs-dropdown-bg: rgba(28, 29, 26, .98); }
 .z-header .dropdown-item, .z-header .dropdown-item-text { font-size: var(--z-fs-sm); font-weight: 700; }
 .z-header .dropdown-header { font-size: var(--z-fs-xs); }
 .z-lang-menu .dropdown-menu { min-width: 160px; padding: 8px; }
