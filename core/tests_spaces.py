@@ -235,7 +235,19 @@ class LapiLineupTests(TestCase):
         _register_fonts()
         report = build_report(self.call)
         self.assertEqual(len(report["lineups"][0]["rows"]), 3)
-        text = " ".join(f.getPlainText() for f in _story(report, Layout()) if isinstance(f, Paragraph))
+        from reportlab.platypus import Table
+
+        def paragraphs(flowables):
+            """Los párrafos de la historia, también los de dentro de tablas y columnas."""
+            for f in flowables:
+                if isinstance(f, Paragraph):
+                    yield f
+                elif isinstance(f, Table):
+                    for row in f._cellvalues:
+                        for cell in row:
+                            yield from paragraphs(cell if isinstance(cell, list) else [cell])
+
+        text = " ".join(f.getPlainText() for f in paragraphs(_story(report, Layout())))
         self.assertNotIn("Formato SNP", text)
         self.assertIn("Formato LAPI", text)
         self.assertNotIn("al menos 10", text)

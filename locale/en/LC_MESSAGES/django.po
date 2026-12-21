@@ -19064,3 +19064,98 @@ msgstr "%(n)s more combinations were discarded."
 
 msgid "POCOS DATOS"
 msgstr "FEW DATA"
+
+#, python-format
+msgid "Temporada %(season)s · %(date)s · %(venue)s"
+msgstr "Season %(season)s · %(date)s · %(venue)s"
+
+#, python-format
+msgid "Temporada %(season)s · %(date)s · jugáis como %(venue)s"
+msgstr "Season %(season)s · %(date)s · you play as %(venue)s"
+
+msgid "La decisión"
+msgstr "The decision"
+
+msgid "Alineación recomendada"
+msgstr "Recommended lineup"
+
+msgid "Cómo llegan los convocados"
+msgstr "How the squad arrives"
+
+msgid "Parejas con historial"
+msgstr "Pairs with history"
+
+msgid "Precedentes"
+msgstr "Previous meetings"
+
+msgid "A·n y B·n: partido que juega en cada alineación."
+msgstr "A·n and B·n: the match they play in each lineup."
+
+msgid "Otras competiciones"
+msgstr "Other competitions"
+
+#, python-format
+msgid "%(n)s para ganar"
+msgstr "%(n)s to win"
+
+msgid "contra"
+msgstr "vs"
+
+#, python-format
+msgid "%(pct)s %% de victorias"
+msgstr "%(pct)s %% of wins"
+
+#, python-format
+msgid "Contra %(rival)s"
+msgstr "Against %(rival)s"
+
+msgid "Primer<br/>enfrentamiento"
+msgstr "First<br/>meeting"
+
+msgid "Sin precedentes"
+msgstr "No previous meetings"
+
+#, python-format
+msgid "%(n)s con partidos esta temporada"
+msgstr "%(n)s with matches this season"
+
+msgid "Puntos esperados"
+msgstr "Expected points"
+
+msgid "Por qué la A"
+msgstr "Why lineup A"
+
+msgid "Formato"
+msgstr "Format"
+
+#, python-format
+msgid "Puntos esperados · %(gain)s más que un reparto medio"
+msgstr "Expected points · %(gain)s more than an average split"
+
+#, python-format
+msgid "Puntos esperados · cambia %(n)s de %(total)s parejas"
+msgstr "Expected points · %(n)s of %(total)s pairs change"
+
+msgid "Qué cambia en la B"
+msgstr "What changes in B"
+
+msgid "Fiabilidad de la recomendación"
+msgstr "Reliability of the recommendation"
+
+msgid "= misma pareja que en la A"
+msgstr "= same pair as in A"
+
+msgid "Descansan"
+msgstr "Resting"
+
+msgid "Sin partidos esta temporada"
+msgstr "No matches this season"
+
+#, python-format
+msgid "de %(total)s"
+msgstr "of %(total)s"
+
+msgid "%(n)s punto"
+msgid_plural "%(n)s puntos"
+msgstr[0] "%(n)s point"
+msgstr[1] "%(n)s points"
