@@ -84,7 +84,7 @@ class Layout:
     note_gap: float = 1.5 * mm
     panel_pad: float = 12
     cell_pad: float = 3
-    cell_size: float = 7.2        # cuerpo de letra de las celdas
+    cell_size: float = 8          # cuerpo de letra de las celdas
     body_size: float = 8          # cuerpo de letra del texto corrido
     max_players: int = None       # filas de convocados (None = todos)
     flow: bool = False            # sin salto de página forzado ni bloques indivisibles
@@ -93,12 +93,12 @@ class Layout:
 
 
 # Los tamaños de letra siguen el mockup (794 px de ancho de página = 595 pt, o sea 1 px = 0,75 pt):
-# celdas de 9,5 px = 7,2 pt y relleno de fila de 2,2 px = 1,7 pt sobre una línea de 1,25.
+# celdas de 9,5 px = 7,2 pt (Edu las quiere en 8 pt) y relleno de fila de 2,2 px = 1,7 pt sobre una línea de 1,25.
 _BASE = Layout()
 _COMPACT = replace(_BASE, section_gap=3.5 * mm, heading_gap=1.5 * mm, note_gap=1.2 * mm, panel_pad=8, cell_pad=2,
-                   cell_size=6.8, body_size=7.6, table_pad=1.5, bars=False)
+                   cell_size=7.4, body_size=7.8, table_pad=1.5, bars=False)
 _TIGHT = replace(_COMPACT, section_gap=2.5 * mm, heading_gap=1 * mm, note_gap=1 * mm, panel_pad=5, cell_pad=1,
-                 cell_size=6.4, body_size=7.2, table_pad=1.0, flow=True)
+                 cell_size=7, body_size=7.4, table_pad=1.0, flow=True)
 LAYOUTS = (
     _BASE,
     replace(_BASE, bars=False),
