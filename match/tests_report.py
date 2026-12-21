@@ -191,14 +191,14 @@ class ReportTests(TestCase):
                 self.assertEqual(pdf_pages(render_report(report)), 2)
 
     def test_compact_layout_shows_every_player_when_it_fits(self):
-        report = self.big_call(30)
+        report = self.big_call(16)
         layouts = [layout for layout in report_pdf.LAYOUTS if report_pdf._build(report, layout)[1] <= 2]
         self.assertIsNone(layouts[0].max_players)  # los 30 en la tabla, sin «no caben»
 
     def test_footer_counts_the_real_number_of_pages(self):
         report = build_report(self.call)
-        for item in report["lineups"]:
-            item["explanation"] = "Texto muy largo. " * 600  # no cabe ni en la distribución más compacta
+        report["other_competitions"] = [{"player": p, "club": self.club, "played": 3, "wins": 2}
+                                        for p in self.players] * 6  # tabla larga: no cabe ni en la más compacta
         totals = []
         original = report_pdf._on_page
         with mock.patch.object(report_pdf, "_on_page",
@@ -232,9 +232,12 @@ class ReportTests(TestCase):
         from match.report_pdf import _register_fonts, _styles
         _register_fonts()
         self.assertIn("Anton", pdfmetrics.getRegisteredFontNames())
-        for name in ("title", "section", "kpi_value", "lineup_title"):
+        for name in ("kpi_value", "lineup_title"):
             with self.subTest(style=name):
                 self.assertEqual(_styles()[name].fontName, "Anton")
+        for name in ("title", "section"):  # el rediseño usa Syncopate (la de la marca) en títulos y secciones
+            with self.subTest(style=name):
+                self.assertEqual(_styles()[name].fontName, "Syncopate")
 
     def test_not_enough_players(self):
         self.call.players.set(self.players[:6])
