@@ -5,7 +5,8 @@ añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la docume
 
 ## 21/12/2026 · Parejas: análisis guardado al cerrar la convocatoria
 
-- Al cerrar la convocatoria (web o app) se calcula y guarda el análisis de parejas (`PairingAnalysis`, `match/pairing/engine.py` y `store.py`): mejor alineación por puntos esperados, hasta dos alternativas, niveles con fiabilidad y avisos. Se rehace al cambiar los convocados y se borra al reabrir. Todavía no cambia el informe ni la pantalla de parejas; `python manage.py show_pairing_analysis MAT…` lo muestra.
+- Al cerrar la convocatoria (web o app) se calcula y guarda el análisis de parejas (`PairingAnalysis`, `match/pairing/engine.py` y `store.py`): mejor alineación por puntos esperados, hasta dos alternativas, niveles con fiabilidad y avisos. Se rehace al cambiar los convocados y se borra al reabrir. `python manage.py show_pairing_analysis MAT…` lo muestra.
+- El informe de convocatoria (PDF), la sugerencia de parejas de la pantalla y la app leen ese análisis (`match/pairing/present.py`). Ya no hay porcentaje de victoria por pareja: el PDF enseña el orden por suma SNP, los puntos esperados y la ganancia sobre un reparto medio, el nivel de cada pareja con su fiabilidad, el aviso de alternativas equivalentes y la calidad de los datos. La API de sugerencias añade `delta_expected`, `gain`, `total`, `equivalent` y `reliability`.
 
 ## 21/12/2026 · Parejas: modelo de rendimiento y comando de validación
 

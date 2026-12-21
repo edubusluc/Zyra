@@ -38,6 +38,8 @@ class SuggestedLineupTests(TestCase):
         self.assertEqual(len(set(ids)), 10)
         self.assertTrue(set(ids) <= {p.id for p in self.players})
         self.assertTrue(0 <= lineups[0]["win"] <= 100)
+        for key in ("delta_expected", "gain", "total", "equivalent", "reliability", "expected", "history"):
+            self.assertIn(key, lineups[0])
 
     def test_lineup_form_has_button(self):
         response = self.client.get(reverse("create_game", args=[self.match.public_id]))

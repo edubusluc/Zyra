@@ -18878,3 +18878,122 @@ msgstr "Apple linked. Next time you can sign in with Apple alone."
 #: core/templates/landing.html:40
 msgid "Zyra en tu iPhone"
 msgstr "Zyra on your iPhone"
+
+msgid "Recomendada"
+msgstr "Recommended"
+
+msgid "Más equilibrada"
+msgstr "More balanced"
+
+msgid "Con los partidos de 3 puntos reforzados"
+msgstr "With the 3-point matches reinforced"
+
+msgid "Con las parejas más rodadas"
+msgstr "With the most experienced pairs"
+
+#, python-format
+msgid "Es el reparto con más puntos esperados: %(exp)s de %(total)s%(gain)s."
+msgstr "It is the split with the most expected points: %(exp)s of %(total)s%(gain)s."
+
+#, python-format
+msgid " (%(g)s más que un reparto medio)"
+msgstr " (%(g)s more than an average split)"
+
+#, python-format
+msgid "Es el reparto con más opciones de ganar la eliminatoria, con %(exp)s puntos esperados de %(total)s."
+msgstr "It is the split with the best chance of winning the tie, with %(exp)s expected points of %(total)s."
+
+#, python-format
+msgid "Alternativa que cambia %(n)s parejas para repartir el nivel de forma más pareja entre los partidos."
+msgstr "Alternative that changes %(n)s pairs to spread the level more evenly across the matches."
+
+#, python-format
+msgid "Alternativa que cambia %(n)s parejas para reforzar los dos partidos de 3 puntos, que valen la mitad de la eliminatoria."
+msgstr "Alternative that changes %(n)s pairs to reinforce the two 3-point matches, which are worth half of the tie."
+
+#, python-format
+msgid "Alternativa que cambia %(n)s parejas para apostar por parejas que ya han jugado juntas."
+msgstr "Alternative that changes %(n)s pairs to bet on pairs that have already played together."
+
+#, python-format
+msgid "Alternativa que cambia %(n)s parejas."
+msgstr "Alternative that changes %(n)s pairs."
+
+msgid "Da prácticamente los mismos puntos esperados que la A."
+msgstr "It gives practically the same expected points as A."
+
+#, python-format
+msgid "Da %(d)s puntos esperados menos que la A."
+msgstr "It gives %(d)s fewer expected points than A."
+
+#, python-format
+msgid "%(pair1)s y %(pair2)s tienen la mayor suma de puntos SNP (%(s1)s y %(s2)s), así que disputan los dos partidos de 3 puntos."
+msgstr "%(pair1)s and %(pair2)s have the highest SNP points sum (%(s1)s and %(s2)s), so they play the two 3-point matches."
+
+#, python-format
+msgid "%(pair)s es la pareja más rodada (%(n)s partidos juntos)."
+msgstr "%(pair)s is the most experienced pair (%(n)s matches together)."
+
+msgid "Ninguna pareja tiene partidos juntos, así que el reparto se apoya en el nivel de cada jugador."
+msgstr "No pair has played together, so the split relies on each player's level."
+
+msgid "Ningún convocado tiene puntos SNP: el orden de los partidos no se puede comprobar."
+msgstr "No called player has SNP points: the match order cannot be checked."
+
+msgid "A algún convocado le faltan los puntos SNP: cuentan como cero al ordenar las parejas."
+msgstr "Some called player has no SNP points: they count as zero when ordering the pairs."
+
+#, python-format
+msgid "Los puntos SNP de los convocados se actualizaron hace más de %(days)s días."
+msgstr "The called players' SNP points were updated more than %(days)s days ago."
+
+#, python-format
+msgid "Con tantos convocados solo se han valorado los %(n)s de mayor nivel."
+msgstr "With so many called players only the %(n)s highest-level ones were considered."
+
+msgid "Dos parejas vecinas tienen una suma SNP casi igual: un pequeño cambio de puntos cambiaría el orden de los partidos."
+msgstr "Two neighbouring pairs have almost the same SNP sum: a small change in points would change the match order."
+
+msgid "A y B"
+msgstr "A and B"
+
+#, python-format
+msgid "Las alineaciones %(letters)s dan prácticamente los mismos puntos esperados: elegir entre ellas es cuestión de preferencias, no de rendimiento."
+msgstr "Lineups %(letters)s give practically the same expected points: choosing between them is a matter of preference, not performance."
+
+msgid "Todavía no hay partidos del club con estos jugadores: la propuesta se apoya en los puntos SNP y mejorará con los resultados."
+msgstr "There are no club matches with these players yet: the proposal relies on SNP points and will improve with results."
+
+msgid "Hay pocos partidos de varios convocados: la propuesta es orientativa."
+msgstr "Several called players have few matches: the proposal is indicative."
+
+msgid "Hay historial suficiente de la mayoría de los convocados."
+msgstr "There is enough history for most called players."
+
+#, python-format
+msgid "Datos: %(games)s partidos previos del club · %(solid)s de %(total)s convocados con %(min)s partidos o más."
+msgstr "Data: %(games)s previous club matches · %(solid)s of %(total)s called players with %(min)s matches or more."
+
+#, python-format
+msgid "La recomendación se mantiene en el %(pct)s %% de las simulaciones con niveles algo distintos."
+msgstr "The recommendation holds in %(pct)s %% of the simulations with slightly different levels."
+
+msgid "La recomendación cambia con facilidad si varían un poco los niveles estimados: hay alternativas muy parecidas."
+msgstr "The recommendation changes easily if the estimated levels vary a little: there are very similar alternatives."
+
+#, python-format
+msgid "La alineación A espera %(gain)s puntos más que un reparto medio de estos convocados (de %(total)s puntos en juego)."
+msgstr "Lineup A expects %(gain)s more points than an average split of these called players (out of %(total)s points at stake)."
+
+msgid "Con estos convocados la alineación A no mejora de forma apreciable a un reparto medio."
+msgstr "With these called players, lineup A does not noticeably improve on an average split."
+
+msgid "Nivel"
+msgstr "Level"
+
+msgid "Fiabilidad"
+msgstr "Reliability"
+
+#, python-format
+msgid "%(title)s · %(exp)s PUNTOS ESPERADOS"
+msgstr "%(title)s · %(exp)s EXPECTED POINTS"

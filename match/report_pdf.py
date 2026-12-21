@@ -341,6 +341,39 @@ def _pair_label(pair, width, font="Archivo-Bold", size=8):
     return f"{_player_label(pair.a.player, half, font, size)} / {_player_label(pair.b.player, half, font, size)}"
 
 
+def _pair_label_text(row, width, font="Archivo-Bold", size=8):
+    """Como ``_pair_label`` para una fila del análisis (``label`` y los dos ``Player`` en ``players``)."""
+    name = row["label"].upper()
+    if pdfmetrics.stringWidth(name, font, size) <= width:
+        return name
+    half = (width - pdfmetrics.stringWidth(" / ", font, size)) / 2
+    return f"{_player_label(row['players'][0], half, font, size)} / {_player_label(row['players'][1], half, font, size)}"
+
+
+def _fmt_points(value):
+    """Puntos esperados con un decimal ('5,2'); sin decimal si es entero."""
+    return f"{value:.1f}".replace(".", ",") if value % 1 else str(int(value))
+
+
+def _gain_line(summary):
+    """Frase sobre los puntos que la recomendación gana frente a un reparto medio (vacía si no hay ganancia)."""
+    gain = summary["gain"]
+    if gain is not None and gain > 0:
+        return _("La alineación A espera %(gain)s puntos más que un reparto medio de estos convocados (de %(total)s "
+                 "puntos en juego).") % {"gain": _fmt_points(gain), "total": summary["total"]}
+    return _("Con estos convocados la alineación A no mejora de forma apreciable a un reparto medio.")
+
+
+def _dots(filled, total=4):
+    """Fiabilidad dibujada como ``total`` puntos, ``filled`` de ellos llenos."""
+    size, gap = 3, 3
+    d = Drawing(total * (2 * size + gap), 2 * size)
+    for i in range(total):
+        d.add(Circle(size + i * (2 * size + gap), size, size,
+                     fillColor=LIME if i < filled else SURFACE_2, strokeColor=BORDER, strokeWidth=0.5))
+    return d
+
+
 def esc(value):
     """Texto escrito por los usuarios (nombres de equipos y jugadores) dentro de un Paragraph:
     reportlab interpreta < > & como etiquetas, así que sin escaparlos un nombre podía meter
@@ -509,44 +542,57 @@ def _story(report, layout):
                                % {"n": comp.players_per_lineup}, st["body"]))
     # Sin saltos forzados las alineaciones van sin tarjeta para que su tabla pueda partirse entre páginas
     lineup_w = CONTENT_W - (0 if layout.flow else 2 * layout.panel_pad)
-    pair_col_w = lineup_w - (80 * mm if snp else 42 * mm)
+    pair_col_w = lineup_w - (90 * mm if snp else 52 * mm)
+    summary = report["analysis"]
+    if summary and report["lineups"]:
+        story.append(Paragraph(_gain_line(summary), st["body"]))
+        story.append(Spacer(1, layout.note_gap))
     for i, item in enumerate(report["lineups"]):
         if i:
             story.append(Spacer(1, layout.section_gap if layout.flow else 4 * mm))
-        lineup = item["lineup"]
+        level_head, reliab_head = _("Nivel"), _("Fiabilidad")
         if snp:
             rows = [[
                 Paragraph(f"<b>{row['n']}</b>", st["cell_bold"]),
                 _badge(_("%(n)s PTS") % {"n": row['value']}, fill=LIME if row['value'] == 3 else SURFACE_2,
                        fg=INK if row['value'] == 3 else TEXT, width=13 * mm),
-                Paragraph(f"<b>{esc(_pair_label(row['pair'], pair_col_w - CELL_X_PAD, size=cell_size))}</b>", st["cell"]),
-                Paragraph(f"{row['pair'].snp_sum:g}", st["cell"]),
-                Paragraph(f"<b>{row['pct']}%</b>", st["cell"]),
-            ] for row in lineup.rows]
-            table = _data_table([_("Partido"), _("Valor"), _("Pareja"), _("Suma SNP"), _("Victoria est.")], rows,
-                                [16 * mm, 18 * mm, pair_col_w, 20 * mm, 26 * mm], st, highlight_first=True, pad=pad)
+                Paragraph(f"<b>{esc(_pair_label_text(row, pair_col_w - CELL_X_PAD, size=cell_size))}</b>", st["cell"]),
+                Paragraph(f"{row['snp_sum']:g}", st["cell"]),
+                Paragraph(f"{row['level']}", st["cell"]),
+                _dots(row["dots"]),
+            ] for row in item["rows"]]
+            table = _data_table([_("Partido"), _("Valor"), _("Pareja"), _("Suma SNP"), level_head, reliab_head], rows,
+                                [16 * mm, 18 * mm, pair_col_w, 20 * mm, 16 * mm, 20 * mm], st, highlight_first=True, pad=pad)
         else:
             # Sin orden de juego: las parejas se numeran sin puntos y el cruce lo decide el sorteo
             rows = [[
                 Paragraph(f"<b>{row['n']}</b>", st["cell_bold"]),
-                Paragraph(f"<b>{esc(_pair_label(row['pair'], pair_col_w - CELL_X_PAD, size=cell_size))}</b>", st["cell"]),
-                Paragraph(f"<b>{row['pct']}%</b>", st["cell"]),
-            ] for row in lineup.rows]
-            table = _data_table([_("Pareja"), _("Jugadores"), _("Victoria est.")], rows,
-                                [16 * mm, pair_col_w, 26 * mm], st, pad=pad)
-        title = Paragraph(_("%(title)s · %(pct)s%% DE GANAR LA ELIMINATORIA") % {
-            "title": item['title'].upper(), "pct": round(lineup.win * 100)}, st["lineup_title"])
+                Paragraph(f"<b>{esc(_pair_label_text(row, pair_col_w - CELL_X_PAD, size=cell_size))}</b>", st["cell"]),
+                Paragraph(f"{row['level']}", st["cell"]),
+                _dots(row["dots"]),
+            ] for row in item["rows"]]
+            table = _data_table([_("Pareja"), _("Jugadores"), level_head, reliab_head], rows,
+                                [16 * mm, pair_col_w, 16 * mm, 20 * mm], st, pad=pad)
+        title = Paragraph(_("%(title)s · %(exp)s PUNTOS ESPERADOS") % {
+            "title": item['title'].upper(), "exp": _fmt_points(item["expected"])}, st["lineup_title"])
         if layout.flow:
             story.append(CondPageBreak(MIN_ROWS_AFTER_HEADING))
         block = [title, table, Spacer(1, 3 * mm if layout.section_gap >= SECTION_GAP else 2 * mm),
                  Paragraph(esc(item["explanation"]), st["body"])]
-        if lineup.bench:
+        if item["bench"]:
             block.append(Spacer(1, layout.note_gap))
-            names = ", ".join(f.name.upper() for f in lineup.bench[:MAX_BENCH_NAMES])
-            if len(lineup.bench) > MAX_BENCH_NAMES:
-                names = _("%(names)s y %(n)s más") % {"names": names, "n": len(lineup.bench) - MAX_BENCH_NAMES}
+            names = ", ".join(f.short_name.upper() for f in item["bench"][:MAX_BENCH_NAMES])
+            if len(item["bench"]) > MAX_BENCH_NAMES:
+                names = _("%(names)s y %(n)s más") % {"names": names, "n": len(item["bench"]) - MAX_BENCH_NAMES}
             block.append(Paragraph(_("Descansan: %(names)s") % {"names": esc(names)}, st["muted"]))
         story.extend(block if layout.flow else [KeepTogether([_panel(block, layout.panel_pad)])])
+
+    if summary and report["lineups"]:
+        notes = [summary["equivalent_text"], summary["robust"], summary["mode_text"], summary["quality"],
+                 *summary["warnings"]]
+        story.append(Spacer(1, layout.note_gap))
+        for note in filter(None, notes):
+            story.append(Paragraph(esc(note), st["muted"]))
 
     story.append(Spacer(1, layout.section_gap))
     if snp:
