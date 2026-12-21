@@ -117,7 +117,7 @@ class FormErrorsAccessibilityTests(TestCase):
         js = open(finders.find("js/nav.js"), encoding="utf-8").read()
         header = re.search(r"\.z-header \{[^}]*\}", css).group(0)
         self.assertIn("height: 0", header)  # la cabecera no ocupa alto: ninguna franja transparente sobre el contenido
-        self.assertNotIn("z-nav-hidden", css)  # ya no se esconde al bajar
+        self.assertNotRegex(css, r"\.z-nav-hidden \.z-header \{")  # en escritorio no se esconde; en móvil solo la cápsula
         indicator = re.search(r"\.z-nav-ind \{[^}]*\}", css).group(0)
         self.assertIn("pointer-events: none", indicator)  # el indicador decorativo nunca recibe clics
         moving = re.search(r"\.z-nav-ind\.is-moving \{[^}]*\}", css).group(0)

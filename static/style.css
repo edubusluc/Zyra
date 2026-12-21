@@ -410,7 +410,7 @@ main { scroll-margin-top: 0; }
 .z-bottom-nav [data-ind].is-sliding > li > .is-active { color: var(--z-muted); }
 @media (prefers-reduced-motion: no-preference) {
     .z-nav-ind.is-moving { transition: left .5s var(--z-ease), top .5s var(--z-ease), width .5s var(--z-ease), height .5s var(--z-ease); }
-    .z-nav-link, .z-bottom-nav a { transition: color .3s ease, background-color .2s var(--z-ease); }
+    .z-nav-link, .z-bottom-nav a { transition: color .12s ease, background-color .2s var(--z-ease); }
 }
 /* Cabecera como el mockup: pestañas solo con texto; los iconos quedan para la barra móvil */
 .z-nav-link i { display: none; }
@@ -456,6 +456,10 @@ main { scroll-margin-top: 0; }
 .z-icon-btn:hover { color: var(--z-lime); border-color: var(--z-lime); }
 
 .z-user-menu .dropdown-menu { min-width: 240px; padding: 8px; }
+/* Menús de la cápsula (usuario, idioma): misma tipografía que los enlaces de la barra */
+.z-header .dropdown-menu { --bs-dropdown-font-size: var(--z-fs-sm); }
+.z-header .dropdown-item, .z-header .dropdown-item-text { font-size: var(--z-fs-sm); font-weight: 700; }
+.z-header .dropdown-header { font-size: var(--z-fs-xs); }
 .z-lang-menu .dropdown-menu { min-width: 160px; padding: 8px; }
 .z-lang-menu .btn { font-size: var(--z-fs-sm); font-weight: 700; }
 
@@ -503,8 +507,13 @@ main { scroll-margin-top: 0; }
 .z-bn-label { max-width: 100%; overflow: hidden; font-size: var(--z-fs-xs); font-weight: 700; line-height: 1; letter-spacing: 0; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 359.98px) { .z-bn-label { font-size: var(--z-fs-xs); } }
 
-/* La cápsula flotante queda fija arriba y la barra inferior también (UX-054); esta se esconde al escribir */
+/* Escritorio: cápsula siempre fija. Móvil: la cápsula se esconde al bajar y vuelve al subir (static/js/nav.js);
+   la barra inferior se queda (UX-054) y solo se esconde al escribir. */
 .z-bottom-nav { transition: transform .35s var(--z-ease); }
+@media (max-width: 991.98px) {
+    .z-header-inner { transition: transform .35s var(--z-ease); }
+    .z-nav-hidden .z-header-inner { transform: translateY(-80px); }
+}
 .z-typing .z-bottom-nav { transform: translate(-50%, calc(100% + 24px + env(safe-area-inset-bottom))); }
 
 @media (max-width: 991.98px) {
@@ -2386,7 +2395,7 @@ button.st-chip { font-family: inherit; line-height: inherit; cursor: pointer; }
 .z-selector-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
 /* UX-034: buscador y filtros fijos bajo la cabecera al recorrer la lista */
 .z-selector-tools { position: sticky; top: var(--z-header-h); z-index: 15; padding: 10px 0; background: var(--z-bg); border-bottom: 1px solid var(--z-border); }
-@media (max-width: 991.98px) { .z-selector-tools { top: var(--z-header-h); } }
+@media (max-width: 991.98px) { .z-selector-tools { top: var(--z-header-h); } .z-nav-hidden .z-selector-tools { top: 0; } }
 .z-selector-tools .z-selector-more ul { top: 100%; right: 0; bottom: auto; left: auto; min-width: 260px; margin-top: 6px; }
 .z-selector-tools .z-search { flex: 1 1 240px; }
 .z-selector-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 8px; }

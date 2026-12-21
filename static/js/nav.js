@@ -47,13 +47,15 @@
     // Arranca en la pestaña anterior y, en el siguiente fotograma, se desliza a la actual
     place(bar, prev);
     bar.list.classList.add('is-sliding');
+    bar.moving = true;
     window.requestAnimationFrame(function () {
       window.requestAnimationFrame(function () {
         bar.ind.classList.add('is-moving');
         place(bar, active);
-        const done = function () { bar.list.classList.remove('is-sliding'); };
-        bar.ind.addEventListener('transitionend', done, { once: true });
-        setTimeout(done, 700);
+        // El texto de la pestaña nueva pasa a oscuro cuando el indicador ya está casi debajo (el deslizamiento
+        // dura 0,5 s y frena al final): nunca queda texto claro sobre lima.
+        setTimeout(function () { bar.list.classList.remove('is-sliding'); }, 240);
+        setTimeout(function () { bar.moving = false; relayout(); }, 560);
       });
     });
   }
@@ -62,6 +64,8 @@
     const saved = read();
     const fresh = saved.t && Date.now() - saved.t < MAX_AGE;
     document.querySelectorAll('.z-header .z-nav, .z-bottom-nav ul').forEach(function (list) {
+      if (list.hasAttribute('data-ind-init')) return;  // ya preparada (init se llama dos veces)
+      list.setAttribute('data-ind-init', '');
       const links = Array.prototype.slice.call(list.querySelectorAll('a'));
       const active = links.findIndex(function (a) { return a.classList.contains('is-active'); });
       if (active < 0) return;
@@ -87,11 +91,49 @@
   });
 
   // Cambios de ancho o de fuente: el indicador se recoloca sin animar
-  function relayout() { bars.forEach(function (bar) { settle(bar, true); }); }
+  // (no mientras el indicador se desliza: al cargar la fuente se cortaría la animación)
+  function relayout() { bars.forEach(function (bar) { if (!bar.moving) settle(bar, true); }); }
   window.addEventListener('resize', relayout);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
 
   init();
+  // nav.js se carga justo tras la cabecera: la barra inferior aún no existe, se prepara al terminar el HTML
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+})();
+
+// En móvil la cápsula superior se esconde al bajar y vuelve al subir; la barra inferior (la navegación principal)
+// se queda siempre. En escritorio la cápsula está siempre fija.
+(function () {
+  const header = document.querySelector('.z-header');
+  if (!header) return;
+  const mobile = window.matchMedia('(max-width: 991.98px)');
+  const root = document.body;
+  const TOLERANCE = 8;  // px: ignora los pequeños temblores del scroll táctil
+  let lastY = window.scrollY;
+  let ticking = false;
+
+  function show() { root.classList.remove('z-nav-hidden'); }
+
+  function update() {
+    ticking = false;
+    if (!mobile.matches) { show(); return; }
+    const y = Math.max(window.scrollY, 0);
+    const delta = y - lastY;
+    if (Math.abs(delta) < TOLERANCE) return;
+    lastY = y;
+    // Arriba del todo o con un menú de la cabecera abierto, siempre visible
+    if (delta < 0 || y <= 80 || header.querySelector('.dropdown-menu.show')) show();
+    else root.classList.add('z-nav-hidden');
+  }
+
+  window.addEventListener('scroll', function () {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(update);
+    }
+  }, { passive: true });
+  // Navegando con el teclado, la cápsula que recibe el foco se vuelve a mostrar
+  header.addEventListener('focusin', show);
 })();
 
 // Al escribir en un campo (teclado abierto en el móvil), la barra inferior se esconde: no tapa

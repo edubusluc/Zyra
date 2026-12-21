@@ -147,6 +147,8 @@
         </div>
     </div>
 </header>{% endif %}
+{# nav.js justo tras la cabecera: el indicador de la cápsula se coloca antes del primer pintado (sin parpadeo). La barra inferior se completa en DOMContentLoaded. #}
+<script src="{% static 'js/nav.js' %}"></script>
 
 {% if sync_running and request.resolver_match.url_name != 'complete_team_welcome' %}{% include 'includes/sync_bar.html' %}{% endif %}
 <main class="main-content" id="contenido" tabindex="-1">
@@ -225,7 +227,6 @@
 <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
 <script src="{% static 'js/password.js' %}"></script>
 <script src="{% static 'js/submit-lock.js' %}"></script>
-<script src="{% static 'js/nav.js' %}"></script>
 <script src="{% static 'js/a11y.js' %}"></script>
 <script src="{% static 'js/confirm-modal.js' %}"></script>
 <script src="{% static 'js/custom-select.js' %}"></script>
