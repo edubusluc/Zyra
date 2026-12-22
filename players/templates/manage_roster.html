@@ -42,7 +42,7 @@
                 <span class="z-pick-meta" data-roster-state></span>
             </span>
             <span class="form-check form-switch m-0">
-                <input class="form-check-input" type="checkbox" role="switch" name="in_team" value="{{ p.id }}" {% if p.in_team %}checked{% endif %} data-initial="{% if p.in_team %}1{% else %}0{% endif %}" data-linked="{% if p.user_id %}1{% else %}0{% endif %}" aria-label="{% blocktranslate with name=p.name last_name=p.last_name %}{{ name }} {{ last_name }} en el equipo{% endblocktranslate %}">
+                <input class="form-check-input" type="checkbox" name="in_team" value="{{ p.id }}" {% if p.in_team %}checked{% endif %} data-initial="{% if p.in_team %}1{% else %}0{% endif %}" data-linked="{% if p.user_id %}1{% else %}0{% endif %}" aria-label="{% blocktranslate with name=p.name last_name=p.last_name %}{{ name }} {{ last_name }} en el equipo{% endblocktranslate %}">
             </span>
         </label>
         {% empty %}

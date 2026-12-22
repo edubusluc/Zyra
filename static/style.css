@@ -516,6 +516,7 @@ main { scroll-margin-top: 0; }
 /* Barra inferior (móvil), como en los mockups */
 .z-bottom-nav {
     display: none;
+    transition: transform var(--z-dur-2) var(--z-ease);  /* se esconde al escribir (.z-typing) */
     position: fixed;
     left: 50%;
     bottom: calc(14px + env(safe-area-inset-bottom));
@@ -559,7 +560,6 @@ main { scroll-margin-top: 0; }
 
 /* Escritorio: cápsula siempre fija. Móvil: la cápsula se esconde al bajar y vuelve al subir (static/js/nav.js);
    la barra inferior se queda (UX-054) y solo se esconde al escribir. */
-.z-bottom-nav { transition: transform var(--z-dur-2) var(--z-ease); }
 @media (max-width: 991.98px) {
     .z-header { transition: transform var(--z-dur-2) var(--z-ease); }
     .z-nav-hidden .z-header { transform: translateY(-80px); }
