@@ -3,6 +3,10 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 22/12/2026 · «¿Cómo quieres usar Zyra?» en panel dividido
+
+- La pantalla de elección (`register_choose.html`) usa el mismo panel dividido que el inicio de sesión, con tarjetas más sencillas (título, una línea, «i» con la explicación y flecha; toda la tarjeta es un enlace) y la misma vista previa (`includes/auth_preview.html`). Al pasar de una a otra solo se funde el formulario: la vista previa se queda fija (`static/login.css`, solo opacidad, sin retrasar la navegación).
+
 ## 22/12/2026 · Inicio de sesión en panel dividido
 
 - `registration/login.html` pasa a un panel dividido: formulario a la izquierda (usuario o email, contraseña con ojo, «Mantener la sesión iniciada», «Entrar», Google y Apple lado a lado) y, en pantallas anchas, una vista previa decorativa de la app con datos de muestra a la derecha (`static/login.css`). Cabecera mínima como la portada (`includes/public_header.html`, `static/public-header.css`: solo idioma y «Descargar»). Los datos de muestra usan «Jugador 1…» y «Zyra Club A…», también en la portada.

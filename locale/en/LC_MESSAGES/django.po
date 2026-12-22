@@ -19330,3 +19330,7 @@ msgstr "Or continue with"
 #: core/templates/registration/login.html
 msgid "Te damos la bienvenida a <em>Zyra</em>"
 msgstr "Welcome to <em>Zyra</em>"
+
+#: core/templates/register_choose.html
+msgid "¿Cómo quieres usar <em>Zyra</em>?"
+msgstr "How do you want to use <em>Zyra</em>?"
