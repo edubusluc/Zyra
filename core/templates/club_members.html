@@ -1,10 +1,13 @@
 {% extends 'base.html' %}
-{% load tz i18n zyra_format %}
+{% load tz i18n static zyra_format %}
 {% block page_title %}{% translate "Miembros" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'form-page.css' %}">{% endblock %}
 
 {% block content %}
-<div class="table-container my-4">
-    <h1>{% blocktranslate with club=current_club.name %}Miembros de {{ club }}{% endblocktranslate %}</h1>
+<div class="z-form-page">
+{% url 'club_home' as back_url %}{% translate "Equipo" as back_text %}{% blocktranslate asvar title with club=current_club.name %}Miembros de {{ club }}{% endblocktranslate %}
+{% include 'includes/form_head.html' %}
+<div class="table-container">
     {% include 'includes/space_switcher.html' %}
 
     <h2 class="h4 z-heading-plain mt-3" id="invitar">{% translate "Invitar jugadores" %}</h2>
@@ -14,10 +17,18 @@
         <summary>{% translate "Más información" %}</summary>
         <p class="text-muted small mt-2">{% translate "Podrá registrarse con usuario, email y contraseña o con Google, o unirse con la cuenta que ya tenga, y entrará como miembro. La invitación por email sirve para una sola persona; el enlace lo pueden usar varias." %}</p>
     </details>
-    <form method="post" action="{% url 'create_invitation' %}?en={{ request.club.competition }}" class="mb-3" novalidate data-loading-text="{% translate 'Enviando la invitación…' %}">
+    <form method="post" action="{% url 'create_invitation' %}?en={{ request.club.competition }}" class="z-fp-invite" data-loading-text="{% translate 'Enviando la invitación…' %}">
         {% csrf_token %}
-        {{ invite_form.as_p }}
-        <button type="submit" class="btn btn-primary"><i class="fa-regular fa-envelope" aria-hidden="true"></i> {% translate "Enviar invitación" %}</button>
+        {{ invite_form.non_field_errors }}
+        <div class="z-fp-set" data-field>
+            <div class="z-fp-label"><label for="{{ invite_form.email.id_for_label }}">{{ invite_form.email.label }}</label> {% include 'includes/stat_tip.html' with tip=invite_form.email.help_text %}</div>
+            <div class="z-fp-line"><i class="fa-regular fa-envelope" aria-hidden="true"></i>{{ invite_form.email }}</div>
+            {{ invite_form.email.errors }}
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <button type="submit" class="btn btn-primary">{% translate "Enviar invitación" %}</button>
+            <a href="{{ back_url }}" class="btn btn-secondary">{% translate "Cancelar" %}</a>
+        </div>
     </form>
     <form method="post" action="{% url 'create_invitation_link' %}?en={{ request.club.competition }}" class="mb-3" data-loading-text="{% translate 'Generando el enlace…' %}"{% if active_link %} data-confirm-title="{% translate 'Ya tienes un enlace activo' %}" data-confirm-action="{% translate 'Crear enlace nuevo' %}" data-confirm="{% blocktranslate trimmed with date=active_link.expires_at|timezone:'Europe/Madrid'|date_day time=active_link.expires_at|timezone:'Europe/Madrid'|date:'H:i' count n=active_link.use_count %}Tu enlace actual vale hasta el {{ date }} a las {{ time }} y se ha unido {{ n }} persona. Si creas uno nuevo, el actual dejará de funcionar.{% plural %}Tu enlace actual vale hasta el {{ date }} a las {{ time }} y se han unido {{ n }} personas. Si creas uno nuevo, el actual dejará de funcionar.{% endblocktranslate %}"{% endif %}>
         {% csrf_token %}
@@ -140,6 +151,8 @@
     {% endif %}
     {% endif %}
 </div>
+</div>
+<script src="{% static 'js/stats-tips.js' %}" defer></script>
 {% translate "Copiado" as t_copied %}
 <script>
 document.querySelectorAll('[data-copy]').forEach(function (btn) {

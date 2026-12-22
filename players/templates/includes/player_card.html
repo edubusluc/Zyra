@@ -1,0 +1,19 @@
+{% load static i18n %}
+{# Ficha del jugador que se completa al rellenar el formulario (js/form-page.js); la foto se sube pulsando sobre ella. Recibe: photo_field y player (al editar). #}
+<div class="z-fp-card" data-form-card data-line-prefix="{% translate 'Desde' %}">
+    <div class="z-crop-field z-fp-photo is-round" data-field>
+        <label class="z-fp-pic">
+            <i class="fa-solid fa-user" data-card-empty aria-hidden="true"{% if player.photo %} hidden{% endif %}></i>
+            <b data-card-initials aria-hidden="true" hidden></b>
+            <img{% if player.photo %} src="{{ player.photo.url }}"{% else %} hidden{% endif %} alt="{% translate 'Foto del jugador' %}" data-photo-preview>
+            <span class="z-fp-camera" aria-hidden="true"><i class="fa-solid fa-camera" aria-hidden="true"></i></span>
+            <span class="visually-hidden">{% translate "Subir foto" %}</span>
+            {{ photo_field }}
+        </label>
+        <button type="button" class="btn btn-secondary btn-sm" data-photo-edit{% if not player.photo %} hidden{% endif %}><i class="fa-solid fa-crop-simple me-1" aria-hidden="true"></i><span>{% if player.photo %}{% translate "Editar foto actual" %}{% else %}{% translate "Editar foto" %}{% endif %}</span></button>
+        {{ photo_field.errors }}
+    </div>
+    <p class="z-fp-card-name" data-card-text="name last_name" data-empty="{% translate 'Nombre y apellidos' %}" aria-hidden="true"></p>
+    <p class="z-fp-card-line" data-card-line="joined_season" aria-hidden="true"></p>
+    <p class="z-fp-card-tags" data-card-tags="position skillfull_hand" aria-hidden="true"></p>
+</div>

@@ -1,0 +1,6 @@
+{% load i18n %}
+{# Barra de acciones común: el principal y «Cancelar». En móvil queda fija abajo, en el sitio de la barra de navegación. Recibe: submit y cancel_url. #}
+<div class="z-fp-actions">
+    <button type="submit" class="btn btn-primary">{{ submit }}</button>
+    <a href="{{ cancel_url }}" class="btn btn-secondary">{% translate "Cancelar" %}</a>
+</div>

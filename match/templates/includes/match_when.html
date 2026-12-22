@@ -1,0 +1,18 @@
+{% load i18n %}
+{# Fecha (tira de días y calendario, js/date-picker.js) y hora de un enfrentamiento. Recibe: form y when_tip (texto de la «i») opcional. #}
+<div class="z-fp-when">
+    <div class="z-fp-set" data-field>
+        <div class="z-fp-label"><label for="{{ form.start_date.id_for_label }}">{% translate "Cuándo" %}</label>{% if when_tip %} {% include 'includes/stat_tip.html' with tip=when_tip %}{% endif %}</div>
+        {{ form.start_date }}
+        {{ form.start_date.errors }}
+    </div>
+    <div class="z-fp-set" data-field>
+        <div class="z-fp-step is-time" data-stepper>
+            <button type="button" class="z-fp-round" data-step="-1" aria-label="{% translate 'Media hora antes' %}" hidden><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+            {{ form.start_time }}
+            <button type="button" class="z-fp-round" data-step="1" aria-label="{% translate 'Media hora después' %}" hidden><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+            <label for="{{ form.start_time.id_for_label }}">{{ form.start_time.label }}</label>
+        </div>
+        {{ form.start_time.errors }}
+    </div>
+</div>

@@ -190,7 +190,7 @@ class NewTeamDefaultsTests(TestCase):
 
     def test_fields_are_marked_to_hide_when_in_group(self):
         page = self.client.get(reverse("create_team"))
-        self.assertEqual(page.content.decode().count("data-group-field"), 4)  # 3 campos + el script
+        self.assertEqual(page.content.decode().count("data-group-field"), 3)
 
 
 class ManageTeamsTests(TestCase):

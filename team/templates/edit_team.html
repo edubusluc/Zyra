@@ -1,111 +1,79 @@
 {% extends 'base.html' %}
 {% load static i18n %}
 {% block page_title %}{% translate "Editar equipo" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'form-page.css' %}">{% endblock %}
 
 {% block content %}
-    <div class="table-container mt-4 z-team-edit-page">
-        <h1>{% translate "Editar equipo" %}</h1>
+<div class="z-form-page">
+    {% if team.is_own %}{% url 'club_home' as back_url %}{% translate "Equipo" as back_text %}{% else %}{% url 'list_teams' as back_url %}{% translate "Rivales" as back_text %}{% endif %}
+    {% translate "Editar equipo" as title %}{% translate "Guardar" as submit %}
+    {% include 'includes/form_head.html' %}
 
-        <div class="z-team-edit">
-        <form method="POST" action="{% url 'edit_team' team.public_id %}" enctype="multipart/form-data" data-loading-text="{% translate 'Guardando el equipo…' %}">
-            {% csrf_token %}
-
-            <div class="mb-3">
-                <label for="name" class="form-label">{% translate "Nombre" %}</label>
-                <input type="text" id="name" name="name" class="form-control" value="{{ team.name }}" required>
-            </div>
-
-            {% for error in form.name.errors %}<div class="text-danger small mb-3">{{ error }}</div>{% endfor %}
-
-            <div class="row">
-            <div class="col-md-6 mb-3">
-                <label for="gender" class="form-label">{% translate "Categoría" %}{% if team.is_own %}{% translate "Los jugadores del club tienen la categoría de este equipo." as tip_gender %}{% include 'includes/stat_tip.html' with tip=tip_gender %}{% endif %}</label>
-                <select id="gender" name="gender" class="form-select" required>
-                    <option value="">{% translate "Elige una opción" %}</option>
-                    {% for value, label in genders %}
-                    <option value="{{ value }}" {% if team.gender == value %}selected{% endif %}>{{ label }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div class="col-md-6 mb-3">
-                <label for="country" class="form-label">{% translate "Nacionalidad del equipo" %}</label>
-                <select id="country" name="country" class="form-select" required>
-                    <option value="">{% translate "Elige una opción" %}</option>
-                    {% for value, label in countries %}
-                    <option value="{{ value }}" {% if team.country == value %}selected{% endif %}>{{ label }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            </div>
-
-            <div class="row">
-            <div class="col-md-6 mb-3">
-                <label for="division" class="form-label">{% translate "División" %}</label>
-                <select id="division" name="division" class="form-select" required>
-                    <option value="">{% translate "Elige una opción" %}</option>
-                    {% for value, label in divisions %}
-                    <option value="{{ value }}" {% if team.division == value %}selected{% endif %}>{{ label }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div class="col-md-6 mb-3">
-                <label for="location" class="form-label">{% translate "Sede" %}</label>
-                <input type="text" id="location" name="location" class="form-control" value="{{ team.location }}" required>
-            </div>
-            </div>
-
-            {% if team.is_own %}
-            <div class="mb-3">
-                <label for="{{ form.default_time.auto_id }}" class="form-label">{{ form.default_time.label }}{% include 'includes/stat_tip.html' with tip=form.default_time.help_text %}</label>
-                {{ form.default_time }}
-                {% for error in form.default_time.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-            </div>
-            {% endif %}
-
-            <div class="mb-3">
-                <label for="photo" class="form-label">{% translate "Escudo" %}{% translate "Se muestra en 3D. Un PNG con fondo transparente queda mejor." as tip_photo %}{% include 'includes/stat_tip.html' with tip=tip_photo %}</label>
-                <div class="d-flex align-items-center gap-3">
-                    <img{% if team.photo %} src="{{ team.photo.url }}"{% else %} hidden{% endif %} alt="{% translate 'Escudo actual del equipo' %}" class="z-avatar z-avatar--sm" data-photo-preview>
-                    <input type="file" id="photo" name="photo" class="form-control" accept="image/*"{% if team.photo %} data-current-photo="{{ team.photo.url }}"{% endif %}>
+    <form method="POST" action="{% url 'edit_team' team.public_id %}" enctype="multipart/form-data" data-loading-text="{% translate 'Guardando el equipo…' %}">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="z-fp-duo">
+            <aside class="z-team-stage-col" aria-label="{% translate 'Vista previa del escudo' %}">
+                <div class="z-team-stage" data-team-crest>
+                    {% include 'includes/crest_3d.html' with team=team name=team.name side="sway" %}
+                    <p class="z-team-stage-name" data-crest-name data-empty="{% translate 'Nombre del equipo' %}">{{ team.name }}</p>
+                    <span class="z-team-stage-role{% if not team.is_own %} is-rival{% endif %}">{% if team.is_own %}{% translate "Tu equipo" %}{% else %}{% translate "Rival" %}{% endif %}</span>
+                    <div class="z-team-stage-chips">
+                        <span data-chip="division">{{ team.get_division_display }}</span>
+                        <span data-chip="gender">{{ team.get_gender_display }}</span>
+                        <span data-chip="country">{{ team.get_country_display }}</span>
+                        <span data-chip="location">{{ team.location }}</span>
+                    </div>
+                    <div class="z-crop-field z-fp-upload" data-field>
+                        <img{% if team.photo %} src="{{ team.photo.url }}"{% else %} hidden{% endif %} alt="" data-photo-preview>
+                        <label class="btn btn-secondary btn-sm"><i class="fa-solid fa-camera me-1" aria-hidden="true"></i> {% if team.photo %}{% translate "Cambiar escudo" %}{% else %}{% translate "Subir escudo" %}{% endif %}<input type="file" id="photo" name="photo" accept="image/*"{% if team.photo %} data-current-photo="{{ team.photo.url }}"{% endif %}></label>
+                        <button type="button" class="btn btn-secondary btn-sm" data-photo-edit{% if not team.photo %} hidden{% endif %}><i class="fa-solid fa-crop-simple me-1" aria-hidden="true"></i><span>{% if team.photo %}{% translate "Editar foto actual" %}{% else %}{% translate "Editar foto" %}{% endif %}</span></button>
+                        {% translate "Se muestra en 3D. Un PNG con fondo transparente queda mejor." as tip %}{% include 'includes/stat_tip.html' %}
+                        {{ form.photo.errors }}
+                    </div>
                 </div>
-            </div>
-
-            <div class="mb-3 form-check">
-                <input type="checkbox" id="in_group" name="in_group" class="form-check-input" {% if team.in_group or team.is_own %}checked{% endif %}{% if team.is_own %} disabled{% endif %}>
-                <label for="in_group" class="form-check-label">{% translate "¿Se encuentra en tu grupo?" %}{% if team.is_own %}{% translate "Tu equipo siempre está en tu grupo: no se puede dar de baja." as tip_group %}{% include 'includes/stat_tip.html' with tip=tip_group %}{% endif %}</label>
-            </div>
-
-            <div class="d-flex flex-wrap gap-2">
-                <button type="submit" class="btn btn-primary">{% translate "Guardar" %}</button>
+            </aside>
+            <div class="z-fp-flow">
+                {% include 'includes/team_fields.html' %}
+                {% if team.is_own %}
+                <div class="z-fp-set" data-field>
+                    <div class="z-fp-label"><label for="{{ form.default_time.id_for_label }}">{{ form.default_time.label }}</label> {% include 'includes/stat_tip.html' with tip=form.default_time.help_text %}</div>
+                    <div class="z-fp-step is-time" data-stepper>
+                        <button type="button" class="z-fp-round" data-step="-1" aria-label="{% translate 'Media hora antes' %}" hidden><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+                        {{ form.default_time }}
+                        <button type="button" class="z-fp-round" data-step="1" aria-label="{% translate 'Media hora después' %}" hidden><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+                    </div>
+                    {{ form.default_time.errors }}
+                </div>
+                {% endif %}
+                {% if team.is_own %}{% translate "Los jugadores del club tienen la categoría de este equipo." as tip_gender %}{% endif %}
+                {% translate "Categoría" as l_gender %}{% translate "División" as l_division %}{% translate "Nacionalidad del equipo" as l_country %}
+                {% include 'includes/choice_chips.html' with field=form.gender legend=l_gender required=True tip=tip_gender %}
+                {% include 'includes/choice_chips.html' with field=form.division legend=l_division required=True tip='' %}
+                {% include 'includes/choice_chips.html' with field=form.country legend=l_country required=True tip='' %}
+                <div class="z-fp-switch">
+                    <label class="z-toggle" for="in_group">
+                        <span class="z-toggle-label">{% translate "Está en tu grupo" %}</span>
+                        <input type="checkbox" role="switch" id="in_group" name="in_group"{% if team.in_group or team.is_own %} checked{% endif %}{% if team.is_own %} disabled{% endif %}>
+                        <span class="z-toggle-track" aria-hidden="true"></span>
+                    </label>
+                    {% if team.is_own %}{% translate "Tu equipo siempre está en tu grupo: no se puede dar de baja." as tip %}{% include 'includes/stat_tip.html' %}{% endif %}
+                </div>
                 {% if not team.is_own %}
-                {% if match_total and not team.in_group %}
-                <button type="button" class="btn btn-outline-danger" data-info-popup data-popup-title="{% blocktranslate with name=team.name %}No se puede eliminar «{{ name }}»{% endblocktranslate %}" data-popup-text="{% translate 'Tiene enfrentamientos y ya está dado de baja: no aparece en tus listas y conserva todo su historial. Eliminarlo borraría sus resultados, estadísticas y hojas de enfrentamiento.' %}" data-popup-action="{% translate 'Entendido' %}">{% translate "Eliminar equipo" %}</button>
-                {% else %}
-                <button type="submit" form="team-delete-form" class="btn btn-outline-danger">{% translate "Eliminar equipo" %}</button>
-                {% endif %}
-                {% endif %}
-            </div>
-        </form>
-
-
-        <aside class="z-team-stage-col" aria-label="{% translate 'Vista previa del escudo' %}">
-            <div class="z-team-stage" data-team-crest>
-                {% include 'includes/crest_3d.html' with team=team name=team.name side="sway" %}
-                <p class="z-team-stage-name" data-crest-name data-empty="{% translate 'Nombre del equipo' %}">{{ team.name }}</p>
-                <span class="z-team-stage-role{% if not team.is_own %} is-rival{% endif %}">{% if team.is_own %}{% translate "Tu equipo" %}{% else %}{% translate "Rival" %}{% endif %}</span>
-                <div class="z-team-stage-chips">
-                    <span data-chip="division">{{ team.get_division_display }}</span>
-                    <span data-chip="gender">{{ team.get_gender_display }}</span>
-                    <span data-chip="country">{{ team.get_country_display }}</span>
-                    <span data-chip="location">{{ team.location }}</span>
+                <div class="z-fp-extra">
+                    {% if match_total and not team.in_group %}
+                    <button type="button" class="btn btn-outline-danger" data-info-popup data-popup-title="{% blocktranslate with name=team.name %}No se puede eliminar «{{ name }}»{% endblocktranslate %}" data-popup-text="{% translate 'Tiene enfrentamientos y ya está dado de baja: no aparece en tus listas y conserva todo su historial. Eliminarlo borraría sus resultados, estadísticas y hojas de enfrentamiento.' %}" data-popup-action="{% translate 'Entendido' %}">{% translate "Eliminar equipo" %}</button>
+                    {% else %}
+                    <button type="submit" form="team-delete-form" class="btn btn-outline-danger">{% translate "Eliminar equipo" %}</button>
+                    {% endif %}
                 </div>
+                {% endif %}
             </div>
-        </aside>
         </div>
+        {% include 'includes/form_actions.html' with cancel_url=back_url %}
+    </form>
         {% if not team.is_own %}
-        {# Formularios del botón «Eliminar equipo» (junto a «Guardar», atributo form): no pueden ir anidados en el de edición. #}
+        {# Formularios del botón «Eliminar equipo» (atributo form): no pueden ir anidados en el de edición. #}
         {% if match_total %}
         {% if team.in_group %}
         <form id="team-delete-form" method="POST" action="{% url 'deactivate_team' team.public_id %}" data-loading-text="{% translate 'Dando de baja el equipo…' %}" data-confirm-title="{% blocktranslate with name=team.name %}No se puede eliminar «{{ name }}»{% endblocktranslate %}" data-confirm-action="{% translate 'Dar de baja' %}" data-confirm-danger data-confirm="{% blocktranslate trimmed count n=match_total with played=match_played %}Tiene {{ n }} enfrentamiento ({{ played }} jugados). Si lo eliminaras, se perderían sus resultados, las estadísticas de los jugadores y de las parejas, y la hoja del enfrentamiento. Para dejar de verlo en tus listas puedes darlo de baja: conserva todo el historial y puedes volver a darlo de alta cuando quieras.{% plural %}Tiene {{ n }} enfrentamientos ({{ played }} jugados). Si lo eliminaras, se perderían sus resultados, las estadísticas de los jugadores y de las parejas, y la hoja de cada enfrentamiento. Para dejar de verlo en tus listas puedes darlo de baja: conserva todo el historial y puedes volver a darlo de alta cuando quieras.{% endblocktranslate %}">{% csrf_token %}</form>
@@ -114,8 +82,10 @@
         <form id="team-delete-form" method="POST" action="{% url 'delete_team' team.public_id %}" data-loading-text="{% translate 'Eliminando el equipo…' %}" data-confirm-title="{% blocktranslate with name=team.name %}¿Eliminar «{{ name }}»?{% endblocktranslate %}" data-confirm-action="{% translate 'Eliminar equipo' %}" data-confirm-danger data-confirm="{% translate 'Se borrará este equipo rival y su escudo. No tiene enfrentamientos, así que no cambia ninguna estadística. Esta acción no se puede deshacer.' %}">{% csrf_token %}</form>
         {% endif %}
         {% endif %}
-    </div>
-<script src="{% static 'js/stats-tips.js' %}"></script>
+</div>
+<script src="{% static 'js/stats-tips.js' %}" defer></script>
+<script src="{% static 'js/crest.js' %}" defer></script>
+<script src="{% static 'js/form-page.js' %}" defer></script>
 <script src="{% static 'js/team-crest-preview.js' %}" defer></script>
 <script src="{% static 'js/time-24h.js' %}" defer></script>
 {% endblock %}

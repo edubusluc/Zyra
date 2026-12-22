@@ -39,7 +39,7 @@ class RoundAndTimeTests(TestCase):
     def test_time_field_is_a_24h_text_input(self):
         response = self.client.get(reverse("create_match"))
         self.assertContains(response, 'data-time-24h')
-        self.assertContains(response, 'placeholder="20:30"')
+        self.assertContains(response, 'placeholder="--:--"')
 
 
 class ReopenAndCopyTests(TestCase):

@@ -1,28 +1,29 @@
 {% extends 'base.html' %}
 {% load static i18n %}
 {% block page_title %}{% translate "Cambiar fecha, hora y lugar" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'form-page.css' %}">{% endblock %}
 
 {% block content %}
-<div class="table-container">
-    <h1>{% translate "Cambiar fecha, hora y lugar" %}</h1>
-    <p class="text-muted">{% blocktranslate trimmed with local=match.local_name visiting=match.visiting_name %}Enfrentamiento entre <strong>{{ local }}</strong> y <strong>{{ visiting }}</strong>.{% endblocktranslate %}</p>
+<div class="z-form-page is-narrow">
+    {% url 'call_for_match' match.public_id as back_url %}
+    {% translate "Enfrentamiento" as back_text %}{% translate "Cambiar fecha, hora y lugar" as title %}{% translate "Guardar cambios" as submit %}
+    {% blocktranslate trimmed asvar subtitle with local=match.local_name visiting=match.visiting_name %}{{ local }} contra {{ visiting }}{% endblocktranslate %}
+    {% include 'includes/form_head.html' %}
 
-    <form method="POST" class="z-match-form" data-loading-text="{% translate 'Guardando los cambios…' %}">
+    <form method="POST" data-loading-text="{% translate 'Guardando los cambios…' %}">
         {% csrf_token %}
-        <p>{{ form.start_date.label_tag }} {{ form.start_date }}</p>
-        {% for error in form.start_date.errors %}<div class="alert-message">{{ error }}</div>{% endfor %}
-        <p>{{ form.start_time.label_tag }} {{ form.start_time }}</p>
-        {% for error in form.start_time.errors %}<div class="alert-message">{{ error }}</div>{% endfor %}
-        <p>{{ form.location.label_tag }} {{ form.location }}</p>
-        {% for error in form.location.errors %}<div class="alert-message">{{ error }}</div>{% endfor %}
-        <p class="form-text">{% translate "La temporada se recalcula con la nueva fecha. Si ya enviaste el informe de la convocatoria, reenvíalo para que lleve la fecha correcta." %}</p>
-        <div class="d-flex flex-wrap gap-2">
-            <button type="submit" class="btn btn-primary">{% translate "Guardar cambios" %}</button>
-            <a href="{% url 'call_for_match' match.public_id %}" class="btn btn-secondary">{% translate "Cancelar" %}</a>
+        {{ form.non_field_errors }}
+        <div class="z-fp-flow">
+            {% translate "La temporada se recalcula con la nueva fecha. Si ya enviaste el informe de la convocatoria, reenvíalo para que lleve la fecha correcta." as when_tip %}
+            {% include 'includes/match_when.html' %}
+            {% include 'includes/match_where.html' %}
         </div>
+        {% include 'includes/form_actions.html' with cancel_url=back_url %}
     </form>
 </div>
 
 <script src="{% static 'js/date-picker.js' %}" defer></script>
 <script src="{% static 'js/time-24h.js' %}" defer></script>
+<script src="{% static 'js/stats-tips.js' %}" defer></script>
+<script src="{% static 'js/form-page.js' %}" defer></script>
 {% endblock %}

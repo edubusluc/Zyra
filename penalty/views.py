@@ -91,15 +91,15 @@ def edit_penalty(request, penalty_id):
         public_id=penalty_id, call__match__club=request.club, player__club=request.club,
     )
     back = _safe_next(request) or reverse("view_call_log", args=[penalty.call.public_id])
-    error = ""
+    errors = {}  # mensaje por campo, para mostrarlo debajo
     kind, detail = penalty.kind, penalty.reason
     if request.method == "POST":
         kind = request.POST.get("kind", "")
         detail = request.POST.get("reason", "").strip()[:REASON_MAX_LENGTH]
         if kind not in KIND_LABELS:
-            error = _("Elige el motivo de la advertencia.")
+            errors["kind"] = _("Elige el motivo de la advertencia.")
         elif kind == OTHER and not detail:
-            error = _("Escribe el detalle de la advertencia cuando el motivo es «Otro».")
+            errors["reason"] = _("Escribe el detalle de la advertencia cuando el motivo es «Otro».")
         else:
             penalty.kind, penalty.reason = kind, detail
             penalty.save(update_fields=["kind", "reason"])
@@ -107,7 +107,7 @@ def edit_penalty(request, penalty_id):
             return redirect(back)
     return render(request, "edit_penalty.html", {
         "penalty": penalty, "penalty_kinds": KINDS, "kind": kind, "detail": detail,
-        "error": error, "back": back, "next": _safe_next(request) or "",
+        "errors": errors, "back": back, "next": _safe_next(request) or "",
     })
 
 

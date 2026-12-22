@@ -243,7 +243,6 @@ h3 { font-size: var(--z-fs-base); font-weight: 700; }
 /* Encabezado con el tamaño de .h4/.h5 de Bootstrap pero sin las mayúsculas de h2 */
 .z-heading-plain { text-transform: none; letter-spacing: normal; font-weight: 700; }
 
-
 :focus-visible { outline: 2px solid var(--z-lime); outline-offset: 2px; }
 /* Enlace «Saltar al contenido»: oculto hasta que se llega a él con el teclado */
 .z-skip-link {
@@ -704,7 +703,6 @@ main { scroll-margin-top: 0; }
 
 .btn-group { gap: 6px; flex-wrap: wrap; }
 
-
 /* Selector segmentado (vista, orden, etc.) */
 .z-segmented {
     display: inline-flex;
@@ -815,7 +813,7 @@ input[type="checkbox"], .form-check-input {
 .form-check-input:focus { box-shadow: 0 0 0 3px rgba(var(--z-lime-rgb), .25); border-color: var(--z-lime); }
 
 form p { margin-bottom: 1rem; }
-form ul.errorlist, .errorlist { margin: 6px 0 0; padding: 0; list-style: none; font-size: var(--z-fs-sm); color: var(--z-danger); }
+form ul.errorlist, .errorlist { display: block; margin: 6px 0 0; padding: 0; list-style: none; font-size: var(--z-fs-sm); color: var(--z-danger); }
 .helptext { display: block; margin-top: 4px; font-size: var(--z-fs-sm); color: var(--z-muted); }
 
 /* Contraseñas: botón para mostrarla y lista de requisitos (static/js/password.js) */
@@ -948,7 +946,6 @@ a.z-card:hover, .z-card--link:hover {
 .z-avatar--xl.z-avatar--initials { font-size: var(--z-fs-3xl); border-width: 3px; }
 .z-avatar--sm.z-avatar--initials, .z-avatar.table-avatar.z-avatar--initials { font-size: var(--z-fs-base); border-width: 2px; }
 @media (max-width: 767.98px) { .z-player .z-avatar--lg { width: 64px; height: 64px; } .z-player .z-avatar--lg.z-avatar--initials { font-size: var(--z-fs-xl); } }
-
 
 /* ---------- Tablas ---------- */
 
@@ -1113,7 +1110,6 @@ a.z-card:hover, .z-card--link:hover {
 
 /* Categoría SNP / división (UX-026): insignia neutra con la división en texto; el color queda para estados y competiciones. */
 .z-cat { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: var(--z-fs-xs); font-weight: 700; letter-spacing: .03em; vertical-align: middle; color: var(--z-text); background: var(--z-surface-3); border: 1px solid var(--z-border); }
-
 
 }
 
@@ -1309,7 +1305,6 @@ a.z-card:hover, .z-card--link:hover {
 .z-team h2 { margin: 0 0 2px; font-family: var(--z-display); font-size: var(--z-fs-xl); font-weight: 400; line-height: 1.05; text-transform: uppercase; letter-spacing: normal; overflow-wrap: anywhere; }
 .z-team p { margin: 0; font-size: var(--z-fs-sm); color: var(--z-muted); }
 .z-team-foot { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 14px; border-top: 1px solid var(--z-border); }
-.z-form-narrow { max-width: 640px; }
 .z-team-new { display: flex; align-items: center; gap: 14px; min-height: 120px; padding: 18px 20px; color: var(--z-ink); background: var(--z-lime); border-radius: var(--z-radius-lg); text-decoration: none; }
 .z-team-new:hover { color: var(--z-ink); filter: brightness(1.05); }
 .z-team-new-plus { display: grid; place-items: center; flex: none; width: 56px; height: 56px; font-size: var(--z-fs-xl); color: var(--z-lime); background: var(--z-ink); border-radius: 50%; }
@@ -1707,7 +1702,6 @@ a.z-card:hover, .z-card--link:hover {
 .z-location i { margin-top: 3px; color: var(--z-lime); }
 a.z-location:hover span { text-decoration: underline; }
 
-
 /* Banner con equipos en varias competiciones: todos a la vez, cada uno con su escudo, competición y papel. */
 .z-home-hero--teams { display: grid; gap: 16px; align-items: stretch;
     background: linear-gradient(135deg, rgba(var(--z-snp-rgb), .14), rgba(var(--z-snp-rgb), 0) 50%, rgba(var(--z-lapi-rgb), .14)), var(--z-surface-2); }
@@ -1744,9 +1738,6 @@ a.z-location:hover span { text-decoration: underline; }
     .z-choose-team .z-home-team-text strong { font-size: var(--z-fs-xl); }
 }
 .z-account-sheet-team { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-.z-create-in { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 14px; margin-bottom: 20px; background: rgba(255, 255, 255, .04); border: 1px solid var(--z-border); border-radius: var(--z-radius-sm); }
-.z-create-in > i { color: var(--z-muted); }
-.z-create-in-change { margin-left: auto; font-weight: 700; }
 .z-choose-team { color: var(--z-text); text-decoration: none; min-height: 80px; transition: border-color .15s var(--z-ease), background .15s var(--z-ease); }
 .z-choose-team:hover, .z-choose-team:focus-visible { color: var(--z-text); border-color: var(--z-lime); background: rgba(var(--z-lime-rgb), .06); }
 .z-home-hero--teams .z-comp-badge { margin: 0; }
@@ -2675,78 +2666,8 @@ button.st-chip { font-family: inherit; line-height: inherit; cursor: pointer; }
 }
 
 /* ---------- Formulario de partido: modo y cards de equipo ---------- */
-.z-mode { margin: 0 0 18px; padding: 0; background: none; border: 0; border-radius: 0; }
-.z-mode legend { float: none; width: auto; margin-bottom: 6px; padding: 0; }
-.z-mode-option {
-    position: relative;
-    margin: 0;
-    padding: .5rem 1.2rem;
-    font-size: var(--z-fs-sm);
-    color: var(--z-muted);
-    border-radius: 999px;
-    cursor: pointer;
-}
-.z-mode-option input { position: absolute; opacity: 0; pointer-events: none; }
-.z-mode-option.active, .z-mode-option:has(input:checked) { color: var(--z-ink); background: var(--z-lime); }
-.z-mode-option:has(input:focus-visible) { box-shadow: 0 0 0 3px rgba(var(--z-lime-rgb), .35); }
 
-.z-team-cards { display: grid; gap: 14px; margin: 6px 0 18px; }
-.z-team-card {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 22px;
-    margin: 0;
-    padding: 16px 52px 16px 16px;
-    text-transform: none;
-    letter-spacing: 0;
-    background: linear-gradient(90deg, #2E3A1C 0%, #232619 45%, #1A1A1A 100%);
-    border: 1px solid var(--z-border);
-    border-radius: var(--z-radius-sm);
-    cursor: pointer;
-    transition: border-color .15s, box-shadow .15s;
-}
-.z-team-card:hover { border-color: var(--z-border-strong); }
-.z-team-card:focus-within { border-color: var(--z-lime); box-shadow: 0 0 0 3px rgba(var(--z-lime-rgb), .18); }
-.z-team-card-logo {
-    flex: none;
-    width: 96px;
-    height: 96px;
-    padding: 4px;
-    border: 4px solid var(--z-lime);
-    border-radius: 50%;
-    background: var(--z-bg);
-    overflow: hidden;
-}
-.z-team-card-logo img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
-.z-team-card-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.z-team-card-role { font-size: var(--z-fs-sm); font-weight: 800; letter-spacing: .01em; color: var(--z-lime); }
-.z-team-card-name {
-    font-family: var(--z-display);
-    font-size: var(--z-fs-2xl);
-    font-weight: 400;
-    line-height: 1.05;
-    text-transform: uppercase;
-    color: #FFFFFF;
-    overflow-wrap: anywhere;
-}
-.z-team-card-name.is-empty { color: var(--z-muted); font-size: var(--z-fs-lg); }
-.z-team-card-caret { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); color: var(--z-lime); }
 /* El <select> real cubre toda la card: al pulsarla se abre el desplegable de equipos. */
-.z-team-card select {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    cursor: pointer;
-}
-@media (max-width: 575.98px) {
-    .z-team-card { gap: 14px; padding: 12px 40px 12px 12px; }
-    .z-team-card-logo { width: 64px; height: 64px; border-width: 3px; padding: 3px; }
-    .z-team-card-name { font-size: var(--z-fs-lg); }
-    .z-team-card-caret { right: 14px; }
-}
 
 /* Estadísticas: selector de tipo dentro de "Competitivos" */
 .st-type-filter .st-seasons:has(+ .st-type-select) { margin-bottom: 10px; }
@@ -3033,15 +2954,6 @@ select.z-select-native {
 .z-select-option.is-disabled.is-active { color: inherit; background: none; }
 .z-select-group { padding: 8px 12px 4px; font-size: var(--z-fs-xs); font-weight: 800; letter-spacing: .01em; color: var(--z-muted); }
 /* Card de equipo del formulario de partido: el botón transparente cubre toda la card */
-.z-team-card .z-select-trigger {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    padding: 0;
-    opacity: 0;
-    cursor: pointer;
-}
 
 /* Elección de rol en el registro (jugador o capitán). */
 .z-role-grid { display: grid; gap: 14px; margin: 18px 0; grid-template-columns: 1fr; }
@@ -3137,8 +3049,6 @@ a.z-hub-card:hover, a.z-hub-card:focus-visible { border-color: var(--z-lime); co
 .z-result-legend { float: left; width: 100%; margin: 0 0 12px; padding: 0; font-size: var(--z-fs-sm); font-weight: 800; letter-spacing: .01em; }
 .z-result-legend + * { clear: both; }
 
-@media (max-width: 575.98px) {
-}
 /* En móvil el botón «Siguiente» se queda al alcance, justo encima de la barra inferior */
 @media (max-width: 991.98px) {
     .z-next { position: sticky; bottom: calc(var(--z-nav-h) + 8px); z-index: 25; transition: bottom .25s ease; background: var(--z-surface-3); }
@@ -3153,7 +3063,6 @@ a.z-hub-card:hover, a.z-hub-card:focus-visible { border-color: var(--z-lime); co
 }
 
 /* Crear enfrentamiento: error en la card del rival y opciones plegadas */
-.z-team-card-field.has-error .z-team-card { border-color: var(--z-danger); }
 .z-more-options { margin: 0 0 8px; }
 .z-more-options > summary { padding: 6px 0; font-weight: 700; color: var(--z-lime); cursor: pointer; }
 .z-pick-warn-text { color: var(--z-warning, #F5B544); }
@@ -3320,7 +3229,6 @@ html:has(.is-wizard) { scroll-padding-bottom: calc(var(--z-nav-h) + 120px); }
 }
 .z-danger-zone { margin: 56px 0 24px; padding-top: 20px; border-top: 1px solid var(--z-border); }
 .z-danger-zone h2 { font-size: var(--z-fs-sm); font-weight: 800; letter-spacing: .01em; color: var(--z-danger); }
-.z-rival-empty { margin: 8px 0 0; font-size: var(--z-fs-md); color: var(--z-muted); }
 /* Aviso al escribir un rival que ya existe: unir con ese equipo o crear uno nuevo. */
 .z-rival-match { margin: 0; padding: 0; list-style: none; }
 .z-rival-match-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 0; padding: 6px 0; }
@@ -3642,25 +3550,6 @@ a.z-eyebrow { display: inline-flex; align-items: center; min-height: 24px; }
 .z-comp-meter-name small { display: block; margin-top: 1px; font-size: var(--z-fs-xs); font-weight: 500; line-height: 1.3; color: var(--z-muted); }
 
 /* Crear enfrentamiento: formulario y, en escritorio, vista previa «Así se verá». */
-.z-create-layout { display: grid; gap: 22px; }
-.z-create-preview { display: none; }
-@media (min-width: 1100px) {
-    .z-create-layout { grid-template-columns: minmax(0, 1fr) 400px; align-items: start; }
-    .z-create-preview {
-        position: sticky; top: 96px; display: grid; align-content: start; gap: 10px; min-height: 360px; padding: 26px;
-        color: var(--z-ink); background: var(--z-lime); border-radius: var(--z-radius-lg);
-    }
-    .z-create-preview p { margin: 0; }
-    .z-create-preview-tag { justify-self: start; padding: 5px 12px; font-size: var(--z-fs-xs); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--z-lime); background: var(--z-ink); border-radius: 999px; }
-    .z-create-preview-kicker { font-size: var(--z-fs-sm); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
-    .z-create-preview-date { font: 400 3.6rem/.95 var(--z-display); text-transform: uppercase; }
-    .z-create-preview-meta { min-height: 1.3em; font-weight: 700; }
-    .z-create-preview-teams { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 10px; margin-top: auto; padding-top: 24px; border-top: 2px solid rgba(10, 10, 10, .2); }
-    .z-create-preview-teams b { display: block; font: 400 1.5rem/1.05 var(--z-display); text-transform: uppercase; overflow-wrap: anywhere; }
-    .z-create-preview-teams small { font-size: var(--z-fs-xs); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
-    .z-create-preview-teams span:last-child { text-align: right; }
-    .z-create-preview-teams i { padding: 3px 12px; font: 400 1.1rem/1.2 var(--z-display); font-style: normal; color: var(--z-lime); background: var(--z-ink); border-radius: 999px; }
-}
 
 /* Estadísticas (estilo «Social club»): primer dato en lima, panel de mejores parejas en lima y advertencias en ámbar */
 .z-space-kpis > div:first-child { color: var(--z-ink); background: var(--z-lime); border-color: var(--z-lime); }
@@ -3711,9 +3600,6 @@ a.z-eyebrow { display: inline-flex; align-items: center; min-height: 24px; }
 .st-kpi--warn { border-left-width: 6px; }
 
 /* Formulario de crear rival: bloque oscuro con campos holgados, aviso lima y botón a todo el ancho */
-.z-form-narrow { margin-inline: 0; padding: 28px; background: var(--z-surface-2); border-radius: var(--z-radius-lg); }
-.z-form-narrow .form-label { margin-bottom: 8px; font-size: var(--z-fs-xs); font-weight: 800; letter-spacing: .01em; }
-.z-form-narrow .form-control, .z-form-narrow .form-select { min-height: 50px; background-color: var(--z-surface); border-radius: var(--z-radius); }
 .z-hint { margin: 0 0 16px; padding: 12px 16px; font-size: var(--z-fs-sm); color: var(--z-text); background: rgba(var(--z-lime-rgb), .1); border: 1px solid var(--z-lime); border-radius: var(--z-radius); }
 
 /* ---------- Táctil (UX-027) ----------
@@ -3874,14 +3760,6 @@ a.z-eyebrow { display: inline-flex; align-items: center; min-height: 24px; }
 
 @layer screens {
 /* Crear rival: formulario y, en escritorio, la tarjeta «Así se verá» del equipo (como al crear un enfrentamiento) */
-.z-team-preview { display: none; }
-@media (min-width: 1100px) {
-    .z-team-preview { position: sticky; top: 96px; display: grid; align-content: start; gap: 10px; min-height: 320px; padding: 26px; color: var(--z-ink); background: var(--z-lime); border-radius: var(--z-radius-lg); }
-    .z-team-preview p { margin: 0; }
-    .z-team-preview-name { font: 400 2.6rem/1 var(--z-display); text-transform: uppercase; overflow-wrap: anywhere; }
-    .z-team-preview-name[data-placeholder] { opacity: .45; }
-    .z-team-preview-foot { margin-top: auto; padding-top: 18px; font-size: var(--z-fs-sm); font-weight: 700; border-top: 2px solid rgba(10, 10, 10, .2); }
-}
 
 /* Fase 6: pulido */
 /* UX-032: «Tu equipo» en texto, no una estrella que se lea como «ganador» */
@@ -4289,7 +4167,6 @@ a.z-eyebrow { display: inline-flex; align-items: center; min-height: 24px; }
 .z-rival-history { margin: 0 0 16px; }
 .z-rival-history a { display: inline-flex; align-items: center; gap: 8px; font-size: var(--z-fs-sm); font-weight: 800; color: var(--z-lime); text-decoration: none; }
 
-
 /* «Pendiente»: con JS las páginas se apilan en la misma celda, así la tarjeta mide siempre lo de la más alta y el selector queda anclado abajo */
 [data-pending-pages].is-paged { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; }
 [data-pending-pages].is-paged > [data-pending-page] { grid-area: 1 / 1; }
@@ -4639,13 +4516,11 @@ a.z-eyebrow { display: inline-flex; align-items: center; min-height: 24px; }
         .z-menu-card::after { display: none; }
     }
 }
-/* ---- Edición de equipo: formulario a la izquierda y escudo 3D oscilante a la derecha (js/team-crest-preview.js) ----
+/* ---- Edición de equipo: escudo 3D oscilante a la izquierda y formulario a la derecha (js/team-crest-preview.js) ----
    Reutiliza el escudo y el escenario de la ficha del enfrentamiento; solo cambia el movimiento: oscila sin dar la vuelta. */
 @layer screens {
-    .z-team-edit { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
-    .z-team-stage-col { order: -1; min-width: 0; }
-    .z-team-edit [data-photo-preview] { display: none; }
-    .z-team-edit .z-tip { margin-left: 6px; vertical-align: middle; }
+    .z-team-stage-col { min-width: 0; }
+    .z-team-stage [data-photo-preview] { display: none; }
     .z-team-stage { position: relative; display: grid; justify-items: center; align-content: center; padding: 22px 16px 26px; overflow: hidden; perspective: 1400px;
         background:
             radial-gradient(520px 320px at 50% 0%, rgba(var(--z-lime-rgb), .13), transparent 70%),
@@ -4668,9 +4543,8 @@ a.z-eyebrow { display: inline-flex; align-items: center; min-height: 24px; }
     .z-team-stage-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; }
     .z-team-stage-chips span { max-width: 100%; padding: 4px 12px; font-size: var(--z-fs-sm); background: rgba(0, 0, 0, .35); border: 1px solid var(--z-border-strong); border-radius: 999px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .z-team-stage-chips span[hidden] { display: none; }
-    @media (min-width: 768px) {
-        .z-team-edit { grid-template-columns: minmax(0, 1.05fr) minmax(280px, .95fr); gap: 32px; align-items: start; }
-        .z-team-stage-col { order: 0; position: sticky; top: 16px; }
+    @media (min-width: 860px) {
+        .z-team-stage-col { position: sticky; top: calc(var(--z-header-h) + 20px); }
     }
     @media (max-width: 575px) {
         .z-team-stage { grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; justify-items: start; align-items: center; padding: 14px; }

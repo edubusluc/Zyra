@@ -46,7 +46,7 @@ class MatchForm(forms.ModelForm):
     # Rival del equipo propio (un equipo del grupo): con ``own_side`` decide quién es local y quién
     # visitante. ``local`` y ``visiting`` se siguen aceptando por compatibilidad.
     rival = forms.ModelChoiceField(label=_("Rival"), queryset=Team.objects.none(), required=False,
-                                   widget=TeamSelect(), empty_label=None)
+                                   widget=TeamSelect(attrs={'data-native': ''}), empty_label=None)
 
     class Meta:
         model = Match
@@ -61,16 +61,16 @@ class MatchForm(forms.ModelForm):
             'report_scope': forms.RadioSelect(),
             'report_other_competitions': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'rival_name': forms.TextInput(attrs={'placeholder': _('Ej.: Pádel Norte'), 'autocomplete': 'off', 'maxlength': 100,
-                                                 'list': 'rival-suggestions'}),
+                                                 'data-field-control': '', 'list': 'rival-suggestions'}),
             'start_time': forms.TimeInput(format='%H:%M', attrs={
-                'type': 'text', 'inputmode': 'numeric', 'placeholder': '20:30', 'maxlength': 5, 'autocomplete': 'off',
+                'type': 'text', 'inputmode': 'numeric', 'placeholder': '--:--', 'maxlength': 5, 'autocomplete': 'off',
                 'pattern': '([01][0-9]|2[0-3]):[0-5][0-9]', 'data-time-24h': '', 'title': _('Hora en formato 24 h, por ejemplo 20:30')}),
             'location': forms.TextInput(attrs={'autocomplete': 'off', 'maxlength': 100}),
             'local': TeamSelect(),
             'visiting': TeamSelect(),
             'start_date': forms.DateInput(
                 format='%Y-%m-%d',
-                attrs={'type': 'date', 'data-datepicker': '', 'data-placeholder': _('Elige el día del enfrentamiento')},
+                attrs={'type': 'date', 'data-datepicker': '', 'data-datepicker-strip': '', 'data-placeholder': _('Elige el día del enfrentamiento')},
             ),
         }
 

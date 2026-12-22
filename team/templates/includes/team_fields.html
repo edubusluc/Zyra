@@ -1,0 +1,12 @@
+{% load i18n %}
+{# Nombre y sede, comunes a crear rival y editar equipo. Recibe: form. #}
+<div class="z-fp-set" data-field>
+    <label for="{{ form.name.id_for_label }}" class="z-fp-label">{% translate "Nombre" %}</label>
+    <div class="z-fp-line is-big">{{ form.name }}</div>
+    {{ form.name.errors }}
+</div>
+<div class="z-fp-set" data-field>
+    <label for="{{ form.location.id_for_label }}" class="z-fp-label">{% translate "Sede" %}</label>
+    <div class="z-fp-line"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>{{ form.location }}</div>
+    {{ form.location.errors }}
+</div>

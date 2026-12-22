@@ -1,174 +1,182 @@
 /*
- * Formulario de partido:
- *  - Modo Amistoso: oculta el tipo de partido (Enfrentamiento, Reto, Play Off; Liga, Playoffs, Fase final) y
- *    deja elegir si el rival es un equipo del grupo o un nombre escrito a mano.
- *  - Cards de local y visitante: al elegir un equipo en el desplegable se
- *    actualizan su nombre y su foto.
- *  - Jornada: solo visible con el tipo de liga de la competición (LAPI).
+ * Crear enfrentamiento, sobre la pista (match/templates/create_match.html):
+ *  - Tipo: un solo juego de opciones que fija el modo (competitivo o amistoso) y el tipo de los campos
+ *    originales, que sin JavaScript se ven tal cual. La jornada solo sale en la liga de la competición (LAPI).
+ *  - Rival: un equipo del grupo, elegido con buscador en un diálogo que se llena con las opciones del
+ *    desplegable, o un nombre escrito a mano (amistosos y sedes neutrales).
+ *  - «Jugáis en casa / fuera» cambia los equipos de lado; lugar y hora se proponen según quién es local.
+ *  - Abajo de la pista se van leyendo la fecha, la hora y el lugar.
  */
 (function () {
   const form = document.querySelector('[data-match-form]');
   if (!form) return;
 
-  const typeRow = form.querySelector('[data-match-type-row]');
+  const field = (name) => form.querySelector(`[name="${name}"]`);
+  const checkedValue = (name) => form.querySelector(`input[name="${name}"]:checked`)?.value || '';
+  const typeSelect = field('match_type');
+  const rivalSelect = field('rival');
+  const rivalName = field('rival_name');
+  const place = field('location');
+  const startTime = field('start_time');
+  const startDate = field('start_date');
   const groupRival = form.querySelector('[data-group-rival]');
   const manualRival = form.querySelector('[data-manual-rival]');
-  // Selector único «Tipo de enfrentamiento»: fija el modo (competitivo/amistoso) y el tipo (enfrentamiento,
-  // reto, play off) de los controles originales, que se ocultan.
+  const placeRow = form.querySelector('[data-place-row]');
+  const roundRow = form.querySelector('[data-round-row]');
   const kindRow = form.querySelector('[data-kind-row]');
-  const kindSelect = form.querySelector('[data-kind-select]');
-  const legacy = form.querySelector('[data-kind-legacy]');
-  const typeSelect = form.querySelector('select[name="match_type"]');
-  const radios = form.querySelectorAll('input[name="mode"], input[name="own_side"], input[name="report_scope"]');
-  function checkedValue(name) {
-    const checked = form.querySelector(`input[name="${name}"]:checked`);
-    return checked ? checked.value : '';
-  }
+  const stage = form.querySelector('[data-match-stage]');
+  const swap = stage.querySelector('[data-swap]');
+  const opener = stage.querySelector('[data-rival-open]');
+  const picker = document.querySelector('[data-rival-picker]');
   // Tipos que siempre se juegan en sede neutral (Play Off de la SNP): sin local ni visitante y con rival escrito.
   const neutralTypes = (form.dataset.neutralTypes || '').split(',').filter(Boolean);
-  const ownSideRow = form.querySelector('[data-own-side-row]');
-  const placeHelp = form.querySelector('[data-place-help]');
-  const placeRow = form.querySelector('[data-place-row]');
-  function isNeutral() {
-    return checkedValue('mode') !== 'amistoso' && !!typeSelect && neutralTypes.includes(typeSelect.value);
-  }
-  function syncMode() {
-    const friendly = checkedValue('mode') === 'amistoso';
-    const neutral = isNeutral();
-    const manual = friendly || neutral;
-    if (typeRow) typeRow.hidden = friendly;
-    if (ownSideRow) ownSideRow.hidden = neutral;
-    if (placeHelp) placeHelp.hidden = neutral;
-    // Amistoso en casa: no se pregunta el lugar (es el del equipo propio).
-    if (placeRow) placeRow.hidden = friendly && checkedValue('own_side') !== 'visiting';
-    if (groupRival) groupRival.hidden = manual;
-    if (manualRival) manualRival.hidden = !manual;
-    // Los desplegables ocultos no deben bloquear el envío por ser obligatorios.
-    if (groupRival) groupRival.querySelectorAll('select').forEach((s) => { s.disabled = manual; });
-    radios.forEach((r) => r.closest('label').classList.toggle('active', r.checked));
-  }
-  radios.forEach((r) => r.addEventListener('change', () => {
-    syncMode();
-    syncDefaults();
-  }));
-  if (kindRow && kindSelect && legacy && typeSelect) {
-    kindRow.hidden = false;
-    legacy.hidden = true;
-    kindSelect.value = checkedValue('mode') === 'amistoso' ? 'amistoso' : (typeSelect.value || kindSelect.options[0].value);
-    kindSelect.addEventListener('change', () => {
-      const friendly = kindSelect.value === 'amistoso';
-      const mode = form.querySelector(`input[name="mode"][value="${friendly ? 'amistoso' : 'competitivo'}"]`);
-      if (mode) { mode.checked = true; mode.dispatchEvent(new Event('change', { bubbles: true })); }
-      if (!friendly) typeSelect.value = kindSelect.value;
-      syncMode();
-      syncDefaults();
-      syncRound();
-    });
-  }
-  // Jornada (LAPI): solo en los enfrentamientos de liga (data-league-type en su fila).
-  const roundRow = form.querySelector('[data-round-row]');
-  function syncRound() {
-    if (!roundRow) return;
-    const kind = kindSelect && !kindRow.hidden ? kindSelect.value : (checkedValue('mode') === 'amistoso' ? 'amistoso' : typeSelect && typeSelect.value);
-    roundRow.hidden = kind !== roundRow.dataset.leagueType;
-  }
-  if (typeSelect) typeSelect.addEventListener('change', syncRound);
-  form.querySelectorAll('input[name="mode"]').forEach((r) => r.addEventListener('change', syncRound));
-  syncMode();
-  syncRound();
 
-  // Lugar: por defecto el del equipo local (el propio si juega en casa, el rival si juega fuera);
-  // si la persona lo ha escrito a mano, no se pisa.
-  const place = form.querySelector('input[name="location"]');
-  const rivalSelect = form.querySelector('select[name="rival"]');
-  let placeEdited = place && place.value !== '' && place.value !== (form.dataset.ownLocation || '');
+  const isFriendly = () => checkedValue('mode') === 'amistoso';
+  const isNeutral = () => !isFriendly() && neutralTypes.includes(typeSelect.value);
+  const isManual = () => isFriendly() || isNeutral();
+  const isAway = () => !isNeutral() && checkedValue('own_side') === 'visiting';
+  const chosenRival = () => (rivalSelect.value ? rivalSelect.options[rivalSelect.selectedIndex] : null);
+
+  // Lugar y hora por defecto: los del equipo propio si juega en casa y, fuera, el lugar del rival y la hora en
+  // blanco. En sede neutral se escriben a mano. Lo que ya ha escrito la persona no se pisa.
+  let placeEdited = place.value !== '' && place.value !== form.dataset.ownLocation;
+  let timeEdited = startTime.value !== '' && startTime.value !== form.dataset.ownTime;
   function defaultPlace() {
-    // Sede neutral: la fija la organización, se escribe a mano.
     if (isNeutral()) return '';
-    if (checkedValue('own_side') !== 'visiting') return form.dataset.ownLocation || '';
-    if (manualRival && !manualRival.hidden) return '';
-    const option = rivalSelect && rivalSelect.options[rivalSelect.selectedIndex];
-    return (option && option.dataset.location) || '';
+    if (!isAway()) return form.dataset.ownLocation;
+    return (!isManual() && chosenRival()?.dataset.location) || '';
   }
-  function syncPlace() { if (place && !placeEdited) place.value = defaultPlace(); }
-  if (place) {
-    place.addEventListener('input', () => { placeEdited = true; });
-    form.querySelectorAll('input[name="own_side"]').forEach((r) => r.addEventListener('change', syncPlace));
-    if (rivalSelect) rivalSelect.addEventListener('change', syncPlace);
-  }
+  place.addEventListener('input', () => { placeEdited = true; });
+  startTime.addEventListener('input', () => { timeEdited = true; });
 
-  // Hora: la habitual del equipo propio si juega en casa; en visitante se deja en blanco. Si la
-  // persona la ha escrito a mano, no se pisa.
-  const startTime = form.querySelector('input[name="start_time"]');
-  let timeEdited = startTime && startTime.value !== '' && startTime.value !== (form.dataset.ownTime || '');
-  function syncTime() {
-    if (!startTime || timeEdited) return;
-    startTime.value = (isNeutral() || checkedValue('own_side') === 'visiting') ? '' : (form.dataset.ownTime || '');
-  }
-  if (startTime) {
-    startTime.addEventListener('input', () => { timeEdited = true; });
-    form.querySelectorAll('input[name="own_side"]').forEach((r) => r.addEventListener('change', syncTime));
-  }
-
-  form.querySelectorAll('[data-team-card]').forEach((card) => {
-    const select = card.querySelector('select');
-    const name = card.querySelector('[data-team-name]');
-    const photo = card.querySelector('[data-team-photo]');
-    const empty = name.classList.contains('is-empty') ? name.textContent : gettext('Elige equipo');
-    function sync() {
-      const option = select.options[select.selectedIndex];
-      const chosen = option && option.value !== '';
-      name.textContent = chosen ? option.textContent.trim() : empty;
-      name.classList.toggle('is-empty', !chosen);
-      photo.src = (chosen && option.dataset.photo) || card.dataset.defaultPhoto;
+  // El equipo local va a la izquierda
+  function syncSides() {
+    const away = isAway();
+    const mid = stage.querySelector('[data-side-mid]');
+    const own = stage.querySelector('[data-side-own]');
+    const rival = stage.querySelector('[data-side-rival]');
+    const first = away ? rival : own;
+    if (mid.previousElementSibling !== first) {
+      mid.before(first);
+      mid.after(away ? own : rival);
     }
-    select.addEventListener('change', sync);
-    sync();
+    [first, away ? own : rival].forEach((side, i) => {
+      const label = i ? gettext('Visitante') : gettext('Local');
+      side.querySelector('[data-side-label]').textContent = isNeutral() ? '' : label;
+    });
+    swap.hidden = isNeutral();
+    swap.querySelector('[data-swap-text]').textContent = away ? gettext('Jugáis fuera') : gettext('Jugáis en casa');
+  }
+  function syncRival() {
+    const option = chosenRival();
+    const name = opener.querySelector('[data-rival-name]');
+    name.textContent = option ? option.textContent.trim() : name.dataset.empty;
+    name.classList.toggle('is-empty', !option);
+    const crest = opener.querySelector('[data-rival-crest]');
+    crest.classList.toggle('is-new', !option);
+    if (option) crest.replaceChildren(window.ZyraCrest.crest(name.textContent, option.dataset.photo));
+    else crest.replaceChildren(document.querySelector('.z-rival-picker .is-new svg').cloneNode(true));
+    const typed = rivalName.value.trim();
+    stage.querySelector('[data-typed-crest]').replaceChildren(window.ZyraCrest.crest(typed || '?', ''));
+  }
+  function setLive(attr, text) {
+    const el = stage.querySelector(`[data-live-${attr}]`);
+    el.classList.toggle('is-empty', !text);
+    el.querySelector('span').textContent = text || el.dataset.empty;
+  }
+  function syncLive() {
+    const iso = /^\d{4}-\d{2}-\d{2}$/.test(startDate.value) ? new Date(startDate.value + 'T12:00:00') : null;
+    const day = iso ? iso.toLocaleDateString(document.documentElement.lang || 'es', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
+    setLive('when', day && [day[0].toUpperCase() + day.slice(1), startTime.value].filter(Boolean).join(' · '));
+    setLive('where', place.value.trim());
+  }
+  function sync() {
+    const manual = isManual();
+    manualRival.hidden = !manual;
+    opener.hidden = manual;
+    rivalSelect.disabled = manual; // un desplegable que no se ve no debe enviarse
+    // Amistoso en casa: no se pregunta el lugar (es el del equipo propio).
+    placeRow.hidden = isFriendly() && !isAway();
+    if (roundRow) roundRow.hidden = isFriendly() || typeSelect.value !== roundRow.dataset.leagueType;
+    if (!placeEdited) place.value = defaultPlace();
+    if (!timeEdited) startTime.value = isNeutral() || isAway() ? '' : form.dataset.ownTime;
+    syncSides();
+    syncRival();
+    syncLive();
+  }
+
+  const kind = isFriendly() ? 'amistoso' : typeSelect.value;
+  kindRow.querySelectorAll('input[name="kind"]').forEach((radio) => {
+    radio.checked = radio.value === kind;
+    radio.addEventListener('change', () => {
+      const friendly = radio.value === 'amistoso';
+      form.querySelector(`input[name="mode"][value="${friendly ? 'amistoso' : 'competitivo'}"]`).checked = true;
+      if (!friendly) typeSelect.value = radio.value;
+    });
+  });
+  kindRow.hidden = false;
+  form.querySelector('[data-kind-legacy]').hidden = true;
+  form.querySelector('[data-own-side-row]').hidden = true;
+  groupRival.hidden = true;
+  stage.querySelector('[data-live]').hidden = false;
+  form.addEventListener('input', sync);
+  form.addEventListener('change', sync);
+  sync();
+
+  swap.addEventListener('click', () => {
+    const side = form.querySelector(`input[name="own_side"][value="${isAway() ? 'local' : 'visiting'}"]`);
+    side.checked = true;
+    side.dispatchEvent(new Event('change', { bubbles: true }));
+    const court = swap.closest('.z-fp-vs');
+    court.classList.remove('is-swapped');
+    court.getBoundingClientRect(); // reinicia la animación
+    court.classList.add('is-swapped');
   });
 
-  // Al cambiar de tipo o de rival se recalculan el lugar y la hora por defecto (sin pisar lo escrito a mano).
-  function syncDefaults() { syncPlace(); syncTime(); }
+  // Diálogo para elegir rival: un botón por cada opción del desplegable
+  const search = picker.querySelector('[data-picker-search]');
+  const plain = (text) => text.normalize('NFD').replaceAll(/\p{M}/gu, '').toLowerCase();
+  const buttons = Array.from(rivalSelect.options).filter((option) => option.value).map((option) => {
+    const button = document.createElement('button');
+    const crest = document.createElement('span');
+    const name = option.textContent.trim();
+    button.type = 'button';
+    button.dataset.search = plain(name);
+    crest.className = 'z-fp-crest';
+    crest.setAttribute('aria-hidden', 'true');
+    crest.append(window.ZyraCrest.crest(name, option.dataset.photo));
+    button.append(crest, name);
+    button.addEventListener('click', () => {
+      rivalSelect.value = option.value;
+      picker.close();
+      rivalSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      opener.focus();
+    });
+    return button;
+  });
+  picker.querySelector('[data-picker-grid]').prepend(...buttons);
+  function filter() {
+    buttons.forEach((button) => { button.hidden = !button.dataset.search.includes(plain(search.value.trim())); });
+  }
+  search.addEventListener('input', filter);
+  opener.addEventListener('click', () => {
+    search.value = '';
+    filter();
+    picker.showModal();
+  });
+  picker.querySelector('[data-picker-close]').addEventListener('click', () => picker.close());
+  picker.addEventListener('click', (event) => { if (event.target === picker) picker.close(); });
+
+  // Sin rival no se envía: el aviso sale bajo la pista. El resto lo comprueban js/date-picker.js y el servidor.
+  form.addEventListener('submit', (event) => {
+    const control = isManual() ? rivalName : opener;
+    if (event.submitter?.name === 'rival_link' || (isManual() ? rivalName.value.trim() : rivalSelect.value)) return;
+    event.preventDefault();
+    window.ZyraForms.setError(control, isManual() ? gettext('Escribe el nombre del rival.') : gettext('Elige el rival.'));
+    window.ZyraForms.focusControl(control);
+  });
 
   // Aviso de coincidencia del rival: se abre solo al volver del servidor.
   const matchModal = document.getElementById('rivalMatchModal');
   if (matchModal && window.bootstrap) window.bootstrap.Modal.getOrCreateInstance(matchModal).show();
-
-  // Hora en 24 h con el mismo aspecto que el resto de campos: escribe 2030 y queda 20:30 (S-12).
-  const time = form.querySelector('[data-time-24h]');
-  if (time) {
-    time.addEventListener('input', () => {
-      const digits = time.value.replace(/\D/g, '').slice(0, 4);
-      time.value = digits.length > 2 ? digits.slice(0, 2) + ':' + digits.slice(2) : digits;
-    });
-  }
-
-  // «Así se verá»: tarjeta de vista previa que se rellena con lo que se va escribiendo.
-  const preview = document.querySelector('[data-match-preview]');
-  if (preview) {
-    const field = (name) => form.querySelector(`[name="${name}"]`);
-    const set = (attr, text) => { preview.querySelector(`[data-preview-${attr}]`).textContent = text; };
-    function syncPreview() {
-      const kind = kindSelect && !kindRow.hidden ? kindSelect.options[kindSelect.selectedIndex].textContent.trim() : '';
-      set('kind', kind);
-      const iso = field('start_date') && field('start_date').value;
-      const date = /^\d{4}-\d{2}-\d{2}$/.test(iso || '') ? new Date(iso + 'T12:00:00') : null;
-      if (date) set('date', date.toLocaleDateString(document.documentElement.lang || 'es', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', ''));
-      const time = field('start_time') ? field('start_time').value : '';
-      const where = place ? place.value : '';
-      set('meta', [time, where].filter(Boolean).join(' · '));
-      const manual = !manualRival.hidden;
-      const option = rivalSelect && rivalSelect.options[rivalSelect.selectedIndex];
-      const rival = manual ? (field('rival_name').value || '') : (option && option.value ? option.textContent.trim() : '');
-      const own = preview.dataset.ownName;
-      const home = isNeutral() || checkedValue('own_side') !== 'visiting';
-      set('local', (home ? own : rival) || '—');
-      set('visiting', (home ? rival : own) || '—');
-      preview.querySelectorAll('[data-preview-side]').forEach((el) => { el.hidden = isNeutral(); });
-    }
-    form.addEventListener('input', syncPreview);
-    form.addEventListener('change', syncPreview);
-    // La fecha la rellena un selector propio: se vuelve a leer cuando cambia su campo oculto.
-    setInterval(syncPreview, 600);
-    syncPreview();
-  }
 })();

@@ -1,99 +1,64 @@
 {% extends 'base.html' %}
 {% load static i18n %}
 {% block page_title %}{% translate "Crear rival" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'form-page.css' %}">{% endblock %}
 
 {% block content %}
-<div class="z-page-head">
-    <div>
-        <a href="{% url 'list_teams' %}" class="z-eyebrow"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> {% translate "Rivales" %}</a>
-        <h1>{% translate "Crear rival" %}</h1>
-    </div>
-</div>
-<div class="z-create-layout">
-<div class="table-container z-form-narrow">
-    {% include 'includes/target_team.html' %}
-    <form method="POST" class="mt-4" enctype="multipart/form-data" data-similar-check data-loading-text="{% translate 'Creando el equipo…' %}">
+<div class="z-form-page">
+    {% url 'list_teams' as back_url %}{% url 'create_team' as change_url %}
+    {% translate "Rivales" as back_text %}{% translate "Crear rival" as title %}
+    {% if request.user_memberships|length > 1 %}{% include 'includes/form_head.html' with team_chip=True %}{% else %}{% include 'includes/form_head.html' %}{% endif %}
+
+    <form method="POST" enctype="multipart/form-data" data-similar-check data-loading-text="{% translate 'Creando el equipo…' %}">
         {% csrf_token %}
         <input type="hidden" name="team" value="{{ request.club.public_id }}">
         <input type="hidden" name="confirm_similar" value="">
-
-        <div class="mb-3">
-            <label for="{{ form.name.id_for_label }}" class="form-label">{% translate "Nombre" %}</label>
-            {{ form.name }}  <!-- Se agregó la clase en la vista -->
-            {% for error in form.name.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        {{ form.non_field_errors }}
+        <div class="z-fp-duo">
+            {# Ficha del rival: se completa sola mientras se rellena el formulario (js/form-page.js) y el escudo se sube pulsando sobre ella. #}
+            <div class="z-fp-card" data-form-card>
+                <div class="z-crop-field z-fp-photo is-shield" data-field>
+                    <label class="z-fp-pic">
+                        <svg viewBox="0 0 100 104" aria-hidden="true" focusable="false"><path d="M50 3 94 17V52C94 77 76 93 50 101 24 93 6 77 6 52V17Z"/></svg>
+                        <b data-card-initials aria-hidden="true" hidden></b>
+                        <img hidden alt="{% translate 'Escudo del rival' %}" data-photo-preview>
+                        <span class="z-fp-camera" aria-hidden="true"><i class="fa-solid fa-camera" aria-hidden="true"></i></span>
+                        <span class="visually-hidden">{% translate "Subir escudo" %}</span>
+                        {{ form.photo }}
+                    </label>
+                    <button type="button" class="btn btn-secondary btn-sm" data-photo-edit hidden><i class="fa-solid fa-crop-simple me-1" aria-hidden="true"></i><span>{% translate "Editar foto" %}</span></button>
+                    {{ form.photo.errors }}
+                </div>
+                <p class="z-fp-card-name" data-card-text="name" data-empty="{% translate 'Nombre del rival' %}" aria-hidden="true"></p>
+                <p class="z-fp-card-line" data-card-line="location" aria-hidden="true"></p>
+                <p class="z-fp-card-tags" data-card-tags="in_group gender division country" aria-hidden="true"></p>
+            </div>
+            <div class="z-fp-flow">
+                {% include 'includes/team_fields.html' %}
+                <div class="z-fp-switch">
+                    <label class="z-toggle" for="{{ form.in_group.id_for_label }}">
+                        <span class="z-toggle-label">{% translate "Está en tu grupo" %}</span>
+                        <input type="checkbox" role="switch" id="{{ form.in_group.id_for_label }}" name="in_group" data-card-label="{% translate 'En tu grupo' %}"{% if form.group_fields %} data-group-toggle{% endif %}{% if form.in_group.value %} checked{% endif %}>
+                        <span class="z-toggle-track" aria-hidden="true"></span>
+                    </label>
+                    {% translate "Los equipos de tu grupo los ven todos los miembros y se pueden elegir al crear un enfrentamiento." as tip %}{% include 'includes/stat_tip.html' %}
+                </div>
+                {# Equipo del grupo: categoría, división y nacionalidad se copian del equipo propio, así que no se piden. #}
+                {% translate "Categoría" as l_gender %}{% translate "División" as l_division %}{% translate "Nacionalidad del equipo" as l_country %}
+                {% if "gender" in form.group_fields %}{% include 'includes/choice_chips.html' with field=form.gender legend=l_gender required=True group=True tip='' %}{% else %}{% include 'includes/choice_chips.html' with field=form.gender legend=l_gender required=True tip='' %}{% endif %}
+                {% if "division" in form.group_fields %}{% include 'includes/choice_chips.html' with field=form.division legend=l_division required=True group=True tip='' %}{% else %}{% include 'includes/choice_chips.html' with field=form.division legend=l_division required=True tip='' %}{% endif %}
+                {% if "country" in form.group_fields %}{% include 'includes/choice_chips.html' with field=form.country legend=l_country required=True group=True tip='' %}{% else %}{% include 'includes/choice_chips.html' with field=form.country legend=l_country required=True tip='' %}{% endif %}
+            </div>
         </div>
-
-        <div class="mb-3">
-            <label for="{{ form.location.id_for_label }}" class="form-label">{% translate "Sede" %}</label>
-            {{ form.location }}  <!-- Se agregó la clase en la vista -->
-        </div>
-
-        <div class="mb-3">
-            <label class="z-toggle" for="{{ form.in_group.id_for_label }}">
-                <input type="checkbox" role="switch" id="{{ form.in_group.id_for_label }}" name="in_group" {% if form.in_group.value %}checked{% endif %}>
-                <span class="z-toggle-track" aria-hidden="true"></span>
-                <span class="z-toggle-label">{% translate "¿Se encuentra en tu grupo?" %}</span>
-            </label>
-            <small class="form-text text-muted d-block mt-1">{% translate "Los equipos de tu grupo los ven todos los miembros y se pueden elegir al crear un enfrentamiento." %}</small>
-        </div>
-
-        <div class="mb-3"{% if "gender" in form.group_fields %} data-group-field{% if form.in_group.value %} hidden{% endif %}{% endif %}>
-            <label for="{{ form.gender.id_for_label }}" class="form-label">{% translate "Categoría" %}</label>
-            {{ form.gender }}
-            {% for error in form.gender.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-        </div>
-
-        <div class="mb-3"{% if "country" in form.group_fields %} data-group-field{% if form.in_group.value %} hidden{% endif %}{% endif %}>
-            <label for="{{ form.country.id_for_label }}" class="form-label">{% translate "Nacionalidad del equipo" %}</label>
-            {{ form.country }}
-            {% for error in form.country.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-        </div>
-
-        <div class="mb-3"{% if "division" in form.group_fields %} data-group-field{% if form.in_group.value %} hidden{% endif %}{% endif %}>
-            <label for="{{ form.division.id_for_label }}" class="form-label">{% translate "División" %}</label>
-            {{ form.division }}
-            {% for error in form.division.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-        </div>
-
-        
-
-        <div class="mb-3">
-            <label for="{{ form.photo.id_for_label }}" class="form-label">{% translate "Foto" %}</label>
-            {{ form.photo }}  <!-- Se agregó la clase en la vista -->
-        </div>
-
-        <div>
-            <button type="submit" class="btn btn-primary btn-lg w-100">{% translate "Crear rival" %}</button>
-        </div>
+        {% include 'includes/form_actions.html' with submit=title cancel_url=back_url %}
     </form>
 </div>
-
-{# «Así se verá»: tarjeta del rival que se rellena sola mientras se escribe (solo escritorio; static/js/team-preview.js). #}
-<aside class="z-team-preview" aria-label="{% translate 'Así se verá' %}" data-team-preview data-competition="{{ request.club.rules.name }}" data-group-label="{% translate 'En tu grupo' %}">
-    <span class="z-create-preview-tag">{% translate "Así se verá" %}</span>
-    <p class="z-create-preview-kicker" data-tp-kicker></p>
-    <p class="z-team-preview-name" data-tp-name data-empty="{% translate 'Nombre del rival' %}">{% translate "Nombre del rival" %}</p>
-    <p class="z-create-preview-meta" data-tp-meta></p>
-    <p class="z-team-preview-foot" data-tp-foot hidden></p>
-</aside>
-</div>
-<script src="{% static 'js/team-preview.js' %}" defer></script>
-<script>
-    // Equipo del grupo: categoría, nacionalidad y división se copian del equipo propio.
-    (function () {
-        const inGroup = document.getElementById('{{ form.in_group.id_for_label }}');
-        const fields = document.querySelectorAll('[data-group-field]');
-        if (!inGroup || !fields.length) return;
-        function sync() {
-            fields.forEach(function (f) { f.hidden = inGroup.checked; });
-        }
-        inGroup.addEventListener('change', sync);
-        sync();
-    })();
-</script>
 {% translate "Ya hay un equipo con un nombre parecido" as t_title %}
 {% translate "En tu club ya existe un equipo con este nombre o uno muy parecido:" as t_message %}
 {% translate "Este equipo ya existe" as t_exists_title %}
 {% translate "Ya estuvo en tu grupo. Puedes darlo de alta de nuevo en lugar de crear otro:" as t_exists_message %}
 {% include 'includes/similar_modal.html' with title=t_title message=t_message similar=similar exists=exists reactivate_url=reactivate_url exists_title=t_exists_title exists_message=t_exists_message %}
+<script src="{% static 'js/stats-tips.js' %}" defer></script>
+<script src="{% static 'js/crest.js' %}" defer></script>
+<script src="{% static 'js/form-page.js' %}" defer></script>
 {% endblock %}

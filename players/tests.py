@@ -1123,7 +1123,10 @@ class PlayerChoicePlaceholderTests(TestCase):
 
     def assert_placeholder(self, response):
         self.assertNotContains(response, ">NONE<")
-        self.assertContains(response, '<option value="NONE" selected>Elige una opción</option>', count=2, html=True)
+        # Sin indicar: ninguna opción marcada y un campo oculto que envía «NONE»
+        for name in ("position", "skillfull_hand"):
+            self.assertContains(response, f'<input type="hidden" name="{name}" value="NONE">', html=True)
+        self.assertNotContains(response, "data-optional checked")
 
     def test_create_and_edit_forms(self):
         self.assert_placeholder(self.client.get(reverse("create_player")))

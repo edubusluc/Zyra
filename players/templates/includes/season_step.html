@@ -1,0 +1,11 @@
+{% load i18n %}
+{# Temporada de incorporación: el desplegable con las flechas a los lados (js/form-page.js). Recibe: field. #}
+<div class="z-fp-set" data-field>
+    <div class="z-fp-label"><label for="{{ field.id_for_label }}">{% translate "En el equipo desde" %}</label> {% translate "Solo cuenta desde esa temporada en las estadísticas de convocatorias." as tip %}{% include 'includes/stat_tip.html' %}</div>
+    <div class="z-fp-step" data-stepper>
+        <button type="button" class="z-fp-round" data-step="1" aria-label="{% translate 'Temporada anterior' %}" hidden><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+        {{ field }}
+        <button type="button" class="z-fp-round" data-step="-1" aria-label="{% translate 'Temporada siguiente' %}" hidden><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+    </div>
+    {{ field.errors }}
+</div>
