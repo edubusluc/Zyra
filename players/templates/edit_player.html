@@ -81,6 +81,7 @@
             {% translate "Sin cuenta enlazada: el jugador puede enlazarla desde «Mi perfil» al entrar en el club." %}
             {% endif %}
         </p>
+        {% include 'includes/assign_member.html' with part='fields' %}
 
         <button type="submit" class="btn btn-primary">{% translate "Guardar" %}</button>
         {% if player.user or player.past_user %}
@@ -89,6 +90,7 @@
         <a href="{% url 'delete_player' player.public_id %}" class="btn btn-outline-danger"><i class="fa-solid fa-trash me-1" aria-hidden="true"></i> {% translate "Eliminar jugador" %}</a>
         {% endif %}
     </form>
+    {% include 'includes/assign_member.html' with part='form' %}
     {% if player.past_user %}
     <form id="release-player" method="post" action="{% url 'release_player' player.public_id %}" data-confirm="{% translate "¿Liberar la ficha? La persona que la tuvo dejará de ver este historial en «Yo»." %}" data-loading-text="{% translate 'Liberando la ficha…' %}">{% csrf_token %}</form>
     {% endif %}

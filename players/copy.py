@@ -170,14 +170,20 @@ def decline(invitation):
     invitation.delete()
 
 
-def _link(sheet, user):
+def take_person(sheet, user):
     """
-    Enlaza ``sheet`` a ``user`` tomando el nombre, los apellidos y la foto de su otra ficha
-    enlazada (la de la cuenta manda); al guardar, ``sync_linked_sheets`` deja todas iguales.
+    Pone en ``sheet`` (sin guardarla) el nombre, los apellidos y la foto de la otra ficha enlazada de ``user``: manda
+    la persona, nunca la ficha que se enlaza, que si no renombraría las de sus otros equipos (``sync_linked_sheets``).
+    Hay que llamarla antes de asignar la cuenta. Sin otra ficha enlazada no cambia nada.
     """
-    current = Player.objects.filter(user=user).exclude(pk=sheet.pk).first()
+    current = Player.objects.filter(user=user).exclude(pk=sheet.pk).order_by("pk").first()
     if current is not None:
         sheet.name, sheet.last_name, sheet.photo = current.name, current.last_name, current.photo.name or None
+
+
+def _link(sheet, user):
+    """Enlaza ``sheet`` a ``user`` con el nombre, los apellidos y la foto de su otra ficha enlazada (``take_person``)."""
+    take_person(sheet, user)
     sheet.user = user
     if sheet.past_user_id == user.pk:
         sheet.in_team = True  # volver a su ficha anterior (de baja) es un alta
