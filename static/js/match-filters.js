@@ -116,8 +116,8 @@
       const link = event.target.closest('a.z-fchip, a.z-fclear');
       if (!link || !dialog.hasAttribute('data-filters-main') || opensElsewhere(event)) return;
       event.preventDefault();
-      const index = [...dialog.querySelectorAll('a.z-fchip, a.z-fclear')].indexOf(link);
-      applyOption(link.href, { index });
+      const options = Array.from(dialog.querySelectorAll('a.z-fchip, a.z-fclear'));
+      applyOption(link.href, { index: options.indexOf(link) });
     });
     dialog.addEventListener('change', (event) => {
       const select = event.target.closest?.('select[data-filters-submit]');
