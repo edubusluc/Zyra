@@ -65,6 +65,18 @@
     control.focus({ preventScroll: true });
   }
 
+  // Devuelve el foco a un botón tras cerrar lo que abrió. Si se ha cerrado con el ratón o el dedo no se
+  // dibuja el contorno (Safari lo pinta siempre que el foco lo pone un script); con el teclado, sí.
+  function returnFocus(control, event) {
+    if (event && event.detail > 0) {
+      const loud = () => control.classList.remove('is-quiet');
+      control.classList.add('is-quiet');
+      control.addEventListener('blur', loud, { once: true });
+      control.addEventListener('keydown', loud, { once: true });
+    }
+    control.focus();
+  }
+
   // Texto propio para lo que falta; para el resto (formato, longitud), el del navegador.
   function messageFor(field) {
     if (!field.validity.valueMissing) return field.title && field.validity.patternMismatch ? field.title : field.validationMessage;
@@ -101,7 +113,7 @@
   document.addEventListener('input', clearError);
   document.addEventListener('change', clearError);
 
-  window.ZyraForms = { controlOf, setError, focusControl };
+  window.ZyraForms = { controlOf, setError, focusControl, returnFocus };
 
   function init() {
     let first = null;

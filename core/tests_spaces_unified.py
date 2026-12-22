@@ -136,7 +136,7 @@ class UnifiedSpacesTests(TestCase):
         self.assertContains(page, reverse("create_match") + "?en=snp")
         form = self.client.get(reverse("create_match") + "?en=lapi")
         self.assertTemplateUsed(form, "create_match.html")
-        self.assertContains(form, "Cambiar de equipo")
+        self.assertContains(form, f'<a href="{reverse("create_match")}" class="z-fp-team"')  # la pastilla entera
         self.assertContains(form, 'action="/match/create_match?en=lapi"')
 
     def test_create_match_goes_to_the_only_managed_team(self):
