@@ -131,6 +131,15 @@ class FormErrorsAccessibilityTests(TestCase):
         self.assertNotIn(".preventDefault(", js)  # la navegación nunca se retrasa ni se cancela
 
 
+    def test_capsule_is_compact_without_sections(self):
+        """Sin equipo (o aceptando una invitación) no hay secciones: la cápsula se recorta a logo, idioma y perfil."""
+        user = get_user_model().objects.create_user("sinequipo", "sin@example.com", "pw-segura-123")
+        self.client.force_login(user)
+        html = self.client.get(reverse("my_profile")).content.decode()
+        self.assertIn("z-header--compact", html)
+        self.assertNotIn('class="z-nav"', html)
+
+
 class HomeFirstStepsTests(TestCase):
     """U6, U8, U9: avisos y «Primeros pasos» primero, sin bloques vacíos."""
     client_class = TeamClient
