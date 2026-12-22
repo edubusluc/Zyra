@@ -170,10 +170,13 @@ def spaces_filtered(space):
 
 
 def _list_group(match, order, dual_role, today):
-    """Grupo de ``match`` en el listado: ``all`` (orden pedido), ``played``, ``action`` (lo que gestiona quien lo ve) o ``upcoming``."""
+    """
+    Grupo de ``match`` en el listado: ``all`` (orden pedido), ``played``, ``action`` (lo que gestiona quien lo ve) o
+    ``upcoming``. Para un jugador, lo pasado con el acta abierta (``match.awaiting``) ya está jugado: falta el resultado.
+    """
     if order:
         return 'all'
-    if not match.draft_mode:
+    if not match.draft_mode or match.awaiting:
         return 'played'
     if match.can_manage and (dual_role or match.start_date < today):
         return 'action'
@@ -231,12 +234,15 @@ def list_match(request):
         matches = search_matches(matches, search)
     order = list_extras.chosen_order(request)
     status = list_extras.chosen_status(request)
-    if status == list_extras.STATUS_UPCOMING:
-        matches = matches.filter(draft_mode=True)
-    elif status == list_extras.STATUS_PLAYED:
-        matches = matches.filter(draft_mode=False)
-
     managed = spaces.managed_clubs(request, clubs)
+    today = timezone.localdate()
+    # Lo ya jugado para quien mira: el acta cerrada y, en los equipos donde solo juega, también lo pasado sin cerrar.
+    played = Q(draft_mode=False) | Q(start_date__lt=today) & ~Q(club__in=managed)
+    if status == list_extras.STATUS_UPCOMING:
+        matches = matches.exclude(played)
+    elif status == list_extras.STATUS_PLAYED:
+        matches = matches.filter(played)
+
     outcomes = [match_outcome(m) for m in matches]
     summary = {
         'played': sum(o is not None for o in outcomes),
@@ -249,7 +255,6 @@ def list_match(request):
     # Orden por lo que importa (UX-015): primero lo que requiere acción (acta abierta con la fecha pasada,
     # el más antiguo primero), luego los próximos (el más cercano primero) y al final los jugados (el
     # más reciente primero). Se pagina ya ordenado, así los grupos no se parten entre páginas distintas.
-    today = timezone.localdate()
     open_matches = matches.filter(draft_mode=True)
     # Con muchos enfrentamientos programados (calendario de liga cargado entero) se ocultan los que quedan a más
     # de LIST_HORIZON_DAYS días; al buscar, filtrar por rival o pedir el calendario completo se ven todos.
@@ -267,19 +272,27 @@ def list_match(request):
     matches = [*open_matches.filter(start_date__lt=today).order_by(*UPCOMING_ORDER),
                *upcoming_open.order_by(*UPCOMING_ORDER),
                *matches.filter(draft_mode=False).order_by(*PLAYED_ORDER)]
-    # Los enfrentamientos abiertos con fecha pasada («Pendientes de acción») solo van aparte para quien gestiona
-    # su equipo; para los jugadores son «Próximos». Orden estable: los grupos no se repiten con varios equipos.
+    # Los enfrentamientos abiertos con fecha pasada solo van aparte para quien gestiona su equipo; para los
+    # jugadores están en «Jugados», con el resultado pendiente.
     # Quien es capitán en un equipo y jugador en otro: en los que gestiona, todo enfrentamiento sin acta cerrada
-    # queda en «Pendientes de acción» (aunque su fecha sea futura) y los de jugador van en «Próximos».
+    # va aparte (aunque su fecha sea futura) y los de jugador, en «Próximos».
     all_clubs = spaces.user_clubs(request)
     n_managed = len(spaces.managed_clubs(request, all_clubs))
     dual_role = 0 < n_managed < len(all_clubs)
+    for m in matches:
+        m.can_manage = m.club in managed
+        m.overdue = m.draft_mode and m.start_date < today
+        m.awaiting = m.overdue and not m.can_manage
+        m.group = _list_group(m, order, dual_role, today)
     if order:
         # Orden pedido por fecha: sin grupos (``group`` = ``all``).
         matches.sort(key=list_extras.sort_key, reverse=order == list_extras.ORDER_NEW)
     else:
-        matches.sort(key=lambda m: 2 if not m.draft_mode else
-                     0 if m.club in managed and (dual_role or m.start_date < today) else 1)
+        by_group = {key: [m for m in matches if m.group == key] for key in ('action', 'upcoming', 'played')}
+        by_group['played'].sort(key=list_extras.played_key, reverse=True)
+        matches = [m for rows in by_group.values() for m in rows]
+    # Lo que gestiona y sigue abierto: la franja y su panel lo cuentan entero, sea cual sea la página.
+    managed_open = [m for m in matches if m.group == 'action']
     paginator = Paginator(matches, MATCHES_PER_PAGE)
     page = request.GET.get('page')
     try:
@@ -304,13 +317,15 @@ def list_match(request):
     with_result = dict(Game.objects.filter(match_id__in=open_ids).filter(Q(results__isnull=False) | ~Q(no_show='')).values('match_id')
                        .annotate(n=Count('id', distinct=True)).values_list('match_id', 'n'))
     # Estado de cada enfrentamiento abierto (mismas palabras que la ficha y el inicio: match.phase).
-    phases = match_phase.phases_for(matches)
+    phases = match_phase.phases_for({m.id: m for m in [*managed_open, *matches]}.values())
+    for m in managed_open:
+        m.phase = phases[m.id]
     for m in matches:
         m.outcome = match_outcome(m)
         m.phase = phases[m.id]
         n = games_count.get(m.id, 0)
         m.pending_close = m.draft_mode and n >= m.club.rules.games and with_result.get(m.id, 0) == n
-        m.can_manage = m.club in managed
+        m.state_label = m.phase.label_for(m.can_manage, m.overdue)
         # Las acciones de otro espacio llevan ?en= para que se abran en él (core.spaces.follow_space).
         m.space_query = f"?{spaces.SWITCH_PARAM}={m.club.competition}" if m.club != request.club else ""
         m.tiebreak = m.id in tiebreak_pairs and m.outcome in ("V", "D")
@@ -320,12 +335,12 @@ def list_match(request):
         m.own_points, m.rival_points = club_score(m) if m.outcome else (None, None)
         m.called = called.get(m.id)
         m.upcoming = m.outcome is None and not m.pending_close and m.start_date >= today
-        # «Pendientes de acción» es solo para quien gestiona ese equipo; los jugadores ven Próximos y Jugados.
-        m.group = _list_group(m, order, dual_role, today)
     list_extras.personal_status(request.user, matches)
     heroes = list_extras.next_matches(matches) if matches.number == 1 else []
-    # Pendientes de acción (solo quien gestiona): van en la franja roja y su panel, no en una sección de la lista.
-    pending = [m for m in matches if m.group == 'action' and m not in heroes]
+    # Solo quien gestiona: van en la franja y su panel, no en una sección de la lista. Los vencidos son los mismos
+    # que cuenta «Pendiente» en el Inicio.
+    pending = [m for m in managed_open if m not in heroes]
+    pending_overdue = sum(m.overdue for m in pending)
     groups = list_extras.grouped(matches, [*heroes, *pending])
 
     # Resto de filtros para la paginación y para los formularios de búsqueda.
@@ -361,6 +376,8 @@ def list_match(request):
         'hero': heroes[0] if heroes else None,
         'heroes': heroes,
         'pending': pending,
+        'pending_overdue': pending_overdue,
+        'pending_ahead': len(pending) - pending_overdue,
         'groups': groups,
         'order': order,
         'order_chips': list_extras.order_chips(request, order),
@@ -385,11 +402,13 @@ def calendar_match(request):
     weeks = month_view.month_weeks(first)
     space, clubs = spaces.selected_spaces(request)
     by_day = month_view.month_events(clubs, weeks)
+    managed = spaces.managed_clubs(request, clubs)
     phases = match_phase.phases_for(m for ms in by_day.values() for m in ms)
     for matches in by_day.values():
         for m in matches:
             m.outcome = match_outcome(m)
             m.phase = phases[m.id]
+            m.state_label = m.phase.label_for(m.club in managed, m.draft_mode and m.start_date < today)
             m.own_points, m.rival_points = club_score(m) if m.outcome else (None, None)
             m.upcoming = m.outcome is None and m.start_date >= today
     grid = [[{"date": d, "in_month": d.month == first.month, "today": d == today, "matches": by_day.get(d, [])}
@@ -1111,6 +1130,7 @@ def _ficha_page(request, match, history=False):
         "kind": match_kind(match),
         "report_deliveries": list(call.report_deliveries.order_by("email")) if call else [],
         "phase": phase,
+        "state_label": phase.label_for(request.membership.can_manage, match.draft_mode and match.start_date < timezone.localdate()),
         "outcome": outcome,
         "outcome_label": OUTCOME_LABELS.get(outcome, ""),
         "own_points": own_points, "rival_points": rival_points,

@@ -96,7 +96,7 @@
 {# Lo que se ha quedado a medias (H-02): para quien gestiona, los enfrentamientos vencidos y los de los próximos 14 días; para un jugador, lo que depende de él (UX-055). Mismo componente para todos. #}
 <section class="z-card z-home-pending" aria-labelledby="pending-title">
     <div class="z-home-pending-head">
-        <h2 id="pending-title" class="z-panel-title">{% translate "Pendiente" %}{% if pending_count %} <span>· {{ pending_count }}</span>{% endif %}</h2>
+        <h2 id="pending-title" class="z-panel-title">{% translate "Pendiente" %}{% if pending_count %}&nbsp;<span>·&nbsp;{{ pending_count }}</span>{% endif %}{% if pending_overdue %} <em class="z-fixture-state is-overdue">{% blocktranslate trimmed count n=pending_overdue %}{{ n }} vencido{% plural %}{{ n }} vencidos{% endblocktranslate %}</em>{% endif %}</h2>
         {% if can_manage %}<a class="btn btn-primary btn-sm" href="{% url 'create_match' %}">+ {% translate "Nuevo" %}</a>{% endif %}
     </div>
 {% if pending_pages or player_todos %}

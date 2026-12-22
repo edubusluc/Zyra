@@ -120,7 +120,7 @@ class ListFiltersTests(ListBase):
         response = self.get()
         self.assertEqual([m.id for m in response.context["pending"]], [late.id])
         self.assertEqual([m.id for g in response.context["groups"] for m in g["rows"]], [])
-        self.assertContains(response, "1 enfrentamiento pendiente de acción")
+        self.assertContains(response, "1 enfrentamiento vencido sin cerrar")
         self.assertContains(response, 'class="z-ml-alert"')
         self.assertNotContains(response, 'id="match-pending"')
 
@@ -128,9 +128,44 @@ class ListFiltersTests(ListBase):
         self.at(-5), self.at(-9), self.at(4)
         response = self.get()
         self.assertEqual(len(response.context["pending"]), 2)
-        self.assertContains(response, "2 enfrentamientos pendientes de acción")
+        self.assertContains(response, "2 enfrentamientos vencidos sin cerrar")
         self.assertContains(response, 'id="match-pending"')
         self.assertContains(response, 'data-filters-open="match-pending"')
+
+    def test_overdue_count_is_the_same_as_in_home(self):
+        """UI-09: lo vencido suma lo mismo en Inicio y en la franja, aunque no quepa en una página."""
+        for days in range(1, 15):
+            self.at(-days)
+        self.at(4)
+        response = self.get(season="all")
+        self.assertEqual(response.context["pending_overdue"], 14)
+        self.assertEqual(len(response.context["pending"]), 14)
+        self.assertContains(response, "14 enfrentamientos vencidos sin cerrar")
+        home = self.client.get(reverse("home"))
+        self.assertEqual(home.context["pending_overdue"], 14)
+        self.assertContains(home, "14 vencidos")
+
+    def test_player_sees_past_open_matches_as_played_with_result_pending(self):
+        """UI-08: «Próximos» del jugador empieza hoy y ningún estado es una tarea del capitán."""
+        late, now, near, far = self.at(-5), self.at(0), self.at(3), self.at(9)
+        closed = self.at(-8)
+        Match.objects.filter(pk=closed.pk).update(draft_mode=False)
+        self.as_player()
+        response = self.get(season="all")
+        groups = {m.id: m.group for m in response.context["matches"]}
+        self.assertEqual(groups, {late.id: "played", now.id: "upcoming", near.id: "upcoming", far.id: "upcoming",
+                                  closed.id: "played"})
+        self.assertEqual([m.id for m in response.context["matches"]], [now.id, near.id, far.id, late.id, closed.id])
+        self.assertContains(response, "Resultado pendiente", count=1)
+        for captain_only in ("Por convocar", "Por alinear", "Acta por cerrar", "Vencido"):
+            self.assertNotContains(response, captain_only)
+
+    def test_player_status_filter_follows_the_same_split(self):
+        late, near, far = self.at(-5), self.at(3), self.at(9)
+        self.as_player()
+        ids = lambda status: {m.id for m in self.get(estado=status, season="all").context["matches"]}
+        self.assertEqual(ids("jugados"), {late.id})
+        self.assertEqual(ids("proximos"), {near.id, far.id})
 
     def test_players_have_no_pending_strip(self):
         self.at(-5)

@@ -14766,10 +14766,6 @@ msgid "¿En qué equipo quieres crear el jugador?"
 msgstr "Which team do you want to create the player in?"
 
 #: match/templates/list_match.html
-msgid "Pendientes de acción"
-msgstr "Pending action"
-
-#: match/templates/list_match.html
 msgid "Próximos"
 msgstr "Upcoming"
 
@@ -19407,15 +19403,6 @@ msgid_plural "%(n)s más programados · Ver el calendario completo"
 msgstr[0] "%(n)s more scheduled · See the full calendar"
 msgstr[1] "%(n)s more scheduled · See the full calendar"
 
-msgid "1 enfrentamiento pendiente de acción"
-msgstr "1 match needs action"
-
-msgid "%(n)s enfrentamientos pendientes de acción"
-msgstr "%(n)s matches need action"
-
-msgid "Ver pendientes"
-msgstr "See pending"
-
 msgid "Jugadores del equipo"
 msgstr "Team players"
 
@@ -19447,3 +19434,36 @@ msgstr "Cards"
 
 msgid "Usuario o contraseña incorrectos. Revisa las mayúsculas."
 msgstr "Incorrect username or password. Check your capital letters."
+
+msgid "Resultado pendiente"
+msgstr "Result pending"
+
+msgid "Parejas decididas"
+msgstr "Pairs decided"
+
+msgid "Enfrentamientos sin cerrar"
+msgstr "Open fixtures"
+
+#, python-format
+msgid "%(n)s enfrentamiento vencido sin cerrar"
+msgid_plural "%(n)s enfrentamientos vencidos sin cerrar"
+msgstr[0] "%(n)s overdue fixture to close"
+msgstr[1] "%(n)s overdue fixtures to close"
+
+#, python-format
+msgid "%(n)s enfrentamiento por preparar"
+msgid_plural "%(n)s enfrentamientos por preparar"
+msgstr[0] "%(n)s fixture to prepare"
+msgstr[1] "%(n)s fixtures to prepare"
+
+#, python-format
+msgid "y %(n)s por preparar"
+msgid_plural "y %(n)s por preparar"
+msgstr[0] "and %(n)s to prepare"
+msgstr[1] "and %(n)s to prepare"
+
+#, python-format
+msgid "%(n)s vencido"
+msgid_plural "%(n)s vencidos"
+msgstr[0] "%(n)s overdue"
+msgstr[1] "%(n)s overdue"

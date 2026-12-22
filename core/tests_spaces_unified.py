@@ -512,11 +512,11 @@ class CreationInSpaceTests(TestCase):
         order = [m.id for m in page.context["matches"]]
         self.assertEqual(order, [overdue.id, soon.id, later.id, played.id])
         self.assertEqual([m.group for m in page.context["matches"]], ["action", "upcoming", "upcoming", "played"])
-        for heading in ("pendiente de acción", "Próximos", "Jugados"):
+        for heading in ("vencido sin cerrar", "Próximos", "Jugados"):
             self.assertContains(page, heading)
 
     def test_players_do_not_see_the_action_group(self):
-        """Quien solo es jugador en un equipo ve sus enfrentamientos pasados sin cerrar como «Próximos»."""
+        """Quien solo es jugador en un equipo ve sus enfrentamientos pasados sin cerrar en «Jugados»."""
         today = datetime.date.today()
         boss = User.objects.create_user("jefe", password=PASSWORD, email="jefe@example.com")
         other = create_club("Otro club", "Cádiz", boss, competition="lapi", division="")
@@ -529,7 +529,7 @@ class CreationInSpaceTests(TestCase):
         page = self.client.get(reverse("list_match") + "?season=all")
         groups = {m.id: m.group for m in page.context["matches"]}
         self.assertEqual(groups[mine.id], "action")      # capitán: sí
-        self.assertEqual(groups[theirs.id], "upcoming")  # jugador: no
+        self.assertEqual(groups[theirs.id], "played")    # jugador: no
         order = [m.group for m in page.context["matches"]]
         self.assertEqual(order, sorted(order, key=("action", "upcoming", "played").index))
 
@@ -622,4 +622,4 @@ class DualRoleMatchListGroupsTests(UnifiedSpacesTests):
         self.assertEqual(groups[closed.id], "played")
         # Lo que gestiona y sigue abierto va a la franja de pendientes (no a una sección); lo de jugador, destacado o en la lista.
         self.assertEqual([m.id for m in page.context["pending"]], [self.snp_match.id])
-        self.assertContains(page, "1 enfrentamiento pendiente de acción")
+        self.assertContains(page, "1 enfrentamiento por preparar")
