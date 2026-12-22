@@ -25,7 +25,7 @@
 }
 
 /* ---------- Panel lateral ---------- */
-.z-ml-hero + .z-ml-hero { margin-top: 14px; }
+.z-ml-hero + .z-ml-hero { margin-top: 10px; }
 .z-fdrawer { margin: 0 auto 0 0; padding: 0; width: min(460px, 100vw); max-width: 100vw; height: 100dvh; max-height: none; color: var(--z-text); background: var(--z-surface); border: 0; border-right: 1px solid var(--z-border); border-radius: 0; }
 .z-fdrawer[open] { display: flex; flex-direction: column; animation: z-fdrawer-in .28s var(--z-ease) both; }
 .z-fdrawer[open]::backdrop { animation: z-fdrawer-fade .28s var(--z-ease) both; }
@@ -57,20 +57,20 @@
 @media (max-width: 575.98px) { .z-fdrawer-head, .z-fdrawer-foot { padding-inline: 20px; } .z-fdrawer-body { padding-inline: 20px; } }
 
 /* ---------- Siguiente enfrentamiento: la pista es el panel ---------- */
-.z-ml-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); margin: 34px 0 0; overflow: hidden; background: var(--z-surface); border: 1px solid var(--z-border); border-radius: var(--z-radius-lg); }
-.z-ml-hero::before { content: ""; position: absolute; inset: 12px; border: 1px solid rgba(var(--z-lime-rgb), .14); border-radius: 10px; pointer-events: none; }
-.z-ml-hero-main { position: relative; display: grid; gap: 18px; align-content: start; padding: 40px 44px 36px; min-width: 0; }
+.z-ml-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); margin: 24px 0 0; overflow: hidden; background: var(--z-surface); border: 1px solid var(--z-border); border-radius: var(--z-radius-lg); }
+.z-ml-hero::before { content: ""; position: absolute; inset: 8px; border: 1px solid rgba(var(--z-lime-rgb), .14); border-radius: 10px; pointer-events: none; }
+.z-ml-hero-main { position: relative; display: grid; gap: 10px; align-content: start; padding: 24px 32px 22px; min-width: 0; }
 .z-ml-hero-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.z-ml-hero-date { display: flex; align-items: flex-end; gap: 22px; }
-.z-ml-hero-date b { font: 400 clamp(5rem, 11vw, 9.4rem)/.82 var(--z-display); }
-.z-ml-hero-date span { display: grid; gap: 4px; padding-bottom: 6px; font-size: var(--z-fs-md); color: var(--z-muted); text-transform: capitalize; }
-.z-ml-hero-date strong { font: 400 clamp(1.8rem, 3vw, 2.4rem)/1 var(--z-display); color: var(--z-text); text-transform: uppercase; }
-.z-ml-hero-teams { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 6px 0 0; font: 400 clamp(1.9rem, 4.2vw, 3.4rem)/1.02 var(--z-display); text-transform: uppercase; color: var(--z-muted); }
+.z-ml-hero-date { display: flex; align-items: flex-end; gap: 16px; }
+.z-ml-hero-date b { font: 400 clamp(3.2rem, 6vw, 5rem)/.82 var(--z-display); }
+.z-ml-hero-date span { display: grid; gap: 4px; padding-bottom: 3px; font-size: var(--z-fs-sm); color: var(--z-muted); text-transform: capitalize; }
+.z-ml-hero-date strong { font: 400 clamp(1.3rem, 2vw, 1.7rem)/1 var(--z-display); color: var(--z-text); text-transform: uppercase; }
+.z-ml-hero-teams { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 2px 0 0; font: 400 clamp(1.5rem, 2.6vw, 2.2rem)/1.05 var(--z-display); text-transform: uppercase; color: var(--z-muted); }
 .z-ml-hero-teams .is-own { color: var(--z-text); }
 .z-ml-hero-teams i { font: 800 .85rem var(--z-body); font-style: normal; letter-spacing: .2em; color: var(--z-lime); }
 .z-ml-hero-place { margin: 0; font-size: var(--z-fs-md); color: var(--z-muted); }
-.z-ml-hero-side { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 40px 44px 36px; background: rgba(10, 11, 9, .55); border-left: 1px solid var(--z-border); }
-.z-ml-hero-side .z-eyebrow { margin: 0 0 10px; }
+.z-ml-hero-side { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 24px 32px 22px; background: rgba(10, 11, 9, .55); border-left: 1px solid var(--z-border); }
+.z-ml-hero-side .z-eyebrow { margin: 0 0 6px; }
 .z-ml-hero-side .z-flow4 { padding: 0; }
 .z-ml-hero-state { margin: 0; }
 .z-ml-hero-open { align-self: flex-start; }
@@ -82,7 +82,7 @@
 @media (max-width: 991.98px) {
     .z-ml-hero { grid-template-columns: 1fr; }
     .z-ml-hero-side { border-left: 0; border-top: 1px solid var(--z-border); }
-    .z-ml-hero-main, .z-ml-hero-side { padding: 28px 22px; }
+    .z-ml-hero-main, .z-ml-hero-side { padding: 18px 18px; }
 }
 
 /* ---------- Grupos y filas ---------- */
