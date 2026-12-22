@@ -366,6 +366,7 @@ class HomeTests(TestCase):
         self.assertIn("z-login-page", html)
         self.assertIn('class="z-l-top"', html)
         self.assertNotIn('class="z-header"', html)
+        self.assertIn(f'class="z-l-back" href="{reverse("home")}"', html)
         self.assertIn("Zyra Club A", html)
         self.assertNotIn("Montaño", html)
         self.assertNotIn("Montaño", self.client.get(reverse("home")).content.decode())

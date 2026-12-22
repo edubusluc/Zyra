@@ -6,7 +6,7 @@
 
 {% block body_attrs %} class="z-login-page{% if is_app %} z-app{% endif %}"{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'public-header.css' %}"><link rel="stylesheet" href="{% static 'login.css' %}">{% endblock %}
-{% block header %}{% if not is_app %}{% include 'includes/public_header.html' %}{% endif %}{% endblock %}
+{% block header %}{% if not is_app %}{% url 'home' as home_url %}{% include 'includes/public_header.html' with back_url=home_url %}{% endif %}{% endblock %}
 
 {% block content %}
 {% load socialaccount %}{% translate "Jugador" as pl %}

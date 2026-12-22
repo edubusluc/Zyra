@@ -1,5 +1,6 @@
-{% load i18n %}{# Cabecera mínima de las páginas públicas (portada e inicio de sesión): selector de idioma y «Descargar». Recibe app_store_url. #}
+{% load i18n %}{# Cabecera mínima de las páginas públicas (portada e inicio de sesión): selector de idioma y «Descargar». Recibe app_store_url y, opcional, back_url (flecha de volver arriba a la izquierda). #}
 <header class="z-l-top">
+    {% if back_url %}<a class="z-l-back" href="{{ back_url }}" aria-label="{% translate 'Volver' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>{% endif %}
     {% include 'includes/language_menu.html' %}
     {% if app_store_url %}<a class="z-l-dl" href="{{ app_store_url }}" rel="noopener" aria-label="{% translate 'Descargar Zyra en la App Store' %}">{% include 'includes/apple_logo.html' %}<span>{% translate "Descargar" %}</span></a>{% endif %}
 </header>
