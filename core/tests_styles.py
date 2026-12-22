@@ -164,3 +164,10 @@ class PolishRulesTests(SimpleTestCase):
             rules = re.findall(rf"^{re.escape(selector)} \{{([^}}]*)\}}", sheets, flags=re.MULTILINE)
             self.assertTrue(rules, selector)
             self.assertNotIn("uppercase", "".join(rules))
+
+    def test_panels_opened_with_the_pointer_mark_no_option(self):
+        """Al abrir un panel con el ratón el foco va al panel, no a su primera opción (contorno lima en Safari)."""
+        for script in ("members.js", "match-filters.js", "match-form.js"):
+            code = (STATIC / "js" / script).read_text()
+            self.assertRegex(code, r"if \(event\.detail > 0\) (\{\s*dialog\.tabIndex = -1;\s*)?\w+\.focus\(\)", script)
+        self.assertIn("dialog:focus-visible { outline: 0; }", (STATIC / "style.css").read_text())

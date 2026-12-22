@@ -162,10 +162,13 @@
     buttons.forEach((button) => { button.hidden = !button.dataset.search.includes(plain(search.value.trim())); });
   }
   search.addEventListener('input', filter);
-  opener.addEventListener('click', () => {
+  picker.tabIndex = -1;
+  opener.addEventListener('click', (event) => {
     search.value = '';
     filter();
     picker.showModal();
+    // Con el ratón o el dedo el foco va al propio panel: Safari marcaba en lima la primera opción como si estuviera elegida.
+    if (event.detail > 0) picker.focus();
   });
   picker.querySelector('[data-picker-close]').addEventListener('click', closePicker);
   picker.addEventListener('click', (event) => { if (event.target === picker) closePicker(event); });

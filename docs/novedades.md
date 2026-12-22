@@ -3,6 +3,10 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 22/12/2026 · Los paneles se abren sin nada marcado
+
+- Al abrir con el ratón o el dedo las acciones de un miembro, «Invitar», los filtros o el selector de rival, la primera opción ya no aparece con el contorno lima, como si estuviera elegida (pasaba en Safari). Con el teclado el contorno sigue saliendo.
+
 ## 22/12/2026 · Pulido y escalas comunes (hito 7 de la auditoría de interfaz)
 
 - Escalas de espacio (`--z-sp-*`) y de movimiento (`--z-dur-1` a `--z-dur-3`) en `static/style.css`. Botones, filas, tarjetas, paneles y modales comparten duración. La norma de cada pieza está en [Mantener la documentación](mantener-documentacion.md).

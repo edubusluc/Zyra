@@ -95,9 +95,12 @@
   root.querySelectorAll('[data-dialog-open]').forEach((opener) => {
     const dialog = document.getElementById(opener.dataset.dialogOpen);
     let closedBy = null;
-    opener.addEventListener('click', () => {
+    dialog.tabIndex = -1;
+    opener.addEventListener('click', (event) => {
       closedBy = null;
       dialog.showModal();
+      // Con el ratón o el dedo el foco va al propio panel: Safari marcaba en lima la primera opción como si estuviera elegida.
+      if (event.detail > 0) dialog.focus();
       if ('dialogAnchored' in dialog.dataset) placeMenu(dialog, opener);
     });
     dialog.addEventListener('click', (event) => {

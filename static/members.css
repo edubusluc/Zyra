@@ -48,7 +48,6 @@
 /* Menú de una persona */
 .z-mb-menu { inset: var(--menu-top, 0) var(--menu-right, 0) auto auto; width: 290px; margin: 0; padding: 0 0 6px; color: var(--z-text); background: var(--z-surface-2); border: 1px solid var(--z-border-strong); border-radius: 18px; box-shadow: var(--z-shadow-pop); }
 .z-mb-menu::backdrop { background: none; }
-.z-mb-menu:focus-visible, .z-mb-dialog:focus-visible { outline: 0; }
 .z-mb-menu-head { margin-bottom: 6px; padding: 14px 18px; border-bottom: 1px solid var(--z-border); }
 .z-mb-menu-head > * { display: block; line-height: 1.35; overflow-wrap: anywhere; }
 .z-mb-menu-head span { font-size: var(--z-fs-sm); color: var(--z-muted); }
