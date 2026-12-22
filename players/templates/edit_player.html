@@ -6,7 +6,7 @@
 {% block content %}
 <div class="z-form-page">
     {% url 'list_players' as back_url %}
-    {% translate "Plantilla" as back_text %}{% translate "Editar jugador" as title %}{% translate "Guardar" as submit %}
+    {% translate "Plantilla" context "equipo" as back_text %}{% translate "Editar jugador" as title %}{% translate "Guardar" as submit %}
     {% include 'includes/form_head.html' %}
 
     <form method="POST" action="{% url 'edit_player' player.public_id %}" enctype="multipart/form-data" data-loading-text="{% translate 'Guardando el jugador…' %}" data-baja-confirm data-confirm-title="{% translate 'Dar de baja del equipo' %}" data-confirm-action="{% translate 'Dar de baja' %}" data-confirm-danger data-baja-one="{% translate 'Vas a dar de baja a 1 jugador: saldrá de la plantilla y de las convocatorias abiertas.' %}" data-baja-many="{% translate 'Vas a dar de baja a {n} jugadores: saldrán de la plantilla y de las convocatorias abiertas.' %}" data-baja-accounts="{% translate 'Con cuenta en Zyra ({names}): dejan de ver el equipo (enfrentamientos, convocatorias y estadísticas del equipo), se les avisará por correo y conservan sus estadísticas en «Mis estadísticas». Para volver tendrás que invitarlos.' %}">
@@ -50,7 +50,7 @@
         {% include 'includes/form_actions.html' with cancel_url=back_url %}
     </form>
     {% if player.past_user %}
-    <form id="release-player" method="post" action="{% url 'release_player' player.public_id %}" data-confirm="{% translate "¿Liberar la ficha? La persona que la tuvo dejará de ver este historial en «Yo»." %}" data-loading-text="{% translate 'Liberando la ficha…' %}">{% csrf_token %}</form>
+    <form id="release-player" method="post" action="{% url 'release_player' player.public_id %}" data-confirm-title="{% translate 'Liberar ficha' %}" data-confirm-action="{% translate 'Liberar ficha' %}" data-confirm-danger data-confirm="{% translate "La persona que la tuvo dejará de ver este historial en «Yo»." %}" data-loading-text="{% translate 'Liberando la ficha…' %}">{% csrf_token %}</form>
     {% endif %}
     {% if player.user %}
     <form id="toggle-player-emails" method="post" action="{% url 'toggle_player_emails' player.public_id %}" data-loading-text="{% translate 'Guardando…' %}">{% csrf_token %}</form>

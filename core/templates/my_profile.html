@@ -92,7 +92,8 @@
             {% if not access_email_verified %}<span class="z-account-note">{% translate "Confirma tu email para cambiar cómo entras en Zyra." %}</span>{% endif %}
         </div>
         <form method="post" action="{% url 'unlink_apple' %}" data-loading-text="{% translate 'Desvinculando…' %}"
-              data-confirm="{% translate 'Dejarás de poder entrar con Apple. ¿Desvincular?' %}">
+              data-confirm-title="{% translate 'Desvincular Apple' %}" data-confirm-action="{% translate 'Desvincular' %}" data-confirm-danger
+              data-confirm="{% translate 'Dejarás de poder entrar en Zyra con Apple. Tus otras formas de entrar siguen igual.' %}">
             {% csrf_token %}
             <button type="submit" class="btn btn-outline-secondary btn-sm"{% if not access_email_verified %} disabled{% endif %}>{% translate "Desvincular" %}</button>
         </form>
@@ -106,6 +107,7 @@
             <span class="z-account-note">{% translate "Si has entrado en un ordenador que no es tuyo, cierra la sesión en los demás dispositivos." %}</span>
             <div class="z-account-actions">
                 <form method="post" action="{% url 'logout_everywhere' %}" data-loading-text="{% translate 'Cerrando sesiones…' %}"
+                      data-confirm-title="{% translate 'Cerrar las demás sesiones' %}" data-confirm-action="{% translate 'Cerrar sesiones' %}"
                       data-confirm="{% translate 'Se cerrará la sesión en todos los demás dispositivos. Esta seguirá abierta.' %}">
                     {% csrf_token %}<button type="submit" class="btn btn-outline-secondary btn-sm">{% translate "Cerrar sesión en los demás dispositivos" %}</button>
                 </form>
@@ -162,7 +164,7 @@
         </fieldset>
         {% endif %}
         <input type="hidden" name="stage_form" value="1">
-        <fieldset class="z-report-scope{% if is_captain %} mt-4{% endif %}">
+        <fieldset class="z-report-scope">
             <legend class="form-label">{% translate "Ficha del enfrentamiento" %} {% translate "Si lo desactivas, ves la ficha clásica. Es un ajuste tuyo." as tip %}{% include 'includes/stat_tip.html' %}</legend>
             <div class="form-check form-switch">
                 <input class="form-check-input" type="checkbox" role="switch" name="match_stage_view" id="match-stage-view"{% if match_stage_view %} checked{% endif %}>
@@ -170,7 +172,7 @@
             </div>
         </fieldset>
         <input type="hidden" name="results_form" value="1">
-        <fieldset class="z-report-scope mt-4">
+        <fieldset class="z-report-scope">
             <legend class="form-label">{% translate "Aviso del resultado por email" %} {% translate "Incluye el marcador y el resultado de cada pareja. También llegan los amistosos. Es un ajuste tuyo: vale para todos tus equipos." as tip %}{% include 'includes/stat_tip.html' %}</legend>
             <div class="form-check form-switch">
                 <input class="form-check-input" type="checkbox" role="switch" name="match_result_email" id="match-result-email"{% if match_result_email %} checked{% endif %}>
@@ -178,7 +180,7 @@
             </div>
         </fieldset>
         <input type="hidden" name="news_form" value="1">
-        <fieldset class="z-report-scope mt-4">
+        <fieldset class="z-report-scope">
             <legend class="form-label">{% translate "Novedades y avisos de Zyra" %} {% translate "No afecta a los avisos de tu cuenta ni de tu club." as tip %}{% include 'includes/stat_tip.html' %}</legend>
             <div class="form-check form-switch">
                 <input class="form-check-input" type="checkbox" role="switch" name="news_email" id="news-email"{% if news_email %} checked{% endif %}>
@@ -186,7 +188,7 @@
             </div>
         </fieldset>
         <input type="hidden" name="monthly_form" value="1">
-        <fieldset class="z-report-scope mt-4">
+        <fieldset class="z-report-scope">
             <legend class="form-label">{% translate "Informe mensual por email" %} {% translate "Solo se envía si tu cuenta está enlazada a un jugador y jugaste algún partido el mes anterior." as tip %}{% include 'includes/stat_tip.html' %}</legend>
             <div class="form-check form-switch">
                 <input class="form-check-input" type="checkbox" role="switch" name="monthly_report" id="monthly-report"{% if monthly_report %} checked{% endif %}>

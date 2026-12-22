@@ -43,7 +43,7 @@
         {% else %}
         <button type="button" disabled><i class="fa-solid fa-crown" aria-hidden="true"></i> <span>{% translate "Hacer capitán" %}<small>{% translate "Falta enlazar su jugador" %}</small></span></button>
         {% endif %}
-        <form method="post" action="{% url 'remove_member' m.public_id %}" data-confirm-danger data-confirm-title="{% translate 'Quitar del equipo' %}" data-confirm-action="{% translate 'Quitar' %}" data-confirm="{% blocktranslate with username=m.display_name %}¿Quitar a {{ username }} del club?{% endblocktranslate %}" data-loading-text="{% translate 'Quitando al miembro…' %}">
+        <form method="post" action="{% url 'remove_member' m.public_id %}" data-confirm-danger data-confirm-title="{% translate 'Quitar del equipo' %}" data-confirm-action="{% translate 'Quitar del equipo' %}" data-confirm="{% if m.player %}{% blocktranslate with username=m.display_name %}{{ username }} dejará de ver el equipo y saldrá de la plantilla y de las convocatorias por jugar. Sus estadísticas se conservan.{% endblocktranslate %}{% else %}{% blocktranslate with username=m.display_name %}{{ username }} dejará de ver el equipo. Para volver necesitará otra invitación.{% endblocktranslate %}{% endif %}" data-loading-text="{% translate 'Quitando al miembro…' %}">
             {% csrf_token %}
             <button type="submit" class="is-danger"><i class="fa-solid fa-user-xmark" aria-hidden="true"></i> {% translate "Quitar del equipo" %}</button>
         </form>

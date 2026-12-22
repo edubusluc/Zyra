@@ -116,3 +116,51 @@ class DrawerAnimationTests(SimpleTestCase):
         """Con los fotogramas de la entrada al revés el navegador no repite la animación y el fondo desaparece de golpe."""
         css = (STATIC / "style.css").read_text(encoding="utf-8")
         self.assertRegex(css, r"\.z-fdrawer\.is-closing::backdrop \{ animation: z-fdrawer-fade-out ")
+
+
+class PolishRulesTests(SimpleTestCase):
+    """Normas del pulido de la interfaz: duraciones, confirmaciones con nombre y nombres de jugador."""
+
+    SHEETS = ("style.css", "match-list.css", "player-list.css", "form-page.css", "members.css", "login.css")
+    # Movimientos largos a propósito (indicador del menú, escenarios 3D, barras de progreso): no usan la escala.
+    LONG = ("ease-deck", ".5s", ".6s", ".45s", "none", "cubic-bezier(.4, 0, .2, 1)")
+
+    def test_transitions_use_the_duration_tokens(self):
+        """Ninguna transición de botones, filas o tarjetas inventa su duración."""
+        loose = []
+        for sheet in self.SHEETS:
+            css = (STATIC / sheet).read_text()
+            for value in re.findall(r"transition:\s*([^;}]+)", css):
+                if "var(--z-dur-" not in value and not any(mark in value for mark in self.LONG):
+                    loose.append(f"{sheet}: {value.strip()}")
+        self.assertEqual(loose, [])
+
+    def test_scales_are_defined_once(self):
+        """Las escalas de espacio y de movimiento viven en los tokens."""
+        css = (STATIC / "style.css").read_text()
+        for name, value in {"dur-1": "150ms", "dur-2": "250ms", "dur-3": "450ms", "sp-1": "4px", "sp-9": "64px"}.items():
+            self.assertEqual(re.findall(rf"--z-{name}: ([^;]+);", css), [value])
+
+    def test_every_confirmation_names_its_action(self):
+        """Todo formulario con data-confirm lleva título y botón propios (sin «¿Seguro?» ni «Aceptar»)."""
+        base = Path(settings.BASE_DIR)
+        generic, seen = [], 0
+        for path in base.glob("*/templates/**/*.html"):
+            if path.is_relative_to(base / "backoffice"):
+                continue
+            # Sin las etiquetas de plantilla, cuyo «>» confundiría el final del formulario.
+            html = re.sub(r"\{%.*?%\}|\{\{.*?\}\}", "", path.read_text(), flags=re.DOTALL)
+            for form in re.findall(r"<form\b[^>]*data-confirm=[^>]*>", html):
+                seen += 1
+                if "data-confirm-title=" not in form or "data-confirm-action=" not in form:
+                    generic.append(str(path.relative_to(base)))
+        self.assertGreater(seen, 8)
+        self.assertEqual(generic, [])
+
+    def test_player_names_are_not_uppercase(self):
+        """Los nombres de jugador se escriben con mayúscula inicial en Plantilla, convocatoria y resultados."""
+        sheets = "".join((STATIC / sheet).read_text() for sheet in ("style.css", "player-list.css"))
+        for selector in (".z-pl-link", ".z-pl-who b", ".z-player-name"):
+            rules = re.findall(rf"^{re.escape(selector)} \{{([^}}]*)\}}", sheets, flags=re.MULTILINE)
+            self.assertTrue(rules, selector)
+            self.assertNotIn("uppercase", "".join(rules))

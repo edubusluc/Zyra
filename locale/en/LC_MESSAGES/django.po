@@ -5618,10 +5618,6 @@ msgstr "Add your players"
 msgid "Crea las fichas de los jugadores de tu equipo para poder convocarlos."
 msgstr "Create your team's player profiles so you can call them up."
 
-#: core/onboarding.py:34
-msgid "Añadir jugador"
-msgstr "Add player"
-
 #: core/onboarding.py:40
 msgid "Conecta SNP o añade a tus jugadores"
 msgstr "Connect SNP or add your players"
@@ -6583,11 +6579,6 @@ msgid "Hacer capitán"
 msgstr "Make captain"
 
 #: core/templates/club_members.html:46
-#, python-format
-msgid "¿Quitar a %(username)s del club?"
-msgstr "Remove %(username)s from the club?"
-
-#: core/templates/club_members.html:46
 msgid "Quitando al miembro…"
 msgstr "Removing the member…"
 
@@ -7158,10 +7149,6 @@ msgstr "Manage the team's players and receive the call-up PDF report."
 #: core/templates/home.html:94
 msgid "Los miembros y las invitaciones los sigue gestionando el capitán."
 msgstr "Members and invitations are still managed by the captain."
-
-#: core/templates/home.html:87
-msgid "Crear un enfrentamiento"
-msgstr "Create a fixture"
 
 #: core/templates/home.html:89 core/templates/home.html:107
 msgid "Cerrando el aviso…"
@@ -12037,14 +12024,6 @@ msgid ""
 msgstr "There are no matches yet. First close the call-up and set the pairs."
 
 #: match/templates/call_for_match.html:283
-msgid ""
-"¿Reabrir el acta? Mientras esté abierta este enfrentamiento no cuenta en las"
-" estadísticas. Tendrás que volver a cerrarla."
-msgstr ""
-"Reopen the match report? While it is open this match does not count in the "
-"statistics. You will have to close it again."
-
-#: match/templates/call_for_match.html:283
 msgid "Reabriendo el acta…"
 msgstr "Reopening the match report…"
 
@@ -14008,10 +13987,6 @@ msgstr "failed"
 #: players/templates/snp_account.html:32
 msgid "todavía no se ha ejecutado"
 msgstr "hasn't run yet"
-
-#: players/templates/snp_account.html:37 players/templates/snp_account.html:92
-msgid "¿Borrar la cuenta SNP del club?"
-msgstr "Delete the club's SNP account?"
 
 #: players/templates/snp_account.html:37 players/templates/snp_account.html:92
 msgid "Borrando la cuenta SNP…"
@@ -16467,13 +16442,6 @@ msgstr "Release sheet"
 msgid "Ver mi ficha"
 msgstr "View my sheet"
 
-msgid ""
-"¿Liberar la ficha? La persona que la tuvo dejará de ver este historial en "
-"«Yo»."
-msgstr ""
-"Release the sheet? The person who had it will no longer see this history in "
-"“Me”."
-
 msgid "Liberando la ficha…"
 msgstr "Releasing the sheet…"
 
@@ -18770,9 +18738,6 @@ msgstr "Confirm your email to change how you sign in to Zyra."
 msgid "Desvinculando…"
 msgstr "Unlinking…"
 
-msgid "Dejarás de poder entrar con Apple. ¿Desvincular?"
-msgstr "You will no longer be able to sign in with Apple. Unlink?"
-
 msgid "Desvincular"
 msgstr "Unlink"
 
@@ -19650,3 +19615,44 @@ msgstr "Zyra warns you if you go over the maximum, but does not stop you."
 
 msgid "Ver enfrentamientos"
 msgstr "View matches"
+
+#, python-format
+msgid "%(username)s dejará de ver el equipo y saldrá de la plantilla y de las convocatorias por jugar. Sus estadísticas se conservan."
+msgstr "%(username)s will no longer see the team and will leave the squad and the upcoming call-ups. Their statistics are kept."
+
+msgid "La persona que la tuvo dejará de ver este historial en «Yo»."
+msgstr "The person who had it will no longer see this history in “Me”."
+
+msgid "Zyra dejará de actualizar los puntos y la categoría de tus jugadores. Los datos que ya tiene se conservan."
+msgstr "Zyra will stop updating your players’ points and category. The data it already has is kept."
+
+msgid "Borrar cuenta SNP"
+msgstr "Delete SNP account"
+
+msgid "Reabrir acta"
+msgstr "Reopen match report"
+
+msgid "Mientras esté abierta este enfrentamiento no cuenta en las estadísticas. Tendrás que volver a cerrarla."
+msgstr "While it is open this fixture does not count in the statistics. You will have to close it again."
+
+msgid "Enviar recordatorio"
+msgstr "Send reminder"
+
+msgid "Eliminar advertencia"
+msgstr "Delete warning"
+
+msgid "Desvincular Apple"
+msgstr "Unlink Apple"
+
+msgid "Dejarás de poder entrar en Zyra con Apple. Tus otras formas de entrar siguen igual."
+msgstr "You will no longer be able to sign in to Zyra with Apple. Your other ways of signing in stay the same."
+
+msgid "Cerrar las demás sesiones"
+msgstr "Close the other sessions"
+
+msgid "Cerrar sesiones"
+msgstr "Close sessions"
+
+#, python-format
+msgid "%(username)s dejará de ver el equipo. Para volver necesitará otra invitación."
+msgstr "%(username)s will no longer see the team. They will need a new invitation to come back."

@@ -95,7 +95,7 @@ En Enfrentamientos hay dos vistas: **Lista** y **Calendario**. El calendario (`m
 
 - Alta, edición (foto incluida) y baja. Al borrar un jugador sus partidos se conservan con su nombre
   ([`players.views`](referencia/players/views.md)).
-- Nombres siempre en mayúsculas; posición (derecha, revés, mixto) y si sigue en el equipo.
+- Nombres con mayúscula inicial (en mayúsculas solo en titulares y en el PDF de la convocatoria); posición (derecha, revés, mixto) y si sigue en el equipo.
 - **Plantilla**: marcar de una vez quién está en el equipo.
 - **Mi perfil** (menú de la cuenta): email y contraseña de la cuenta con opción de cambiarlos (el email
   pide la contraseña actual; en las cuentas solo de Google el email lo gestiona Google y se puede añadir una contraseña sin pedir la actual, sin perder el acceso con Google) y el jugador
