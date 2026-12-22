@@ -19338,3 +19338,46 @@ msgstr "How do you want to use <em>Zyra</em>?"
 #: core/templates/registration/login.html
 msgid "¿Aún no tienes cuenta? <a href=\"%(register_url)s\">Crear cuenta</a>"
 msgstr "Don't have an account yet? <a href=\"%(register_url)s\">Create account</a>"
+
+msgid ""
+"Esa ficha no tiene tu nombre. Si eres tú, tu capitán puede enlazarla con tu "
+"cuenta."
+msgstr ""
+"That player doesn't have your name. If it's you, your captain can link it to"
+" your account."
+
+#, python-format
+msgid "%(player)s está enlazado a su cuenta."
+msgstr "%(player)s is now linked to their account."
+
+msgid "Sin jugador enlazado"
+msgstr "No linked player"
+
+msgid "Esta ficha del equipo tiene tu nombre."
+msgstr "This player on the team has your name."
+
+msgid "No tiene tu nombre"
+msgstr "Doesn't have your name"
+
+msgid "Si eres tú, tu capitán puede enlazarla con tu cuenta"
+msgstr "If it's you, your captain can link it to your account"
+
+#, python-format
+msgid ""
+"¿Enlazar a %(name)s con esa cuenta? Verá esta ficha y sus estadísticas como "
+"suyas."
+msgstr ""
+"Link %(name)s to that account? They will see this player and its stats as "
+"their own."
+
+msgid "Vinculando el jugador…"
+msgstr "Linking the player…"
+
+msgid "Enlazar con un miembro"
+msgstr "Link to a member"
+
+msgid "Elige una cuenta"
+msgstr "Choose an account"
+
+msgid "Enlazar"
+msgstr "Link"

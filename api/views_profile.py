@@ -56,11 +56,14 @@ def _sheet(player):
             "position": player.position, "hand": player.skillfull_hand}
 
 
-def _candidate(player, linked, previous):
-    """Un jugador de la plantilla en «¿Quién eres en el equipo?»: sin datos de la cuenta que lo tenga."""
+def _candidate(player, taken, previous):
+    """
+    Un jugador de la plantilla en «¿Quién eres en el equipo?»: sin datos de la cuenta que lo tenga. ``taken`` es que
+    la cuenta no lo puede elegir: tiene otra cuenta o no se llama como ella.
+    """
     return {"id": str(player.public_id), "name": player.full_name,
             "photo": player.photo.url if player.photo else None,
-            "position": player.position, "taken": bool(linked), "previous": bool(previous)}
+            "position": player.position, "taken": bool(taken), "previous": bool(previous)}
 
 
 def _sheets(user, memberships):
@@ -224,7 +227,7 @@ class OwnPlayerView(ApiView):
             "team": _team(membership),
             "player": _sheet(player) if player else None,
             "previous": _candidate(previous, False, True) if previous else None,
-            "candidates": [] if player else [_candidate(p, p.linked, p.previous)
+            "candidates": [] if player else [_candidate(p, not p.available, p.previous)
                                              for p in claim.candidates(request.user, club)],
         })
 
@@ -232,17 +235,20 @@ class OwnPlayerView(ApiView):
         """
         Crea el jugador de quien no está en la lista. Cuerpo ``{"name", "last_name", "position"?, "hand"?, "photo"?}``
         con las reglas de ``NewOwnPlayerForm``. 201 ``{"player"}``; 400 ``validation_error`` con ``fields`` (``__all__`` si
-        ya hay un jugador con ese nombre); 409 ``already_linked``.
+        ya hay un jugador con ese nombre); 409 ``already_linked``. Si la cuenta ya ha tenido ficha en otro equipo, el
+        jugador se crea con ese nombre (el del cuerpo no cuenta) y con su posición, mano y foto si no se envían.
         """
         membership = membership_for_team(request.user, team_id)
         club = membership.club
         body = self.json_body(request)
+        person = claim.person(request.user)
         data = {"name": text_field(body, "name", required=False), "last_name": text_field(body, "last_name", required=False),
-                "position": body.get("position", "NONE"), "skillfull_hand": body.get("hand", "NONE")}
+                "position": body.get("position", person.position if person else "NONE"),
+                "skillfull_hand": body.get("hand", person.skillfull_hand if person else "NONE")}
         photo = decode_photo(body.get("photo"))
         if claim.own_player(request.user, club):
             raise _claim_error(claim.already_linked())
-        form = NewOwnPlayerForm(data, {"photo": photo} if photo else {}, club=club)
+        form = NewOwnPlayerForm(data, {"photo": photo} if photo else {}, club=club, person=person)
         form.uploader = request.user
         if not form.is_valid():
             raise _form_error(form)
@@ -290,7 +296,7 @@ class LinkPlayerView(ApiView):
     def post(self, request, team_id):
         """
         Cuerpo ``{"player"}`` con el ``id`` de ``candidates``. Devuelve ``{"player"}``. 404 si el equipo o el jugador no son
-        de la cuenta; 409 ``already_linked`` o ``player_taken`` con el motivo de la web.
+        de la cuenta; 409 ``already_linked``, ``player_taken`` u ``other_person`` con el motivo de la web.
         """
         membership = membership_for_team(request.user, team_id)
         player_id = text_field(self.json_body(request), "player")

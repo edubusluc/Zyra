@@ -50,7 +50,7 @@
         <tbody>
         {% for m in memberships %}
             <tr>
-                <td>{{ m.user.username }}</td>
+                <td>{{ m.user.username }}<span class="d-block small text-muted">{% if m.player %}{{ m.player.full_name }}{% else %}{% translate "Sin jugador enlazado" %}{% endif %}</span></td>
                 <td>
                     <div class="d-flex flex-wrap gap-2 align-items-center">
                         <span class="text-muted">{{ m.user.email|default:"—" }}</span>
