@@ -25,9 +25,9 @@
     <button type="button" role="tab" id="tab-invitaciones" aria-controls="invitaciones" aria-selected="{% if show_invitations %}true{% else %}false{% endif %}"{% if not show_invitations %} tabindex="-1"{% endif %}>{% translate "Invitaciones" %} <span>{{ pending_total }}</span></button>
 </div>
 
-<section id="miembros" class="z-mb-panel" role="tabpanel" aria-label="{% translate 'Miembros' %}"{% if show_invitations %} hidden{% endif %}>
+<section id="miembros" class="z-mb-panel" role="tabpanel" aria-labelledby="tab-miembros"{% if show_invitations %} hidden{% endif %}>
     <div class="z-mb-tools" data-member-tools>
-        <div class="z-search" role="search">
+        <div class="z-search" role="search" aria-label="{% translate 'Buscar por nombre o email' %}">
             <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
             <input type="search" data-member-search autocomplete="off" placeholder="{% translate 'Buscar por nombre o email' %}" aria-label="{% translate 'Buscar miembro por nombre, usuario o email' %}">
         </div>
@@ -56,10 +56,10 @@
     </div>
 </section>
 
-<section id="invitaciones" class="z-mb-panel" role="tabpanel" aria-label="{% translate 'Invitaciones' %}"{% if not show_invitations %} hidden{% endif %}>
+<section id="invitaciones" class="z-mb-panel" role="tabpanel" aria-labelledby="tab-invitaciones"{% if not show_invitations %} hidden{% endif %}>
     <div class="z-mb-card">{% include 'includes/invite_link.html' %}</div>
     {% if invitations or search %}
-    <form method="get" action="#invitaciones" class="z-search z-mb-find" role="search" data-live-search>
+    <form method="get" action="#invitaciones" class="z-search z-mb-find" role="search" aria-label="{% translate 'Buscar por email' %}" data-live-search>
         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
         <input type="search" name="q" placeholder="{% translate 'Buscar por email' %}" value="{{ search }}" aria-label="{% translate 'Buscar invitación por email' %}">
     </form>
