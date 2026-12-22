@@ -37,8 +37,8 @@ from .sets import by_game_number, filled_of, own_sets, set_stats
 
 def _zero_state(request, title):
     """
-    Con el club sin ningún enfrentamiento cerrado no hay nada que filtrar ni comparar: en vez de
-    las pestañas y los filtros vacíos se muestra una sola tarjeta que explica qué se verá y cómo
+    Con el club sin ningún enfrentamiento cerrado no hay nada que filtrar ni comparar: bajo el
+    título y las pestañas de siempre se muestra una sola tarjeta que explica qué se verá y cómo
     llegar (``stats_empty.html``). None si ya hay enfrentamientos cerrados.
     """
     club = request.club

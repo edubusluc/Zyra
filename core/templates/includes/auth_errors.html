@@ -1,0 +1,4 @@
+{# Errores generales de un formulario de acceso (auth_base.html). Recibe form. #}
+{% if form.non_field_errors %}
+<div class="alert alert-danger z-login-error" role="alert"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><div>{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div></div>
+{% endif %}

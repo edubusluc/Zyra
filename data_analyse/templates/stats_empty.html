@@ -2,20 +2,20 @@
 {% load i18n %}
 {% block page_title %}{{ zero_title }} · {% endblock %}
 
-{# Club sin ningún enfrentamiento cerrado: una sola tarjeta en lugar de pestañas y filtros vacíos (data_analyse.views._zero_state). #}
+{# Club sin ningún enfrentamiento cerrado (data_analyse.views._zero_state): el título y las pestañas de siempre y, en lugar de filtros y tablas vacíos, una sola tarjeta. #}
 {% block content %}
 <div class="st-page">
-  {% include 'includes/space_switcher.html' %}
+  {% include 'includes/stats_head.html' %}
+  <div class="z-ml-bar">{% include 'includes/stats_tabs.html' %}</div>
   <section class="z-card st-zero" aria-labelledby="zero-title">
     {% if other_with_matches %}
-    <h1 id="zero-title">{% blocktranslate with team=request.club.name %}{{ team }} aún no tiene enfrentamientos cerrados{% endblocktranslate %}</h1>
+    <h2 id="zero-title">{% blocktranslate with team=request.club.name %}{{ team }} aún no tiene enfrentamientos cerrados{% endblocktranslate %}</h2>
     <p class="text-muted">{% translate "Tus otros equipos sí tienen estadísticas." %}</p>
     <div class="d-flex flex-wrap gap-2 mb-3">
       {% for other in other_with_matches %}<a class="btn btn-primary" href="{{ other.url }}">{% blocktranslate with team=other.club.name %}Ver estadísticas de {{ team }}{% endblocktranslate %}</a>{% endfor %}
     </div>
     {% endif %}
-    <span class="z-eyebrow"><i class="fa-solid fa-chart-line me-1" aria-hidden="true"></i> {% translate "Estadísticas" %}</span>
-    {% if other_with_matches %}<h2 id="zero-hint" class="h5">{% else %}<h1 id="zero-title">{% endif %}{% translate "Cierra tu primer enfrentamiento y verás esto" %}{% if other_with_matches %}</h2>{% else %}</h1>{% endif %}
+    <h2{% if not other_with_matches %} id="zero-title"{% endif %}>{% translate "Cierra tu primer enfrentamiento y verás esto" %}</h2>
     <p class="text-muted">{% if can_manage %}{% translate "Cuando cierres el primero, Zyra calcula solo el balance del equipo, las rachas, las mejores parejas y la evolución de cada jugador." %}{% else %}{% translate "Cuando tu capitán cierre el primer enfrentamiento, aquí verás el balance del equipo, las rachas, las mejores parejas y tu evolución." %}{% endif %}</p>
 
     {# Vista previa con datos de ejemplo: no son del club #}
@@ -29,8 +29,10 @@
       </ul>
     </div>
 
-    {% if can_manage %}
-    <a class="btn btn-primary" href="{% if has_open_matches %}{% url 'list_match' %}{% else %}{% url 'create_match' %}{% endif %}">{% if has_open_matches %}{% translate "Ver mis enfrentamientos" %}{% else %}{% translate "Crear enfrentamiento" %}{% endif %}</a>
+    {% if can_manage and not has_open_matches %}
+    <a class="btn btn-primary" href="{% url 'create_match' %}">{% translate "Crear enfrentamiento" %}</a>
+    {% else %}
+    <a class="btn {% if other_with_matches %}btn-secondary{% else %}btn-primary{% endif %}" href="{% url 'list_match' %}">{% if can_manage %}{% translate "Ver mis enfrentamientos" %}{% else %}{% translate "Ver enfrentamientos" %}{% endif %}</a>
     {% endif %}
   </section>
 </div>

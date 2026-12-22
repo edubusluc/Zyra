@@ -8,7 +8,7 @@
   <div class="st-page">
     {% include 'includes/stats_head.html' %}
     {% include 'includes/stats_filters.html' %}
-    <p class="st-subtitle">{% if s %}{% blocktranslate trimmed count n=s.played %}{{ n }} partido juntos{% plural %}{{ n }} partidos juntos{% endblocktranslate %} {% blocktranslate trimmed count n=s.matches %}en {{ n }} enfrentamiento{% plural %}en {{ n }} enfrentamientos{% endblocktranslate %} · <a href="{% url 'pair_statistics' %}?match_type={{ match_type_param }}{% if selected_season %}&amp;season={{ selected_season|urlencode:'' }}{% endif %}">{% translate "Ver todas las parejas" %}</a>{% else %}{% translate "Busca dos jugadores para ver cómo rinden juntos." %}{% endif %}</p>
+    {% if s %}<p class="st-subtitle">{% blocktranslate trimmed count n=s.played %}{{ n }} partido juntos{% plural %}{{ n }} partidos juntos{% endblocktranslate %} {% blocktranslate trimmed count n=s.matches %}en {{ n }} enfrentamiento{% plural %}en {{ n }} enfrentamientos{% endblocktranslate %} · <a href="{% url 'pair_statistics' %}?match_type={{ match_type_param }}{% if selected_season %}&amp;season={{ selected_season|urlencode:'' }}{% endif %}">{% translate "Ver todas las parejas" %}</a></p>{% endif %}
 
     <form class="st-picker" method="GET" action="{% url 'pair_statistics' %}">
       <label class="visually-hidden" for="p1">{% translate "Jugador 1" %}</label>
@@ -27,7 +27,7 @@
       </select>
       {% if selected_season %}<input type="hidden" name="season" value="{{ selected_season }}">{% endif %}
       <input type="hidden" name="match_type" value="{{ match_type_param }}">
-      <button class="st-btn" type="submit" id="pair-go"{% if not selected_p1 or not selected_p2 %} disabled{% endif %}>{% translate "Ver pareja" %}</button>
+      <button class="st-btn" type="submit" id="pair-go"{% if not selected_p1 or not selected_p2 %} disabled{% endif %}>{% translate "Ver pareja" %}</button> {% translate "Busca dos jugadores para ver cómo rinden juntos." as tip %}{% include 'includes/stat_tip.html' %}
     </form>
     <script>
       // Al elegir los dos jugadores se abre directamente su detalle
@@ -234,4 +234,5 @@
       </section>
     {% endif %}
   </div>
+<script src="{% static 'js/stats-tips.js' %}" defer></script>
 {% endblock %}

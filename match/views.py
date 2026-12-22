@@ -893,7 +893,7 @@ def edit_call(request, call_id):
 def closed_call(request, call_id):
     """Aviso al intentar modificar una convocatoria ya cerrada (solo administradores del club)."""
     call = club_call(request, public_id=call_id)
-    return render(request, 'closed_call.html', {'match': call})
+    return render(request, 'closed_call.html', {'match': call.match})
 
 
 @spaces.follow_match

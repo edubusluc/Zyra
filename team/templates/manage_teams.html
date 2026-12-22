@@ -6,12 +6,9 @@
 <div class="z-page-head">
     <div>
         <a href="{% url 'list_teams' %}" class="z-eyebrow"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> {% translate "Rivales" %}</a>
-        <h1>{% translate "Gestionar equipos" %}</h1>
+        <div class="z-title-tip"><h1>{% translate "Gestionar equipos" %}</h1> {% translate "Cambia la categoría, la nacionalidad, la división o el grupo de los equipos de tu grupo y guarda todos los cambios de una vez. Marca equipos para aplicarles el mismo valor a todos." as tip %}{% include 'includes/stat_tip.html' %}</div>
     </div>
 </div>
-
-<p class="text-muted">{% translate "Cambia la categoría, la nacionalidad, la división o el grupo de los equipos de tu grupo y guarda todos los cambios de una vez. Marca equipos para aplicarles el mismo valor a todos." %}</p>
-<p class="form-text">{% translate "Tu equipo no aparece aquí: sus datos se cambian desde su ficha y nunca puede darse de baja del grupo. Los equipos dados de baja siguen en la lista (filtro «Fuera de grupo»): activa «En tu grupo» y guarda para darlos de alta otra vez." %}</p>
 
 <form method="post" data-teams data-loading-text="{% translate 'Guardando los equipos…' %}">
     {% csrf_token %}
@@ -28,6 +25,7 @@
             <option value="1">{% translate "En tu grupo" %}</option>
             <option value="0">{% translate "Fuera de grupo" %}</option>
         </select>
+        {% translate "Tu equipo no aparece aquí: sus datos se cambian desde su ficha y nunca puede darse de baja del grupo. Los equipos dados de baja siguen en la lista (filtro «Fuera de grupo»): activa «En tu grupo» y guarda para darlos de alta otra vez." as tip %}{% include 'includes/stat_tip.html' %}
     </div>
 
     <div class="z-bulk" data-teams-bulk>
@@ -177,4 +175,5 @@
   refresh();
 })();
 </script>
+<script src="{% static 'js/stats-tips.js' %}" defer></script>
 {% endblock %}

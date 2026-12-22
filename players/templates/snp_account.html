@@ -7,14 +7,12 @@
 <div class="z-form-page is-narrow">
     {% url 'club_home' as back_url %}
     {% translate "Equipo" as back_text %}{% translate "Cuenta SNP" as title %}{% translate "Guardar" as submit %}
-    {% include 'includes/form_head.html' %}
-    <p class="text-muted">
-        {% blocktranslate trimmed %}
+    {% blocktranslate trimmed asvar title_tip %}
         Registra aquí el usuario y la contraseña de SNP del capitán y tendrás en Zyra los puntos SNP de todos
         tus jugadores, actualizados cada semana. Así verás el nivel de cada uno de un vistazo y te será más
         fácil montar las parejas de los partidos. Tus claves se guardan cifradas y nadie puede verlas.
-        {% endblocktranslate %}
-    </p>
+    {% endblocktranslate %}
+    {% include 'includes/form_head.html' %}
 
     {% if account and username is not None and not editing %}
     <div class="z-card z-snp-card mb-4">

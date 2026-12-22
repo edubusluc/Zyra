@@ -577,7 +577,7 @@ class StatsEmptySpaceTests(TestCase):
         page = self.client.get(reverse("team_statistics") + "?en=lapi")
         self.assertTemplateUsed(page, "stats_empty.html")
         self.assertContains(page, "aún no tiene enfrentamientos cerrados")
-        self.assertContains(page, "z-space-switcher")
+        self.assertContains(page, "st-comps")
         self.assertContains(page, "?en=snp")
         self.assertEqual(self.client.session[SESSION_KEY], self.lapi.id)
 

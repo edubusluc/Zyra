@@ -3,9 +3,15 @@
 {% block page_title %}{% translate "Convocatoria cerrada" %} · {% endblock %}
 
 {% block content %}
-<h1 class="visually-hidden">{% translate "Convocatoria cerrada" %}</h1>
+<div class="z-page-head">
+    <div>
+        <a href="{% url 'list_match' %}" class="z-eyebrow"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> {% translate "Enfrentamientos" %}</a>
+        <h1>{% translate "Convocatoria cerrada" %}</h1>
+    </div>
+</div>
 <div class="z-empty">
     <i class="fa-solid fa-lock" aria-hidden="true"></i>
-    {% translate "Esta convocatoria ya está cerrada." %}
+    <p>{% blocktranslate trimmed with local=match.local_name visiting=match.visiting_name %}La convocatoria de {{ local }} contra {{ visiting }} ya está cerrada.{% endblocktranslate %}</p>
+    <a class="btn btn-primary" href="{% url 'call_for_match' match.public_id %}">{% translate "Ver enfrentamiento" %}</a>
 </div>
 {% endblock %}

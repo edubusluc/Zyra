@@ -7,7 +7,7 @@
 <div class="z-page-head">
     <div>
         <a href="{% url 'list_players' %}" class="z-eyebrow"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> {% translate "Jugadores" %}</a>
-        <h1>{% blocktranslate with competition=source.rules.name %}Copiar jugadores de {{ competition }}{% endblocktranslate %}</h1>
+        <div class="z-title-tip"><h1>{% blocktranslate with competition=source.rules.name %}Copiar jugadores de {{ competition }}{% endblocktranslate %}</h1> {% blocktranslate with competition=source.rules.name target=target.rules.name asvar tip %}Se copian nombre, apellidos, foto y posición. Las estadísticas, puntos SNP y convocatorias se quedan en {{ competition }}. Los que tienen cuenta reciben un correo y ven el equipo {{ target }} cuando aceptan.{% endblocktranslate %}{% include 'includes/stat_tip.html' %}</div>
         <p class="z-copy-route">
             <span>{{ source.name }} {% include 'includes/competition_badge.html' with code=source.competition name=source.rules.name %}</span>
             <i class="fa-solid fa-arrow-right" aria-hidden="true"></i><span class="visually-hidden">{% translate "a" %}</span>
@@ -23,7 +23,7 @@
 {% endif %}
 
 {% if max_roster %}
-<p class="small text-muted">{% blocktranslate with competition=target.rules.name n=roster max=max_roster %}Tu plantilla de {{ competition }} tiene {{ n }} jugadores; el máximo es {{ max }}. Zyra te avisa si te pasas, pero no te lo impide.{% endblocktranslate %}</p>
+<p class="small text-muted">{% blocktranslate with competition=target.rules.name n=roster max=max_roster %}Plantilla de {{ competition }}: {{ n }} de {{ max }} jugadores{% endblocktranslate %} {% translate "Zyra te avisa si pasas del máximo, pero no te lo impide." as tip %}{% include 'includes/stat_tip.html' %}</p>
 {% endif %}
 
 {% if not copyable and rows %}<p class="z-callout mb-3"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>{% blocktranslate with competition=target.rules.name %}Ya no queda nadie por copiar: todos están en {{ competition }} o juegan en otro equipo.{% endblocktranslate %}</span></p>{% endif %}
@@ -74,7 +74,6 @@
     </div>
     {% if not copyable and rows %}</details>{% endif %}
     <div class="z-copy-foot">
-        <p class="small text-muted mb-2">{% blocktranslate with competition=source.rules.name target=target.rules.name %}Se copian nombre, apellidos, foto y posición. Las estadísticas, puntos SNP y convocatorias se quedan en {{ competition }}. Los que tienen cuenta reciben un correo y ven el equipo {{ target }} cuando aceptan.{% endblocktranslate %}</p>
         <div class="d-flex flex-wrap gap-2">
             <a href="{% url 'list_players' %}" class="btn btn-outline-secondary">{% translate "Cancelar" %}</a>
             {% if copyable %}<button type="submit" class="btn btn-primary" data-copy-submit data-label-one="{% translate 'Copiar 1 jugador' %}" data-label-many="{% translate 'Copiar %(n)s jugadores' %}" disabled>{% translate "Copiar jugadores" %}</button>{% endif %}
@@ -83,4 +82,5 @@
 </form>
 <script src="{% static 'js/player-selector.js' %}" defer></script>
 <script src="{% static 'js/copy-players.js' %}" defer></script>
+<script src="{% static 'js/stats-tips.js' %}" defer></script>
 {% endblock %}
