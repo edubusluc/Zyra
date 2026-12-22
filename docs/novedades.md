@@ -5,7 +5,7 @@ añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la docume
 
 ## 22/12/2026 · Portada pública de una sola página con el logo 3D
 
-- La portada para quien no ha iniciado sesión (`landing.html`) pasa a ser una página de desplazamiento por secciones: ZYRA gigante y difuminada con el logo en 3D mate delante (`static/js/landing-scene.js`, three.js; sin WebGL queda el logo en SVG), los botones «Crear cuenta» e «Iniciar sesión» como una pastilla de cristal, y las secciones Convoca, Alinea, Analiza, Compite, Zyra en tu iPhone y el cierre, con el logo moviéndose a un lado de cada una. Puntos laterales para ir a cada sección; «Cómo funciona», guías y preguntas frecuentes siguen debajo para los buscadores.
+- La portada para quien no ha iniciado sesión (`landing.html`) pasa a ser una página de desplazamiento por secciones: ZYRA gigante y difuminada con el logo en 3D mate delante (`static/js/landing-scene.js`, three.js; sin WebGL queda el logo en SVG), los botones «Crear cuenta» e «Iniciar sesión» como una pastilla de cristal, y las secciones Convoca, Alinea, Analiza, Compite, Zyra en tu iPhone y el cierre, con el logo flotando centrado sobre el contenido de cada una. Puntos laterales para ir a cada sección; «Cómo funciona», guías y preguntas frecuentes siguen debajo para los buscadores.
 - Sin cápsula de navegación: arriba solo quedan el selector de idioma (`includes/language_menu.html`) y «Descargar». `base.html` gana los bloques `header`, `extra_head` y `body_attrs`. Estilos en `static/landing.css`.
 
 ## 21/12/2026 · Cabecera en cápsula flotante con indicador deslizante

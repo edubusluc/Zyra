@@ -77,10 +77,11 @@
   ];
   const ENTRY = [[0.5, -1], [-1, 0], [1, 0], [-0.5, 1]];
   // Posición, escala y giro del logo en cada sección (escritorio y móvil).
+  // En escritorio el logo flota centrado sobre el contenido de cada sección.
   const KEYS_DESKTOP = [
-    { x: 0, y: -0.05, s: 0.8, ry: 0, rx: 0 }, { x: 2.5, y: 0, s: 0.55, ry: -0.7, rx: 0.05 },
-    { x: -2.5, y: 0, s: 0.55, ry: 0.7, rx: -0.05 }, { x: 2.5, y: 0, s: 0.55, ry: -1.1, rx: 0.18 },
-    { x: -2.5, y: 0, s: 0.55, ry: 1.1, rx: -0.12 }, { x: 2.6, y: -0.05, s: 0.6, ry: -0.35, rx: 0 },
+    { x: 0, y: -0.05, s: 0.8, ry: 0, rx: 0 }, { x: 0, y: 1.5, s: 0.34, ry: -0.5, rx: 0.05 },
+    { x: 0, y: 1.5, s: 0.34, ry: 0.5, rx: 0.05 }, { x: 0, y: 1.5, s: 0.34, ry: -0.5, rx: 0.05 },
+    { x: 0, y: 1.5, s: 0.34, ry: 0.5, rx: 0.05 }, { x: 0, y: 1.5, s: 0.34, ry: -0.5, rx: 0.05 },
     { x: 0, y: -0.1, s: 0.72, ry: 0, rx: 0 },
   ];
   const KEYS_MOBILE = [

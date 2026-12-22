@@ -35,8 +35,7 @@
 </nav>
 
 <section class="z-l-sec z-l-hero" id="inicio" data-section>
-    <p class="z-l-tag z-l-tag--tl">{% translate "Ligas por equipos" %}<br>SNP · LAPI</p>
-    <div class="z-l-headline">
+        <div class="z-l-headline">
         <p>{% translate "Sube el nivel de tu equipo" %}</p>
         <h1><span class="visually-hidden">Zyra · {% translate "Gestión de equipos de pádel" %}. </span>{% translate "Convoca." %} {% translate "Alinea." %} {% translate "Gana." %}</h1>
     </div>
@@ -44,8 +43,8 @@
         <a class="z-l-btn is-primary" href="{% url 'register' %}">{% translate "Crear cuenta" %}</a>
         <a class="z-l-btn" href="{% url 'login' %}">{% translate "Iniciar sesión" %}</a>
     </div>
-    <p class="z-l-tag z-l-tag--bl">{% translate "App gratis para capitanes y clubes" %}</p>
-    <p class="z-l-tag z-l-tag--br">{% translate "Pádel · Equipos" %}<br>{% translate "Convocatorias · Parejas" %}</p>
+    <p class="z-l-tag z-l-tag--bl"><b>{% translate "Ligas por equipos" %}</b>SNP · LAPI</p>
+    <p class="z-l-tag z-l-tag--br"><b>{% translate "App gratis" %}</b>{% translate "Para capitanes y clubes" %}</p>
     <a class="z-l-scroll" href="#convoca" aria-label="{% translate 'Ir a la siguiente sección' %}">{% translate "Desliza" %}<i aria-hidden="true"></i></a>
 </section>
 
@@ -64,7 +63,7 @@
     </div>
 </section>
 
-<section class="z-l-sec is-right" id="alinea" data-section aria-labelledby="alinea-title">
+<section class="z-l-sec" id="alinea" data-section aria-labelledby="alinea-title">
     <div class="z-l-col">
         <p class="z-l-kick">02 · {% translate "Partidos y parejas" %}</p>
         <h2 id="alinea-title">{% translate "Alinea" %}</h2>
@@ -95,7 +94,7 @@
     </div>
 </section>
 
-<section class="z-l-sec is-right" id="compite" data-section aria-labelledby="compite-title">
+<section class="z-l-sec" id="compite" data-section aria-labelledby="compite-title">
     <div class="z-l-col">
         <p class="z-l-kick">04 · {% translate "Competiciones" %}</p>
         <h2 id="compite-title">{% translate "Compite" %}</h2>

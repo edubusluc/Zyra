@@ -19302,3 +19302,11 @@ msgstr "Sections"
 #: core/templates/landing.html
 msgid "Tu equipo, tus convocatorias y tus resultados en el bolsillo. Mismo equipo y mismos datos que en la web."
 msgstr "Your team, your call-ups and your results in your pocket. Same team and same data as on the web."
+
+#: core/templates/landing.html
+msgid "App gratis"
+msgstr "Free app"
+
+#: core/templates/landing.html
+msgid "Para capitanes y clubes"
+msgstr "For captains and clubs"
