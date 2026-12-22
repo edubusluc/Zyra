@@ -2,88 +2,172 @@
 {% load static i18n %}{% load zyra_format %}
 {% block page_title %}{% translate "Enfrentamientos" %} · {% endblock %}
 
+{% block extra_head %}<link rel="stylesheet" href="{% static 'match-list.css' %}">{% endblock %}
+
 {% block content %}
-<div class="z-page-head">
+{# Portada del listado: título grande, balance de lo filtrado, barra «Filtrar | Ordenar» con las acciones y el siguiente enfrentamiento. #}
+<div class="z-ml-head">
     <div>
         <span class="z-eyebrow">{% if multi_space and space_only_name %}{% blocktranslate with name=space_only_name %}Equipos de {{ name }}{% endblocktranslate %}{% elif multi_space %}{% translate "Todos tus equipos" %}{% else %}{{ current_club.name }}{% endif %}</span>
         <h1>{% translate "Enfrentamientos" %}</h1>
     </div>
-    <div class="z-actions">
-        {% if create_spaces %}<a href="{% url 'list_teams' %}" class="btn btn-secondary text-nowrap z-actions-secondary"><i class="fa-solid fa-shield-halved me-1" aria-hidden="true"></i> {% translate "Equipos rivales" %}</a>{% endif %}
-        {% include 'includes/create_match_button.html' %}
-        {# UX-017: en móvil lo secundario pasa a «Más» y la acción principal va primero. #}
-        {% if create_spaces %}<div class="dropdown z-actions-more">
-            <button type="button" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% translate 'Más acciones' %}"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i> <span>{% translate "Más" %}</span></button>
-            <ul class="dropdown-menu dropdown-menu-end">
-                <li><a class="dropdown-item" href="{% url 'list_teams' %}"><i class="fa-solid fa-shield-halved me-2" aria-hidden="true"></i> {% translate "Equipos rivales" %}</a></li>
-            </ul>
-        </div>
-        {% endif %}
-    </div>
+    {% if summary.played %}
+    <dl class="z-ml-balance" aria-label="{% translate 'Balance de lo mostrado' %}">
+        <div class="is-win"><dd>{{ summary.won }}</dd><dt>{% translate "Victorias" %}</dt></div>
+        {% if has_draws %}<div><dd>{{ summary.drawn }}</dd><dt>{% translate "Empates" %}</dt></div>{% endif %}
+        <div class="is-loss"><dd>{{ summary.lost }}</dd><dt>{% translate "Derrotas" %}</dt></div>
+    </dl>
+    {% endif %}
 </div>
 
 <script src="{% static 'js/player-picker.js' %}" defer></script>
+<script src="{% static 'js/match-filters.js' %}" defer></script>
 {% include 'includes/match_view_tabs.html' with current='list' %}
-{# Competición, temporada, tipo y rival: una fila de desplegables; en móvil van plegados en «Filtros» para que el primer enfrentamiento se vea sin desplazarse (H-24). #}
-<details class="z-filters" data-filters>
-<summary class="btn btn-secondary btn-sm"><i class="fa-solid fa-sliders me-1" aria-hidden="true"></i> {% translate "Filtros" %}{% if filtering %} <span class="z-badge z-badge--lime">{% translate "activos" %}</span>{% endif %}</summary>
-<div class="z-fsel-row">
-{# Competición, temporada y tipo (fila única, se combinan con rival y buscador) #}
-{% include 'includes/filters_row.html' with season=True type=True bare=True %}
 
-{# Buscador por nombre y filtro por rival: sin temporada elegida, buscan en todas. #}
-<form method="get" class="z-match-filters" role="search">
-    {% if request.GET.season %}<input type="hidden" name="season" value="{{ selected_season }}">{% endif %}
-    {% if selected_match_type %}<input type="hidden" name="match_type" value="{{ selected_match_type }}">{% endif %}
-    {% if rivals %}
-    <label for="rival-filter" class="st-filter-label">{% translate "Rival" %}</label>
-    <select class="st-select" name="rival" id="rival-filter" onchange="this.form.submit()" data-picker data-picker-toggle data-placeholder="{% translate 'Filtrar por rival...' %}">
-        <option value="">{% translate "Todos los rivales" %}</option>
-        {% for name in rivals %}<option value="{{ name }}" {% if name == rival %}selected{% endif %}>{{ name }}</option>{% endfor %}
-    </select>
-    {% endif %}
-    <noscript><button type="submit" class="btn btn-secondary btn-sm">{% translate "Buscar" %}</button></noscript>
-    {% if filtering %}
-    <span class="z-match-filters-count">{% blocktranslate trimmed count n=matches.paginator.count %}{{ n }} enfrentamiento{% plural %}{{ n }} enfrentamientos{% endblocktranslate %}</span>
-    {% endif %}
-    {% if rival_filtering %}
-    <a href="{{ request.path }}{% if request.GET.season or selected_match_type %}?{% if request.GET.season %}season={{ selected_season|urlencode }}{% endif %}{% if request.GET.season and selected_match_type %}&amp;{% endif %}{% if selected_match_type %}match_type={{ selected_match_type|urlencode }}{% endif %}{% endif %}" class="btn btn-outline-secondary btn-sm">{% translate "Quitar el rival" %}</a>
-    {% endif %}
-</form>
-</div>
-</details>
-<script>
-(function () {
-  // Escritorio: los filtros siempre a la vista; móvil: plegados tras «Filtros».
-  const box = document.querySelector('[data-filters]');
-  if (!box) return;
-  const wide = window.matchMedia('(min-width: 768px)');
-  const sync = () => { if (wide.matches) box.open = true; };
-  sync();
-  wide.addEventListener('change', sync);
-})();
-</script>
-
-{% if hidden_far %}
-{# Lo programado más adelante, por mes: se ve que el calendario está generado aunque no se liste entero. #}
-<section class="z-ahead" aria-labelledby="ahead-title">
-    <div class="z-ahead-main">
-        <h2 id="ahead-title"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> {% blocktranslate trimmed count n=hidden_far %}{{ n }} enfrentamiento más programado{% plural %}{{ n }} enfrentamientos más programados{% endblocktranslate %}</h2>
-        <ul class="z-ahead-months">
-            {% for item in far_months %}<li><b>{{ item.month|date:"F"|capfirst }}{% if item.month.year != horizon_end.year %} {{ item.month.year }}{% endif %}</b> {{ item.n }}</li>{% endfor %}
-        </ul>
+<div class="z-ml-bar">
+    <button type="button" class="btn btn-secondary z-ml-filter-btn" data-filters-open="match-filters" aria-haspopup="dialog" aria-controls="match-filters"><i class="fa-solid fa-sliders" aria-hidden="true"></i> {% translate "Filtrar | Ordenar" %}{% if filters_count %} <span class="z-badge z-badge--lime" aria-label="{% blocktranslate count n=filters_count %}{{ n }} filtro activo{% plural %}{{ n }} filtros activos{% endblocktranslate %}">{{ filters_count }}</span>{% endif %}</button>
+    <p class="z-ml-scope">{% if selected_season == all_seasons %}{% translate "Todas las temporadas" %}{% else %}{% blocktranslate with season=selected_season %}Temporada {{ season }}{% endblocktranslate %}{% endif %} · {% if multi_space and space_only_name %}{{ space_only_name }}{% elif multi_space %}{% translate "Todos mis equipos" %}{% else %}{{ current_club.name }}{% endif %} · {% for option in match_types %}{% if option.active %}{% if forloop.first %}{% translate "Todos los partidos" %}{% else %}{{ option.label }}{% endif %}{% endif %}{% endfor %}{% if filtering %} · {% blocktranslate trimmed count n=matches.paginator.count %}{{ n }} enfrentamiento{% plural %}{{ n }} enfrentamientos{% endblocktranslate %}{% endif %}</p>
+    {% if create_spaces %}
+    <div class="z-ml-actions">
+        <a href="{% url 'list_teams' %}" class="btn btn-secondary text-nowrap"><i class="fa-solid fa-shield-halved me-1" aria-hidden="true"></i> {% translate "Equipos rivales" %}</a>
+        {% include 'includes/create_match_button.html' %}
     </div>
-    <a class="btn btn-secondary btn-sm" href="?{% if request.GET.season %}season={{ selected_season|urlencode }}&amp;{% endif %}{% if selected_match_type %}match_type={{ selected_match_type|urlencode }}&amp;{% endif %}ver=todo">{% translate "Ver el calendario completo" %}</a>
+    {% endif %}
+</div>
+
+{% if pending %}
+{# Pendientes de acción (capitán y gestores): franja roja bajo la barra; con uno va directo, con varios abre el panel izquierdo. #}
+{% with first=pending.0 %}
+{% if pending|length == 1 %}
+<a class="z-ml-alert" href="{% url 'call_for_match' first.public_id %}{{ first.space_query }}"><span class="z-ml-alert-dot" aria-hidden="true"></span><span class="z-ml-alert-text"><b>{% translate "1 enfrentamiento pendiente de acción" %}</b> <span>{{ first.local_name }} {% translate "VS" %} {{ first.visiting_name }} · {{ first.phase.label }}</span></span><span class="z-ml-alert-go">{% translate "Ver enfrentamiento" %} <span aria-hidden="true">&rarr;</span></span></a>
+{% else %}
+<button type="button" class="z-ml-alert" data-filters-open="match-pending" aria-haspopup="dialog" aria-controls="match-pending"><span class="z-ml-alert-dot" aria-hidden="true"></span><span class="z-ml-alert-text"><b>{% blocktranslate trimmed with n=pending|length %}{{ n }} enfrentamientos pendientes de acción{% endblocktranslate %}</b></span><span class="z-ml-alert-go">{% translate "Ver pendientes" %} <span aria-hidden="true">&rarr;</span></span></button>
+<dialog class="z-fdrawer" id="match-pending" aria-labelledby="match-pending-title" data-filters-dialog>
+    <div class="z-fdrawer-head">
+        <h2 id="match-pending-title"><span class="z-ml-alert-dot" aria-hidden="true"></span> {% translate "Pendientes de acción" %}</h2>
+        <button type="button" class="z-fdrawer-close" data-filters-close aria-label="{% translate 'Cerrar' %}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </div>
+    <ul class="z-fdrawer-body z-ml-pending">
+        {% for m in pending %}
+        <li><a href="{% url 'call_for_match' m.public_id %}{{ m.space_query }}">
+            <time datetime="{{ m.start_date|date:'Y-m-d' }}"><b>{{ m.start_date|date:"d" }}</b> {{ m.start_date|date:"M" }}</time>
+            <span class="z-ml-pending-teams">{{ m.local_name }} <i>{% translate "VS" %}</i> {{ m.visiting_name }}</span>
+            <span class="z-ml-pending-meta"><span class="z-fixture-state is-overdue">{{ m.phase.label }}</span> <span class="z-fixture-type">{% if m.round_number and m.is_league %}{% blocktranslate with n=m.round_number %}Jornada {{ n }}{% endblocktranslate %}{% else %}{{ m.type_label }}{% endif %}</span></span>
+        </a></li>
+        {% endfor %}
+    </ul>
+</dialog>
+{% endif %}
+{% endwith %}
+{% endif %}
+
+{# Panel lateral «Filtrar y ordenar»: valores por defecto = temporada actual, todos los equipos del usuario y todos los partidos. #}
+<dialog class="z-fdrawer" id="match-filters" aria-labelledby="match-filters-title" data-filters-dialog>
+    <div class="z-fdrawer-head">
+        <h2 id="match-filters-title"><i class="fa-solid fa-sliders" aria-hidden="true"></i> {% translate "Filtrar y ordenar" %}</h2>
+        <button type="button" class="z-fdrawer-close" data-filters-close aria-label="{% translate 'Cerrar' %}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </div>
+    <div class="z-fdrawer-body">
+        <details class="z-facc" open>
+            <summary><span>{% translate "Ordenar por" %}</span></summary>
+            <div class="z-fchips">{% for chip in order_chips %}<a class="z-fchip{% if chip.active %} is-active{% endif %}" href="{{ chip.url }}" {% if chip.active %}aria-current="page"{% endif %}>{{ chip.label }}</a>{% endfor %}</div>
+        </details>
+        <details class="z-facc">
+            <summary><span>{% translate "Temporada" %}</span></summary>
+            <div class="z-fchips">
+                <a class="z-fchip{% if season_all.active %} is-active{% endif %}" href="{{ season_all.url }}" {% if season_all.active %}aria-current="page"{% endif %}>{% translate "Todas" %}</a>
+                {% for chip in season_chips %}<a class="z-fchip{% if chip.active %} is-active{% endif %}" href="{{ chip.url }}" {% if chip.active %}aria-current="page"{% endif %}>{{ chip.label }}</a>{% endfor %}
+            </div>
+            {% if season_search %}
+            <form method="get" action="{{ request.path }}" class="z-fform">
+                {% for name, value in season_keep %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+                <label for="season-search" class="visually-hidden">{% translate "Buscar temporada" %}</label>
+                <select class="st-select" name="season" id="season-search" data-filters-submit data-picker data-picker-toggle data-placeholder="{% translate 'Buscar temporada...' %}">
+                    <option value="">{% translate "Elige una temporada" %}</option>
+                    <option value="{{ all_seasons }}">{% translate "Todas" %}</option>
+                    {% for season in season_search %}<option value="{{ season }}">{{ season }}</option>{% endfor %}
+                </select>
+                <noscript><button type="submit" class="btn btn-secondary btn-sm">{% translate "Ver" %}</button></noscript>
+            </form>
+            {% endif %}
+        </details>
+        {% if space_chips %}
+        <details class="z-facc">
+            <summary><span>{% translate "Equipo" %}</span></summary>
+            <div class="z-fchips">{% for item in space_chips %}<a class="z-fchip{% if item.active %} is-active{% endif %}" href="{{ item.url }}" {% if item.active %}aria-current="page"{% endif %}>{% if item.club %}{{ item.club.name }} · {{ item.name }}{% else %}{% translate "Todos mis equipos" %}{% endif %}</a>{% endfor %}</div>
+        </details>
+        {% endif %}
+        <details class="z-facc">
+            <summary><span>{% translate "Tipo" %}</span></summary>
+            <div class="z-fchips">{% for option in match_types %}<a class="z-fchip{% if option.active %} is-active{% endif %}" href="{{ option.url }}" {% if option.active %}aria-current="page"{% endif %}>{{ option.label }}</a>{% endfor %}</div>
+            {% if competitive_types %}
+            <p class="z-fsub">{% translate "Competitivo" %}</p>
+            <div class="z-fchips">{% for option in competitive_types %}<a class="z-fchip{% if option.active %} is-active{% endif %}" href="{{ option.url }}" {% if option.active %}aria-current="page"{% endif %}>{{ option.label }}</a>{% endfor %}</div>
+            {% endif %}
+        </details>
+        <details class="z-facc">
+            <summary><span>{% translate "Estado" %}</span></summary>
+            <div class="z-fchips">{% for chip in status_chips %}<a class="z-fchip{% if chip.active %} is-active{% endif %}" href="{{ chip.url }}" {% if chip.active %}aria-current="page"{% endif %}>{{ chip.label }}</a>{% endfor %}</div>
+        </details>
+        {% if rivals %}
+        <details class="z-facc">
+            <summary><span>{% translate "Rival" %}</span></summary>
+            <form method="get" class="z-fform" role="search">
+                {% for key, values in request.GET.lists %}{% if key != 'rival' and key != 'page' %}{% for value in values %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}{% endif %}{% endfor %}
+                <label for="rival-filter" class="visually-hidden">{% translate "Rival" %}</label>
+                <select class="st-select" name="rival" id="rival-filter" data-filters-submit data-picker data-picker-toggle data-placeholder="{% translate 'Filtrar por rival...' %}">
+                    <option value="">{% translate "Todos los rivales" %}</option>
+                    {% for name in rivals %}<option value="{{ name }}" {% if name == rival %}selected{% endif %}>{{ name }}</option>{% endfor %}
+                </select>
+                <noscript><button type="submit" class="btn btn-secondary btn-sm">{% translate "Buscar" %}</button></noscript>
+            </form>
+        </details>
+        {% endif %}
+    </div>
+    <div class="z-fdrawer-foot">
+        {% if filters_count or search %}<a class="z-fclear" href="{{ request.path }}">{% translate "Borrar filtros" %}</a>{% else %}<span></span>{% endif %}
+        <button type="button" class="btn btn-primary" data-filters-close>{% blocktranslate trimmed count n=matches.paginator.count %}Ver {{ n }} enfrentamiento{% plural %}Ver {{ n }} enfrentamientos{% endblocktranslate %}</button>
+    </div>
+</dialog>
+
+{% if heroes %}
+{# Siguiente enfrentamiento: el más cercano sin jugar (varios si coinciden el mismo día). El capitán y los gestores ven el recorrido; el jugador, solo su estado. #}
+{% for m in heroes %}
+<section class="z-ml-hero" aria-labelledby="hero-title-{{ forloop.counter }}" data-comp="{{ m.club.competition }}">
+    <div class="z-ml-hero-main">
+        <div class="z-ml-hero-kicker"><span class="z-eyebrow">{% if forloop.first %}{% translate "Siguiente enfrentamiento" %}{% else %}{% translate "Mismo día" %}{% endif %}</span>
+            {% include 'includes/competition_badge.html' with code=m.club.competition name=m.club.rules.name short=True %}
+            <span class="z-fixture-type">{% if m.round_number and m.is_league %}{% blocktranslate with n=m.round_number %}Jornada {{ n }}{% endblocktranslate %}{% else %}{{ m.type_label }}{% endif %}</span>{% if multi_space and not m.can_manage and create_spaces %}<span class="z-fixture-meta z-fixture-role">{% translate "Eres jugador aquí" %}</span>{% endif %}</div>
+        <time class="z-ml-hero-date" datetime="{{ m.start_date|date:'Y-m-d' }}"><b>{{ m.start_date|date:"d" }}</b><span><strong>{{ m.start_date|date:"M" }}</strong>{{ m.start_date|date:"l" }}{% if m.start_time %} · {{ m.start_time|time:"H:i" }}{% endif %}</span></time>
+        <h2 id="hero-title-{{ forloop.counter }}" class="z-ml-hero-teams"><span class="{% if m.local.is_own %}is-own{% endif %}">{{ m.local_name }}</span><i>{% translate "VS" %}</i><span class="{% if m.visiting.is_own %}is-own{% endif %}">{{ m.visiting_name }}</span></h2>
+        {% if m.location %}<p class="z-ml-hero-place"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ m.location }}</p>{% endif %}
+    </div>
+    <div class="z-ml-hero-side">
+        {% if m.mine %}<div><p class="z-eyebrow">{% translate "Tu estado" %}</p><p class="z-ml-mine is-{{ m.mine.kind }}">{{ m.mine.text }}</p></div>{% endif %}
+        {% if m.can_manage %}
+        <div><p class="z-eyebrow">{% translate "Recorrido del enfrentamiento" %}{% if m.called %} · {% blocktranslate trimmed count n=m.called %}{{ n }} apuntado{% plural %}{{ n }} apuntados{% endblocktranslate %}{% endif %}</p>
+        <ol class="z-flow4" aria-label="{% translate 'Recorrido del enfrentamiento' %}">{% for step in m.phase.track %}<li class="{% if step.state == 'done' %}is-done{% elif step.state == 'cur' %}is-cur{% endif %}"><i aria-hidden="true">{% if step.state == 'done' %}&#10003;{% elif step.state == 'cur' %}!{% endif %}</i>{{ step.label }}</li>{% endfor %}</ol></div>
+        {% endif %}
+        <p class="z-ml-hero-state"><span class="z-fixture-state is-upcoming">{{ m.phase.label }}</span></p>
+        <a href="{% url 'call_for_match' m.public_id %}" class="btn btn-primary stretched-link z-ml-hero-open">{% translate "Ver enfrentamiento" %}<span class="visually-hidden"> {% blocktranslate with local=m.local_name visiting=m.visiting_name %}{{ local }} contra {{ visiting }}{% endblocktranslate %}</span></a>
+    </div>
 </section>
+{% endfor %}
+{% endif %}
+
+{% if hidden_far and not has_upcoming_group %}
+<p class="z-ml-ahead">{% include 'includes/list_ahead_link.html' %}</p>
 {% endif %}
 
 {% if matches %}
 {% comment %}Una fila por enfrentamiento: franja de la competición, fecha, competición y tipo, equipos,
 lugar y convocados, recorrido de cuatro pasos (convocatoria, parejas, resultados, acta) y resultado
 o estado. Toda la tarjeta es pulsable.{% endcomment %}
+{% for g in groups %}
+<section class="z-ml-group z-ml-group--{{ g.key }}">
+<div class="z-ml-group-head"><h2 class="z-ml-group-title">{% if g.key == 'upcoming' %}{% translate "Próximos" %}{% elif g.key == 'all' %}{% if order == 'recientes' %}{% translate "Más recientes primero" %}{% else %}{% translate "Más antiguos primero" %}{% endif %}{% else %}{% translate "Jugados" %}{% endif %} <span>{{ g.rows|length }}</span></h2>{% if g.key == 'upcoming' and hidden_far %}{% include 'includes/list_ahead_link.html' %}{% endif %}</div>
 <ol class="z-fixtures">
-    {% for m in matches %}
-    {% ifchanged m.group %}<li class="z-fixtures-head z-fixtures-head--{{ m.group }}"><h2>{% if m.group == 'action' %}{% translate "Pendientes de acción" %}{% elif m.group == 'upcoming' %}{% translate "Próximos" %}{% else %}{% translate "Jugados" %}{% endif %}</h2></li>{% endifchanged %}
+    {% for m in g.rows %}
     <li class="z-fixture{% if m.outcome %} z-fixture--closed{% elif not m.can_manage %} is-player{% endif %} {% if m.outcome == 'V' %}is-win{% elif m.outcome == 'D' %}is-loss{% elif m.outcome == 'E' %}is-draw{% else %}is-pending{% endif %}" data-comp="{{ m.club.competition }}">
         {% if m.outcome %}
         {# EST-038: el enfrentamiento cerrado, en una línea y con el resultado desde nuestro equipo (igual para capitán y jugador). #}
@@ -119,7 +203,7 @@ o estado. Toda la tarjeta es pulsable.{% endcomment %}
             <span class="z-pfx-vs">{% if m.outcome %}{{ m.local_points }}–{{ m.visiting_points }}{% else %}VS{% endif %}</span>
             <span class="z-pfx-team{% if m.visiting.is_own %} is-own{% endif %}">{{ m.visiting_name }}{% if not m.neutral_venue %}<small>{% translate "Visitante" %}</small>{% endif %}</span>
         </div>
-        <div class="z-pfx-foot">{% if multi_space and create_spaces %}<span class="z-fixture-meta z-fixture-role">{% translate "Eres jugador aquí" %}</span>{% endif %}
+        <div class="z-pfx-foot">{% if m.mine %}<span class="z-ml-mine is-{{ m.mine.kind }}">{{ m.mine.text }}</span>{% endif %}{% if multi_space and create_spaces %}<span class="z-fixture-meta z-fixture-role">{% translate "Eres jugador aquí" %}</span>{% endif %}
         <a href="{% url 'call_for_match' m.public_id %}" class="z-pfx-open stretched-link" aria-label="{% blocktranslate with local=m.local_name visiting=m.visiting_name %}Ver {{ local }} contra {{ visiting }}{% endblocktranslate %}">{% translate "Ver enfrentamiento" %}<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a></div>
         {% else %}
         <time class="z-fixture-date" datetime="{{ m.start_date|date:'Y-m-d' }}" title="{% blocktranslate with season=m.season %}Temporada {{ season }}{% endblocktranslate %}">
@@ -170,6 +254,8 @@ o estado. Toda la tarjeta es pulsable.{% endcomment %}
     </li>
     {% endfor %}
 </ol>
+</section>
+{% endfor %}
 {% else %}
 <div class="z-empty">
     <i class="fa-solid fa-table-tennis-paddle-ball" aria-hidden="true"></i>
@@ -179,7 +265,7 @@ o estado. Toda la tarjeta es pulsable.{% endcomment %}
 {% endif %}
 
 {% if full_calendar %}
-<p class="z-horizon"><a href="?{% if request.GET.season %}season={{ selected_season|urlencode }}&amp;{% endif %}{% if selected_match_type %}match_type={{ selected_match_type|urlencode }}&amp;{% endif %}">{% translate "Ver solo las próximas semanas" %}</a></p>
+<p class="z-ml-ahead-back"><a class="z-ml-ahead-link" href="{{ short_calendar_url }}">{% translate "Ver solo las próximas semanas" %}</a></p>
 {% endif %}
 {% include 'includes/pagination.html' with page=matches extra=page_extra %}
 {% endblock %}

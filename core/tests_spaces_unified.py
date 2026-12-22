@@ -507,7 +507,7 @@ class CreationInSpaceTests(TestCase):
         order = [m.id for m in page.context["matches"]]
         self.assertEqual(order, [overdue.id, soon.id, later.id, played.id])
         self.assertEqual([m.group for m in page.context["matches"]], ["action", "upcoming", "upcoming", "played"])
-        for heading in ("Pendientes de acción", "Próximos", "Jugados"):
+        for heading in ("pendiente de acción", "Próximos", "Jugados"):
             self.assertContains(page, heading)
 
     def test_players_do_not_see_the_action_group(self):
@@ -615,4 +615,6 @@ class DualRoleMatchListGroupsTests(UnifiedSpacesTests):
         self.assertEqual(groups[self.snp_match.id], "action")    # gestiona, fecha futura
         self.assertEqual(groups[self.lapi_match.id], "upcoming")  # solo juega
         self.assertEqual(groups[closed.id], "played")
-        self.assertContains(page, "Pendientes de acción")
+        # Lo que gestiona y sigue abierto va a la franja de pendientes (no a una sección); lo de jugador, destacado o en la lista.
+        self.assertEqual([m.id for m in page.context["pending"]], [self.snp_match.id])
+        self.assertContains(page, "1 enfrentamiento pendiente de acción")

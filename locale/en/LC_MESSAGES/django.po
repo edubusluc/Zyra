@@ -19338,3 +19338,80 @@ msgstr "How do you want to use <em>Zyra</em>?"
 #: core/templates/registration/login.html
 msgid "¿Aún no tienes cuenta? <a href=\"%(register_url)s\">Crear cuenta</a>"
 msgstr "Don't have an account yet? <a href=\"%(register_url)s\">Create account</a>"
+
+# Listado de enfrentamientos: Filtrar y ordenar, siguiente enfrentamiento y estado personal.
+
+msgid "Balance de lo mostrado"
+msgstr "Balance of what is shown"
+
+msgid "Filtrar | Ordenar"
+msgstr "Filter | Sort"
+
+msgid "Todos mis equipos"
+msgstr "All my teams"
+
+msgid "Todos los partidos"
+msgstr "All matches"
+
+msgid "Filtrar y ordenar"
+msgstr "Filter and sort"
+
+msgid "Borrar filtros"
+msgstr "Clear filters"
+
+msgid "Siguiente enfrentamiento"
+msgstr "Next match"
+
+msgid "VS"
+msgstr "VS"
+
+msgid "Por defecto"
+msgstr "Default"
+
+msgid "Más antiguos"
+msgstr "Oldest"
+
+msgid "Más recientes primero"
+msgstr "Most recent first"
+
+msgid "Más antiguos primero"
+msgstr "Oldest first"
+
+msgid "Aún sin convocatoria"
+msgstr "No call-up yet"
+
+msgid "No puedes jugar"
+msgstr "You can't play"
+
+msgid "Aún no lo sabes"
+msgstr "You don't know yet"
+
+msgid "Pendiente de tu respuesta"
+msgstr "Waiting for your answer"
+
+msgid "%(n)s filtro activo"
+msgid_plural "%(n)s filtros activos"
+msgstr[0] "%(n)s active filter"
+msgstr[1] "%(n)s active filters"
+
+msgid "Ver %(n)s enfrentamiento"
+msgid_plural "Ver %(n)s enfrentamientos"
+msgstr[0] "View %(n)s match"
+msgstr[1] "View %(n)s matches"
+
+msgid "Mismo día"
+msgstr "Same day"
+
+msgid "%(n)s más programado · Ver el calendario completo"
+msgid_plural "%(n)s más programados · Ver el calendario completo"
+msgstr[0] "%(n)s more scheduled · See the full calendar"
+msgstr[1] "%(n)s more scheduled · See the full calendar"
+
+msgid "1 enfrentamiento pendiente de acción"
+msgstr "1 match needs action"
+
+msgid "%(n)s enfrentamientos pendientes de acción"
+msgstr "%(n)s matches need action"
+
+msgid "Ver pendientes"
+msgstr "See pending"
