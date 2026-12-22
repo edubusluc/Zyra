@@ -341,17 +341,23 @@ class HomeTests(TestCase):
         self.client.logout()
         self.assertTemplateUsed(self.client.get(reverse("home")), "landing.html")
 
-    def test_landing_bottom_cta_back_to_top_only_on_desktop(self):
-        """Al final de la portada no se repite «Registrarme»: en ordenador se ofrece volver arriba."""
+    def test_landing_is_one_page_with_two_calls_to_action(self):
+        """La portada es de una sola página: solo idioma y «Descargar» arriba, «Crear cuenta» e «Iniciar sesión»
+        en el inicio y al final, sin la cápsula de navegación ni el botón de volver arriba."""
         self.client.logout()
         html = self.client.get(reverse("home")).content.decode()
-        self.assertIn('class="btn btn-outline-light btn-lg d-none d-lg-inline-flex z-back-to-top" '
-                      'href="#contenido" data-scroll-top', html)
-        self.assertIn("Volver arriba", html)
-        # El botón de registro solo está arriba, en la cabecera de la portada
-        self.assertEqual(html.count("Registrarme gratis"), 1)
+        self.assertIn("z-landing-page", html)
+        self.assertIn('class="z-l-top"', html)
+        self.assertNotIn('class="z-header"', html)
+        self.assertEqual(html.count(f'href="{reverse("register")}">Crear cuenta'), 2)
+        self.assertEqual(html.count(f'href="{reverse("login")}">Iniciar sesión'), 2)
+        for section in ("inicio", "convoca", "alinea", "analiza", "compite", "app", "cuenta"):
+            self.assertIn(f'id="{section}"', html)
+            self.assertIn(f'href="#{section}"', html)
+        self.assertNotIn("Volver arriba", html)
         english = self.client.get(reverse("home") + "?lang=en").content.decode()
-        self.assertIn("Back to top", english)
+        self.assertIn("Create account", english)
+        self.assertIn(">Line up<", english)
 
     def test_landing_links_to_app_store(self):
         """La portada pública enlaza con la ficha de la app en la App Store, también en inglés."""

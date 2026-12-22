@@ -3,6 +3,11 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 22/12/2026 · Portada pública de una sola página con el logo 3D
+
+- La portada para quien no ha iniciado sesión (`landing.html`) pasa a ser una página de desplazamiento por secciones: ZYRA gigante y difuminada con el logo en 3D mate delante (`static/js/landing-scene.js`, three.js; sin WebGL queda el logo en SVG), los botones «Crear cuenta» e «Iniciar sesión» como una pastilla de cristal, y las secciones Convoca, Alinea, Analiza, Compite, Zyra en tu iPhone y el cierre, con el logo moviéndose a un lado de cada una. Puntos laterales para ir a cada sección; «Cómo funciona», guías y preguntas frecuentes siguen debajo para los buscadores.
+- Sin cápsula de navegación: arriba solo quedan el selector de idioma (`includes/language_menu.html`) y «Descargar». `base.html` gana los bloques `header`, `extra_head` y `body_attrs`. Estilos en `static/landing.css`.
+
 ## 21/12/2026 · Cabecera en cápsula flotante con indicador deslizante
 
 - La cabecera es una cápsula fija (60 % del ancho en escritorio, ajustada al contenido en móvil) que flota sobre el contenido y ya no se esconde al bajar. Un indicador lima se desliza de la pestaña anterior a la actual (cabecera y barra inferior, `static/js/nav.js`) y los bloques de la página entran en cascada. A la derecha de la cápsula, fuera de ella, una pastilla «Descargar» con el logo de Apple enlaza a la App Store (`APP_STORE_URL`; solo el icono en móvil y tablet; no se pinta dentro de la app). Solo opacidad salvo `left/top/width/height` del indicador (sin clics, sin `transform`); con movimiento reducido salta. ([#583](https://github.com/edubusluc/Zyra/pull/583))

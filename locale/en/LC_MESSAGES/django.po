@@ -19214,3 +19214,91 @@ msgstr "= SAME AS A"
 #: core/templates/base.html
 msgid "Descargar"
 msgstr "Download"
+
+#: core/templates/landing.html
+msgid "Alinea"
+msgstr "Line up"
+
+#: core/templates/landing.html
+msgid "Analiza"
+msgstr "Analyse"
+
+#: core/templates/landing.html
+msgid "Aplicar"
+msgstr "Apply"
+
+#: core/templates/landing.html
+msgid "App gratis para capitanes y clubes"
+msgstr "Free app for captains and clubs"
+
+#: core/templates/landing.html
+msgid "Aviso 2 horas antes del partido"
+msgstr "Reminder 2 hours before the match"
+
+#: core/templates/landing.html
+msgid "Cada liga con sus reglas: categorías y puntos por jugador en SNP, playoffs y clasificación en LAPI."
+msgstr "Each league with its own rules: categories and points per player in SNP, playoffs and standings in LAPI."
+
+#: core/templates/landing.html
+msgid "Compite"
+msgstr "Compete"
+
+#: core/templates/landing.html
+msgid "Convoca"
+msgstr "Call up"
+
+#: core/templates/landing.html
+msgid "Convocatoria y resultados desde el móvil"
+msgstr "Call-ups and results from your phone"
+
+#: core/templates/landing.html
+msgid "Convocatorias · Parejas"
+msgstr "Call-ups · Pairs"
+
+#: core/templates/landing.html
+msgid "Crear cuenta"
+msgstr "Create account"
+
+#: core/templates/landing.html
+msgid "Desliza"
+msgstr "Scroll"
+
+#: core/templates/landing.html
+msgid "Gratis para capitanes y clubes"
+msgstr "Free for captains and clubs"
+
+#: core/templates/landing.html
+msgid "Informe de la convocatoria"
+msgstr "Call-up report"
+
+#: core/templates/landing.html
+msgid "Ir a la siguiente sección"
+msgstr "Go to the next section"
+
+#: core/templates/landing.html
+msgid "Ligas por equipos"
+msgstr "Team leagues"
+
+#: core/templates/landing.html
+msgid "No puede"
+msgstr "Can't play"
+
+#: core/templates/landing.html
+msgid "PDF enviado"
+msgstr "PDF sent"
+
+#: core/templates/landing.html
+msgid "Pádel · Equipos"
+msgstr "Padel · Teams"
+
+#: core/templates/landing.html
+msgid "Racha del equipo"
+msgstr "Team streak"
+
+#: core/templates/landing.html
+msgid "Secciones"
+msgstr "Sections"
+
+#: core/templates/landing.html
+msgid "Tu equipo, tus convocatorias y tus resultados en el bolsillo. Mismo equipo y mismos datos que en la web."
+msgstr "Your team, your call-ups and your results in your pocket. Same team and same data as on the web."
