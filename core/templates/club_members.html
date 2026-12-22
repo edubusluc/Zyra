@@ -39,15 +39,15 @@
             {% if unlinked_total %}<label class="z-fp-chip"><input type="radio" name="member-filter" value="unlinked">{% translate "Sin enlazar" %} <span>{{ unlinked_total }}</span></label>{% endif %}
         </fieldset>
     </div>
-    <p class="visually-hidden" role="status" data-member-status></p>
+    <output class="visually-hidden" data-member-status></output>
     <section data-member-group>
         <h2 class="z-mb-title">{% translate "Gestión" %} <span data-member-count>{{ management|length }}</span> {% translate "Capitán: gestiona todo el equipo, invita a los jugadores y puede pasar la gestión a otra persona. Gestor: lleva enfrentamientos, resultados, jugadores y rivales. Hasta dos por equipo." as tip %}{% include 'includes/stat_tip.html' %}</h2>
-        <ul class="z-mb-list">{% for m in management %}{% include 'includes/member_row.html' %}{% endfor %}</ul>
+        {% include 'includes/member_list.html' with members=management %}
     </section>
     {% if players %}
     <section data-member-group>
         <h2 class="z-mb-title">{% translate "Jugadores" %} <span data-member-count>{{ players|length }}</span> {% translate "Solo consulta: ve la convocatoria, sus resultados y sus estadísticas. No edita nada." as tip %}{% include 'includes/stat_tip.html' %}</h2>
-        <ul class="z-mb-list">{% for m in players %}{% include 'includes/member_row.html' %}{% endfor %}</ul>
+        {% include 'includes/member_list.html' with members=players %}
     </section>
     {% endif %}
     <div class="z-mb-empty" data-member-empty hidden>

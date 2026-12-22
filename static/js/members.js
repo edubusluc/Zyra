@@ -45,7 +45,7 @@
     const only = filters.find((input) => input.checked)?.value || 'all';
     let shown = 0;
     rows.forEach(({ el, text }) => {
-      const inFilter = only === 'all' || (only === 'unlinked' ? el.hasAttribute('data-unlinked') : el.dataset.role === only);
+      const inFilter = only === 'all' || (only === 'unlinked' ? 'unlinked' in el.dataset : el.dataset.role === only);
       el.hidden = !inFilter || !words.every((word) => text.includes(word));
       if (!el.hidden) shown += 1;
     });
@@ -98,7 +98,7 @@
     opener.addEventListener('click', () => {
       closedBy = null;
       dialog.showModal();
-      if (dialog.hasAttribute('data-dialog-anchored')) placeMenu(dialog, opener);
+      if ('dialogAnchored' in dialog.dataset) placeMenu(dialog, opener);
     });
     dialog.addEventListener('click', (event) => {
       if (!event.target.closest('[data-dialog-close]') && !(event.target === dialog && outside(dialog, event))) return;
@@ -108,7 +108,7 @@
     dialog.addEventListener('close', () => window.ZyraForms?.returnFocus(opener, closedBy));
     // El popup de confirmación y el bloqueo del envío quedan debajo de un diálogo abierto: se cierra antes.
     dialog.addEventListener('submit', (event) => {
-      if (event.target.hasAttribute('data-confirm')) dialog.close();
+      if ('confirm' in event.target.dataset) dialog.close();
     }, true);
   });
   window.addEventListener('resize', () => root.querySelectorAll('[data-dialog-anchored][open]').forEach((dialog) => dialog.close()));

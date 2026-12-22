@@ -1,5 +1,7 @@
 {% load i18n %}
-{# Fila de un miembro y su menú de acciones (Miembros). Recibe m (Membership con player y display_name, ver core.views._members_by_role), successor_ids y managers_full. #}
+{# Lista de miembros: una fila por persona con su menú de acciones (Miembros). Recibe members (membresías con player y display_name, ver core.views._members_by_role), successor_ids y managers_full. #}
+<ul class="z-mb-list">
+{% for m in members %}
 <li class="z-mb-row" data-member data-role="{% if m.can_manage %}manage{% else %}player{% endif %}"{% if not m.player %} data-unlinked{% endif %} data-search="{{ m.display_name }} {{ m.player.full_name }} {{ m.user.username }} {{ m.user.email }}">
     {% if m.player %}{% include 'includes/player_avatar.html' with player=m.player size="z-avatar--sm" alt="" %}{% else %}<span class="z-avatar z-avatar--initials z-avatar--sm" aria-hidden="true"><i class="fa-solid fa-user" aria-hidden="true"></i></span>{% endif %}
     <div class="z-mb-who">
@@ -49,3 +51,5 @@
     </dialog>
     {% endif %}
 </li>
+{% endfor %}
+</ul>
