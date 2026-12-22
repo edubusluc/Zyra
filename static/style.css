@@ -657,6 +657,11 @@ main { scroll-margin-top: 0; }
     --bs-btn-active-color: #FFFFFF;
     --bs-btn-active-bg: #383A33;
     --bs-btn-active-border-color: #5A5D54;
+    /* Desactivado: de la paleta y legible (Bootstrap lo dejaba gris azulado) */
+    --bs-btn-disabled-color: var(--z-muted);
+    --bs-btn-disabled-bg: var(--z-surface-2);
+    --bs-btn-disabled-border-color: var(--z-border);
+    --bs-btn-disabled-opacity: 1;
 }
 
 .btn-warning {
@@ -4373,6 +4378,9 @@ a.z-eyebrow { display: inline-flex; align-items: center; min-height: 24px; }
         .z-versus--stage .z-crest-scene { --crest: clamp(120px, 23cqi, 190px); }
     }
 
+    /* Lo que hay bajo el VS (estado, cuenta atrás, lo tuyo y acciones) va suelto en la columna central */
+    .z-stage-info { display: contents; }
+
     /* Línea de datos sobre los escudos */
     .z-stage-kicker { grid-column: 1 / -1; grid-row: 1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; font-size: var(--z-fs-xs); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--z-muted); }
     .z-stage-kicker p { margin: 0; }
@@ -4396,6 +4404,26 @@ a.z-eyebrow { display: inline-flex; align-items: center; min-height: 24px; }
     .z-stage-me.is-warn { color: var(--z-warning); border-color: color-mix(in srgb, var(--z-warning) 50%, transparent); flex-wrap: wrap; }
     .z-stage-me a { color: var(--z-text); font-weight: 800; text-decoration: underline; }
     .z-closed-actions { justify-content: center; margin-top: 14px; }
+    /* Móvil: primero quién juega. Arriba, volver, tipo e interruptor; después los equipos con el VS entre los dos, y debajo
+       fecha, lugar y estado. El orden del HTML es el mismo, así que el foco sigue al visual. */
+    @media (max-width: 767.98px) {
+        .z-versus--stage { gap: 8px 12px; padding: 14px 18px 22px; }
+        .z-stage-kicker, .z-versus--stage .z-versus-mid { display: contents; }
+        .z-stage-kind, .z-stage-kicker > .z-only-narrow { grid-column: 1 / -1; grid-row: 1; z-index: 1; }
+        .z-stage-kind { justify-self: start; max-width: calc(100% - 96px); }
+        .z-stage-kicker > .z-only-narrow { display: block; justify-self: end; }
+        .z-versus--stage > .z-versus-team:nth-child(2), .z-versus--stage > .z-versus-team:nth-child(4), .z-versus--stage::after { grid-row: 2 / span 3; }
+        .z-versus--stage .z-versus-vs { grid-column: 1 / -1; grid-row: 2; place-self: center; z-index: 2; padding: 6px 11px; font-size: 1.5rem; line-height: 1; color: var(--z-ink); background: var(--z-lime); border-radius: 999px; }
+        .z-versus--stage .z-versus-vs.is-score { font-size: 1.9rem; color: var(--z-lime); background: var(--z-stage-drop); border: 1px solid var(--z-border-strong); }
+        /* Hueco para el marcador entre los dos escudos */
+        .z-versus--stage:has(.is-score) > .z-versus-team:nth-child(2) .z-crest-scene { translate: -10px; }
+        .z-versus--stage:has(.is-score) > .z-versus-team:nth-child(4) .z-crest-scene { translate: 10px; }
+        .z-versus--stage .z-versus-vs.is-score.is-loss { color: var(--z-danger); }
+        .z-versus--stage .z-versus-vs.is-score.is-draw { color: var(--z-text); }
+        .z-stage-kicker .z-stage-when { margin-top: 10px; grid-column: 1 / -1; grid-row: 5; justify-content: center; z-index: 1; }
+        .z-stage-info { display: block; grid-column: 1 / -1; grid-row: 6; z-index: 1; text-align: center; }
+        .z-stage-info > .z-stage-count, .z-stage-info > .z-stage-me { margin-inline: 3px; }
+    }
 
     /* Escudos 3D */
     .z-crest-scene { --crest: clamp(120px, 40cqi, 260px); position: relative; display: block; width: var(--crest); height: var(--crest); perspective: 900px; transform: translate3d(calc(var(--lx, 0) * -6px), calc(var(--ly, 0) * -4px), 0) rotateX(calc(var(--ly, 0) * -6deg)) rotateY(calc(var(--lx, 0) * 8deg)); transition: transform .25s cubic-bezier(.2, .7, .2, 1); }

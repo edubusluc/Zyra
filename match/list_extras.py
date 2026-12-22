@@ -63,13 +63,13 @@ def clear_url(request, context, **keep):
 
 def scope(context, *extra):
     """
-    Ámbito que resume la barra de Enfrentamientos: equipo, tipo y, si se eligieron, estado y rival. ``context`` es el
+    Ámbito que resume la barra de Enfrentamientos: equipo y, si se eligieron, tipo, estado y rival. ``context`` es el
     de los filtros comunes (``match.views._common_filters``) y ``extra`` va delante (la temporada, solo en la lista).
     """
     team = context.get("space_only_name") or (_("Todos mis equipos") if context["multi_space"] else context["own_name"])
     types = context["match_types"]
     chosen = next((option for option in types if option["active"]), types[0])
-    kind = _("Todos los partidos") if chosen is types[0] else str(chosen["label"])
+    kind = "" if chosen is types[0] else str(chosen["label"])
     status = next((chip["label"] for chip in context["status_chips"][1:] if chip["active"]), "")
     return [text for text in (*extra, team, kind, status, context["rival"]) if text]
 

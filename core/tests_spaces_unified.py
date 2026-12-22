@@ -181,7 +181,7 @@ class UnifiedSpacesTests(TestCase):
     def test_calendar_joins_spaces(self):
         page = self.client.get(reverse("calendar_match") + "?month=" + self.lapi_match.start_date.strftime("%Y-%m"))
         self.assertContains(page, "z-cal-comp--lapi")
-        self.assertContains(page, "Todos mis equipos · Todos los partidos")
+        self.assertContains(page, "Todos mis equipos</p>")
         self.assertContains(page, "espacio=lapi")
 
     def test_home_pending_only_where_managing(self):

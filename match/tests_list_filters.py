@@ -65,7 +65,7 @@ class ListFiltersTests(ListBase):
         self.at(5)
         response = self.get()
         self.assertEqual(response.context["filters_count"], 0)
-        self.assertContains(response, "Todos los partidos")
+        self.assertNotContains(response, "Todos los partidos")  # sin tipo elegido, la barra no lo nombra
         self.assertNotContains(response, "filtro activo")
         self.assertContains(response, 'role="dialog"', count=0)  # es un <dialog>, que ya es modal
         self.assertContains(response, '<dialog class="z-fdrawer"')
@@ -141,6 +141,14 @@ class ListFiltersTests(ListBase):
         self.assertContains(response, "2 enfrentamientos vencidos sin cerrar")
         self.assertContains(response, 'id="match-pending"')
         self.assertContains(response, 'data-filters-open="match-pending"')
+
+    def test_strip_and_hero_have_a_short_text_for_mobile(self):
+        self.at(-3)
+        self.at(-2)
+        self.at(3)
+        page = self.get("?season=all")
+        self.assertContains(page, "2 vencidos sin cerrar")
+        self.assertContains(page, '<span class="z-only-narrow">Siguiente</span>', html=True)
 
     def test_overdue_count_is_the_same_as_in_home(self):
         """UI-09: lo vencido suma lo mismo en Inicio y en la franja, aunque no quepa en una página."""

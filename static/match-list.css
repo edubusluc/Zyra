@@ -31,6 +31,26 @@
     .z-ml-hero-main, .z-ml-hero-side { padding: 18px 18px; }
 }
 
+@media (max-width: 767.98px) {
+    /* Móvil: fecha a la izquierda y equipos a su lado, para que quepa entero sobre la barra inferior */
+    .z-ml-hero { margin-top: 12px; }
+    .z-ml-hero-main { grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; align-items: start; padding: 14px 18px 10px; }
+    .z-ml-hero-kicker, .z-ml-hero-place { grid-column: 1 / -1; }
+    .z-ml-hero-date { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .z-ml-hero-date b { font-size: 2.4rem; }
+    .z-ml-hero-date span { max-width: 78px; gap: 1px; padding: 0; line-height: 1.25; }
+    .z-ml-hero-date strong { font-size: 1.1rem; }
+    .z-ml-hero-teams { display: grid; align-self: center; gap: 2px; margin: 0; font-size: clamp(1.1rem, 5.5vw, 1.5rem); overflow-wrap: break-word; }
+    .z-ml-hero-teams i, .z-ml-hero-side .z-eyebrow { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .z-ml-hero-place { overflow: hidden; font-size: var(--z-fs-sm); text-overflow: ellipsis; white-space: nowrap; }
+    .z-ml-hero-side { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 12px; padding: 10px 18px 14px; }
+    .z-ml-hero-side > div:has(.z-flow4), .z-ml-hero-open { grid-column: 1 / -1; }
+    .z-ml-hero-state { grid-row: 1; grid-column: 2; }
+    .z-ml-hero-side:not(:has(.z-ml-mine)) .z-ml-hero-state { grid-column: 1 / -1; }
+    .z-ml-hero-open { align-self: auto; }
+    .z-ml-mine { font-size: 1.5rem; }
+}
+
 /* ---------- Grupos y filas ---------- */
 .z-ml-group { margin-top: 56px; }
 .z-ml-group--action .z-ml-group-title span { color: var(--z-warning); }
@@ -73,6 +93,7 @@
 .z-ml-group .z-fixture.is-player .z-pfx-foot { grid-area: foot; justify-content: flex-start; gap: 16px; }
 @media (min-width: 992px) { .z-ml-group .z-fixtures:has(.is-player) { display: block; } }
 @media (max-width: 767.98px) {
+    .z-ml-group { margin-top: 32px; }
     .z-ml-group .z-fixtures > .z-fixture, .z-ml-group .z-fixtures > .z-fixture.z-fixture--closed { padding: 20px 6px; }
     .z-ml-group .z-fixtures > .z-fixture.z-fixture--closed { grid-template-columns: 72px minmax(0, 1fr) auto; gap: 8px 14px; }
     .z-ml-group .z-fixture--closed .z-closed-open { grid-column: auto; }
@@ -99,7 +120,7 @@
 .z-ml-alert-dot { flex: none; width: 10px; height: 10px; background: var(--z-danger); border-radius: 50%; }
 .z-ml-alert-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; flex: 1; min-width: 0; }
 .z-ml-alert-text b { font-weight: 800; }
-.z-ml-alert-text span { color: var(--z-muted); font-size: var(--z-fs-sm); }
+.z-ml-alert-text > span { color: var(--z-muted); font-size: var(--z-fs-sm); }
 .z-ml-alert-go { flex: none; font-weight: 700; font-size: var(--z-fs-sm); }
 .z-ml-pending { margin: 0; padding: 0 28px; list-style: none; }
 .z-ml-pending li { border-bottom: 1px solid var(--z-border); }
@@ -110,6 +131,10 @@
 .z-ml-pending-teams { font-weight: 700; transition: color .15s var(--z-ease); }
 .z-ml-pending-teams i { font-style: normal; font-size: .75rem; letter-spacing: .15em; color: var(--z-lime); }
 .z-ml-pending-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+@media (max-width: 767.98px) {
+    .z-ml-alert { min-height: 48px; margin-top: 8px; padding-block: 8px; }
+    .z-ml-alert-text > span { overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
+}
 @media (max-width: 575.98px) { .z-ml-alert { flex-wrap: wrap; } .z-ml-alert-text { flex-basis: 10.5rem; } .z-ml-pending { padding-inline: 20px; } }
 
 /* Tras cerrar un panel con el ratón, el foco vuelve al botón pero sin marco; con el teclado sí se ve. */
