@@ -62,7 +62,7 @@
     {% for player in players %}
     <div class="z-card z-card--link z-player" data-selector-item data-key="{{ player.public_id }}" data-name="{{ player.full_name }}">
         {% if can_manage %}
-        <a href="{% url 'edit_player' player.public_id %}" class="z-edit" aria-label="{% blocktranslate with name=player.name|upper %}Editar a {{ name }}{% endblocktranslate %}"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
+        <a href="{% url 'edit_player' player.public_id %}" class="z-edit" aria-label="{% blocktranslate with name=player.short_name %}Editar a {{ name }}{% endblocktranslate %}"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
         {% endif %}
         {% include 'includes/player_avatar.html' with player=player size="z-avatar--lg" alt="" %}
         <div class="min-w-0">
@@ -155,7 +155,7 @@
                         <thead><tr><th>{% translate "Jugador" %}</th><th>{% translate "Categoría" %}</th><th class="text-end">{% translate "Puntos SNP" %}</th>{% if same_options or has_doubtful %}<th>{% translate "¿Es el mismo jugador?" %}</th>{% endif %}</tr></thead>
                         <tbody>
                         {% for p in snp_import.to_add %}
-                        <tr><td>{{ p.name|upper }} {{ p.last_name|upper }}</td><td>{% include 'includes/snp_category.html' with category=p.category %}</td><td class="text-end">{% if p.score is None %}—{% else %}{{ p.score|floatformat:"-1" }}{% endif %}</td>
+                        <tr><td>{{ p.name|title }} {{ p.last_name|title }}</td><td>{% include 'includes/snp_category.html' with category=p.category %}</td><td class="text-end">{% if p.score is None %}—{% else %}{{ p.score|floatformat:"-1" }}{% endif %}</td>
                         {% if same_options or has_doubtful %}<td><select class="form-select form-select-sm" name="same_{{ forloop.counter0 }}" form="complete-team-confirm" aria-label="{% blocktranslate with name=p.snp_name %}¿Es {{ name }} uno de tus jugadores?{% endblocktranslate %}">
                             <option value="">{% translate "No, jugador nuevo" %}</option>
                             {% if p.doubtful_id %}<option value="{{ p.doubtful_id }}">{% blocktranslate with name=p.doubtful_player %}Sí, {{ name }}{% endblocktranslate %}</option>{% endif %}
@@ -192,7 +192,7 @@
                         <thead><tr><th>{% translate "Nombre en SNP" %}</th><th>{% translate "Jugador en Zyra" %}</th><th class="text-end">{% translate "Puntos SNP" %}</th></tr></thead>
                         <tbody>
                         {% for p in snp_import.existing %}
-                        <tr><td>{{ p.snp_name|upper }}</td><td class="text-muted">{{ p.player }}</td><td class="text-end">{% if p.player_id %}{{ p.score|floatformat:"-1" }}{% else %}<span class="text-muted">—</span>{% endif %}</td></tr>
+                        <tr><td>{{ p.snp_name|title }}</td><td class="text-muted">{{ p.player }}</td><td class="text-end">{% if p.player_id %}{{ p.score|floatformat:"-1" }}{% else %}<span class="text-muted">—</span>{% endif %}</td></tr>
                         {% endfor %}
                         </tbody>
                     </table>

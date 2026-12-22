@@ -2,6 +2,7 @@
 // Los paneles se abren con su botón y se cierran con la aspa, Escape o pulsando fuera, deslizándose hacia la izquierda;
 // el foco vuelve al botón. Cada opción de «Filtrar y ordenar» es un enlace (o un selector) que sigue funcionando sin
 // JavaScript; con él, se pide la página nueva y se sustituye el contenido sin cerrar el panel ni recargar.
+// Mientras llega la respuesta el panel lleva aria-busy: style.css atenúa el listado y muestra la línea de carga.
 // En las páginas con gráficos (data-filters-reload) la página sí se recarga y el panel se reabre como estaba.
 (function () {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -159,7 +160,11 @@
       if (event.target === dialog || event.target.closest('[data-filters-close]')) { closeDialog(dialog); return; }
       const link = event.target.closest('a.z-fchip, a.z-fclear');
       if (!link || opensElsewhere(event)) return;
-      if (reloads(dialog)) { rememberPanel(dialog, link.textContent.trim()); return; }
+      if (reloads(dialog)) {
+        rememberPanel(dialog, link.textContent.trim());
+        dialog.setAttribute('aria-busy', 'true');
+        return;
+      }
       if (dialog.dataset.filtersMain === undefined) return;
       event.preventDefault();
       const options = Array.from(dialog.querySelectorAll('a.z-fchip, a.z-fclear'));
@@ -170,6 +175,7 @@
       if (!select?.form) return;
       if (reloads(dialog)) {
         rememberPanel(dialog, select.value);
+        dialog.setAttribute('aria-busy', 'true');
         window.location.href = formUrl(select.form);
       } else applyOption(formUrl(select.form), null, select);
     });
@@ -200,6 +206,10 @@
     window.addEventListener('popstate', (event) => { if (event.state?.zyraList) window.location.reload(); });
     history.replaceState({ zyraList: true }, '');
   }
+  // Volver con el botón Atrás a una página guardada en caché: ya no se está cargando nada.
+  window.addEventListener('pageshow', () => {
+    document.querySelectorAll('[data-filters-dialog]').forEach((dialog) => dialog.removeAttribute('aria-busy'));
+  });
   setupDialogs();
   reopenPanel();
 })();

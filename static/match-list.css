@@ -56,9 +56,9 @@
 .z-ml-group--action .z-ml-group-title span { color: var(--z-warning); }
 .z-ml-group--upcoming .z-ml-group-title span { color: var(--z-lime); }
 .z-ml-group .z-fixtures { display: block; border-bottom: 1px solid var(--z-border); }
-.z-ml-group .z-fixtures > .z-fixture, .z-ml-group .z-fixtures > .z-fixture.z-fixture--closed { grid-column: auto; margin: 0; padding: 26px 12px; background: transparent; border: 0; border-top: 1px solid var(--z-border); border-radius: 0; box-shadow: none; overflow: visible; transition: background-color .15s var(--z-ease), color .15s var(--z-ease); }
-.z-ml-group .z-fixtures > .z-fixture { transition: background-color .3s var(--z-ease); }
-.z-ml-group .z-fixture-team, .z-ml-group .z-closed-rival { transition: color .3s var(--z-ease); }
+.z-ml-group .z-fixtures > .z-fixture, .z-ml-group .z-fixtures > .z-fixture.z-fixture--closed { grid-column: auto; margin: 0; padding: 26px 12px; background: transparent; border: 0; border-top: 1px solid var(--z-border); border-radius: 0; box-shadow: none; overflow: visible; transition: background-color var(--z-dur-2) var(--z-ease), color var(--z-dur-2) var(--z-ease); }
+.z-ml-group .z-fixtures > .z-fixture { transition: background-color var(--z-dur-2) var(--z-ease); }
+.z-ml-group .z-fixture-team, .z-ml-group .z-closed-rival { transition: color var(--z-dur-2) var(--z-ease); }
 /* Hover suave: un velo lima y el nombre del equipo en lima; el resto de la fila no cambia de color. */
 .z-ml-group .z-fixtures > .z-fixture:hover { background-color: rgba(var(--z-lime-rgb), .07); }
 .z-ml-group .z-fixture:hover .z-fixture-team, .z-ml-group .z-fixture:hover .z-closed-rival { color: var(--z-lime); }
@@ -105,12 +105,12 @@
 /* Lo programado más adelante: un enlace discreto en la cabecera de «Próximos» (o, sin ese grupo, bajo la portada). */
 .z-ml-group-head .z-ml-ahead-link { font-size: var(--z-fs-sm); }
 .z-ml-ahead { display: flex; justify-content: flex-end; margin: 14px 0 0; }
-.z-ml-ahead-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; color: var(--z-muted); text-decoration: none; transition: color .15s var(--z-ease); }
+.z-ml-ahead-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; color: var(--z-muted); text-decoration: none; transition: color var(--z-dur-1) var(--z-ease); }
 .z-ml-ahead-link:hover { color: var(--z-lime); }
 .z-ml-ahead-back { margin: 28px 0 0; text-align: center; }
 
 /* Pendientes de acción: franja roja bajo la barra (con uno, enlace directo; con varios, abre el panel) y su lista. */
-.z-ml-alert { display: flex; align-items: center; gap: 14px; width: 100%; margin: 14px 0 0; padding: 14px 18px; text-align: left; font: inherit; color: var(--z-text); text-decoration: none; background: rgba(255, 92, 99, .12); border: 1px solid rgba(255, 92, 99, .55); border-radius: var(--z-radius-lg); cursor: pointer; transition: background-color .3s var(--z-ease); }
+.z-ml-alert { display: flex; align-items: center; gap: 14px; width: 100%; margin: 14px 0 0; padding: 14px 18px; text-align: left; font: inherit; color: var(--z-text); text-decoration: none; background: rgba(255, 92, 99, .12); border: 1px solid rgba(255, 92, 99, .55); border-radius: var(--z-radius-lg); cursor: pointer; transition: background-color var(--z-dur-2) var(--z-ease); }
 .z-ml-alert:hover { background: rgba(255, 92, 99, .2); color: var(--z-text); }
 /* Nada vencido: solo enfrentamientos por preparar (capitán en un equipo y jugador en otro) */
 .z-ml-alert.is-ahead { background: rgba(255, 201, 64, .1); border-color: rgba(255, 201, 64, .5); }
@@ -128,7 +128,7 @@
 .z-ml-pending a:hover .z-ml-pending-teams { color: var(--z-lime); }
 .z-ml-pending time { grid-row: span 2; font: 400 1.2rem/1 var(--z-display); text-transform: uppercase; color: var(--z-muted); text-align: center; }
 .z-ml-pending time b { display: block; font-size: 2rem; color: var(--z-text); }
-.z-ml-pending-teams { font-weight: 700; transition: color .15s var(--z-ease); }
+.z-ml-pending-teams { font-weight: 700; transition: color var(--z-dur-1) var(--z-ease); }
 .z-ml-pending-teams i { font-style: normal; font-size: .75rem; letter-spacing: .15em; color: var(--z-lime); }
 .z-ml-pending-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 @media (max-width: 767.98px) {

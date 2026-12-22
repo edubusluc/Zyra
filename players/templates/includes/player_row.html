@@ -12,5 +12,5 @@
     <span class="z-pl-col">{{ player.get_position_display }}</span>
     <span class="z-pl-col">{{ player.get_skillfull_hand_display }}</span>
     {% if current_club.rules.has_snp %}<span class="z-pl-num">{{ player.snp_score|snp_points:"–" }}</span>{% endif %}
-    {% if can_manage %}<a href="{% url 'edit_player' player.public_id %}" class="z-pl-edit" aria-label="{% blocktranslate with name=player.name|upper %}Editar a {{ name }}{% endblocktranslate %}"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>{% else %}<span class="z-pl-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>{% endif %}
+    {% if can_manage %}<a href="{% url 'edit_player' player.public_id %}" class="z-pl-edit" aria-label="{% blocktranslate with name=player.short_name %}Editar a {{ name }}{% endblocktranslate %}"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>{% else %}<span class="z-pl-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>{% endif %}
 </div>

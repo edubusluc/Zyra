@@ -582,7 +582,7 @@ class CompleteTeamTests(TestCase):
 
         page = self.client.get(reverse("list_players"))
         self.assertContains(page, 'id="completeTeamModal"')
-        self.assertContains(page, "PEDRO RAPOSO BELLERIN")
+        self.assertContains(page, "Pedro Raposo Bellerin")
         self.assertContains(page, "solo se actualizan sus puntos SNP")
         self.assertContains(page, "llegarán sin posición")
         self.assertEqual(self.client.get(reverse("complete_team_status", args=[team_import.public_id])).json()["status"], "ready")

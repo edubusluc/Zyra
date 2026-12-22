@@ -30,7 +30,7 @@
     </div>
 
     {% if can_manage and not has_open_matches %}
-    <a class="btn btn-primary" href="{% url 'create_match' %}">{% translate "Crear enfrentamiento" %}</a>
+    <a class="btn btn-primary" href="{% url 'create_match' %}">{% translate "Nuevo enfrentamiento" %}</a>
     {% else %}
     <a class="btn {% if other_with_matches %}btn-secondary{% else %}btn-primary{% endif %}" href="{% url 'list_match' %}">{% if can_manage %}{% translate "Ver mis enfrentamientos" %}{% else %}{% translate "Ver enfrentamientos" %}{% endif %}</a>
     {% endif %}

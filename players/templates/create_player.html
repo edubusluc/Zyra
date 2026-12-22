@@ -1,12 +1,12 @@
 {% extends 'base.html' %}
 {% load static i18n %}
-{% block page_title %}{% translate "Nuevo jugador" %} · {% endblock %}
+{% block page_title %}{% translate "Crear jugador" %} · {% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'form-page.css' %}">{% endblock %}
 
 {% block content %}
 <div class="z-form-page">
     {% url 'list_players' as back_url %}{% url 'create_player' as change_url %}
-    {% translate "Plantilla" as back_text %}{% translate "Nuevo jugador" as title %}{% translate "Crear jugador" as submit %}
+    {% translate "Plantilla" context "equipo" as back_text %}{% translate "Crear jugador" as title %}{% translate "Crear jugador" as submit %}
     {% if request.user_memberships|length > 1 %}{% include 'includes/form_head.html' with team_chip=True %}{% else %}{% include 'includes/form_head.html' %}{% endif %}
 
     <form method="POST" enctype="multipart/form-data" data-similar-check data-loading-text="{% translate 'Creando el jugador…' %}">

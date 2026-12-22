@@ -3,6 +3,15 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 22/12/2026 · Pulido y escalas comunes (hito 7 de la auditoría de interfaz)
+
+- Escalas de espacio (`--z-sp-*`) y de movimiento (`--z-dur-1` a `--z-dur-3`) en `static/style.css`. Botones, filas, tarjetas, paneles y modales comparten duración. La norma de cada pieza está en [Mantener la documentación](mantener-documentacion.md).
+- Al filtrar con mala cobertura el listado se atenúa y una línea recorre lo alto del panel mientras llega la respuesta. Lo mismo en el buscador de Parejas y Rivales y en la tabla de plantilla de Estadísticas. La entrada escalonada de los bloques solo se ve en la primera página de la sesión.
+- Las confirmaciones nombran la acción y el botón repite el verbo: Reabrir acta, Liberar ficha, Borrar cuenta SNP, Enviar recordatorio, Desvincular Apple, Cerrar las demás sesiones, Eliminar advertencia y Quitar del equipo, que además explica qué pasa con la persona.
+- «Nuevo…» abre un formulario y «Crear…» lo titula y lo envía, en Inicio, Equipo, Equipos rivales y Estadísticas. Se vuelve a «Plantilla», no a «Jugadores».
+- Equipos rivales no repite «En tu grupo» cuando ya se filtra por él. Las preferencias de Mi perfil se separan con líneas, sin marcos dentro de la tarjeta.
+- Los nombres de jugadores van con mayúscula inicial también en Plantilla, la convocatoria, los resultados y la importación de SNP.
+
 ## 22/12/2026 · Acceso y estados especiales (hito 6 de la auditoría de interfaz)
 
 - Recuperar y cambiar la contraseña, crear cuenta, invitación (también la no válida), confirmar el email, elegir cuenta con Apple y cerrar sesión usan el mismo panel dividido que el inicio de sesión. Es una sola plantilla, `core/templates/auth_base.html`, con los errores en `includes/auth_errors.html`; cada error queda enlazado a su campo.

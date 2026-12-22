@@ -358,11 +358,14 @@ class ListTeamsGroupFilterTests(TestCase):
         response = self.client.get(self.url)
         self.assertTrue(response.context["only_group"])
         self.assertNotContains(response, "Fuera FC")
+        # Todos son del grupo: la insignia no aporta nada.
+        self.assertNotContains(response, ">En tu grupo</span>")
 
     def test_captain_can_show_all_teams(self):
         response = self.client.get(self.url, {"group": "0"})
         self.assertFalse(response.context["only_group"])
         self.assertContains(response, "Fuera FC")
+        self.assertContains(response, "Fuera de grupo")
 
 
 class TeamListPaginationTests(TestCase):

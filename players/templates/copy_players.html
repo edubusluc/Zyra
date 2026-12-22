@@ -6,7 +6,7 @@
 {# Copiar fichas del equipo de otra competición al activo (players.copy): solo datos de la ficha, nunca estadísticas. #}
 <div class="z-page-head">
     <div>
-        <a href="{% url 'list_players' %}" class="z-eyebrow"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> {% translate "Jugadores" %}</a>
+        <a href="{% url 'list_players' %}" class="z-eyebrow"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> {% translate "Plantilla" context "equipo" %}</a>
         <div class="z-title-tip"><h1>{% blocktranslate with competition=source.rules.name %}Copiar jugadores de {{ competition }}{% endblocktranslate %}</h1> {% blocktranslate with competition=source.rules.name target=target.rules.name asvar tip %}Se copian nombre, apellidos, foto y posición. Las estadísticas, puntos SNP y convocatorias se quedan en {{ competition }}. Los que tienen cuenta reciben un correo y ven el equipo {{ target }} cuando aceptan.{% endblocktranslate %}{% include 'includes/stat_tip.html' %}</div>
         <p class="z-copy-route">
             <span>{{ source.name }} {% include 'includes/competition_badge.html' with code=source.competition name=source.rules.name %}</span>

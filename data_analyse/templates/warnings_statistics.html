@@ -60,7 +60,7 @@
                 </div>
                 <div class="st-warn-actions">
                   <a class="btn btn-sm btn-outline-secondary" href="{% url 'edit_penalty' p.public_id %}?next={{ request.get_full_path|urlencode }}" aria-label="{% blocktranslate with name=p.player.short_name %}Editar la advertencia de {{ name }}{% endblocktranslate %}">{% translate "Editar" %}</a>
-                  <form method="post" action="{% url 'delete_penalty' %}?ids={{ p.public_id }}" data-confirm="{% blocktranslate with name=p.player.short_name %}Se retirará la advertencia a {{ name }}.{% endblocktranslate %}" data-confirm-title="{% translate 'Quitar advertencia' %}" data-confirm-action="{% translate 'Eliminar' %}" data-confirm-danger data-loading-text="{% translate 'Quitando…' %}">
+                  <form method="post" action="{% url 'delete_penalty' %}?ids={{ p.public_id }}" data-confirm="{% blocktranslate with name=p.player.short_name %}Se retirará la advertencia a {{ name }}.{% endblocktranslate %}" data-confirm-title="{% translate 'Eliminar advertencia' %}" data-confirm-action="{% translate 'Eliminar' %}" data-confirm-danger data-loading-text="{% translate 'Quitando…' %}">
                     {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
                     <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="{% blocktranslate with name=p.player.short_name %}Eliminar la advertencia de {{ name }}{% endblocktranslate %}">{% translate "Eliminar" %}</button>
                   </form>

@@ -36,6 +36,8 @@
     request?.abort();
     const current = new AbortController();
     request = current;
+    const parts = [...document.querySelectorAll('[data-live-part]')];
+    parts.forEach((part) => part.setAttribute('aria-busy', 'true'));
     const url = searchUrl();
     try {
       const response = await fetch(url, { headers: { 'X-Requested-With': 'fetch' }, credentials: 'same-origin', signal: current.signal });
@@ -47,6 +49,8 @@
       history.replaceState(history.state, '', url);
     } catch (error) {
       if (error.name !== 'AbortError') form.submit();
+    } finally {
+      if (request === current) parts.forEach((part) => part.removeAttribute('aria-busy'));
     }
   }
 

@@ -9,7 +9,7 @@
 .z-mb-team .z-fsel-menu { left: auto; right: 0; }
 
 .z-mb-tabs { display: flex; gap: 26px; border-bottom: 1px solid var(--z-border); }
-.z-mb-tabs button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin-bottom: -1px; padding: 0 2px; font-weight: 800; color: var(--z-muted); background: none; border: 0; border-bottom: 3px solid transparent; transition: color .2s var(--z-ease); }
+.z-mb-tabs button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin-bottom: -1px; padding: 0 2px; font-weight: 800; color: var(--z-muted); background: none; border: 0; border-bottom: 3px solid transparent; transition: color var(--z-dur-1) var(--z-ease); }
 .z-mb-tabs button:hover, .z-mb-tabs [aria-selected="true"] { color: var(--z-text); }
 .z-mb-tabs [aria-selected="true"] { border-bottom-color: var(--z-lime); }
 .z-mb-tabs span { min-width: 26px; padding: 1px 7px; font-size: var(--z-fs-xs); text-align: center; color: var(--z-text); background: var(--z-surface-3); border-radius: 999px; }
@@ -80,7 +80,7 @@
 
 /* En móvil la cabecera se esconde al bajar y vuelve al subir: la barra la sigue, y su fondo ocupa todo el ancho */
 @media (max-width: 991.98px) {
-    .z-mb-tools { transition: top .35s var(--z-ease); }
+    .z-mb-tools { transition: top var(--z-dur-2) var(--z-ease); }
     .z-nav-hidden .z-mb-tools { top: 0; }
     .z-mb-tools.is-stuck { box-shadow: 0 0 0 100vmax var(--z-bg), 0 1px 0 100vmax var(--z-border); clip-path: inset(-80px -100vmax -1px); }
 }
