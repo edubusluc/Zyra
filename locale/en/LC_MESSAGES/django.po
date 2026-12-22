@@ -19334,3 +19334,7 @@ msgstr "Welcome to <em>Zyra</em>"
 #: core/templates/register_choose.html
 msgid "¿Cómo quieres usar <em>Zyra</em>?"
 msgstr "How do you want to use <em>Zyra</em>?"
+
+#: core/templates/registration/login.html
+msgid "¿Aún no tienes cuenta? <a href=\"%(register_url)s\">Crear cuenta</a>"
+msgstr "Don't have an account yet? <a href=\"%(register_url)s\">Create account</a>"

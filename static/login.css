@@ -29,19 +29,20 @@
 .z-login-box .z-auth-foot { margin-top: 22px; }
 
 /* ---- Elegir cómo usar Zyra ---- */
-.z-login-box--wide { width: min(100%, 520px); }
-.z-login-opts { display: grid; gap: 14px; }
-.z-login-opt { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 20px 22px; background: var(--z-surface); border: 1px solid var(--z-border-strong); border-radius: 16px; transition: border-color .2s, background-color .2s; }
+.z-login-box--wide { width: min(100%, 560px); }
+.z-login-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.z-login-opt { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; min-height: 280px; padding: 24px 22px 22px; background: var(--z-surface); border: 1px solid var(--z-border-strong); border-radius: 16px; transition: border-color .2s, background-color .2s; }
 .z-login-opt:hover, .z-login-opt:focus-within { background: var(--z-surface-2); border-color: var(--z-lime); }
 .z-login-opt.is-main { border-color: rgba(var(--z-lime-rgb), .6); }
-.z-login-opt h2 { margin: 0 0 4px; font: 800 var(--z-fs-lg)/1.25 var(--z-body); text-transform: none; letter-spacing: 0; }
+.z-login-opt-icon { font-size: 1.6rem; color: var(--z-lime); }
+.z-login-opt h2 { margin: 0 0 8px; font: 800 var(--z-fs-lg)/1.25 var(--z-body); text-transform: none; letter-spacing: 0; }
 .z-login-opt-go { color: var(--z-text); text-decoration: none; }
 .z-login-opt-go::after { content: ""; position: absolute; inset: 0; border-radius: 16px; }
 .z-login-opt-go:focus-visible { outline: none; }
 .z-login-opt:has(.z-login-opt-go:focus-visible) { outline: 3px solid var(--z-lime); outline-offset: 2px; }
 .z-login-opt p { margin: 0; font-size: var(--z-fs-md); line-height: 1.45; color: var(--z-muted); }
 .z-login-opt .z-tip { position: relative; z-index: 2; }
-.z-login-opt-arrow { flex: none; display: grid; place-items: center; width: 40px; height: 40px; color: var(--z-lime); background: var(--z-surface-3); border-radius: 50%; transition: background-color .2s, color .2s; }
+.z-login-opt-arrow { flex: none; margin-top: auto; display: grid; place-items: center; width: 40px; height: 40px; color: var(--z-lime); background: var(--z-surface-3); border-radius: 50%; transition: background-color .2s, color .2s; }
 .z-login-opt:hover .z-login-opt-arrow, .z-login-opt.is-main .z-login-opt-arrow { color: var(--z-ink); background: var(--z-lime); }
 
 /* Entre estas dos pantallas solo se funde el formulario: la vista previa de la derecha es la misma y queda fija. */
@@ -106,4 +107,8 @@
     .z-login-preview { display: none; }
     .z-login-form { padding: 84px 20px 36px; }
     .z-login-social { grid-template-columns: minmax(0, 1fr); }
+    .z-login-opts { grid-template-columns: minmax(0, 1fr); }
+    .z-login-opt { flex-direction: row; align-items: center; justify-content: space-between; min-height: 0; }
+    .z-login-opt-icon { display: none; }
+    .z-login-opt-arrow { margin-top: 0; }
 }
