@@ -32,7 +32,7 @@ class CallListVisibilityTests(UxBase):
         """Escritorio: interruptor y luego volver. Móvil: volver, tipo e interruptor corto con nombre completo."""
         html = self.ficha(self.user).content.decode()
         wide, back, narrow = (html.index(text) for text in (
-            'z-only-wide', 'z-stage-back', 'aria-label="Vista 3D"'))
+            'z-only-wide', 'z-stage-back', '<span class="visually-hidden">Vista 3D</span>'))
         self.assertLess(wide, back)
         self.assertLess(back, narrow)
 
