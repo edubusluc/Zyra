@@ -1,17 +1,22 @@
 {% extends 'base.html' %}
-{% load i18n %}{% load zyra_format %}
+{% load static i18n %}{% load zyra_format %}
 {% block page_title %}{% translate "Rivales" %} · {% endblock %}
+
+{% block extra_head %}<link rel="stylesheet" href="{% static 'match-list.css' %}">{% endblock %}
 
 {% block content %}
   <div class="st-page">
-    <header class="st-head">
+    <div class="z-ml-head">
       <div>
-        <h1 class="st-title">{% translate "Rivales" %} <span class="z-comp-badge z-comp-badge--{{ current_club.competition }}">{{ current_club.rules.name }}</span></h1>
+        <span class="z-eyebrow">{{ current_club.name }} {% include 'includes/competition_badge.html' with code=current_club.competition name=current_club.rules.name %}</span>
+        <h1>{% translate "Rivales" %}</h1>
         <p class="st-subtitle">{% translate "Cómo te va contra cada equipo. Solo cuentan los enfrentamientos con el acta cerrada." %}</p>
       </div>
-    </header>
-    {% include 'includes/stats_tabs.html' %}
-    {% include 'includes/filters_row.html' with season=True type=True %}
+    </div>
+    <div class="st-toolbar">
+      {% include 'includes/stats_tabs.html' %}
+      {% include 'includes/stats_filters.html' with season=True type=True %}
+    </div>
 
     <form method="get" class="st-search" role="search" action="{% url 'rival_statistics' %}">
       {% for name, value in season_keep_fields %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}

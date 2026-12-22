@@ -2,22 +2,24 @@
 {% load static i18n %}
 {% block page_title %}{% translate "Estadísticas" %} · {% endblock %}
 
+{% block extra_head %}<link rel="stylesheet" href="{% static 'match-list.css' %}">{% endblock %}
+
 {% block content %}
 {{ spaces_chart|json_script:"spaces-chart-data" }}
 <script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
 <script src="{% static 'js/chart-style.js' %}"></script>
 {# «Mis estadísticas · Todas» (data_analyse.views.my_statistics): tus partidos de todas tus competiciones y gráficos con cada una al lado de la otra (stats_spaces.js), sin sumar puntos. #}
 <div class="st-page st-page--mine">
-    <header class="st-head">
+    <header class="z-ml-head">
       <div>
-        <h1 class="st-title">{% translate "Mis estadísticas" %}</h1>
-        <p class="st-subtitle">
-          {% translate "Todas tus competiciones" %} · {% if selected_season %}{% blocktranslate with season=selected_season %}Temporada {{ season }}{% endblocktranslate %}{% else %}{% translate "Todas las temporadas" %}{% endif %}{% if selected_match_type_label %} · {{ selected_match_type_label }}{% endif %}
-        </p>
+        <span class="z-eyebrow">{% translate "Todas tus competiciones" %}</span>
+        <h1>{% translate "Mis estadísticas" %}</h1>
       </div>
     </header>
-    {% include 'includes/stats_tabs.html' %}
-    {% include 'includes/filters_row.html' with season=True type=True %}
+    <div class="st-toolbar">
+      {% include 'includes/stats_tabs.html' %}
+      {% include 'includes/stats_filters.html' with season=True type=True %}
+    </div>
 
     <section aria-label="{% translate 'Tus partidos' %}" class="st-section">
       <div class="z-space-kpis z-space-kpis--four">

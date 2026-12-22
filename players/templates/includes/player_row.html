@@ -1,0 +1,16 @@
+{% load i18n zyra_format %}
+{# Fila del listado de jugadores (vista de filas). Variables: player, n (número de orden), out (fuera del equipo). #}
+<div class="z-pl-row{% if out %} is-out{% endif %}" data-selector-item data-key="{{ player.public_id }}" data-name="{{ player.full_name }}">
+    <span class="z-pl-ix" aria-hidden="true">{{ n|stringformat:"02d" }}</span>
+    {% include 'includes/player_avatar.html' with player=player size="z-avatar--md" alt="" %}
+    <div class="z-pl-name">
+        <a href="{% url 'show_player' player.public_id %}" class="z-pl-link">{{ player.short_name }}</a>
+        {% if player.user_id and player.user_id == request.user.id %}<span class="z-badge">{% translate "Tú" %}</span>{% endif %}
+        {% if player.pk in pending_copies %}<span class="z-badge z-badge--warning">{% translate "Invitación pendiente" %}</span>{% endif %}
+        <span class="z-pl-sub">{{ player.get_position_display }} · {{ player.get_skillfull_hand_display }}</span>
+    </div>
+    <span class="z-pl-col">{{ player.get_position_display }}</span>
+    <span class="z-pl-col">{{ player.get_skillfull_hand_display }}</span>
+    {% if current_club.rules.has_snp %}<span class="z-pl-num">{{ player.snp_score|snp_points:"–" }}</span>{% endif %}
+    {% if can_manage %}<a href="{% url 'edit_player' player.public_id %}" class="z-pl-edit" aria-label="{% blocktranslate with name=player.name|upper %}Editar a {{ name }}{% endblocktranslate %}"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>{% else %}<span class="z-pl-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>{% endif %}
+</div>

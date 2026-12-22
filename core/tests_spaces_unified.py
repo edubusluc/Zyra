@@ -331,7 +331,7 @@ class UnifiedSpacesTests(TestCase):
         self.assertEqual(page.context["set_rows"][4]["hint"], "Sets ganados por 6-0.")
         self.assertEqual([c["r"]["pct"] for c in page.context["set_rows"][4]["comps"]], [None, None])
         self.assertContains(page, 'id="spacesSidesChart"')
-        self.assertContains(page, "z-fsel-row")
+        self.assertContains(page, 'id="stats-filters"')
         # Con una temporada elegida no hay victorias por temporada, pero sí las convocatorias de esa temporada.
         chosen = self.client.get(reverse("my_statistics") + f"?season={season}")
         self.assertNotContains(chosen, "spacesYearsChart")
@@ -402,17 +402,20 @@ class UnifiedSpacesTests(TestCase):
 
     def test_competition_selector_shows_which_competition_is_open(self):
         """El desplegable cerrado indica SNP o LAPI junto al nombre (dos equipos pueden llamarse igual)."""
-        import re
         self._close(self.lapi_match)
         page = self.client.get(reverse("team_statistics") + "?en=lapi")
-        summary = re.search(r"<summary><small>Competición</small><span>(.*?)</span>\s*</summary>", page.content.decode(), re.S).group(1)
-        self.assertIn("z-comp-badge--lapi", summary)
-        self.assertIn(self.lapi.name, summary)
+        html = page.content.decode()
+        # El título lleva el equipo con su insignia y el panel «Filtrar» marca la competición abierta.
+        eyebrow = html[html.index('class="z-eyebrow"'):html.index("</h1>")]
+        self.assertIn("z-comp-badge--lapi", eyebrow)
+        self.assertIn(self.lapi.name, eyebrow)
+        panel = html[html.index('id="stats-filters"'):]
+        self.assertRegex(panel, r'is-active" href="[^"]*" aria-current="page">[^<]*' + self.lapi.name)
 
     def test_player_statistics_has_competition_chips(self):
         self._close(self.snp_match)
         page = self.client.get(reverse("player_statistics"))
-        self.assertContains(page, "z-fsel-row")
+        self.assertContains(page, 'id="stats-filters"')
         # Jugador, Parejas y Rivales no mezclan competiciones: sin «Todas».
         for name in ("player_statistics", "pair_statistics", "rival_statistics"):
             self.assertNotContains(self.client.get(reverse(name)), "espacio=todas")

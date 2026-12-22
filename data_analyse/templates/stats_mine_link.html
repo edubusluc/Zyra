@@ -1,13 +1,16 @@
 {% extends 'base.html' %}
-{% load i18n %}
+{% load static i18n %}
 {% block page_title %}{% translate "Mis estadísticas" %} · {% endblock %}
+
+{% block extra_head %}<link rel="stylesheet" href="{% static 'match-list.css' %}">{% endblock %}
 
 {% block content %}
 {# «Mis estadísticas» sin ficha enlazada (data_analyse.views.my_statistics): dice por qué no hay datos y lleva a enlazarla. #}
 <div class="st-page">
-    <header class="st-head">
+    <header class="z-ml-head">
       <div>
-        <h1 class="st-title">{% translate "Mis estadísticas" %}</h1>
+        <span class="z-eyebrow">{% translate "Todas tus competiciones" %}</span>
+        <h1>{% translate "Mis estadísticas" %}</h1>
       </div>
     </header>
     {% include 'includes/stats_tabs.html' %}

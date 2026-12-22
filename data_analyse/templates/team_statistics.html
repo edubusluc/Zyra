@@ -2,6 +2,8 @@
 {% load static i18n l10n %}
 {% block page_title %}{% translate "Estadísticas del equipo" %} · {% endblock %}
 
+{% block extra_head %}<link rel="stylesheet" href="{% static 'match-list.css' %}">{% endblock %}
+
 {% block content %}
   <script src="{% static 'js/player-picker.js' %}" defer></script>
   {# Datos de los gráficos con json_script y no con |safe: los nombres los escribe el capitán. #}
@@ -14,16 +16,16 @@
   <div class="st-page">
     <div class="st-layout">
     <div class="st-main">
-    <header class="st-head">
+    <div class="z-ml-head">
       <div>
-        <h1 class="st-title">{% if team.name %}{{ team.name }}{% else %}{% translate "Estadísticas del equipo" %}{% endif %} <span class="z-comp-badge z-comp-badge--{{ current_club.competition }}">{{ current_club.rules.name }}</span></h1>
-        <p class="st-subtitle">
-          {% if selected_season %}{% blocktranslate with season=selected_season %}Estadísticas de la temporada {{ season }}{% endblocktranslate %}{% else %}{% translate "Estadísticas de todas las temporadas" %}{% endif %}{% if total_matches %} · {% blocktranslate count n=total_matches %}{{ n }} enfrentamiento cerrado{% plural %}{{ n }} enfrentamientos cerrados{% endblocktranslate %}{% endif %}
-        </p>
+        <span class="z-eyebrow">{{ current_club.name }} {% include 'includes/competition_badge.html' with code=current_club.competition name=current_club.rules.name %}</span>
+        <h1>{% translate "Estadísticas" %}</h1>
       </div>
-    </header>
-    {% include 'includes/stats_tabs.html' %}
-    {% include 'includes/filters_row.html' with season=True type=True %}
+    </div>
+    <div class="st-toolbar">
+      {% include 'includes/stats_tabs.html' %}
+      {% include 'includes/stats_filters.html' with season=True type=True %}
+    </div>
 
     {% if not total_matches %}
       <div class="st-empty">

@@ -1,0 +1,56 @@
+/* Listado de la plantilla: filas con índice y grupos «En el equipo» / «Fuera del equipo».
+   Va después de style.css y match-list.css (portada, barra y panel lateral compartidos); solo se mueve el color. */
+
+.z-pl-search { flex: 0 1 300px; min-width: 220px; }
+.z-pl-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 14px 0 0; padding: 12px 18px; font-size: var(--z-fs-sm); color: var(--z-text); background: var(--z-surface-2); border: 1px solid var(--z-border); border-radius: 14px; }
+.z-pl-note > i { color: var(--z-muted); }
+.z-pl-note > a { margin-left: auto; font-weight: 700; color: var(--z-lime); text-decoration: underline; }
+.z-pl-note p, .z-pl-note form { margin: 0; }
+.z-pl-note-close { margin-left: auto; }
+
+/* Vista de filas o de tarjetas: la elige el atributo del <body> (ver el script de la plantilla). */
+body[data-player-view="cards"] #rows-view, body:not([data-player-view="cards"]) #cards-view { display: none; }
+button.z-fchip { font-family: inherit; cursor: pointer; background: transparent; }
+body:not([data-player-view="cards"]) [data-player-view-set="rows"], body[data-player-view="cards"] [data-player-view-set="cards"] { color: var(--z-ink); background: var(--z-lime); border-color: var(--z-lime); font-weight: 700; }
+#cards-view { margin-top: 24px; }
+
+.z-pl-rows { margin-top: 6px; }
+.z-pl-cols, .z-pl-row { display: grid; grid-template-columns: 36px 40px minmax(0, 1fr) 140px 100px 100px 36px; align-items: center; gap: 0 16px; }
+.z-pl-rows--no-snp .z-pl-cols, .z-pl-rows--no-snp .z-pl-row { grid-template-columns: 36px 40px minmax(0, 1fr) 140px 100px 36px; }
+.z-pl-cols { padding: 14px 20px 0; font-size: var(--z-fs-xs); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--z-muted); }
+.z-pl-group { margin-top: 8px; }
+.z-pl-group + .z-pl-group { margin-top: 48px; }
+.z-pl-row { position: relative; padding: 8px 20px; border-bottom: 1px solid var(--z-border); border-radius: 12px; transition: background-color .3s var(--z-ease); }
+.z-pl-row:hover { background-color: rgba(var(--z-lime-rgb), .07); }
+.z-pl-row:hover .z-pl-link { color: var(--z-lime); }
+.z-pl-row:focus-within { outline: 2px solid var(--z-lime); outline-offset: -2px; }
+.z-pl-ix { font: 400 .95rem/1 var(--z-display); color: var(--z-border-control); }
+.z-pl-row .z-avatar { width: 40px; height: 40px; font-size: var(--z-fs-sm); }
+.z-pl-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
+.z-pl-link { font: 400 clamp(1.15rem, 1.7vw, 1.4rem)/1.1 var(--z-display); letter-spacing: .01em; text-transform: uppercase; color: var(--z-text); text-decoration: none; overflow-wrap: anywhere; transition: color .3s var(--z-ease); }
+.z-pl-link::after { content: ""; position: absolute; inset: 0; }
+.z-pl-link:hover { color: var(--z-lime); }
+.z-pl-link:focus-visible { outline: none; }
+.z-pl-row.is-out .z-pl-link { color: var(--z-muted); }
+.z-pl-col { font-size: var(--z-fs-sm); color: var(--z-muted); }
+.z-pl-num { font: 400 1.3rem/1 var(--z-display); text-align: right; font-variant-numeric: tabular-nums; }
+.z-pl-cols .z-pl-num { font: 800 var(--z-fs-xs)/1 var(--z-body); letter-spacing: .1em; }
+.z-pl-sub { display: none; flex-basis: 100%; font-size: var(--z-fs-sm); color: var(--z-muted); }
+.z-pl-edit, .z-pl-go { position: relative; z-index: 2; display: grid; place-items: center; width: 32px; height: 32px; justify-self: end; font-size: var(--z-fs-sm); color: var(--z-muted); }
+.z-pl-edit { border: 1px solid var(--z-border-strong); border-radius: 50%; text-decoration: none; }
+.z-pl-edit:hover, .z-pl-edit:focus-visible { color: var(--z-lime); border-color: var(--z-lime); }
+.z-pl-go { z-index: 0; color: var(--z-border-control); }
+@media (max-width: 767.98px) {
+    .z-pl-cols { display: none; }
+    .z-pl-row, .z-pl-rows--no-snp .z-pl-row { grid-template-columns: 40px minmax(0, 1fr) auto auto; gap: 0 12px; padding: 10px 6px; }
+    .z-pl-ix, .z-pl-col { display: none; }
+    .z-pl-row .z-avatar { width: 40px; height: 40px; }
+    .z-pl-sub { display: block; }
+    .z-pl-num { font-size: 1.2rem; }
+    .z-pl-search { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .z-pl-row, .z-pl-link { transition: none; } }
+
+/* La barra: el menú «Más» siempre visible, el resumen cede espacio y la vista compacta. */
+.z-ml-bar .z-pl-more { display: block; flex: 0 0 auto; }
+@media (min-width: 768px) { .z-ml-bar > .z-ml-actions { flex-wrap: nowrap; } }

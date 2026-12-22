@@ -2,17 +2,30 @@
 {% load static i18n l10n %}{% load zyra_format %}
 {% block page_title %}{% if selected_player %}{% blocktranslate with name=player.full_name %}Estadísticas de {{ name }}{% endblocktranslate %}{% else %}{% translate "Estadísticas de jugadores" %}{% endif %} · {% endblock %}
 
+{% block extra_head %}<link rel="stylesheet" href="{% static 'match-list.css' %}">{% endblock %}
+
 {% block content %}
   <script src="{% static 'js/player-picker.js' %}" defer></script>
   <div class="st-page">
+    {% if history_view and selected_player %}
     <header class="st-head">
       <div>
         <h1 class="st-title">{% if history_view and selected_player %}{{ player.full_name }}{% elif selected_player and hero.is_me %}{% translate "Yo" %}{% else %}{% translate "Jugadores" %}{% endif %}</h1>
         {% if history_view and selected_player %}<p class="st-subtitle">{{ request.club.name }} {% include 'includes/competition_badge.html' with code=request.club.competition name=request.club.rules.name %} · {% translate "Equipo anterior" %}</p>{% endif %}
       </div>
     </header>
-    {% include 'includes/stats_tabs.html' %}
-    {% include 'includes/filters_row.html' with season=True type=True %}
+    {% else %}
+    <header class="z-ml-head">
+      <div>
+        <span class="z-eyebrow">{{ current_club.name }} {% include 'includes/competition_badge.html' with code=current_club.competition name=current_club.rules.name %}</span>
+        <h1>{% if selected_player and hero.is_me %}{% translate "Yo" %}{% else %}{% translate "Jugadores" %}{% endif %}</h1>
+      </div>
+    </header>
+    {% endif %}
+    <div class="st-toolbar">
+      {% include 'includes/stats_tabs.html' %}
+      {% include 'includes/stats_filters.html' with season=True type=True %}
+    </div>
     {% if not history_view %}<form class="st-picker st-picker--bar" method="GET" action="{% url 'player_statistics' %}">
       <label class="st-label" for="player">{% translate "Jugador" %}</label>
       <select class="st-select" name="player" id="player" onchange="this.form.submit()" data-picker data-picker-toggle data-placeholder="{% translate 'Busca o elige un jugador' %}">
