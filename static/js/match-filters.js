@@ -58,17 +58,15 @@
     return true;
   }
 
-  // Pide ``url`` y sustituye el contenido; si algo falla, navega con normalidad.
-  async function loadView(url, focus = null) {
+  // Pide ``url`` y sustituye el contenido; rechaza la promesa si algo falla (quien llama navega con normalidad).
+  async function loadView(url, focus) {
     const dialog = document.getElementById(FILTERS);
     dialog?.setAttribute('aria-busy', 'true');
     try {
       const response = await fetch(url, { headers: { 'X-Requested-With': 'fetch' }, credentials: 'same-origin' });
       if (!response.ok || !swapContent(await response.text())) throw new Error('swap');
       history.pushState({ zyraList: true }, '', url);
-      focus?.();
-    } catch {
-      window.location.href = url;
+      focus();
     } finally {
       document.getElementById(FILTERS)?.removeAttribute('aria-busy');
     }
@@ -93,7 +91,7 @@
   }
 
   function applyOption(url, link, select) {
-    loadView(url, () => focusAgain(link, select));
+    loadView(url, () => focusAgain(link, select)).catch(() => { window.location.href = url; });
   }
 
   function setupDialog(dialog) {
