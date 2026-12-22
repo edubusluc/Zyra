@@ -2,12 +2,15 @@
 {% load static i18n l10n %}{% load zyra_format %}
 {% block page_title %}{% if s %}{{ p1.short_name }} / {{ p2.short_name }}{% else %}{% translate "Estadísticas por parejas" %}{% endif %} · {% endblock %}
 
+{% block extra_head %}<link rel="stylesheet" href="{% static 'match-list.css' %}">{% endblock %}
+
 {% block content %}
   <script src="{% static 'js/player-picker.js' %}" defer></script>
   <div class="st-page">
-    <header class="st-head">
+    <header class="z-ml-head">
       <div>
-        <h1 class="st-title">{% translate "Parejas" %} <span class="z-comp-badge z-comp-badge--{{ current_club.competition }}">{{ current_club.rules.name }}</span></h1>
+        <span class="z-eyebrow">{{ current_club.name }} {% include 'includes/competition_badge.html' with code=current_club.competition name=current_club.rules.name %}</span>
+        <h1>{% translate "Parejas" %}</h1>
         {% if s %}
           <p class="st-subtitle">{% blocktranslate trimmed count n=s.played %}{{ n }} partido juntos{% plural %}{{ n }} partidos juntos{% endblocktranslate %} {% blocktranslate trimmed count n=s.matches %}en {{ n }} enfrentamiento{% plural %}en {{ n }} enfrentamientos{% endblocktranslate %} · <a href="{% url 'pair_statistics' %}?match_type={{ match_type_param }}{% if selected_season %}&amp;season={{ selected_season|urlencode:'' }}{% endif %}">{% translate "Ver todas las parejas" %}</a></p>
         {% else %}
@@ -45,7 +48,7 @@
       </script>
     </header>
     {% include 'includes/stats_tabs.html' %}
-    {% include 'includes/filters_row.html' with season=True type=True %}
+    {% include 'includes/stats_filters.html' with season=True type=True %}
 
     {% if error %}
       <div class="alert warning">{{ error }}</div>

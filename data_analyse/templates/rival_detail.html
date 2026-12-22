@@ -1,6 +1,8 @@
 {% extends 'base.html' %}
-{% load i18n %}{% load zyra_format %}
+{% load static i18n %}{% load zyra_format %}
 {% block page_title %}{{ rival_label }} · {% endblock %}
+
+{% block extra_head %}<link rel="stylesheet" href="{% static 'match-list.css' %}">{% endblock %}
 
 {% block content %}
   <div class="st-page">
@@ -12,7 +14,7 @@
       </div>
     </header>
     {% include 'includes/stats_tabs.html' %}
-    {% include 'includes/filters_row.html' with season=True type=True %}
+    {% include 'includes/stats_filters.html' with season=True type=True %}
 
 
     {% if not detail %}

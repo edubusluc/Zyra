@@ -1,0 +1,3 @@
+{% load i18n static %}
+{# Barra «Filtrar» de las pestañas de estadísticas con su panel lateral izquierdo (el mismo de Enfrentamientos y Plantilla). Parámetros: season=True y/o type=True. Las opciones son enlaces: la página se vuelve a pedir entera porque lleva gráficos. La competición sale de mine_chips, space_chips o request.space_switcher, lo que haya; en la ficha de un equipo anterior no se cambia. #}
+{% if mine_chips %}{% include 'includes/stats_filters_panel.html' with comp_items=mine_chips %}{% elif space_chips %}{% include 'includes/stats_filters_panel.html' with comp_items=space_chips %}{% else %}{% include 'includes/stats_filters_panel.html' with comp_items=request.space_switcher %}{% endif %}

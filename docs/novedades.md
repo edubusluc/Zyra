@@ -3,6 +3,11 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 22/12/2026 · Estadísticas y Equipo: título grande y filtros en el panel «Filtrar»
+
+- Estadísticas (Equipo, Jugadores, Parejas, Rivales y Mis estadísticas) y la página Equipo usan el mismo título grande que Enfrentamientos y Plantilla, con el equipo y su competición encima (`z-ml-head` de `static/match-list.css`).
+- Los desplegables «Temporada» y «Tipo» de Estadísticas se sustituyen por la barra «Filtrar» con el panel lateral izquierdo (`data_analyse/templates/includes/stats_filters.html`): Competición (cuando hay varias), Temporada (Todas, las tres últimas y buscador) y Tipo. Las opciones son enlaces y la página se pide entera, porque lleva gráficos.
+
 ## 22/12/2026 · Plantilla con portada grande, filas con índice y panel «Filtrar | Ordenar»
 
 - `players/templates/list_players.html` usa el lenguaje de Enfrentamientos: título grande con las cifras del equipo (jugadores y reparto por posición), barra con «Filtrar | Ordenar», buscador en vivo y acciones (solo capitán y gestores: «Nuevo jugador» y un menú «···» con Gestionar plantilla, Advertencias y Copiar de SNP / LAPI), y filas con índice (`includes/player_row.html`, estilos en `static/player-list.css`) sin título para el equipo y, si quien gestiona elige «Incluir fuera del equipo», un segundo grupo «Fuera del equipo». El jugador ve su propia fila marcada con «Tú» y nunca a quien ya no está en el equipo.

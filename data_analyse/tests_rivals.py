@@ -176,7 +176,7 @@ class RivalViewsTests(RivalsBase):
         response = self.client.get(reverse("rival_statistics"), {"season": "all"})
         self.assertContains(response, "Norte")
         self.assertContains(response, "Sur")
-        self.assertContains(response, 'aria-label="Tipo de enfrentamiento"')
+        self.assertContains(response, 'data-filters-open="stats-filters"')  # el filtro de tipo está en el panel «Filtrar»
         self.assertEqual(response.context["selected_match_type"], "competitivo")
         self.assertNotContains(response, "Amigos de Pedro")
         todos = self.client.get(reverse("rival_statistics"), {"season": "all", "match_type": "todos"})
@@ -222,7 +222,7 @@ class RivalViewsTests(RivalsBase):
     def test_detail_defaults_to_all_seasons_with_type_filter_and_type_column(self):
         self.seed()
         response = self.client.get(reverse("rival_detail"), {"team": self.norte.public_id})
-        self.assertContains(response, 'aria-label="Tipo de enfrentamiento"')
+        self.assertContains(response, 'data-filters-open="stats-filters"')  # el filtro de tipo está en el panel «Filtrar»
         self.assertContains(response, "2025-2026")
         self.assertContains(response, "Enfrentamiento")
         named = self.client.get(reverse("rival_detail"), {"name": "Amigos de Pedro"})

@@ -2,6 +2,8 @@
 {% load static i18n l10n %}
 {% block page_title %}{% translate "Advertencias" %} · {% endblock %}
 
+{% block extra_head %}<link rel="stylesheet" href="{% static 'match-list.css' %}">{% endblock %}
+
 {% block content %}
   <script src="{% static 'js/player-picker.js' %}" defer></script>
   <div class="st-page">
@@ -15,7 +17,7 @@
         </p>
       </div>
     </header>
-    {% include 'includes/filters_row.html' with season=True %}
+    {% include 'includes/stats_filters.html' with season=True %}
 
 
     {% if not total %}
