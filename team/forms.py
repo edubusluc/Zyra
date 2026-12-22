@@ -55,12 +55,15 @@ class Teamform (forms.ModelForm):
                     if getattr(own, name):
                         self.initial.setdefault(name, getattr(own, name))
         plain_text(self, 'name', 'location')
+        self.fields['name'].widget.attrs['placeholder'] = _("Ej.: Pádel Norte")
+        self.fields['location'].widget.attrs['placeholder'] = _("Dirección del club")
         # La sede de un rival puede quedar vacía (los traídos de SNP llegan sin ella); la del equipo propio, no.
         if not self.instance.is_own:
             self.fields['location'].required = False
         # La hora habitual solo tiene sentido en el equipo propio (juega en casa); los rivales no la llevan.
         if self.instance.is_own:
             self.fields['default_time'] = default_time_field()
+            self.fields['default_time'].widget.attrs['placeholder'] = '--:--'  # en grande, un ejemplo parecería la hora ya puesta
         else:
             del self.fields['default_time']
         # Obligatorios en el formulario aunque los equipos antiguos los tengan vacíos.

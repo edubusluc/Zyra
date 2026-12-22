@@ -3,6 +3,13 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 22/12/2026 · Formularios nuevos y una sola plantilla (hito 5 de la auditoría de interfaz)
+
+- «Crear enfrentamiento» se rellena sobre la pista: el tipo en pastillas, el rival en un selector con buscador y escudos, «Jugáis en casa / fuera» para cambiar de lado y, abajo, la fecha, la hora y el lugar según se eligen. Los próximos días están a un toque y el calendario queda tras «Otro día» (también al cambiar la fecha). Sustituye a la tarjeta «Así se verá».
+- «Crear rival», «Nuevo jugador» y sus ediciones muestran la ficha, que se completa al rellenar; la foto se sube pulsando sobre ella. La posición se elige sobre media pista y la mano hábil con dos palas; pulsar lo elegido lo quita.
+- Todos los formularios (también advertencia, Cuenta SNP e invitar en Miembros) tienen enlace de vuelta, título exterior y «Cancelar» (`includes/form_head.html`, `choice_chips.html`, `form_actions.html` y `static/form-page.css`). En móvil la barra de acciones ocupa el sitio de la navegación.
+- Cada error sale bajo su campo, con el foco en el primero, en lugar del globo del navegador (`static/js/form-errors.js`); la validación del servidor no cambia.
+
 ## 22/12/2026 · Móvil con el contenido primero (hito 4 de la auditoría de interfaz)
 
 - Enfrentamientos en móvil: el siguiente enfrentamiento cabe entero en la primera pantalla (fecha a la izquierda, equipos al lado, recorrido y botón) y la lista empieza justo debajo. La franja de vencidos ocupa una línea y la barra solo nombra el tipo si se ha elegido uno.

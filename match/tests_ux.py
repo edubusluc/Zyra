@@ -370,7 +370,7 @@ class CreateMatchFormTests(UxBase):
         # La competición es la del equipo: se muestra como dato, no como un selector bloqueado.
         page = self.client.get(reverse("create_match"))
         self.assertNotContains(page, 'name="competition"')
-        self.assertContains(page, "z-create-in")
+        self.assertContains(page, "z-fp-team")
         self.assertContains(page, "Se creará en")
         self.assertNotContains(page, "Cambiar de equipo")
         form = page.context["form"]
@@ -384,7 +384,7 @@ class CreateMatchFormTests(UxBase):
     def test_form_has_cancel_and_report_options_folded(self):
         page = self.client.get(reverse("create_match"))
         self.assertContains(page, "Cancelar")
-        self.assertContains(page, "Más opciones")
+        self.assertContains(page, "Datos del informe PDF")
 
 
 class MoreMenuMobileTests(SimpleTestCase):

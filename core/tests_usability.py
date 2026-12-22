@@ -306,8 +306,8 @@ class EmptyStatesTests(TestCase):
 
     def test_create_match_has_a_single_type_selector(self):
         page = self.client.get(reverse("create_match"))
-        self.assertContains(page, "data-kind-select")
-        self.assertContains(page, '<option value="amistoso">Amistoso</option>')
+        self.assertContains(page, "data-kind-row")
+        self.assertContains(page, '<input type="radio" name="kind" value="amistoso">', html=True)
         self.assertContains(page, "Tipo de enfrentamiento")
 
     def test_stats_without_closed_matches_are_one_card_without_tabs_or_filters(self):

@@ -631,7 +631,7 @@ class CreateFriendlyMatchTests(TestCase):
 
     def test_team_cards_show_selected_team_and_photos(self):
         response = self.client.get(self.url)
-        self.assertContains(response, "data-team-card", count=1)
+        self.assertContains(response, "data-rival-open", count=1)
         self.assertContains(response, 'data-photo=""')
         self.assertEqual(response.context["form"].local_team, self.club.own_team)
         self.assertIsNone(response.context["form"].visiting_team)

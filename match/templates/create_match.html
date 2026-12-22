@@ -1,138 +1,122 @@
 {% extends 'base.html' %}
 {% load static i18n %}
 {% block page_title %}{% translate "Crear enfrentamiento" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'form-page.css' %}">{% endblock %}
 
 {% block content %}
-<div class="z-create-layout">
-<div class="table-container">
-    <h1>{% translate "Crear enfrentamiento" %}</h1>
+<div class="z-form-page">
+    {% url 'list_match' as back_url %}{% url 'create_match' as change_url %}
+    {% translate "Enfrentamientos" as back_text %}{% translate "Crear enfrentamiento" as title %}
+    {# Competición: es la del equipo, así que se muestra como dato. Quien gestiona varios equipos puede volver a elegir. #}
+    {% if can_change_team %}{% include 'includes/form_head.html' with team_chip=True %}{% else %}{% include 'includes/form_head.html' with team_chip=True change_url='' %}{% endif %}
 
     {% for error in form.non_field_errors %}
     <div class="alert-message">{{ error }}</div>
     {% endfor %}
 
-    <form method="POST" id="create-match-form" action="{{ request.get_full_path }}" class="z-match-form" data-match-form data-neutral-types="{{ form.rules.neutral_types|join:',' }}" novalidate data-loading-text="{% translate 'Creando el enfrentamiento…' %}" data-own-location="{{ form.own_team.location|default:'' }}" data-own-time="{{ form.own_team.default_time|time:'H:i' }}">
+    <form method="POST" id="create-match-form" action="{{ request.get_full_path }}" data-match-form data-neutral-types="{{ form.rules.neutral_types|join:',' }}" novalidate data-loading-text="{% translate 'Creando el enfrentamiento…' %}" data-own-location="{{ form.own_team.location|default:'' }}" data-own-time="{{ form.own_team.default_time|time:'H:i' }}">
         {% csrf_token %}
         <input type="hidden" name="team" value="{{ request.club.public_id }}">
 
-        {# Competición: es la del equipo, así que se muestra como dato (no como un selector bloqueado). Quien gestiona varios equipos puede volver a elegir. #}
-        <p class="z-create-in">
-            <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
-            <span>{% blocktranslate with team=current_club.name %}Se creará en <strong>{{ team }}</strong>{% endblocktranslate %}</span>
-            {% include 'includes/competition_badge.html' with code=current_club.competition name=current_club.rules.name %}
-            {% if can_change_team %}<a href="{% url 'create_match' %}" class="z-create-in-change">{% translate "Cambiar de equipo" %}</a>{% endif %}
-        </p>
-
         {# Un solo selector (U12): static/js/match-form.js lo sincroniza con «Modo» y «Tipo de partido», que sin JavaScript se ven tal cual. #}
-        <p data-kind-row hidden>
-            <label for="id_kind">{% translate "Tipo de enfrentamiento" %}:</label>
-            <select id="id_kind" class="form-select" data-kind-select>
-                {% for value, label in form.match_type.field.choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
-                <option value="amistoso">{% translate "Amistoso" %}</option>
-            </select>
-        </p>
-        <div data-kind-legacy>
-        <fieldset class="z-mode">
-            <legend class="form-label">{{ form.mode.label }}</legend>
-            <div class="z-segmented z-mode-options">
-                {% for radio in form.mode %}
-                <label class="z-mode-option">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
-                {% endfor %}
+        <fieldset class="z-fp-set z-fp-kind" data-kind-row hidden>
+            <legend class="visually-hidden">{% translate "Tipo de enfrentamiento" %}</legend>
+            <div class="z-fp-chips is-scroll">
+                {% for value, label in form.match_type.field.choices %}<label class="z-fp-chip"><input type="radio" name="kind" value="{{ value }}"><span>{{ label }}</span></label>{% endfor %}
+                <label class="z-fp-chip"><input type="radio" name="kind" value="amistoso"><span>{% translate "Amistoso" %}</span></label>
             </div>
         </fieldset>
-
-        <p data-match-type-row>
-            {{ form.match_type.label_tag }} {{ form.match_type }}
-        </p>
-        {% for error in form.match_type.errors %}<div class="alert-message">{{ error }}</div>{% endfor %}
+        <div data-kind-legacy>
+            {% include 'includes/choice_chips.html' with field=form.mode legend=form.mode.label tip='' %}
+            <p data-match-type-row>{{ form.match_type.label_tag }} {{ form.match_type }}</p>
         </div>
+        {{ form.match_type.errors }}
         {% if form.has_rounds %}
-        <p data-round-row data-league-type="{{ form.rules.league_type }}">
-            {{ form.round_number.label_tag }} {{ form.round_number }}
-            <small class="text-muted d-block mt-1">{% translate "Te proponemos la siguiente a la última de liga que has creado; puedes cambiarla." %}</small>
-        </p>
-        {% for error in form.round_number.errors %}<div class="alert-message">{{ error }}</div>{% endfor %}
+        <div class="z-fp-set z-fp-round-row" data-round-row data-field data-league-type="{{ form.rules.league_type }}">
+            <div class="z-fp-step is-short" data-stepper>
+                <label class="z-fp-label" for="{{ form.round_number.id_for_label }}">{{ form.round_number.label }}</label>
+                <button type="button" class="z-fp-round" data-step="-1" aria-label="{% translate 'Jornada anterior' %}" hidden><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+                {{ form.round_number }}
+                <button type="button" class="z-fp-round" data-step="1" aria-label="{% translate 'Jornada siguiente' %}" hidden><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+            </div>
+            {{ form.round_number.errors }}
+        </div>
         {% endif %}
 
-        <div class="z-team-cards" data-group-rival{% if form.typed_rival %} hidden{% endif %}>
-            {% include "includes/match_team_card.html" with field=form.rival team=form.rival_team %}
-            <p class="z-rival-empty">{% if not form.rival.field.queryset.exists %}{% translate "Todavía no tienes rivales en tu grupo." %}{% else %}{% translate "¿No está el rival?" %}{% endif %} <a href="{% url 'create_team' %}?volver=enfrentamiento&amp;en={{ request.club.competition }}">{% translate "Añádelo" %}</a></p>
-            {% for error in form.local.errors %}<div class="alert-message">{{ error }}</div>{% endfor %}
-        </div>
-
-        <div class="z-manual-rival" data-manual-rival{% if not form.typed_rival %} hidden{% endif %}>
-            <p>
-                {{ form.rival_name.label_tag }} {{ form.rival_name }}
-            </p>
-            <datalist id="rival-suggestions">{% for name in form.rival_suggestions %}<option value="{{ name }}">{% endfor %}</datalist>
-            {% if not form.rival_matches %}{% for error in form.rival_name.errors %}<div class="alert-message">{{ error }}</div>{% endfor %}{% endif %}
-        </div>
-
-        <fieldset class="z-mode" data-own-side-row{% if form.is_neutral_type %} hidden{% endif %}>
-            <legend class="form-label">{{ form.own_side.label }}</legend>
-            <div class="z-segmented z-mode-options">
-                {% for radio in form.own_side %}
-                <label class="z-mode-option">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
-                {% endfor %}
-            </div>
-        </fieldset>
-
-        <p>
-            {{ form.start_date.label_tag }} {{ form.start_date }}
-        </p>
-        {% for error in form.start_date.errors %}<div class="alert-message">{{ error }}</div>{% endfor %}
-
-        <p>
-            {{ form.start_time.label_tag }} {{ form.start_time }}
-        </p>
-        {% for error in form.start_time.errors %}<div class="alert-message">{{ error }}</div>{% endfor %}
-
-        <p data-place-row{% if form.hide_place %} hidden{% endif %}>
-            {{ form.location.label_tag }} {{ form.location }}
-            <span data-place-help{% if form.is_neutral_type %} hidden{% endif %}><small class="text-muted d-block mt-1">{% translate "Por defecto, la localidad del equipo local. Escribe la dirección del club para que «Cómo llegar» funcione." %}</small></span>
-        </p>
-        {% for error in form.location.errors %}<div class="alert-message">{{ error }}</div>{% endfor %}
-
-        <details class="z-more-options">
-            <summary>{% translate "Más opciones" %}</summary>
-            <fieldset class="z-mode z-report-scope">
-                <legend class="form-label">{% translate "Datos del informe PDF" %}</legend>
-                <div class="z-segmented z-mode-options">
-                    {% for radio in form.report_scope %}
-                    <label class="z-mode-option">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
-                    {% endfor %}
+        {# La pista: los dos equipos, quién juega en casa y, abajo, fecha, hora y lugar según se rellenan. #}
+        <div data-field>
+        <section class="z-fp-stage{% if form.rival.errors or form.rival_name.errors or form.local.errors %} has-error{% endif %}" aria-label="{% translate 'Equipos' %}" data-match-stage>
+            <div class="z-fp-vs">
+                <div class="z-fp-side" data-side-own>
+                    <span class="z-fp-crest" aria-hidden="true">{% include 'includes/crest_art.html' with team=form.own_team name=current_club.name %}</span>
+                    <strong>{{ current_club.name }}</strong>
+                    <small data-side-label></small>
                 </div>
-                <p class="form-text mb-0"><a href="{% url 'my_profile' %}">{% translate "Edita tus preferencias" %}</a> {% translate "para guardar esta opción por defecto." %}</p>
-                {% for error in form.report_scope.errors %}<div class="alert-message">{{ error }}</div>{% endfor %}
-            </fieldset>
-            {% if form.other_competitions_available %}
-            <p class="form-check mt-3">
-                {{ form.report_other_competitions }}
-                <label class="form-check-label" for="{{ form.report_other_competitions.id_for_label }}">{{ form.report_other_competitions.label }}</label>
-                <small class="form-text d-block">{% translate "Añade al informe lo que han jugado esta temporada en sus otras competiciones los convocados con cuenta enlazada. No cambia las alineaciones." %}</small>
+                <div class="z-fp-mid" data-side-mid>
+                    <b aria-hidden="true">VS</b>
+                    <button type="button" class="z-fp-swap" data-swap hidden><i class="fa-solid fa-right-left" aria-hidden="true"></i> <span data-swap-text>{% translate "Jugáis en casa" %}</span></button>
+                </div>
+                <div class="z-fp-side is-rival" data-side-rival>
+                    <button type="button" class="z-fp-pick" data-rival-open data-field-control aria-haspopup="dialog" aria-controls="rival-picker" hidden>
+                        <span class="z-fp-crest" data-rival-crest aria-hidden="true"></span>
+                        <strong data-rival-name data-empty="{% translate 'Elige rival' %}">{% translate "Elige rival" %}</strong>
+                    </button>
+                    <div data-group-rival{% if form.typed_rival %} hidden{% endif %}><label class="visually-hidden" for="{{ form.rival.id_for_label }}">{{ form.rival.label }}</label>{{ form.rival }}</div>
+                    <div class="z-fp-typed" data-manual-rival{% if not form.typed_rival %} hidden{% endif %}>
+                        <span class="z-fp-crest" data-typed-crest aria-hidden="true"></span>
+                        <label class="visually-hidden" for="{{ form.rival_name.id_for_label }}">{{ form.rival_name.label }}</label>
+                        {{ form.rival_name }}
+                        <datalist id="rival-suggestions">{% for name in form.rival_suggestions %}<option value="{{ name }}">{% endfor %}</datalist>
+                    </div>
+                    <small data-side-label></small>
+                </div>
+            </div>
+            <p class="z-fp-live" data-live hidden>
+                <span data-live-when data-empty="{% translate 'Sin fecha' %}"><i class="fa-regular fa-calendar" aria-hidden="true"></i> <span></span></span>
+                <span data-live-where data-empty="{% translate 'Sin lugar' %}"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <span></span></span>
             </p>
-            {% endif %}
-        </details>
+        </section>
+        {{ form.rival.errors }}{{ form.local.errors }}{% if not form.rival_matches %}{{ form.rival_name.errors }}{% endif %}
+        </div>
+        <div data-own-side-row{% if form.is_neutral_type %} hidden{% endif %}>{% include 'includes/choice_chips.html' with field=form.own_side legend=form.own_side.label tip='' %}</div>
 
-        <div class="d-flex flex-wrap gap-2 mt-3">
-            <button type="submit" class="btn btn-primary">{% translate "Crear enfrentamiento" %}</button>
-            <a href="{% url 'list_match' %}" class="btn btn-outline-secondary">{% translate "Cancelar" %}</a>
-        </div>    </form>
+        <div class="z-fp-cols">
+            {% include 'includes/match_when.html' %}
+            <div class="z-fp-flow">
+                {% include 'includes/match_where.html' %}
+                <details class="z-fp-more">
+                    <summary>{% translate "Datos del informe PDF" %}<i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                    {% include 'includes/choice_chips.html' with field=form.report_scope legend=form.report_scope.label tip='' hide_legend=True %}
+                    {% if form.other_competitions_available %}
+                    <div class="z-fp-switch">
+                        <label class="z-toggle" for="{{ form.report_other_competitions.id_for_label }}">
+                            <span class="z-toggle-label">{{ form.report_other_competitions.label }}</span>
+                            {{ form.report_other_competitions }}
+                            <span class="z-toggle-track" aria-hidden="true"></span>
+                        </label>
+                        {% translate "Añade al informe lo que han jugado esta temporada en sus otras competiciones los convocados con cuenta enlazada. No cambia las alineaciones." as tip %}{% include 'includes/stat_tip.html' %}
+                    </div>
+                    {% endif %}
+                    <p class="form-text mb-0"><a href="{% url 'my_profile' %}">{% translate "Edita tus preferencias" %}</a> {% translate "para guardar esta opción por defecto." %}</p>
+                </details>
+            </div>
+        </div>
+        {% include 'includes/form_actions.html' with submit=title cancel_url=back_url %}
+    </form>
 </div>
 
-{# «Así se verá»: vista previa en vivo de la tarjeta del enfrentamiento (solo escritorio; static/js/match-form.js). #}
-<aside class="z-create-preview" aria-label="{% translate 'Así se verá' %}" data-match-preview data-own-name="{{ current_club.name }}">
-    <span class="z-create-preview-tag">{% translate "Así se verá" %}</span>
-    <p class="z-create-preview-kicker"><span>{{ current_club.rules.name }}</span> · <span data-preview-kind></span></p>
-    <p class="z-create-preview-date" data-preview-date>{% translate "Elige la fecha" %}</p>
-    <p class="z-create-preview-meta" data-preview-meta></p>
-    <div class="z-create-preview-teams">
-        <span><b data-preview-local></b><small data-preview-side>{% translate "Local" %}</small></span>
-        <i aria-hidden="true">VS</i>
-        <span><b data-preview-visiting></b><small data-preview-side>{% translate "Visitante" %}</small></span>
+{# Selector de rival: se rellena con las opciones del desplegable (js/match-form.js). #}
+<dialog class="z-rival-picker" id="rival-picker" aria-labelledby="rival-picker-title" data-rival-picker>
+    <div class="z-rival-picker-head">
+        <h2 id="rival-picker-title">{% translate "Elige rival" %}</h2>
+        <button type="button" class="z-fp-round" data-picker-close aria-label="{% translate 'Cerrar' %}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        <div class="z-fp-line"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="{% translate 'Buscar rival' %}" aria-label="{% translate 'Buscar rival' %}" autocomplete="off" data-picker-search></div>
     </div>
-</aside>
-</div>
+    {% if not form.rival.field.queryset.exists %}<p class="z-rival-picker-empty">{% translate "Todavía no tienes rivales en tu grupo." %}</p>{% endif %}
+    <div class="z-rival-picker-grid" data-picker-grid>
+        <a href="{% url 'create_team' %}?volver=enfrentamiento&amp;en={{ request.club.competition }}"><span class="z-fp-crest is-new" aria-hidden="true"><svg viewBox="0 0 100 104" focusable="false"><path d="M50 3 94 17V52C94 77 76 93 50 101 24 93 6 77 6 52V17Z"/><path d="M50 38v28M36 52h28"/></svg></span>{% translate "Nuevo rival" %}</a>
+    </div>
+</dialog>
 
 {# Aviso al capitán: el rival escrito coincide con un equipo existente (del grupo o no). Se abre solo; los botones envían el formulario con rival_link. #}
 {% if form.rival_matches %}
@@ -164,6 +148,10 @@
 {% endif %}
 
 <script src="{% static 'js/date-picker.js' %}" defer></script>
+<script src="{% static 'js/stats-tips.js' %}" defer></script>
+<script src="{% static 'js/form-page.js' %}" defer></script>
+<script src="{% static 'js/time-24h.js' %}" defer></script>
+<script src="{% static 'js/crest.js' %}" defer></script>
 <script src="{% static 'js/match-form.js' %}" defer></script>
 
 {% endblock %}

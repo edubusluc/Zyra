@@ -1,10 +1,13 @@
 {% extends 'base.html' %}
 {% load tz i18n static %}
 {% block page_title %}{% translate "Cuenta SNP" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'form-page.css' %}">{% endblock %}
 
 {% block content %}
-<div class="table-container my-4">
-    <h1>{% translate "Cuenta SNP" %}</h1>
+<div class="z-form-page is-narrow">
+    {% url 'club_home' as back_url %}
+    {% translate "Equipo" as back_text %}{% translate "Cuenta SNP" as title %}{% translate "Guardar" as submit %}
+    {% include 'includes/form_head.html' %}
     <p class="text-muted">
         {% blocktranslate trimmed %}
         Registra aquí el usuario y la contraseña de SNP del capitán y tendrás en Zyra los puntos SNP de todos
@@ -38,25 +41,26 @@
         </div>
     </div>
     {% else %}
-    <h2 class="h4 z-heading-plain">{% if account %}{% translate "Cambiar la cuenta" %}{% else %}{% translate "Configurar la cuenta" %}{% endif %}</h2>
+    <h2 class="h4 z-heading-plain mb-3">{% if account %}{% translate "Cambiar la cuenta" %}{% else %}{% translate "Configurar la cuenta" %}{% endif %}</h2>
     <form method="post" action="{% url 'snp_account' %}" autocomplete="off" data-snp-account-check data-snp-check-url="{% url 'snp_login_check' %}" data-snp-check-status="{% url 'snp_login_check_status' 'SLC000000000000' %}" data-loading-text="{% translate 'Guardando la cuenta SNP…' %}">
         {% csrf_token %}
         <input type="hidden" name="team" value="{{ request.club.public_id }}">
         {% if from_app %}<input type="hidden" name="from" value="app">{% endif %}
-        {% for field in form %}
-        <div class="mb-3">
-            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}{% if field.name == 'username' %}{% translate "Es el mismo usuario o correo y la misma contraseña con los que entras en snpgalaxy.com. Se guardan cifrados y solo se usan para leer tu equipo." as snp_tip %} {% include 'includes/stat_tip.html' with tip=snp_tip %}{% endif %}</label>
-            {{ field }}
-            {% if field.help_text %}<div class="form-text" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
-            {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        {{ form.non_field_errors }}
+        <div class="z-fp-flow">
+            {% for field in form %}
+            <div class="z-fp-set" data-field>
+                <div class="z-fp-label"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{% if field.name == 'username' %} {% translate "Es el mismo usuario o correo y la misma contraseña con los que entras en snpgalaxy.com. Se guardan cifrados y solo se usan para leer tu equipo." as snp_tip %}{% include 'includes/stat_tip.html' with tip=snp_tip %}{% endif %}</div>
+                <div class="z-fp-line">{{ field }}</div>
+                {% if field.help_text %}<div class="form-text" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
+                {{ field.errors }}
+            </div>
+            {% endfor %}
         </div>
-        {% endfor %}
         <div data-snp-check aria-live="polite" hidden></div>
-        <p class="small"><a href="https://snpgalaxy.com/usuario/login" target="_blank" rel="noopener noreferrer">{% translate "¿No recuerdas tu contraseña? Recupérala en SNP" %}</a></p>
-        <div class="d-flex flex-wrap gap-2">
-            <button type="submit" class="btn btn-primary">{% translate "Guardar" %}</button>
-            {% if account and username is not None %}<a href="{% url 'snp_account' %}" class="btn btn-outline-secondary">{% translate "Cancelar" %}</a>{% endif %}
-        </div>
+        <p class="small mt-3"><a href="https://snpgalaxy.com/usuario/login" target="_blank" rel="noopener noreferrer">{% translate "¿No recuerdas tu contraseña? Recupérala en SNP" %}</a></p>
+        {% if account and username is not None %}{% url 'snp_account' as back_url %}{% endif %}
+        {% include 'includes/form_actions.html' with cancel_url=back_url %}
     </form>
     {% if account and username is None %}
     <form method="post" action="{% url 'snp_account_delete' %}" class="mt-3" data-confirm="{% translate "¿Borrar la cuenta SNP del club?" %}" data-loading-text="{% translate 'Borrando la cuenta SNP…' %}">
@@ -67,5 +71,6 @@
     {% endif %}
     {% endif %}
 </div>
+<script src="{% static 'js/stats-tips.js' %}" defer></script>
 <script src="{% static 'js/snp-account-check.js' %}" defer></script>
 {% endblock %}

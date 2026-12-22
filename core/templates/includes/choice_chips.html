@@ -1,0 +1,11 @@
+{# Opciones de un campo a la vista (radios con aspecto de pastilla) en lugar de un desplegable. #}
+{# Recibe: field (BoundField), legend, required=True si es obligatorio, group=True si solo se pide fuera del grupo y tip (texto de la «i»); hide_legend=True si ya hay un título encima. Las opciones vacías no se pintan. #}
+<fieldset class="z-fp-set" data-field{% if group %} data-group-field{% endif %}>
+    <legend class="{% if hide_legend %}visually-hidden{% else %}z-fp-label{% endif %}">{{ legend }}{% if tip %} {% include 'includes/stat_tip.html' %}{% endif %}</legend>
+    <div class="z-fp-chips">
+        {% for value, label in field.field.choices %}{% if value and value != 'NONE' %}
+        <label class="z-fp-chip"><input type="radio" name="{{ field.html_name }}" value="{{ value }}"{% if field.value|stringformat:'s' == value|stringformat:'s' %} checked{% endif %}{% if required %} required{% endif %}><span>{{ label }}</span></label>
+        {% endif %}{% endfor %}
+    </div>
+    {{ field.errors }}
+</fieldset>

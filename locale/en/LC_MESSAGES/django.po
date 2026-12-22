@@ -19495,3 +19495,95 @@ msgstr[1] "%(n)s overdue, not closed"
 #: match/templates/list_match.html
 msgid "por preparar"
 msgstr "to prepare"
+
+msgid "Jornada anterior"
+msgstr "Previous round"
+
+msgid "Jornada siguiente"
+msgstr "Next round"
+
+msgid "Jugáis en casa"
+msgstr "You play at home"
+
+msgid "Elige rival"
+msgstr "Choose opponent"
+
+msgid "Sin fecha"
+msgstr "No date"
+
+msgid "Sin lugar"
+msgstr "No venue"
+
+msgid "Buscar rival"
+msgstr "Search opponent"
+
+#, python-format
+msgid "%(local)s contra %(visiting)s"
+msgstr "%(local)s vs %(visiting)s"
+
+msgid "Obligatorio si eliges «Otro»."
+msgstr "Required if you choose “Other”."
+
+#, python-format
+msgid "%(player)s · %(local)s contra %(visiting)s · %(day)s"
+msgstr "%(player)s · %(local)s vs %(visiting)s · %(day)s"
+
+msgid "Crear jugador"
+msgstr "Create player"
+
+msgid "Contraseña guardada y oculta"
+msgstr "Password saved and hidden"
+
+msgid "Dirección del club"
+msgstr "Club address"
+
+msgid "Escudo del rival"
+msgstr "Opponent's crest"
+
+msgid "Subir escudo"
+msgstr "Upload crest"
+
+msgid "Cambiar escudo"
+msgstr "Change crest"
+
+msgid "Editar foto"
+msgstr "Edit photo"
+
+msgid "Editar foto actual"
+msgstr "Edit current photo"
+
+msgid "Está en tu grupo"
+msgstr "In your group"
+
+msgid "Media hora antes"
+msgstr "Half an hour earlier"
+
+msgid "Media hora después"
+msgstr "Half an hour later"
+
+msgid "Dónde"
+msgstr "Where"
+
+msgid "Escribe la dirección del club para que «Cómo llegar» funcione."
+msgstr "Type the club address so that “Directions” works."
+
+msgid "Foto del jugador"
+msgstr "Player's photo"
+
+msgid "Subir foto"
+msgstr "Upload photo"
+
+msgid "Nombre y apellidos"
+msgstr "First and last name"
+
+msgid "En el equipo desde"
+msgstr "In the team since"
+
+msgid "Temporada anterior"
+msgstr "Previous season"
+
+msgid "Temporada siguiente"
+msgstr "Next season"
+
+msgid "Esta ficha es de una cuenta y no se puede eliminar para no borrar sus estadísticas. Para sacarla de la plantilla, desmarca «En el equipo»."
+msgstr "This player sheet belongs to an account and cannot be deleted, so its statistics are kept. To take it out of the squad, untick “In the team”."
