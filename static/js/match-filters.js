@@ -13,10 +13,15 @@
       if (!dialog.open || dialog.classList.contains('is-closing')) return;
       if (reduced.matches) { dialog.close(); return; }
       dialog.classList.add('is-closing');
-      dialog.addEventListener('animationend', () => { dialog.classList.remove('is-closing'); dialog.close(); }, { once: true });
+      let done = false;
+      const finish = () => { if (done) return; done = true; dialog.classList.remove('is-closing'); dialog.close(); };
+      dialog.addEventListener('animationend', (event) => { if (event.target === dialog) finish(); });
+      setTimeout(finish, 400); // respaldo si el navegador no emite animationend
     };
     if (trigger) trigger.addEventListener('click', open);
     dialog.querySelectorAll('[data-filters-close]').forEach((button) => button.addEventListener('click', close));
+    // Escape: algunos navegadores cierran el <dialog> sin dejar cancelar «cancel»; se intercepta la tecla para animarlo siempre.
+    dialog.addEventListener('keydown', (event) => { if (event.key === 'Escape') { event.preventDefault(); close(); } });
     dialog.addEventListener('cancel', (event) => { event.preventDefault(); close(); });
     dialog.addEventListener('click', (event) => {
       if (event.target === dialog) close();
