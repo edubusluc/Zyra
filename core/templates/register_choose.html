@@ -19,7 +19,6 @@
             {% translate "Serás el encargado del equipo: invitas a los jugadores, creas los rivales y apuntas los resultados. Podrás traspasar la capitanía a otro jugador cuando quieras." as tip_captain %}
             <div class="z-login-opts">
                 <div class="z-login-opt">
-                    <i class="fa-solid fa-user z-login-opt-icon" aria-hidden="true"></i>
                     <div>
                         <h2><a class="z-login-opt-go" href="{% url 'register_account' %}">{% translate "Registrarme como jugador" %}</a></h2>
                         <p>{% translate "Crea tu cuenta y únete a tu equipo cuando su capitán te invite." %}{% include 'includes/stat_tip.html' with tip=tip_player %}</p>
@@ -27,7 +26,6 @@
                     <span class="z-login-opt-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
                 </div>
                 <div class="z-login-opt is-main">
-                    <i class="fa-solid fa-shield-halved z-login-opt-icon" aria-hidden="true"></i>
                     <div>
                         <h2><a class="z-login-opt-go" href="{% url 'register_club' %}">{% translate "Registrarme como capitán" %}</a></h2>
                         <p>{% translate "Registra tu equipo, convoca a tus jugadores y apunta los resultados." %}{% include 'includes/stat_tip.html' with tip=tip_captain %}</p>
