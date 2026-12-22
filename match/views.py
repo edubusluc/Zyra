@@ -313,8 +313,8 @@ def list_match(request):
         m.group = ('all' if order else 'played' if not m.draft_mode else
                    'action' if m.can_manage and (dual_role or m.start_date < today) else 'upcoming')
     list_extras.personal_status(request.user, matches)
-    hero = list_extras.next_match(matches) if matches.number == 1 else None
-    groups = list_extras.grouped(matches, hero)
+    heroes = list_extras.next_matches(matches) if matches.number == 1 else []
+    groups = list_extras.grouped(matches, heroes)
 
     # Resto de filtros para la paginación y para los formularios de búsqueda.
     keep = {'season': season, 'q': search, 'rival': rival, 'match_type': match_type,
@@ -329,6 +329,8 @@ def list_match(request):
         'horizon_end': horizon_end,
         'far_months': far_months,
         'far_last': far_dates[-1] if far_dates else None,
+        'full_calendar_url': list_extras.option_url(request, ver=FULL_CALENDAR),
+        'short_calendar_url': list_extras.option_url(request, ver=''),
         'full_calendar': request.GET.get('ver') == FULL_CALENDAR and not (search or rival),
         'has_draws': any(c.rules.has_draws for c in clubs),
         'search': search,
@@ -343,7 +345,8 @@ def list_match(request):
         # Equipos donde puede crear (todos, no solo los del filtro): con uno, el botón dice cuál; con
         # varios, pregunta siempre.
         'create_spaces': spaces.managed_clubs(request),
-        'hero': hero,
+        'hero': heroes[0] if heroes else None,
+        'heroes': heroes,
         'groups': groups,
         'order': order,
         'order_chips': list_extras.order_chips(request, order),

@@ -67,11 +67,21 @@ def next_match(matches):
     return min(upcoming, key=sort_key) if upcoming else None
 
 
-def grouped(matches, hero=None):
-    """Filas agrupadas en orden de aparición: ``[{"key", "rows"}]`` sin el enfrentamiento destacado ``hero``."""
+def next_matches(matches):
+    """Los enfrentamientos próximos del día más cercano (varios si coinciden el mismo día), por hora; ``[]`` si no hay."""
+    first = next_match(matches)
+    if first is None:
+        return []
+    same_day = [m for m in matches if m.upcoming and m.start_date == first.start_date]
+    return sorted(same_day, key=sort_key)
+
+
+def grouped(matches, heroes=()):
+    """Filas agrupadas en orden de aparición: ``[{"key", "rows"}]`` sin los enfrentamientos destacados ``heroes``."""
+    featured = {id(m) for m in heroes}
     groups = []
     for match in matches:
-        if match is hero:
+        if id(match) in featured:
             continue
         if not groups or groups[-1]["key"] != match.group:
             groups.append({"key": match.group, "rows": []})

@@ -19398,3 +19398,6 @@ msgid "Ver %(n)s enfrentamiento"
 msgid_plural "Ver %(n)s enfrentamientos"
 msgstr[0] "View %(n)s match"
 msgstr[1] "View %(n)s matches"
+
+msgid "Mismo día"
+msgstr "Same day"

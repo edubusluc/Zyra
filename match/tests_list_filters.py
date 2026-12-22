@@ -87,7 +87,7 @@ class ListFiltersTests(ListBase):
         closed = self.at(-2, draft_mode=False)
         newest = self.get(orden="recientes").context
         self.assertEqual([g["key"] for g in newest["groups"]], ["all"])
-        rows = [m.id for g in newest["groups"] for m in g["rows"]] + ([newest["hero"].id] if newest["hero"] else [])
+        rows = [m.id for g in newest["groups"] for m in g["rows"]] + [m.id for m in newest["heroes"]]
         self.assertEqual(sorted(rows), sorted([near.id, far.id, closed.id]))
         self.assertEqual([m.id for m in self.get(orden="recientes").context["groups"][0]["rows"]][0], far.id)
         self.assertEqual([m.id for m in self.get(orden="antiguos").context["groups"][0]["rows"]][0], closed.id)
@@ -107,6 +107,13 @@ class ListFiltersTests(ListBase):
         self.assertEqual(context["hero"].id, near.id)
         self.assertEqual([m.id for g in context["groups"] for m in g["rows"]], [far.id])
         self.assertContains(self.get(), 'class="z-ml-hero"')
+
+    def test_two_matches_on_the_same_day_are_both_featured(self):
+        first, second, later = self.at(3), self.at(3), self.at(9)
+        context = self.get().context
+        self.assertEqual({m.id for m in context["heroes"]}, {first.id, second.id})
+        self.assertEqual([m.id for g in context["groups"] for m in g["rows"]], [later.id])
+        self.assertContains(self.get(), 'class="z-ml-hero"', count=2)
 
     def test_no_hero_when_nothing_is_upcoming(self):
         self.at(-30, draft_mode=False)
