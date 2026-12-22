@@ -171,15 +171,16 @@ class MatchesAndCallsTests(TestCase):
         self.assertContains(response, "Ver enfrentamiento")
 
     def test_match_list_search_for_older_seasons(self):
-        """Cada temporada es una opción del panel (sin buscador); la antigua elegida sale como chip activo."""
+        """Con más de tres temporadas aparece el buscador; la antigua elegida sale como chip activo."""
         start = int(self.current.season[:4])
         for years_ago in (1, 3, 4):
             Match.objects.create(club=self.club, local=self.club.own_team, visiting=self.rival,
                                  start_date=datetime.date(start - years_ago, 10, 1))
         oldest = f"{start - 4}-{start - 3}"
         response = self.client.get(reverse("list_match"))
-        self.assertEqual(response.context["season_search"], [])
-        self.assertIn(oldest, [c["label"] for c in response.context["season_chips"]])
+        self.assertIn(oldest, response.context["season_search"])
+        self.assertEqual(len(response.context["season_chips"]), 3)
+        self.assertContains(response, f'<option value="{response.context["all_seasons"]}">Todas</option>')
         response = self.client.get(reverse("list_match"), {"season": oldest})
         self.assertEqual([c["label"] for c in response.context["season_chips"] if c["active"]], [oldest])
         self.assertEqual(len(response.context["matches"]), 1)

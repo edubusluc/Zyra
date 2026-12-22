@@ -78,6 +78,18 @@
                 <a class="z-fchip{% if season_all.active %} is-active{% endif %}" href="{{ season_all.url }}" {% if season_all.active %}aria-current="page"{% endif %}>{% translate "Todas" %}</a>
                 {% for chip in season_chips %}<a class="z-fchip{% if chip.active %} is-active{% endif %}" href="{{ chip.url }}" {% if chip.active %}aria-current="page"{% endif %}>{{ chip.label }}</a>{% endfor %}
             </div>
+            {% if season_search %}
+            <form method="get" action="{{ request.path }}" class="z-fform">
+                {% for name, value in season_keep %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+                <label for="season-search" class="visually-hidden">{% translate "Buscar temporada" %}</label>
+                <select class="st-select" name="season" id="season-search" data-filters-submit data-picker data-picker-toggle data-placeholder="{% translate 'Buscar temporada...' %}">
+                    <option value="">{% translate "Elige una temporada" %}</option>
+                    <option value="{{ all_seasons }}">{% translate "Todas" %}</option>
+                    {% for season in season_search %}<option value="{{ season }}">{{ season }}</option>{% endfor %}
+                </select>
+                <noscript><button type="submit" class="btn btn-secondary btn-sm">{% translate "Ver" %}</button></noscript>
+            </form>
+            {% endif %}
         </details>
         {% if space_chips %}
         <details class="z-facc">
