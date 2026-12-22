@@ -19310,3 +19310,23 @@ msgstr "Free app"
 #: core/templates/landing.html
 msgid "Para capitanes y clubes"
 msgstr "For captains and clubs"
+
+#: core/templates/registration/login.html
+msgid "% de victorias por mes"
+msgstr "Win % by month"
+
+#: core/templates/registration/login.html
+msgid "Entra con tu usuario o email para ver tus convocatorias, parejas y estadísticas."
+msgstr "Sign in with your username or email to see your call-ups, pairs and statistics."
+
+#: core/templates/registration/login.html
+msgid "Escribe tu contraseña"
+msgstr "Enter your password"
+
+#: core/templates/registration/login.html
+msgid "O continúa con"
+msgstr "Or continue with"
+
+#: core/templates/registration/login.html
+msgid "Te damos la bienvenida a <em>Zyra</em>"
+msgstr "Welcome to <em>Zyra</em>"

@@ -359,6 +359,17 @@ class HomeTests(TestCase):
         self.assertIn("Create account", english)
         self.assertIn(">Line up<", english)
 
+    def test_login_is_split_panel_with_minimal_header_and_sample_names(self):
+        """El inicio de sesión lleva solo idioma y «Descargar» arriba, y su vista previa y la portada usan nombres de muestra."""
+        self.client.logout()
+        html = self.client.get(reverse("login")).content.decode()
+        self.assertIn("z-login-page", html)
+        self.assertIn('class="z-l-top"', html)
+        self.assertNotIn('class="z-header"', html)
+        self.assertIn("Zyra Club A", html)
+        self.assertNotIn("Montaño", html)
+        self.assertNotIn("Montaño", self.client.get(reverse("home")).content.decode())
+
     def test_landing_links_to_app_store(self):
         """La portada pública enlaza con la ficha de la app en la App Store, también en inglés."""
         self.client.logout()

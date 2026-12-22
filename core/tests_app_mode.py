@@ -118,8 +118,10 @@ class AppChromeTests(TestCase):
         self.client.logout()
         html = self.client.get(reverse("login"), HTTP_USER_AGENT=APP_UA).content.decode()
         self.assertNotIn("z-header", html)
+        self.assertNotIn("z-l-top", html)
         self.assertIn('name="password"', html)
-        self.assertIn('<header class="z-header">', self.client.get(reverse("login")).content.decode())
+        # En el navegador, el inicio de sesión lleva la cabecera mínima (idioma y «Descargar»), sin cápsula
+        self.assertIn('<header class="z-l-top">', self.client.get(reverse("login")).content.decode())
 
     def test_flag_gives_no_extra_permissions(self):
         """El User-Agent solo cambia la presentación: no abre páginas protegidas."""

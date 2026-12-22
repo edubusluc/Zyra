@@ -3,6 +3,10 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 22/12/2026 · Inicio de sesión en panel dividido
+
+- `registration/login.html` pasa a un panel dividido: formulario a la izquierda (usuario o email, contraseña con ojo, «Mantener la sesión iniciada», «Entrar», Google y Apple lado a lado) y, en pantallas anchas, una vista previa decorativa de la app con datos de muestra a la derecha (`static/login.css`). Cabecera mínima como la portada (`includes/public_header.html`, `static/public-header.css`: solo idioma y «Descargar»). Los datos de muestra usan «Jugador 1…» y «Zyra Club A…», también en la portada.
+
 ## 22/12/2026 · Portada pública de una sola página con el logo 3D
 
 - La portada para quien no ha iniciado sesión (`landing.html`) pasa a ser una página de desplazamiento por secciones: ZYRA gigante y difuminada con el logo en 3D mate delante (`static/js/landing-scene.js`, three.js; sin WebGL queda el logo en SVG), los botones «Crear cuenta» e «Iniciar sesión» como una pastilla de cristal, y las secciones Convoca, Alinea, Analiza, Compite, Zyra en tu iPhone y el cierre, con el logo flotando centrado sobre el contenido de cada una. Puntos laterales para ir a cada sección; «Cómo funciona», guías y preguntas frecuentes siguen debajo para los buscadores.

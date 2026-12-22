@@ -31,13 +31,6 @@
 /* Logo en SVG: se ve mientras llega el 3D y se queda si el navegador no tiene WebGL. */
 .z-l-poster { position: fixed; left: 50%; top: 48%; z-index: 1; height: 50vh; width: auto; transform: translate(-50%, -50%); opacity: var(--z-l-bo, 1); }
 
-/* ---- Cabecera: solo idioma y descarga ---- */
-.z-l-top { position: fixed; z-index: 50; top: 18px; right: clamp(16px, 3vw, 40px); display: flex; align-items: center; gap: 10px; }
-.z-l-top .z-lang-menu .btn, .z-l-dl { height: 44px; padding: 0 16px; font-size: var(--z-fs-sm); font-weight: 700; color: var(--z-text); background: rgba(20, 21, 18, .6); border: 1px solid var(--z-border); border-radius: 999px; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-.z-l-top .z-lang-menu .btn:hover, .z-l-dl:hover { color: #FFFFFF; background: var(--z-surface-3); }
-.z-l-dl { display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; text-decoration: none; padding-left: 14px; }
-.z-l-dl svg { width: 16px; height: 16px; }
-
 /* ---- Secciones ---- */
 .z-l-sec { position: relative; display: flex; align-items: center; min-height: 100vh; min-height: 100svh; padding: 110px clamp(24px, 7vw, 110px) 60px; scroll-snap-align: start; scroll-snap-stop: always; }
 .z-l-col { display: grid; justify-items: center; gap: 18px; width: 100%; text-align: center; }
@@ -109,10 +102,6 @@
     .z-l-big { white-space: normal; width: max-content; text-align: center; line-height: .86; }
     .z-l-br { display: block; }
     .z-l-poster { height: 25vh; top: 44%; }
-    .z-l-top { top: 12px; right: 12px; gap: 8px; }
-    .z-l-top .z-lang-menu .btn { height: 40px; }
-    .z-l-dl { width: 40px; height: 40px; padding: 0; justify-content: center; }
-    .z-l-dl span { display: none; }
     .z-l-sec { padding: 96px 22px 36px; }
     .z-l-final { justify-content: flex-end; padding-top: 96px; }
     .z-l-sec:not(.z-l-hero, .z-l-final) { align-items: flex-end; justify-content: flex-start; padding-top: 96px; }

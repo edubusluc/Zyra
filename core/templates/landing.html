@@ -7,16 +7,14 @@
 {% block og_description %}{% translate "Organiza tu equipo de pádel de liga por equipos: convocatorias, parejas, resultados y estadísticas de cada jugador. Gratis para capitanes y clubes." %}{% endblock %}
 
 {% block body_attrs %} class="z-landing-page{% if is_app %} z-app{% endif %}"{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'landing.css' %}">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'public-header.css' %}"><link rel="stylesheet" href="{% static 'landing.css' %}">{% endblock %}
 
 {% block header %}{% if not is_app %}
-<header class="z-l-top">
-    {% include 'includes/language_menu.html' %}
-    {% if app_store_url %}<a class="z-l-dl" href="{{ app_store_url }}" rel="noopener" aria-label="{% translate 'Descargar Zyra en la App Store' %}">{% include 'includes/apple_logo.html' %}<span>{% translate "Descargar" %}</span></a>{% endif %}
-</header>
+{% include 'includes/public_header.html' %}
 {% endif %}{% endblock %}
 
 {% block content %}
+{% translate "Jugador" as pl %}
 {# Escenario fijo: ZYRA difuminada y logo 3D (landing-scene.js; sin WebGL queda el logo en SVG). Decorativo. #}
 <div class="z-l-stage" data-landing-stage data-three-src="{% static 'vendor/three/three.min.js' %}" role="img" aria-label="{% translate 'Logotipo de Zyra' %}">
     <div class="z-l-bg"><div class="z-l-big" data-big>ZY<span class="z-l-br"></span>RA</div><div class="z-l-floor"></div></div>
@@ -54,10 +52,10 @@
         <h2 id="convoca-title">{% translate "Convoca" %}</h2>
         <p class="z-l-lead">{% translate "Convoca jugadores para cada partido, registra los cambios y envía el informe de la convocatoria en PDF por email." %}</p>
         <div class="z-l-demo" aria-hidden="true">
-            <div class="z-l-row"><span class="z-l-av">AM</span>Alberto Montaño<span class="z-l-sp"></span><span class="z-l-chip is-ok">{% translate "Convocado" %}</span></div>
-            <div class="z-l-row"><span class="z-l-av">CV</span>Carlos Vega<span class="z-l-sp"></span><span class="z-l-chip is-ok">{% translate "Convocado" %}</span></div>
-            <div class="z-l-row"><span class="z-l-av">DS</span>Daniel Soto<span class="z-l-sp"></span><span class="z-l-chip is-pe">{% translate "Pendiente" %}</span></div>
-            <div class="z-l-row"><span class="z-l-av">EL</span>Enrique Lara<span class="z-l-sp"></span><span class="z-l-chip is-ko">{% translate "No puede" %}</span></div>
+            <div class="z-l-row"><span class="z-l-av">J1</span>{{ pl }} 1<span class="z-l-sp"></span><span class="z-l-chip is-ok">{% translate "Convocado" %}</span></div>
+            <div class="z-l-row"><span class="z-l-av">J2</span>{{ pl }} 2<span class="z-l-sp"></span><span class="z-l-chip is-ok">{% translate "Convocado" %}</span></div>
+            <div class="z-l-row"><span class="z-l-av">J3</span>{{ pl }} 3<span class="z-l-sp"></span><span class="z-l-chip is-pe">{% translate "Pendiente" %}</span></div>
+            <div class="z-l-row"><span class="z-l-av">J4</span>{{ pl }} 4<span class="z-l-sp"></span><span class="z-l-chip is-ko">{% translate "No puede" %}</span></div>
             <div class="z-l-row is-hl">{% translate "Informe de la convocatoria" %}<span class="z-l-sp"></span><span class="z-l-chip is-ok">{% translate "PDF enviado" %}</span></div>
         </div>
     </div>
@@ -69,9 +67,9 @@
         <h2 id="alinea-title">{% translate "Alinea" %}</h2>
         <p class="z-l-lead">{% translate "Organiza las parejas de cada enfrentamiento, con alineación sugerida, y apunta el resultado de cada set." %}</p>
         <div class="z-l-demo" aria-hidden="true">
-            <div class="z-l-row"><b>P1</b>Montaño / Vega<span class="z-l-sp"></span>6-4 · 6-3</div>
-            <div class="z-l-row"><b>P2</b>Delgado / Soto<span class="z-l-sp"></span>3-6 · 6-4 · 7-5</div>
-            <div class="z-l-row"><b>P3</b>Lara / Gil<span class="z-l-sp"></span>4-6 · 2-6</div>
+            <div class="z-l-row"><b>P1</b>{{ pl }} 1 / {{ pl }} 2<span class="z-l-sp"></span>6-4 · 6-3</div>
+            <div class="z-l-row"><b>P2</b>{{ pl }} 3 / {{ pl }} 4<span class="z-l-sp"></span>3-6 · 6-4 · 7-5</div>
+            <div class="z-l-row"><b>P3</b>{{ pl }} 5 / {{ pl }} 6<span class="z-l-sp"></span>4-6 · 2-6</div>
             <div class="z-l-row is-hl">{% translate "Alineación sugerida" %}<span class="z-l-sp"></span><span class="z-l-chip is-ok">{% translate "Aplicar" %}</span></div>
         </div>
     </div>
@@ -85,9 +83,9 @@
         <div class="z-l-demo" aria-hidden="true">
             <div class="z-l-card">
                 <p class="z-l-kick is-muted">{% translate "Mejores parejas" %}</p>
-                <div class="z-l-bar" style="--w:84%"><span>Montaño / Vega</span><i><b></b></i><span>84%</span></div>
-                <div class="z-l-bar" style="--w:71%"><span>Delgado / Soto</span><i><b></b></i><span>71%</span></div>
-                <div class="z-l-bar" style="--w:63%"><span>Lara / Gil</span><i><b></b></i><span>63%</span></div>
+                <div class="z-l-bar" style="--w:84%"><span>{{ pl }} 1 / {{ pl }} 2</span><i><b></b></i><span>84%</span></div>
+                <div class="z-l-bar" style="--w:71%"><span>{{ pl }} 3 / {{ pl }} 4</span><i><b></b></i><span>71%</span></div>
+                <div class="z-l-bar" style="--w:63%"><span>{{ pl }} 5 / {{ pl }} 6</span><i><b></b></i><span>63%</span></div>
                 <div class="z-l-bar" style="--w:72%"><span>{% translate "Racha del equipo" %}</span><i><b></b></i><span>72%</span></div>
             </div>
         </div>
