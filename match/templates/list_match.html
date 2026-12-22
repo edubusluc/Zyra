@@ -82,7 +82,7 @@
             <form method="get" action="{{ request.path }}" class="z-fform">
                 {% for name, value in season_keep %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
                 <label for="season-search" class="visually-hidden">{% translate "Buscar temporada" %}</label>
-                <select class="st-select" name="season" id="season-search" onchange="this.form.submit()" data-picker data-picker-toggle data-placeholder="{% translate 'Buscar temporada...' %}">
+                <select class="st-select" name="season" id="season-search" data-filters-submit data-picker data-picker-toggle data-placeholder="{% translate 'Buscar temporada...' %}">
                     <option value="">{% translate "Elige una temporada" %}</option>
                     {% for season in season_search %}<option value="{{ season }}">{{ season }}</option>{% endfor %}
                 </select>
@@ -114,7 +114,7 @@
             <form method="get" class="z-fform" role="search">
                 {% for key, values in request.GET.lists %}{% if key != 'rival' and key != 'page' %}{% for value in values %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}{% endif %}{% endfor %}
                 <label for="rival-filter" class="visually-hidden">{% translate "Rival" %}</label>
-                <select class="st-select" name="rival" id="rival-filter" onchange="this.form.submit()" data-picker data-picker-toggle data-placeholder="{% translate 'Filtrar por rival...' %}">
+                <select class="st-select" name="rival" id="rival-filter" data-filters-submit data-picker data-picker-toggle data-placeholder="{% translate 'Filtrar por rival...' %}">
                     <option value="">{% translate "Todos los rivales" %}</option>
                     {% for name in rivals %}<option value="{{ name }}" {% if name == rival %}selected{% endif %}>{{ name }}</option>{% endfor %}
                 </select>
