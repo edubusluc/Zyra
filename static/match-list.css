@@ -93,12 +93,11 @@
 .z-ml-group--upcoming .z-ml-group-title span { color: var(--z-lime); }
 .z-ml-group .z-fixtures { display: block; border-bottom: 1px solid var(--z-border); }
 .z-ml-group .z-fixtures > .z-fixture, .z-ml-group .z-fixtures > .z-fixture.z-fixture--closed { grid-column: auto; margin: 0; padding: 26px 12px; background: transparent; border: 0; border-top: 1px solid var(--z-border); border-radius: 0; box-shadow: none; overflow: visible; transition: background-color .15s var(--z-ease), color .15s var(--z-ease); }
-.z-ml-group .z-fixtures > .z-fixture:hover { background: var(--z-lime); color: var(--z-ink); }
-.z-ml-group .z-fixture:hover :is(*, *::before, *::after) { color: var(--z-ink) !important; border-color: var(--z-ink) !important; }
-.z-ml-group .z-fixture:hover :is(.z-fixture-state, .z-fixture-type, .z-comp-badge, .z-fixture-date, .z-pfx-vs) { background: transparent !important; }
-.z-ml-group .z-fixture:hover .z-flow4 li::before { background: rgba(10, 10, 10, .35); }
-.z-ml-group .z-fixture:hover .z-flow4 i { background: transparent; }
-.z-ml-group .z-fixture:hover .z-flow4 .is-done i, .z-ml-group .z-fixture:hover .z-flow4 .is-cur i { background: var(--z-ink); }
+.z-ml-group .z-fixtures > .z-fixture { transition: background-color .3s var(--z-ease); }
+.z-ml-group .z-fixture-team, .z-ml-group .z-closed-rival { transition: color .3s var(--z-ease); }
+/* Hover suave: un velo lima y el nombre del equipo en lima; el resto de la fila no cambia de color. */
+.z-ml-group .z-fixtures > .z-fixture:hover { background-color: rgba(var(--z-lime-rgb), .07); }
+.z-ml-group .z-fixture:hover .z-fixture-team, .z-ml-group .z-fixture:hover .z-closed-rival { color: var(--z-lime); }
 .z-ml-group .z-fixture:focus-within { outline-offset: -2px; }
 /* Fecha grande, sin recuadro */
 .z-ml-group .z-fixture-date, .z-ml-group .z-closed-date { align-items: flex-start; height: auto; background: transparent; border-radius: 0; }
@@ -150,7 +149,7 @@
 .z-ml-ahead-back { margin: 28px 0 0; text-align: center; }
 
 /* Pendientes de acción: franja roja bajo la barra (con uno, enlace directo; con varios, abre el panel) y su lista. */
-.z-ml-alert { display: flex; align-items: center; gap: 14px; width: 100%; margin: 14px 0 0; padding: 14px 18px; text-align: left; font: inherit; color: var(--z-text); text-decoration: none; background: rgba(255, 92, 99, .12); border: 1px solid rgba(255, 92, 99, .55); border-radius: var(--z-radius-lg); cursor: pointer; transition: background-color .15s var(--z-ease); }
+.z-ml-alert { display: flex; align-items: center; gap: 14px; width: 100%; margin: 14px 0 0; padding: 14px 18px; text-align: left; font: inherit; color: var(--z-text); text-decoration: none; background: rgba(255, 92, 99, .12); border: 1px solid rgba(255, 92, 99, .55); border-radius: var(--z-radius-lg); cursor: pointer; transition: background-color .3s var(--z-ease); }
 .z-ml-alert:hover { background: rgba(255, 92, 99, .2); color: var(--z-text); }
 .z-ml-alert:focus-visible { outline: 2px solid var(--z-lime); outline-offset: 2px; }
 .z-ml-alert-dot { flex: none; width: 10px; height: 10px; background: var(--z-danger); border-radius: 50%; }
@@ -168,3 +167,6 @@
 .z-ml-pending-teams i { font-style: normal; font-size: .75rem; letter-spacing: .15em; color: var(--z-lime); }
 .z-ml-pending-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 @media (max-width: 575.98px) { .z-ml-alert { flex-wrap: wrap; } .z-ml-pending { padding-inline: 20px; } }
+
+/* Tras cerrar un panel con el ratón, el foco vuelve al botón pero sin marco; con el teclado sí se ve. */
+.z-ml-alert.no-ring:focus-visible, .z-ml-filter-btn.no-ring:focus-visible { outline: none; }

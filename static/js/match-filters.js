@@ -23,9 +23,16 @@
       if (remember && event.target.closest && event.target.closest('a.z-fchip')) sessionStorage.setItem(KEY, '1');
     });
     if (remember) dialog.querySelectorAll('select').forEach((select) => select.addEventListener('change', () => sessionStorage.setItem(KEY, '1')));
+    // Si el panel se cerró con el ratón, el botón recupera el foco sin marco (con Escape o el teclado, con él).
+    let byPointer = false;
+    dialog.addEventListener('pointerdown', () => { byPointer = true; });
+    dialog.addEventListener('keydown', () => { byPointer = false; });
     dialog.addEventListener('close', () => {
       if (remember) sessionStorage.removeItem(KEY);
-      if (trigger) trigger.focus({ preventScroll: true });
+      if (!trigger) return;
+      trigger.classList.toggle('no-ring', byPointer);
+      trigger.focus({ preventScroll: true });
+      trigger.addEventListener('blur', () => trigger.classList.remove('no-ring'), { once: true });
     });
     if (remember && sessionStorage.getItem(KEY)) { sessionStorage.removeItem(KEY); open(); }
   });
