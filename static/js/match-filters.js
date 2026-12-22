@@ -92,6 +92,9 @@
     return path + '?' + new URLSearchParams(new FormData(form));
   }
 
+  // Clic con otra tecla o botón: el navegador abre el enlace como siempre (pestaña nueva, etc.).
+  const opensElsewhere = (event) => event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey;
+
   function applyOption(url, link, select) {
     loadView(url, () => focusAgain(link, select)).catch(() => { window.location.href = url; });
   }
@@ -111,7 +114,7 @@
     dialog.addEventListener('click', (event) => {
       if (event.target === dialog || event.target.closest('[data-filters-close]')) { closeDialog(dialog); return; }
       const link = event.target.closest('a.z-fchip, a.z-fclear');
-      if (!link || !dialog.hasAttribute('data-filters-main') || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      if (!link || !dialog.hasAttribute('data-filters-main') || opensElsewhere(event)) return;
       event.preventDefault();
       const index = [...dialog.querySelectorAll('a.z-fchip, a.z-fclear')].indexOf(link);
       applyOption(link.href, { index });

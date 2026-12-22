@@ -39,10 +39,10 @@
             </ul>
         </div>
         {% endif %}
-        <div class="z-segmented z-pl-views" role="group" aria-label="{% translate 'Cambiar vista' %}">
+        <fieldset class="z-segmented z-pl-views"><legend class="visually-hidden">{% translate "Cambiar vista" %}</legend>
             <button type="button" class="btn btn-sm" id="btn-view-rows" data-player-view-set="rows" aria-label="{% translate 'Vista de filas' %}"><i class="fa-solid fa-list" aria-hidden="true"></i></button>
             <button type="button" class="btn btn-sm" id="btn-view-cards" data-player-view-set="cards" aria-label="{% translate 'Vista de tarjetas' %}"><i class="fa-solid fa-grip" aria-hidden="true"></i></button>
-        </div>
+        </fieldset>
     </div>
 </div>
 {% if copy_offer %}

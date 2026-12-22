@@ -54,3 +54,4 @@ body:not([data-player-view="cards"]) #btn-view-rows, body[data-player-view="card
 .z-ml-bar .z-pl-more { display: block; flex: 0 0 auto; }
 .z-pl-views { flex: 0 0 auto !important; width: auto; }
 @media (min-width: 768px) { .z-ml-bar > .z-ml-actions { flex-wrap: nowrap; } }
+fieldset.z-pl-views { min-width: 0; margin: 0; }

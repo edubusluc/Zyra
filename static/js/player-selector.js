@@ -64,13 +64,13 @@
       const restart = () => { page = 0; refresh(); };
 
       search.addEventListener('input', restart);
-      root.querySelectorAll('[data-selector-filter]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          position = btn.dataset.selectorFilter;
-          root.querySelectorAll('[data-selector-filter]').forEach((b) => b.classList.toggle('active', b === btn));
-          restart();
-        });
-      });
+      const filterButtons = root.querySelectorAll('[data-selector-filter]');
+      const chooseFilter = (btn) => {
+        position = btn.dataset.selectorFilter;
+        filterButtons.forEach((b) => b.classList.toggle('active', b === btn));
+        restart();
+      };
+      filterButtons.forEach((btn) => btn.addEventListener('click', () => chooseFilter(btn)));
       pager.addEventListener('click', function (e) {
         const btn = e.target.closest('[data-step]');
         if (!btn || btn.disabled) return;
