@@ -115,6 +115,30 @@ class ListFiltersTests(ListBase):
         self.assertEqual([m.id for g in context["groups"] for m in g["rows"]], [later.id])
         self.assertContains(self.get(), 'class="z-ml-hero"', count=2)
 
+    def test_one_overdue_match_is_a_red_strip_linking_straight_to_it(self):
+        late = self.at(-5)
+        response = self.get()
+        self.assertEqual([m.id for m in response.context["pending"]], [late.id])
+        self.assertEqual([m.id for g in response.context["groups"] for m in g["rows"]], [])
+        self.assertContains(response, "1 enfrentamiento pendiente de acción")
+        self.assertContains(response, 'class="z-ml-alert"')
+        self.assertNotContains(response, 'id="match-pending"')
+
+    def test_several_overdue_matches_open_the_left_panel(self):
+        self.at(-5), self.at(-9), self.at(4)
+        response = self.get()
+        self.assertEqual(len(response.context["pending"]), 2)
+        self.assertContains(response, "2 enfrentamientos pendientes de acción")
+        self.assertContains(response, 'id="match-pending"')
+        self.assertContains(response, 'data-filters-open="match-pending"')
+
+    def test_players_have_no_pending_strip(self):
+        self.at(-5)
+        self.as_player()
+        response = self.get()
+        self.assertEqual(response.context["pending"], [])
+        self.assertNotContains(response, "z-ml-alert")
+
     def test_no_hero_when_nothing_is_upcoming(self):
         self.at(-30, draft_mode=False)
         self.assertNotContains(self.get(), 'class="z-ml-hero"')

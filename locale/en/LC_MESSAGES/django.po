@@ -19406,3 +19406,12 @@ msgid "%(n)s más programado · Ver el calendario completo"
 msgid_plural "%(n)s más programados · Ver el calendario completo"
 msgstr[0] "%(n)s more scheduled · See the full calendar"
 msgstr[1] "%(n)s more scheduled · See the full calendar"
+
+msgid "1 enfrentamiento pendiente de acción"
+msgstr "1 match needs action"
+
+msgid "%(n)s enfrentamientos pendientes de acción"
+msgstr "%(n)s matches need action"
+
+msgid "Ver pendientes"
+msgstr "See pending"

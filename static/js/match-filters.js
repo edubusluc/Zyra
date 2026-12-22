@@ -1,27 +1,32 @@
-// Panel «Filtrar y ordenar» del listado de enfrentamientos: se abre con el botón, se cierra con la aspa, el botón
-// final, Escape o pulsando fuera, y vuelve a abrirse tras elegir una opción (cada opción es un enlace que recarga).
+// Paneles laterales del listado de enfrentamientos («Filtrar y ordenar» y «Pendientes de acción»): se abren con su
+// botón, se cierran con la aspa, Escape o pulsando fuera (deslizándose hacia la izquierda) y el foco vuelve al botón.
+// En el de filtros, cada opción es un enlace que recarga: se vuelve a abrir tras elegirla.
 (function () {
-  const dialog = document.querySelector('[data-filters-dialog]');
-  if (!dialog || typeof dialog.showModal !== 'function') return;
   const KEY = 'zyra-match-filters-open';
-  const trigger = document.querySelector('[data-filters-open]');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const open = () => { if (!dialog.open) dialog.showModal(); };
-  // Se cierra deslizando hacia la izquierda; al terminar, el foco vuelve al botón (si no, la página queda enmarcada).
-  const close = () => {
-    if (!dialog.open || dialog.classList.contains('is-closing')) return;
-    if (reduced.matches) { dialog.close(); return; }
-    dialog.classList.add('is-closing');
-    dialog.addEventListener('animationend', () => { dialog.classList.remove('is-closing'); dialog.close(); }, { once: true });
-  };
-  document.querySelectorAll('[data-filters-open]').forEach((button) => button.addEventListener('click', open));
-  dialog.querySelectorAll('[data-filters-close]').forEach((button) => button.addEventListener('click', close));
-  dialog.addEventListener('cancel', (event) => { event.preventDefault(); close(); });
-  dialog.addEventListener('click', (event) => {
-    if (event.target === dialog) close();
-    if (event.target.closest && event.target.closest('a.z-fchip')) sessionStorage.setItem(KEY, '1');
+  document.querySelectorAll('[data-filters-dialog]').forEach((dialog) => {
+    if (typeof dialog.showModal !== 'function') return;
+    const trigger = document.querySelector('[data-filters-open="' + dialog.id + '"]');
+    const remember = dialog.id === 'match-filters';
+    const open = () => { if (!dialog.open) dialog.showModal(); };
+    const close = () => {
+      if (!dialog.open || dialog.classList.contains('is-closing')) return;
+      if (reduced.matches) { dialog.close(); return; }
+      dialog.classList.add('is-closing');
+      dialog.addEventListener('animationend', () => { dialog.classList.remove('is-closing'); dialog.close(); }, { once: true });
+    };
+    if (trigger) trigger.addEventListener('click', open);
+    dialog.querySelectorAll('[data-filters-close]').forEach((button) => button.addEventListener('click', close));
+    dialog.addEventListener('cancel', (event) => { event.preventDefault(); close(); });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) close();
+      if (remember && event.target.closest && event.target.closest('a.z-fchip')) sessionStorage.setItem(KEY, '1');
+    });
+    if (remember) dialog.querySelectorAll('select').forEach((select) => select.addEventListener('change', () => sessionStorage.setItem(KEY, '1')));
+    dialog.addEventListener('close', () => {
+      if (remember) sessionStorage.removeItem(KEY);
+      if (trigger) trigger.focus({ preventScroll: true });
+    });
+    if (remember && sessionStorage.getItem(KEY)) { sessionStorage.removeItem(KEY); open(); }
   });
-  dialog.querySelectorAll('select').forEach((select) => select.addEventListener('change', () => sessionStorage.setItem(KEY, '1')));
-  dialog.addEventListener('close', () => { sessionStorage.removeItem(KEY); if (trigger) trigger.focus({ preventScroll: true }); });
-  if (sessionStorage.getItem(KEY)) { sessionStorage.removeItem(KEY); open(); }
 })();

@@ -148,3 +148,23 @@
 .z-ml-ahead-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; color: var(--z-muted); text-decoration: none; transition: color .15s var(--z-ease); }
 .z-ml-ahead-link:hover { color: var(--z-lime); }
 .z-ml-ahead-back { margin: 28px 0 0; text-align: center; }
+
+/* Pendientes de acción: franja roja bajo la barra (con uno, enlace directo; con varios, abre el panel) y su lista. */
+.z-ml-alert { display: flex; align-items: center; gap: 14px; width: 100%; margin: 14px 0 0; padding: 14px 18px; text-align: left; font: inherit; color: var(--z-text); text-decoration: none; background: rgba(255, 92, 99, .12); border: 1px solid rgba(255, 92, 99, .55); border-radius: var(--z-radius-lg); cursor: pointer; transition: background-color .15s var(--z-ease); }
+.z-ml-alert:hover { background: rgba(255, 92, 99, .2); color: var(--z-text); }
+.z-ml-alert:focus-visible { outline: 2px solid var(--z-lime); outline-offset: 2px; }
+.z-ml-alert-dot { flex: none; width: 10px; height: 10px; background: var(--z-danger); border-radius: 50%; }
+.z-ml-alert-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; flex: 1; min-width: 0; }
+.z-ml-alert-text b { font-weight: 800; }
+.z-ml-alert-text span { color: var(--z-muted); font-size: var(--z-fs-sm); }
+.z-ml-alert-go { flex: none; font-weight: 700; font-size: var(--z-fs-sm); }
+.z-ml-pending { margin: 0; padding: 0 28px; list-style: none; }
+.z-ml-pending li { border-bottom: 1px solid var(--z-border); }
+.z-ml-pending a { display: grid; grid-template-columns: 44px 1fr; gap: 4px 16px; align-items: center; padding: 16px 0; color: var(--z-text); text-decoration: none; }
+.z-ml-pending a:hover .z-ml-pending-teams { color: var(--z-lime); }
+.z-ml-pending time { grid-row: span 2; font: 400 1.2rem/1 var(--z-display); text-transform: uppercase; color: var(--z-muted); text-align: center; }
+.z-ml-pending time b { display: block; font-size: 2rem; color: var(--z-text); }
+.z-ml-pending-teams { font-weight: 700; transition: color .15s var(--z-ease); }
+.z-ml-pending-teams i { font-style: normal; font-size: .75rem; letter-spacing: .15em; color: var(--z-lime); }
+.z-ml-pending-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+@media (max-width: 575.98px) { .z-ml-alert { flex-wrap: wrap; } .z-ml-pending { padding-inline: 20px; } }

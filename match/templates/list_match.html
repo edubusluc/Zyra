@@ -25,7 +25,7 @@
 {% include 'includes/match_view_tabs.html' with current='list' %}
 
 <div class="z-ml-bar">
-    <button type="button" class="btn btn-secondary z-ml-filter-btn" data-filters-open aria-haspopup="dialog" aria-controls="match-filters"><i class="fa-solid fa-sliders" aria-hidden="true"></i> {% translate "Filtrar | Ordenar" %}{% if filters_count %} <span class="z-badge z-badge--lime" aria-label="{% blocktranslate count n=filters_count %}{{ n }} filtro activo{% plural %}{{ n }} filtros activos{% endblocktranslate %}">{{ filters_count }}</span>{% endif %}</button>
+    <button type="button" class="btn btn-secondary z-ml-filter-btn" data-filters-open="match-filters" aria-haspopup="dialog" aria-controls="match-filters"><i class="fa-solid fa-sliders" aria-hidden="true"></i> {% translate "Filtrar | Ordenar" %}{% if filters_count %} <span class="z-badge z-badge--lime" aria-label="{% blocktranslate count n=filters_count %}{{ n }} filtro activo{% plural %}{{ n }} filtros activos{% endblocktranslate %}">{{ filters_count }}</span>{% endif %}</button>
     <p class="z-ml-scope">{% if selected_season == all_seasons %}{% translate "Todas las temporadas" %}{% else %}{% blocktranslate with season=selected_season %}Temporada {{ season }}{% endblocktranslate %}{% endif %} · {% if multi_space and space_only_name %}{{ space_only_name }}{% elif multi_space %}{% translate "Todos mis equipos" %}{% else %}{{ current_club.name }}{% endif %} · {% for option in match_types %}{% if option.active %}{% if forloop.first %}{% translate "Todos los partidos" %}{% else %}{{ option.label }}{% endif %}{% endif %}{% endfor %}{% if filtering %} · {% blocktranslate trimmed count n=matches.paginator.count %}{{ n }} enfrentamiento{% plural %}{{ n }} enfrentamientos{% endblocktranslate %}{% endif %}</p>
     {% if create_spaces %}
     <div class="z-ml-actions">
@@ -34,6 +34,32 @@
     </div>
     {% endif %}
 </div>
+
+{% if pending %}
+{# Pendientes de acción (capitán y gestores): franja roja bajo la barra; con uno va directo, con varios abre el panel izquierdo. #}
+{% with first=pending.0 %}
+{% if pending|length == 1 %}
+<a class="z-ml-alert" href="{% url 'call_for_match' first.public_id %}{{ first.space_query }}"><span class="z-ml-alert-dot" aria-hidden="true"></span><span class="z-ml-alert-text"><b>{% translate "1 enfrentamiento pendiente de acción" %}</b> <span>{{ first.local_name }} {% translate "VS" %} {{ first.visiting_name }} · {{ first.phase.label }}</span></span><span class="z-ml-alert-go">{% translate "Ver enfrentamiento" %} <span aria-hidden="true">&rarr;</span></span></a>
+{% else %}
+<button type="button" class="z-ml-alert" data-filters-open="match-pending" aria-haspopup="dialog" aria-controls="match-pending"><span class="z-ml-alert-dot" aria-hidden="true"></span><span class="z-ml-alert-text"><b>{% blocktranslate trimmed with n=pending|length %}{{ n }} enfrentamientos pendientes de acción{% endblocktranslate %}</b></span><span class="z-ml-alert-go">{% translate "Ver pendientes" %} <span aria-hidden="true">&rarr;</span></span></button>
+<dialog class="z-fdrawer" id="match-pending" aria-labelledby="match-pending-title" data-filters-dialog>
+    <div class="z-fdrawer-head">
+        <h2 id="match-pending-title"><span class="z-ml-alert-dot" aria-hidden="true"></span> {% translate "Pendientes de acción" %}</h2>
+        <button type="button" class="z-fdrawer-close" data-filters-close aria-label="{% translate 'Cerrar' %}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </div>
+    <ul class="z-fdrawer-body z-ml-pending">
+        {% for m in pending %}
+        <li><a href="{% url 'call_for_match' m.public_id %}{{ m.space_query }}">
+            <time datetime="{{ m.start_date|date:'Y-m-d' }}"><b>{{ m.start_date|date:"d" }}</b> {{ m.start_date|date:"M" }}</time>
+            <span class="z-ml-pending-teams">{{ m.local_name }} <i>{% translate "VS" %}</i> {{ m.visiting_name }}</span>
+            <span class="z-ml-pending-meta"><span class="z-fixture-state is-overdue">{{ m.phase.label }}</span> <span class="z-fixture-type">{% if m.round_number and m.is_league %}{% blocktranslate with n=m.round_number %}Jornada {{ n }}{% endblocktranslate %}{% else %}{{ m.type_label }}{% endif %}</span></span>
+        </a></li>
+        {% endfor %}
+    </ul>
+</dialog>
+{% endif %}
+{% endwith %}
+{% endif %}
 
 {# Panel lateral «Filtrar y ordenar»: valores por defecto = temporada actual, todos los equipos del usuario y todos los partidos. #}
 <dialog class="z-fdrawer" id="match-filters" aria-labelledby="match-filters-title" data-filters-dialog>
@@ -138,7 +164,7 @@ lugar y convocados, recorrido de cuatro pasos (convocatoria, parejas, resultados
 o estado. Toda la tarjeta es pulsable.{% endcomment %}
 {% for g in groups %}
 <section class="z-ml-group z-ml-group--{{ g.key }}">
-<div class="z-ml-group-head"><h2 class="z-ml-group-title">{% if g.key == 'action' %}{% translate "Pendientes de acción" %}{% elif g.key == 'upcoming' %}{% translate "Próximos" %}{% elif g.key == 'all' %}{% if order == 'recientes' %}{% translate "Más recientes primero" %}{% else %}{% translate "Más antiguos primero" %}{% endif %}{% else %}{% translate "Jugados" %}{% endif %} <span>{{ g.rows|length }}</span></h2>{% if g.key == 'upcoming' and hidden_far %}{% include 'includes/list_ahead_link.html' %}{% endif %}</div>
+<div class="z-ml-group-head"><h2 class="z-ml-group-title">{% if g.key == 'upcoming' %}{% translate "Próximos" %}{% elif g.key == 'all' %}{% if order == 'recientes' %}{% translate "Más recientes primero" %}{% else %}{% translate "Más antiguos primero" %}{% endif %}{% else %}{% translate "Jugados" %}{% endif %} <span>{{ g.rows|length }}</span></h2>{% if g.key == 'upcoming' and hidden_far %}{% include 'includes/list_ahead_link.html' %}{% endif %}</div>
 <ol class="z-fixtures">
     {% for m in g.rows %}
     <li class="z-fixture{% if m.outcome %} z-fixture--closed{% elif not m.can_manage %} is-player{% endif %} {% if m.outcome == 'V' %}is-win{% elif m.outcome == 'D' %}is-loss{% elif m.outcome == 'E' %}is-draw{% else %}is-pending{% endif %}" data-comp="{{ m.club.competition }}">

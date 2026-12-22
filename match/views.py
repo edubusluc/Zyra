@@ -314,7 +314,9 @@ def list_match(request):
                    'action' if m.can_manage and (dual_role or m.start_date < today) else 'upcoming')
     list_extras.personal_status(request.user, matches)
     heroes = list_extras.next_matches(matches) if matches.number == 1 else []
-    groups = list_extras.grouped(matches, heroes)
+    # Pendientes de acción (solo quien gestiona): van en la franja roja y su panel, no en una sección de la lista.
+    pending = [m for m in matches if m.group == 'action' and m not in heroes]
+    groups = list_extras.grouped(matches, [*heroes, *pending])
 
     # Resto de filtros para la paginación y para los formularios de búsqueda.
     keep = {'season': season, 'q': search, 'rival': rival, 'match_type': match_type,
@@ -348,6 +350,7 @@ def list_match(request):
         'create_spaces': spaces.managed_clubs(request),
         'hero': heroes[0] if heroes else None,
         'heroes': heroes,
+        'pending': pending,
         'groups': groups,
         'order': order,
         'order_chips': list_extras.order_chips(request, order),
