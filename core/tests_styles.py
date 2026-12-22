@@ -1,0 +1,91 @@
+"""
+Tests de las hojas de estilo y de los fallos visibles que corrigió la auditoría de interfaz:
+llaves equilibradas, reglas dentro de su capa, error de acceso, título de Equipo y enlace a la App Store.
+"""
+import re
+from pathlib import Path
+
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.core.cache import cache
+from django.test import SimpleTestCase, TestCase, override_settings
+from django.urls import reverse
+
+from core.services import create_club
+
+STATIC = Path(settings.BASE_DIR) / "static"
+
+
+def top_level_rules(css):
+    """Selectores que abren un bloque de primer nivel; falla si una llave cierra de más o queda abierta."""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    css = re.sub(r"\"[^\"\n]*\"|'[^'\n]*'", '""', css)
+    depth, found, start = 0, [], 0
+    for index, char in enumerate(css):
+        if char == "{":
+            if depth == 0:
+                found.append(css[start:index].rsplit(";", 1)[-1].strip())
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth < 0:
+                raise AssertionError(f"Llave de cierre sobrante tras «{found[-1] if found else ''}»")
+            start = index + 1
+    if depth:
+        raise AssertionError(f"Quedan {depth} llaves sin cerrar")
+    return found
+
+
+class StylesheetTests(SimpleTestCase):
+    """UI-02 y UI-03: una llave de más anula la regla siguiente y saca de su capa a todas las demás."""
+
+    def test_braces_are_balanced_in_every_stylesheet(self):
+        for path in sorted(STATIC.glob("*.css")):
+            with self.subTest(path.name):
+                top_level_rules(path.read_text(encoding="utf-8"))
+
+    def test_every_rule_of_the_main_stylesheet_lives_in_a_layer(self):
+        loose = [rule for rule in top_level_rules((STATIC / "style.css").read_text(encoding="utf-8"))
+                 if not rule.startswith(("@layer", "@font-face"))]
+        self.assertEqual(loose, [])
+
+    def test_hidden_beats_bootstrap_display_utilities(self):
+        css = (STATIC / "style.css").read_text(encoding="utf-8")
+        overrides = css[css.index("@layer overrides {"):css.index("@layer base")]
+        self.assertIn("[hidden] { display: none !important; }", overrides)
+
+
+class LoginErrorTests(TestCase):
+    """UI-13: el error de credenciales es corto, se anuncia y se ve como error."""
+
+    def setUp(self):
+        """Los fallos de acceso se cuentan por IP en la caché: no deben sumar en otros tests."""
+        cache.clear()
+        self.addCleanup(cache.clear)
+
+    def test_wrong_password_shows_a_short_announced_error(self):
+        page = self.client.post(reverse("login"), {"username": "nadie", "password": "mala"})
+        self.assertContains(page, "Usuario o contraseña incorrectos. Revisa las mayúsculas.")
+        self.assertContains(page, 'class="alert alert-danger z-login-error" role="alert"')
+
+    def test_error_is_translated(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+        page = self.client.post(reverse("login"), {"username": "nadie", "password": "mala"})
+        self.assertContains(page, "Incorrect username or password. Check your capital letters.")
+
+
+class MarkupTests(TestCase):
+    """UI-15 y UI-29: título de la pestaña sin código y enlace a la App Store con nombre."""
+
+    def test_club_page_title_has_no_markup(self):
+        user = get_user_model().objects.create_user("capi", email="capi@example.com", password="pass-12345")
+        create_club("Club Título", "Sevilla", user)
+        self.client.force_login(user)
+        html = self.client.get(reverse("club_home")).content.decode()
+        title = re.search(r"<title>(.*?)</title>", html, re.S).group(1)
+        self.assertNotIn("<", title)
+        self.assertTrue(title.startswith("Equipo · "), title)
+
+    @override_settings(APP_STORE_URL="https://apps.apple.com/es/app/zyra/id1")
+    def test_app_store_link_has_a_name_without_its_text(self):
+        self.assertContains(self.client.get(reverse("login")), 'aria-label="Descargar la app para iPhone"')

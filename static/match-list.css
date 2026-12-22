@@ -39,7 +39,9 @@
 .z-fdrawer-head h2 { display: flex; align-items: center; gap: 12px; margin: 0; font: 400 1.7rem/1 var(--z-display); text-transform: uppercase; }
 .z-fdrawer-close { display: grid; place-items: center; width: 44px; height: 44px; font-size: 1.2rem; color: var(--z-text); background: none; border: 1px solid var(--z-border-control); border-radius: 50%; cursor: pointer; }
 .z-fdrawer-close:hover { background: var(--z-surface-3); }
-.z-fdrawer-body { flex: 1; overflow-y: auto; padding: 0 28px; }
+/* Con el panel abierto, la página de detrás no se desplaza */
+html:has(dialog.z-fdrawer[open]) { overflow: hidden; }
+.z-fdrawer-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0 28px; }
 .z-facc { border-top: 1px solid var(--z-border); }
 .z-facc > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 16px 0; list-style: none; cursor: pointer; font: 400 1.5rem/1 var(--z-display); text-transform: uppercase; }
 .z-facc > summary::-webkit-details-marker { display: none; }
@@ -166,7 +168,7 @@
 .z-ml-pending-teams { font-weight: 700; transition: color .15s var(--z-ease); }
 .z-ml-pending-teams i { font-style: normal; font-size: .75rem; letter-spacing: .15em; color: var(--z-lime); }
 .z-ml-pending-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-@media (max-width: 575.98px) { .z-ml-alert { flex-wrap: wrap; } .z-ml-pending { padding-inline: 20px; } }
+@media (max-width: 575.98px) { .z-ml-alert { flex-wrap: wrap; } .z-ml-alert-text { flex-basis: 10.5rem; } .z-ml-pending { padding-inline: 20px; } }
 
 /* Tras cerrar un panel con el ratón, el foco vuelve al botón pero sin marco; con el teclado sí se ve. */
 .z-ml-alert.no-ring:focus-visible, .z-ml-filter-btn.no-ring:focus-visible { outline: none; }

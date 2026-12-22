@@ -17,7 +17,9 @@
 .z-login-box input[type="text"], .z-login-box input[type="password"] { width: 100%; height: 54px; padding: 0 18px; font-size: var(--z-fs-base); background: var(--z-surface); border: 1px solid var(--z-border-strong); border-radius: 14px; }
 .z-login-box input[type="password"] { padding-right: 3.2rem; }
 .z-login-box input:focus-visible { outline: none; border-color: var(--z-lime); box-shadow: 0 0 0 3px rgba(var(--z-lime-rgb), .18); }
-.z-login-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 22px; font-size: .86rem; white-space: nowrap; }
+.z-login-error { display: flex; align-items: flex-start; gap: 10px; text-align: left; }
+.z-login-error i { margin-top: .25em; color: var(--z-danger); }
+.z-login-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 4px 0 22px; font-size: .86rem; white-space: nowrap; }
 .z-login-row .form-check { display: flex; align-items: center; gap: 10px; margin: 0; padding: 0; }
 .z-login-row .form-check-input { float: none; margin: 0; }
 .z-login-row .form-check-label { margin: 0; font-weight: 600; }

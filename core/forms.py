@@ -5,7 +5,7 @@ from allauth.account.forms import ChangePasswordForm, ResetPasswordForm, ResetPa
 from django import forms
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.password_validation import MinimumLengthValidator, get_default_password_validators
 from django.template.loader import render_to_string
 from django.utils.translation import gettext, gettext_lazy as _
@@ -21,6 +21,15 @@ from .services import club_of
 from .validators import plain_text, player_name
 
 User = get_user_model()
+
+
+class LoginForm(AuthenticationForm):
+    """Formulario de inicio de sesión con el error de credenciales en una frase corta."""
+
+    error_messages = {
+        **AuthenticationForm.error_messages,
+        "invalid_login": _("Usuario o contraseña incorrectos. Revisa las mayúsculas."),
+    }
 
 
 def password_min_length():

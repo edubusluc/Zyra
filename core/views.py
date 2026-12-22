@@ -45,7 +45,7 @@ from .decorators import club_admin_required, club_manager_required, club_require
 from .competition_picker import country_names, picker_entries
 from .emails import send_invitation_email, send_welcome_email
 from . import guides, season_prep, spaces
-from .forms import CaptainPlayerForm, CaptainSnpForm, ClubForm, EmailChangeForm, InviteMemberForm, SignUpForm
+from .forms import CaptainPlayerForm, CaptainSnpForm, ClubForm, EmailChangeForm, InviteMemberForm, LoginForm, SignUpForm
 from .middleware import SESSION_KEY
 from backoffice import logins, privacy, signup
 from backoffice.models import LoginStat
@@ -317,6 +317,8 @@ class ThrottledLoginView(LoginView):
     LoginView de Django con freno a los ataques de fuerza bruta: sin él se podían probar
     contraseñas sin límite. (El login de allauth, /accounts/login/, ya tiene el suyo.)
     """
+
+    authentication_form = LoginForm
 
     def _typed(self):
         """Usuario o email escrito en el formulario."""

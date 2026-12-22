@@ -87,11 +87,14 @@
 .z-l-final h2 { max-width: 14ch; font-size: clamp(2.6rem, 7vw, 5.6rem); }
 
 /* ---- Puntos laterales ---- */
-.z-l-dots { position: fixed; right: clamp(10px, 2vw, 26px); top: 50%; z-index: 50; display: grid; gap: 12px; transform: translateY(-50%); transition: opacity .25s; }
+/* Cada punto se pulsa en una zona de 24 px; el dibujo (10 px) va en ::before */
+.z-l-dots { position: fixed; right: calc(clamp(10px, 2vw, 26px) - 7px); top: 50%; z-index: 50; display: grid; transform: translateY(-50%); transition: opacity .25s; }
 .z-l-dots.is-hidden { opacity: 0; visibility: hidden; }
-.z-l-dots a { position: relative; display: block; width: 10px; height: 10px; border: 1.5px solid var(--z-muted); border-radius: 50%; transition: background-color .2s, border-color .2s, height .3s var(--z-ease); }
-.z-l-dots a.is-on { height: 26px; background: var(--z-lime); border-color: var(--z-lime); border-radius: 99px; }
-.z-l-dots span { position: absolute; right: 20px; top: 50%; padding: 4px 10px; font-size: .72rem; font-weight: 700; white-space: nowrap; background: var(--z-surface-3); border-radius: 999px; opacity: 0; pointer-events: none; transform: translateY(-50%); transition: opacity .2s; }
+.z-l-dots a { position: relative; display: grid; place-items: center; width: 24px; height: 24px; transition: height .3s var(--z-ease); }
+.z-l-dots a::before { content: ""; width: 10px; height: 10px; border: 1.5px solid var(--z-muted); border-radius: 99px; transition: background-color .2s, border-color .2s, height .3s var(--z-ease); }
+.z-l-dots a.is-on { height: 40px; }
+.z-l-dots a.is-on::before { height: 26px; background: var(--z-lime); border-color: var(--z-lime); }
+.z-l-dots span { position: absolute; right: 27px; top: 50%; padding: 4px 10px; font-size: .72rem; font-weight: 700; white-space: nowrap; background: var(--z-surface-3); border-radius: 999px; opacity: 0; pointer-events: none; transform: translateY(-50%); transition: opacity .2s; }
 .z-l-dots a:hover span, .z-l-dots a:focus-visible span { opacity: 1; }
 
 /* ---- Resto de la portada ---- */

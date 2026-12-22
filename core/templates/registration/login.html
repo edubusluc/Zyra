@@ -17,7 +17,7 @@
             <h1>{% blocktranslate trimmed %}Te damos la bienvenida a <em>Zyra</em>{% endblocktranslate %}</h1>
             <p class="z-login-sub">{% translate "Entra con tu usuario o email para ver tus convocatorias, parejas y estadísticas." %}</p>
             {% if form.non_field_errors %}
-            <div class="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>
+            <div class="alert alert-danger z-login-error" role="alert"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><div>{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div></div>
             {% endif %}
             <form method="post" novalidate data-loading-text="{% translate 'Entrando…' %}">
                 {% csrf_token %}

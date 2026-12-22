@@ -24,7 +24,7 @@ body:not([data-player-view="cards"]) [data-player-view-set="rows"], body[data-pl
 .z-pl-row:hover { background-color: rgba(var(--z-lime-rgb), .07); }
 .z-pl-row:hover .z-pl-link { color: var(--z-lime); }
 .z-pl-row:focus-within { outline: 2px solid var(--z-lime); outline-offset: -2px; }
-.z-pl-ix { font: 400 .95rem/1 var(--z-display); color: var(--z-border-control); }
+.z-pl-ix { font: 400 .95rem/1 var(--z-display); color: var(--z-muted); }
 .z-pl-row .z-avatar { width: 40px; height: 40px; font-size: var(--z-fs-sm); }
 .z-pl-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
 .z-pl-link { font: 400 clamp(1.15rem, 1.7vw, 1.4rem)/1.1 var(--z-display); letter-spacing: .01em; text-transform: uppercase; color: var(--z-text); text-decoration: none; overflow-wrap: anywhere; transition: color .3s var(--z-ease); }

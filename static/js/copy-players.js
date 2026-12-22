@@ -4,6 +4,7 @@ document.querySelectorAll('[data-copy-players]').forEach(function (form) {
   const items = Array.from(form.querySelectorAll('[data-copy-item]'));
   const all = form.querySelector('[data-copy-all]');
   const submit = form.querySelector('[data-copy-submit]');
+  if (!submit) return; // sin jugadores que copiar no hay botón
   const label = submit.textContent;
 
   function refresh() {

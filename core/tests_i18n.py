@@ -46,7 +46,7 @@ class LanguageTests(TestCase):
         response = self.client.post(reverse("login"), {"username": "admin", "password": "wrong"})
         self.assertNotContains(response, "Iniciar sesión")
         self.assertContains(response, "Log in")
-        self.assertContains(response, "Please enter a correct username and password")
+        self.assertContains(response, "Incorrect username or password.")
 
     def test_javascript_catalog_has_english_strings(self):
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
