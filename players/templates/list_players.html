@@ -1,16 +1,16 @@
 {% extends 'base.html' %}
 {% load static i18n zyra_format %}
 {% block page_title %}{% translate "Plantilla" context "equipo" %} · {% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'match-list.css' %}"><link rel="stylesheet" href="{% static 'player-list.css' %}">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'player-list.css' %}">{% endblock %}
 
 {% block content %}
 <script src="{% static 'js/player-picker.js' %}" defer></script>
 <script src="{% static 'js/match-filters.js' %}" defer></script>
 <div id="player-list">
-{# Portada: título grande y cifras de la plantilla; barra «Filtrar | Ordenar» con las acciones; lista con índice. #}
+{# Portada: título grande y cifras de la plantilla; barra común (includes/filter_bar.html) con las acciones; lista con índice. #}
 <div class="z-ml-head">
     <div>
-        <span class="z-eyebrow">{{ current_club.name }}</span>
+        <span class="z-eyebrow">{{ current_club.name }}{% if request.space_switcher or request.space_current %} {% include 'includes/competition_badge.html' with code=current_club.competition name=current_club.rules.name short=True %}{% endif %}</span>
         <h1>{% translate "Plantilla" context "equipo" %}</h1>
     </div>
     <dl class="z-ml-balance" aria-label="{% translate 'Jugadores del equipo' %}">
@@ -18,29 +18,9 @@
         {% for label, n in roster_positions %}<div><dd>{{ n }}</dd><dt>{{ label }}</dt></div>{% endfor %}
     </dl>
 </div>
-{% include 'includes/space_switcher.html' %}
 {# Mismo buscador en vivo que el selector de las convocatorias (static/js/player-selector.js) #}
 <div data-selector data-page-size="30">
-<div class="z-ml-bar">
-    <button type="button" class="btn btn-secondary z-ml-filter-btn" data-filters-open="player-filters" aria-haspopup="dialog" aria-controls="player-filters"><i class="fa-solid fa-sliders" aria-hidden="true"></i> {% translate "Filtrar | Ordenar" %}{% if filters_count %} <span class="z-badge z-badge--lime" aria-label="{% blocktranslate count n=filters_count %}{{ n }} filtro activo{% plural %}{{ n }} filtros activos{% endblocktranslate %}">{{ filters_count }}</span>{% endif %}</button>
-    <div class="z-search z-pl-search">
-        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-        <input type="search" placeholder="{% translate 'Buscar jugador...' %}" data-selector-search aria-label="{% translate 'Buscar jugador' %}">
-    </div>
-    <div class="z-ml-actions">
-        {% if can_manage %}
-        <a href="{% url 'create_player' %}{% if request.space_switcher %}?en={{ request.club.competition }}{% endif %}" class="btn btn-primary"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i> {% translate "Nuevo jugador" %}</a>
-        <div class="dropdown z-actions-more z-pl-more">
-            <button type="button" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% translate 'Más acciones' %}"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i> <span>{% translate "Más" %}</span></button>
-            <ul class="dropdown-menu dropdown-menu-end">
-                <li><a class="dropdown-item" href="{% url 'manage_roster' %}"><i class="fa-solid fa-user-check me-2" aria-hidden="true"></i> {% translate "Gestionar plantilla" %}</a></li>
-                <li><a class="dropdown-item" href="{% url 'warnings_statistics' %}"><i class="fa-solid fa-triangle-exclamation me-2" aria-hidden="true"></i> {% translate "Advertencias" %}</a></li>
-                {% for c in copy_sources %}<li><a class="dropdown-item" href="{% url 'copy_players' %}?desde={{ c.competition }}"><i class="fa-solid fa-copy me-2" aria-hidden="true"></i> {% blocktranslate with competition=c.rules.name %}Copiar de {{ competition }}{% endblocktranslate %}</a></li>{% endfor %}
-            </ul>
-        </div>
-        {% endif %}
-    </div>
-</div>
+{% include 'includes/filter_bar.html' with panel='player-filters' ordering=current_club.rules.has_snp bar_search='includes/player_search.html' bar_actions='includes/player_actions.html' %}
 {% if copy_offer %}
 {% with c=copy_offer.club %}
 <p class="z-pl-note"><i class="fa-solid fa-copy" aria-hidden="true"></i> <span>{% blocktranslate with competition=c.rules.name %}¿Tus jugadores de {{ competition }} también juegan aquí? Cópialos en vez de crearlos a mano: solo se copian nombre, foto y posición, nunca sus estadísticas.{% endblocktranslate %}</span> <a href="{% url 'copy_players' %}?desde={{ c.competition }}">{% blocktranslate with competition=c.rules.name %}Copiar de {{ competition }}{% endblocktranslate %}</a></p>
@@ -118,32 +98,21 @@
 </nav>
 </div>
 
-{# Panel lateral «Filtrar | Ordenar»: cada opción es un enlace y, con JavaScript, se aplica sin recargar ni cerrar el panel. #}
+{# Panel lateral «Filtrar y ordenar»: cada opción es un enlace y, con JavaScript, se aplica sin recargar ni cerrar el panel. #}
 <dialog class="z-fdrawer" id="player-filters" aria-labelledby="player-filters-title" data-filters-dialog data-filters-main>
     <div class="z-fdrawer-head">
-        <h2 id="player-filters-title"><i class="fa-solid fa-sliders" aria-hidden="true"></i> {% translate "Filtrar | Ordenar" %}</h2>
+        <h2 id="player-filters-title"><i class="fa-solid fa-sliders" aria-hidden="true"></i> {% if current_club.rules.has_snp %}{% translate "Filtrar y ordenar" %}{% else %}{% translate "Filtrar" %}{% endif %}</h2>
         <button type="button" class="z-fdrawer-close" data-filters-close aria-label="{% translate 'Cerrar' %}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
     <div class="z-fdrawer-body">
+        {% if space_options %}{% translate "Competición" as facet_title %}{% include 'includes/filter_facet.html' with title=facet_title chips=space_options open=True %}{% endif %}
         {% if current_club.rules.has_snp %}
-        <details class="z-facc" open>
-            <summary><span>{% translate "Ordenar por" %}</span></summary>
-            <div class="z-fchips">{% for chip in order_chips %}<a class="z-fchip{% if chip.active %} is-active{% endif %}" href="{{ chip.url }}" {% if chip.active %}aria-current="page"{% endif %}>{{ chip.label }}</a>{% endfor %}</div>
-        </details>
+        {% translate "Ordenar por" as facet_title %}{% include 'includes/filter_facet.html' with title=facet_title chips=order_chips open=True %}
         {% endif %}
-        <details class="z-facc" open>
-            <summary><span>{% translate "Posición" %}</span></summary>
-            <div class="z-fchips">{% for chip in position_chips %}<a class="z-fchip{% if chip.active %} is-active{% endif %}" href="{{ chip.url }}" {% if chip.active %}aria-current="page"{% endif %}>{{ chip.label }}</a>{% endfor %}</div>
-        </details>
-        <details class="z-facc">
-            <summary><span>{% translate "Mano" %}</span></summary>
-            <div class="z-fchips">{% for chip in hand_chips %}<a class="z-fchip{% if chip.active %} is-active{% endif %}" href="{{ chip.url }}" {% if chip.active %}aria-current="page"{% endif %}>{{ chip.label }}</a>{% endfor %}</div>
-        </details>
+        {% translate "Posición" as facet_title %}{% include 'includes/filter_facet.html' with title=facet_title chips=position_chips open=True %}
+        {% translate "Mano" as facet_title %}{% include 'includes/filter_facet.html' with title=facet_title chips=hand_chips %}
         {% if can_manage %}
-        <details class="z-facc">
-            <summary><span>{% translate "Equipo" %}</span></summary>
-            <div class="z-fchips">{% for chip in team_chips %}<a class="z-fchip{% if chip.active %} is-active{% endif %}" href="{{ chip.url }}" {% if chip.active %}aria-current="page"{% endif %}>{{ chip.label }}</a>{% endfor %}</div>
-        </details>
+        {% translate "Equipo" as facet_title %}{% include 'includes/filter_facet.html' with title=facet_title chips=team_chips %}
         {% endif %}
         <details class="z-facc">
             <summary><span>{% translate "Vista" %}</span></summary>

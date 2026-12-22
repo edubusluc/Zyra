@@ -129,6 +129,7 @@ def list_players(request):
         players = players.filter(skillfull_hand=hand)
     players = list(players.select_related('copied_from__club'))
     can_manage = request.membership.can_manage
+    position_label = str(dict(_POSITION_FILTERS).get(position, "")).strip()
 
     context = {
         'players': players,
@@ -138,6 +139,12 @@ def list_players(request):
         'only_team': only_team,
         'roster_total': everyone.filter(in_team=True).count(),
         'roster_positions': _roster_positions(everyone),
+        'filter_scope': [label for label in (
+            position_label or _("Todas las posiciones"), str(dict(_HAND_FILTERS).get(hand, "")).strip(),
+            _("Incluye fuera del equipo") if can_manage and not only_team else "") if label],
+        'space_options': [{'label': f"{item['club'].name} · {item['name']}", 'active': item['active'],
+                           'url': choice_chips(request, 'en', [(item['code'], '')], None)[0]['url']}
+                          for item in request.space_switcher],
         'filters_count': (order_by != 'name') + bool(position) + bool(hand) + (can_manage and not only_team),
         'order_chips': _filter_chips(request, 'order_by', [('', _("Nombre")), ('-snp_score', "SNP")],
                                     order_by if order_by == '-snp_score' else ''),

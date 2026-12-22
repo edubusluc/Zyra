@@ -1,6 +1,6 @@
 /* Listado de la plantilla: filas con índice y grupos «En el equipo» / «Fuera del equipo».
-   Va después de style.css y match-list.css (portada, barra y panel lateral compartidos); solo se mueve el color. */
-
+   La portada, la barra y el panel de filtros son comunes y están en style.css; solo se mueve el color. */
+@layer screens {
 .z-pl-search { flex: 0 1 300px; min-width: 220px; }
 .z-pl-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 14px 0 0; padding: 12px 18px; font-size: var(--z-fs-sm); color: var(--z-text); background: var(--z-surface-2); border: 1px solid var(--z-border); border-radius: 14px; }
 .z-pl-note > i { color: var(--z-muted); }
@@ -10,7 +10,6 @@
 
 /* Vista de filas o de tarjetas: la elige el atributo del <body> (ver el script de la plantilla). */
 body[data-player-view="cards"] #rows-view, body:not([data-player-view="cards"]) #cards-view { display: none; }
-button.z-fchip { font-family: inherit; cursor: pointer; background: transparent; }
 body:not([data-player-view="cards"]) [data-player-view-set="rows"], body[data-player-view="cards"] [data-player-view-set="cards"] { color: var(--z-ink); background: var(--z-lime); border-color: var(--z-lime); font-weight: 700; }
 #cards-view { margin-top: 24px; }
 
@@ -54,3 +53,4 @@ body:not([data-player-view="cards"]) [data-player-view-set="rows"], body[data-pl
 /* La barra: el menú «Más» siempre visible, el resumen cede espacio y la vista compacta. */
 .z-ml-bar .z-pl-more { display: block; flex: 0 0 auto; }
 @media (min-width: 768px) { .z-ml-bar > .z-ml-actions { flex-wrap: nowrap; } }
+}

@@ -181,7 +181,8 @@ class UnifiedSpacesTests(TestCase):
     def test_calendar_joins_spaces(self):
         page = self.client.get(reverse("calendar_match") + "?month=" + self.lapi_match.start_date.strftime("%Y-%m"))
         self.assertContains(page, "z-cal-comp--lapi")
-        self.assertContains(page, "z-space-filter")
+        self.assertContains(page, "Todos mis equipos · Todos los partidos")
+        self.assertContains(page, "espacio=lapi")
 
     def test_home_pending_only_where_managing(self):
         page = self.client.get(reverse("home"))
@@ -204,10 +205,22 @@ class UnifiedSpacesTests(TestCase):
         self.assertNotContains(page, "z-space-switcher")
         self.assertEqual(self.client.get(reverse("club_home")).context["current_club"], self.snp)
 
-    def test_captain_in_both_has_space_switcher(self):
+    def test_clear_filters_forgets_the_remembered_team_and_season(self):
+        for name in ("list_match", "calendar_match"):
+            page = self.client.get(reverse(name) + "?espacio=lapi&season=all")
+            self.assertEqual(page.context["space_selected"], "lapi")
+            page = self.client.get(page.context["clear_url"])
+            self.assertEqual((page.context["space_selected"], page.context["filters_count"]), ("todas", 0))
+
+    def test_captain_in_both_chooses_competition_in_the_roster_panel(self):
+        """UI-23: en Plantilla la competición es una opción del panel de filtros, que conserva lo ya elegido."""
         Membership.objects.filter(user=self.user, club=self.lapi).update(role=Membership.MANAGER)
-        page = self.client.get(reverse("list_players"))
-        self.assertContains(page, "z-space-switcher")
+        page = self.client.get(reverse("list_players") + "?en=snp&hand=R")
+        self.assertNotContains(page, "z-space-switcher")
+        self.assertEqual([(o["label"], o["url"], o["active"]) for o in page.context["space_options"]],
+                         [(f"{self.snp.name} · SNP", "/players/list_players?en=snp&hand=R", True),
+                          (f"{self.lapi.name} · LAPI", "/players/list_players?en=lapi&hand=R", False)])
+        self.assertContains(page, "<summary><span>Competición</span></summary>")
         page = self.client.get(reverse("list_players") + "?en=lapi")
         self.assertEqual(page.context["current_club"], self.lapi)
 
@@ -543,7 +556,7 @@ class UniqueSelectorsTests(TestCase):
 
     def test_filters_use_the_single_row_of_dropdowns(self):
         for path in self._templates():
-            if path.name in ("competition_selector.html", "space_filter.html"):
+            if path.name == "competition_selector.html":
                 continue
             self.assertNotIn("st-comp-chip", path.read_text(encoding="utf-8"), path)
             self.assertNotIn("st-type-chips", path.read_text(encoding="utf-8"), path)

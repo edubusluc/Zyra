@@ -1,0 +1,9 @@
+{% load i18n %}
+{# Barra única de los listados: pestañas, botón de filtros con su contador, ámbito, buscador y acciones, siempre en ese orden. Parámetros: panel=id del <dialog> que abre; ordering=True si el panel también ordena; bar_tabs, bar_search y bar_actions=plantillas opcionales (nunca un valor que venga de la URL: se incluyen). Contexto: filters_count y filter_scope (textos de lo que se está viendo). #}
+<div class="z-ml-bar">
+    {% if bar_tabs %}{% include bar_tabs %}{% endif %}
+    <button type="button" class="btn btn-secondary z-ml-filter-btn" data-filters-open="{{ panel }}" aria-haspopup="dialog" aria-controls="{{ panel }}"><i class="fa-solid fa-sliders" aria-hidden="true"></i> <span>{% translate "Filtrar" %}{% if ordering %}<span class="z-ml-filter-order"> | {% translate "Ordenar" %}</span>{% endif %}</span>{% if filters_count %} <span class="z-badge z-badge--lime" aria-label="{% blocktranslate count n=filters_count %}{{ n }} filtro activo{% plural %}{{ n }} filtros activos{% endblocktranslate %}">{{ filters_count }}</span>{% endif %}</button>
+    {% if filter_scope %}<p class="z-ml-scope">{{ filter_scope|join:" · " }}</p>{% endif %}
+    {% if bar_search %}{% include bar_search %}{% endif %}
+    {% if bar_actions %}{% include bar_actions %}{% endif %}
+</div>

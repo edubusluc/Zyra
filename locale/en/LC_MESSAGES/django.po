@@ -19340,8 +19340,11 @@ msgstr "Don't have an account yet? <a href=\"%(register_url)s\">Create account</
 msgid "Balance de lo mostrado"
 msgstr "Balance of what is shown"
 
-msgid "Filtrar | Ordenar"
-msgstr "Filter | Sort"
+msgid "Todas las posiciones"
+msgstr "All positions"
+
+msgid "Incluye fuera del equipo"
+msgstr "Including players off the team"
 
 msgid "Todos mis equipos"
 msgstr "All my teams"

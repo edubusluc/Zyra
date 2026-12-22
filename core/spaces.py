@@ -163,7 +163,7 @@ def my_stats_page(request):
 def space_filter_context(request, selected, allow_all=True):
     """
     Chips «Todas» (salvo sin ``allow_all``) y una por competición (``space_chips``) para la plantilla
-    ``includes/space_filter.html``; vacío con un solo espacio. Cada enlace conserva el resto de la
+    ``match/templates/includes/match_filters_panel.html``; vacío con un solo espacio. Cada enlace conserva el resto de la
     URL salvo la página.
     """
     if selected is None:

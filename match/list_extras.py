@@ -1,10 +1,13 @@
 """Piezas del listado de enfrentamientos: orden y estado elegidos, «Siguiente enfrentamiento», grupos y el
 estado personal del jugador en cada enfrentamiento abierto (sin consultas por fila)."""
 import datetime
+from urllib.parse import urlencode
 
+from django.urls import reverse
 from django.utils.translation import gettext as _
 
 from call.models import Availability, Call
+from core.spaces import ALL_SPACES, SPACE_PARAM
 from players.models import Player
 
 ORDER_PARAM = "orden"
@@ -36,6 +39,39 @@ def option_url(request, **changes):
             params.pop(key, None)
     query = params.urlencode()
     return f"{request.path}?{query}" if query else request.path
+
+
+def view_urls(request):
+    """Enlaces de las pestañas Lista y Calendario: cambian de vista con los mismos parámetros, salvo la página."""
+    params = request.GET.copy()
+    params.pop("page", None)
+    query = params.urlencode()
+    return {key: f"{reverse(name)}?{query}" if query else reverse(name)
+            for key, name in (("list", "list_match"), ("calendar", "calendar_match"))}
+
+
+def clear_url(request, context, **keep):
+    """
+    Enlace «Borrar filtros». El equipo y la temporada se recuerdan en la sesión, así que quitarlos de la URL no basta:
+    vuelve de forma explícita a todos los equipos y a lo que diga ``keep`` (la temporada actual o el mes del calendario).
+    """
+    params = {key: value for key, value in keep.items() if value}
+    if context["multi_space"]:
+        params[SPACE_PARAM] = ALL_SPACES
+    return f"{request.path}?{urlencode(params)}" if params else request.path
+
+
+def scope(context, *extra):
+    """
+    Ámbito que resume la barra de Enfrentamientos: equipo, tipo y, si se eligieron, estado y rival. ``context`` es el
+    de los filtros comunes (``match.views._common_filters``) y ``extra`` va delante (la temporada, solo en la lista).
+    """
+    team = context.get("space_only_name") or (_("Todos mis equipos") if context["multi_space"] else context["own_name"])
+    types = context["match_types"]
+    chosen = next((option for option in types if option["active"]), types[0])
+    kind = _("Todos los partidos") if chosen is types[0] else str(chosen["label"])
+    status = next((chip["label"] for chip in context["status_chips"][1:] if chip["active"]), "")
+    return [text for text in (*extra, team, kind, status, context["rival"]) if text]
 
 
 def choice_chips(request, param, options, current):

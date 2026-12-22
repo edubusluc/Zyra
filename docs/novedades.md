@@ -3,6 +3,15 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 22/12/2026 · Una sola cabecera y barra de filtros: Lista, Calendario y Plantilla (hito 3, primera parte)
+
+- El Calendario usa la misma portada, la misma barra y el mismo panel de filtros que la Lista (`match/templates/includes/match_head.html` y `match_filters_panel.html`), así que el título, las pestañas y el botón «Filtrar» no se mueven al cambiar de vista. Filtra por equipo, tipo, estado y rival, y las pestañas conservan los filtros.
+- La barra es una plantilla común, `core/templates/includes/filter_bar.html`: pestañas, «Filtrar» con el número de filtros activos, lo que se está viendo, buscador y acciones. Cada apartado del panel es `includes/filter_facet.html`.
+- En la Plantilla la competición se elige dentro del panel y la barra resume los filtros. El desplegable de competición queda para Equipo, Rivales y Miembros, sin borde lima en reposo.
+- En móvil, las pestañas y «Filtrar» comparten línea y el balance va en una sola línea bajo el título.
+- «Borrar filtros» vuelve también a todos los equipos y a la temporada actual, que se recuerdan en la sesión, y al pasar de página se conservan el orden y el estado.
+- Los estilos de portada, barra y panel están en `style.css` (`@layer components`), y las hojas de página (`match-list.css`, `player-list.css`, `login.css`, `landing.css`, `public-header.css`) van dentro de `@layer screens` (lo comprueba `core/tests_styles.py`). Se eliminan `filters_row.html`, `space_filter.html`, `season_filter.html` y `match_type_filter.html`, que ya no usaba ninguna pantalla.
+
 ## 22/12/2026 · Pendientes y próximos fiables (hito 2 de la auditoría de interfaz)
 
 - Enfrentamientos, como jugador: «Próximos» solo tiene partidos de hoy en adelante. Los pasados con el acta abierta van en «Jugados» con «Resultado pendiente», y el filtro «Estado» sigue el mismo reparto.

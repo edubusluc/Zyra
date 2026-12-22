@@ -49,7 +49,7 @@ class ListFiltersTests(ListBase):
         html = self.get().content.decode()
         bar = html[html.index('class="z-ml-bar"'):html.index("<dialog")]
         self.assertIn("data-filters-open", bar)
-        self.assertIn("Filtrar | Ordenar", bar)
+        self.assertIn('Filtrar<span class="z-ml-filter-order"> | Ordenar</span>', bar)
         self.assertIn("Equipos rivales", bar)
         self.assertIn("Nuevo enfrentamiento", bar)
 
@@ -69,6 +69,16 @@ class ListFiltersTests(ListBase):
         self.assertNotContains(response, "filtro activo")
         self.assertContains(response, 'role="dialog"', count=0)  # es un <dialog>, que ya es modal
         self.assertContains(response, '<dialog class="z-fdrawer"')
+
+    def test_pagination_keeps_order_and_status(self):
+        for day in range(1, 14):
+            self.at(day)
+        extra = self.get(orden="antiguos", estado="proximos").context["page_extra"]
+        self.assertIn("orden=antiguos", extra)
+        self.assertIn("estado=proximos", extra)
+
+    def test_search_text_is_never_used_as_a_template(self):
+        self.assertContains(self.get(q="includes/pagination.html"), "Ningún enfrentamiento coincide con la búsqueda.")
 
     def test_active_filters_are_counted_on_the_button(self):
         self.at(5)

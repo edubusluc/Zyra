@@ -1535,7 +1535,7 @@ class ListPlayersFiltersTests(TestCase):
         page = self.client.get(reverse("list_players"))
         self.assertNotContains(page, "Nuevo jugador")
         self.assertNotContains(page, "Gestionar plantilla")
-        self.assertContains(page, "Filtrar | Ordenar")
+        self.assertContains(page, 'Filtrar<span class="z-ml-filter-order"> | Ordenar</span>')
 
     def test_player_cannot_use_the_team_filter_to_see_outsiders(self):
         Player.objects.create(club=self.club, name="Eva", last_name="Gil", in_team=False)

@@ -169,6 +169,45 @@ def spaces_filtered(space):
     return space not in (None, spaces.ALL_SPACES)
 
 
+def _common_filters(request, space, club_matches, managed, today):
+    """
+    Filtros que comparten la lista y el calendario: equipo, tipo, estado y rival. Devuelve el contexto de la barra y del
+    panel (``common_count`` son los activos) y una función que los aplica a una consulta de enfrentamientos.
+    """
+    rivals = rival_names(club_matches)
+    rival = request.GET.get('rival', '').strip()
+    rival = rival if rival in rivals else ''
+    match_type = selected_match_type(request)
+    status = list_extras.chosen_status(request)
+    # Lo ya jugado para quien mira: el acta cerrada y, en los equipos donde solo juega, también lo pasado sin cerrar.
+    played = Q(draft_mode=False) | Q(start_date__lt=today) & ~Q(club__in=managed)
+
+    def apply(matches):
+        """``matches`` con el tipo, el rival y el estado elegidos."""
+        matches = matches.filter(**match_type_lookup(match_type))
+        if rival:
+            matches = filter_by_rival(matches, rival)
+        if status == list_extras.STATUS_UPCOMING:
+            return matches.exclude(played)
+        return matches.filter(played) if status == list_extras.STATUS_PLAYED else matches
+
+    return {
+        'rival': rival,
+        'rivals': rivals,
+        'match_type': match_type,
+        **match_type_context(request, match_type),
+        'status': status,
+        'status_chips': list_extras.status_chips(request, status),
+        **spaces.space_filter_context(request, space),
+        # Equipos donde puede crear (todos, no solo los del filtro): con uno, el botón dice cuál; con
+        # varios, pregunta siempre.
+        'create_spaces': spaces.managed_clubs(request),
+        'own_name': request.club.name,
+        'view_urls': list_extras.view_urls(request),
+        'common_count': sum([spaces_filtered(space), bool(match_type), bool(rival), bool(status)]),
+    }, apply
+
+
 def _list_group(match, order, dual_role, today):
     """
     Grupo de ``match`` en el listado: ``all`` (orden pedido), ``played``, ``action`` (lo que gestiona quien lo ve) o
@@ -213,12 +252,11 @@ def list_match(request):
     # Temporadas para el selector (desc), incluida la actual aunque aún no tenga partidos
     seasons = set(club_matches.values_list('season', flat=True)) | {current_season()}
     seasons = sorted((x for x in seasons if x and x != "NONE"), reverse=True)
-    rivals = rival_names(club_matches)
-
+    managed = spaces.managed_clubs(request, clubs)
+    today = timezone.localdate()
+    filters, apply_filters = _common_filters(request, space, club_matches, managed, today)
+    rival, match_type = filters['rival'], filters['match_type']
     search = request.GET.get('q', '').strip()[:100]
-    rival = request.GET.get('rival', '').strip()
-    if rival not in rivals:
-        rival = ''
 
     # Por defecto, la temporada actual; "all" muestra todas. Al buscar, todas.
     season = choose_season(request, seasons, default_all=bool(search or rival))
@@ -226,22 +264,10 @@ def list_match(request):
     matches = club_matches.order_by(*PLAYED_ORDER)
     if season != ALL_SEASONS:
         matches = matches.filter(season=season)
-    match_type = selected_match_type(request)
-    matches = matches.filter(**match_type_lookup(match_type))
-    if rival:
-        matches = filter_by_rival(matches, rival)
+    matches = apply_filters(matches)
     if search:
         matches = search_matches(matches, search)
     order = list_extras.chosen_order(request)
-    status = list_extras.chosen_status(request)
-    managed = spaces.managed_clubs(request, clubs)
-    today = timezone.localdate()
-    # Lo ya jugado para quien mira: el acta cerrada y, en los equipos donde solo juega, también lo pasado sin cerrar.
-    played = Q(draft_mode=False) | Q(start_date__lt=today) & ~Q(club__in=managed)
-    if status == list_extras.STATUS_UPCOMING:
-        matches = matches.exclude(played)
-    elif status == list_extras.STATUS_PLAYED:
-        matches = matches.filter(played)
 
     outcomes = [match_outcome(m) for m in matches]
     summary = {
@@ -345,8 +371,20 @@ def list_match(request):
 
     # Resto de filtros para la paginación y para los formularios de búsqueda.
     keep = {'season': season, 'q': search, 'rival': rival, 'match_type': match_type,
+            list_extras.ORDER_PARAM: order, list_extras.STATUS_PARAM: filters['status'],
             'ver': FULL_CALENDAR if request.GET.get('ver') == FULL_CALENDAR else ''}
+    filtering = bool(search or rival or match_type)
+    total = matches.paginator.count
+    scope = list_extras.scope(filters, _("Todas las temporadas") if season == ALL_SEASONS
+                              else _("Temporada %(season)s") % {'season': season})
+    if filtering:
+        scope.append(ngettext("%(n)s enfrentamiento", "%(n)s enfrentamientos", total) % {'n': total})
     return render(request, "list_match.html", {
+        **filters,
+        'view_tab': 'list',
+        'clear_url': list_extras.clear_url(request, filters, season=current_season()),
+        'filter_total': total,
+        'filter_scope': scope,
         'matches': matches,
         'seasons': seasons,
         'selected_season': season,
@@ -362,17 +400,10 @@ def list_match(request):
         'full_calendar': request.GET.get('ver') == FULL_CALENDAR and not (search or rival),
         'has_draws': any(c.rules.has_draws for c in clubs),
         'search': search,
-        'rival': rival,
-        'rivals': rivals,
-        'filtering': bool(search or rival or match_type),
+        'filtering': filtering,
         'rival_filtering': bool(search or rival),
-        **match_type_context(request, match_type),
         'page_extra': '&' + urlencode({k: v for k, v in keep.items() if v}),
         **season_filter_context(request, seasons, season, all_value=ALL_SEASONS),
-        **spaces.space_filter_context(request, space),
-        # Equipos donde puede crear (todos, no solo los del filtro): con uno, el botón dice cuál; con
-        # varios, pregunta siempre.
-        'create_spaces': spaces.managed_clubs(request),
         'hero': heroes[0] if heroes else None,
         'heroes': heroes,
         'pending': pending,
@@ -381,10 +412,7 @@ def list_match(request):
         'groups': groups,
         'order': order,
         'order_chips': list_extras.order_chips(request, order),
-        'status': status,
-        'status_chips': list_extras.status_chips(request, status),
-        'filters_count': sum([season != current_season(),
-                              spaces_filtered(space), bool(match_type), bool(rival), bool(order), bool(status)]),
+        'filters_count': filters['common_count'] + (season != current_season()) + bool(order),
     })
 
 @club_required
@@ -395,14 +423,17 @@ def calendar_match(request):
     elige el mes (por defecto el actual). Cada enfrentamiento enlaza a su página y se ve su hora, rival,
     estado (próximo, jugado con marcador, o amistoso) sin enviar nada. En pantallas estrechas se pinta como
     agenda por días. Con varios espacios junta los de todos (``?espacio=``, core.spaces), cada uno
-    con la etiqueta de su competición.
+    con la etiqueta de su competición. Acepta los filtros de la lista salvo la temporada y el orden (tipo, estado y rival) y
+    conserva el resto de la URL, para volver a la lista tal como estaba.
     """
     today = timezone.localdate()
     first = month_view.parse_month(request.GET.get(month_view.MONTH_PARAM), today)
     weeks = month_view.month_weeks(first)
     space, clubs = spaces.selected_spaces(request)
-    by_day = month_view.month_events(clubs, weeks)
+    club_matches = Match.objects.filter(club__in=clubs)
     managed = spaces.managed_clubs(request, clubs)
+    filters, apply_filters = _common_filters(request, space, club_matches, managed, today)
+    by_day = month_view.month_events(clubs, weeks, apply_filters(club_matches))
     phases = match_phase.phases_for(m for ms in by_day.values() for m in ms)
     for matches in by_day.values():
         for m in matches:
@@ -415,17 +446,25 @@ def calendar_match(request):
              for d in week] for week in weeks]
     agenda = [{"date": d, "today": d == today, "matches": ms}
               for d, ms in sorted(by_day.items()) if d.month == first.month]
+    month_prev, month_next = (month_view.month_key(month_view.shift_month(first, step)) for step in (-1, 1))
+    month = "" if first == today.replace(day=1) else month_view.month_key(first)
     return render(request, "calendar_match.html", {
+        **filters,
         "month_first": first,
-        "month_prev": month_view.month_key(month_view.shift_month(first, -1)),
-        "month_next": month_view.month_key(month_view.shift_month(first, 1)),
+        "month_prev": month_prev,
+        "month_next": month_next,
+        "month_prev_url": list_extras.option_url(request, **{month_view.MONTH_PARAM: month_prev}),
+        "month_next_url": list_extras.option_url(request, **{month_view.MONTH_PARAM: month_next}),
+        "today_url": list_extras.option_url(request, **{month_view.MONTH_PARAM: ""}),
         "is_current_month": first == today.replace(day=1),
         "weekdays": weeks[0],
         "grid": grid,
         "agenda": agenda,
         "view_tab": "calendar",
-        **spaces.space_filter_context(request, space),
-        "create_spaces": spaces.managed_clubs(request),
+        "clear_url": list_extras.clear_url(request, filters, **{month_view.MONTH_PARAM: month}),
+        "filter_total": sum(len(day["matches"]) for day in agenda),
+        "filter_scope": list_extras.scope(filters),
+        "filters_count": filters["common_count"],
     })
 
 
