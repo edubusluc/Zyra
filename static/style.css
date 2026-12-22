@@ -258,6 +258,7 @@ h3 { font-size: var(--z-fs-base); font-weight: 700; }
 .z-heading-plain { text-transform: none; letter-spacing: normal; font-weight: 700; }
 
 :focus-visible { outline: 2px solid var(--z-lime); outline-offset: 2px; }
+dialog:focus-visible { outline: 0; }  /* el panel recibe el foco al abrirse con el ratón: no es una opción */
 /* Enlace «Saltar al contenido»: oculto hasta que se llega a él con el teclado */
 .z-skip-link {
     position: absolute; left: 12px; top: -100px; z-index: 2000;

@@ -199,7 +199,13 @@
     const button = event.target.closest?.('[data-filters-open]');
     if (!button) return;
     const dialog = document.getElementById(button.dataset.filtersOpen);
-    if (dialog && typeof dialog.showModal === 'function' && !dialog.open) dialog.showModal();
+    if (!dialog || typeof dialog.showModal !== 'function' || dialog.open) return;
+    dialog.showModal();
+    // Con el ratón o el dedo el foco va al propio panel: Safari marcaba en lima la primera opción como si estuviera elegida.
+    if (event.detail > 0) {
+      dialog.tabIndex = -1;
+      dialog.focus();
+    }
   });
   // Atrás/adelante tras filtrar sin recarga: se pide la página de esa dirección.
   if (filtersDialog()) {
