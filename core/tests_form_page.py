@@ -41,7 +41,6 @@ class FormPageTests(TestCase):
             reverse("edit_player", args=[self.player.public_id]): reverse("list_players"),
             reverse("snp_account"): reverse("club_home"),
             reverse("edit_penalty", args=[self.penalty.public_id]): reverse("view_call_log", args=[self.penalty.call.public_id]),
-            reverse("club_members"): reverse("club_home"),
         }
         for url, back in pages.items():
             with self.subTest(url=url):

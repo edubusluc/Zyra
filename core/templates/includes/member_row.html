@@ -1,0 +1,51 @@
+{% load i18n %}
+{# Fila de un miembro y su menú de acciones (Miembros). Recibe m (Membership con player y display_name, ver core.views._members_by_role), successor_ids y managers_full. #}
+<li class="z-mb-row" data-member data-role="{% if m.can_manage %}manage{% else %}player{% endif %}"{% if not m.player %} data-unlinked{% endif %} data-search="{{ m.display_name }} {{ m.player.full_name }} {{ m.user.username }} {{ m.user.email }}">
+    {% if m.player %}{% include 'includes/player_avatar.html' with player=m.player size="z-avatar--sm" alt="" %}{% else %}<span class="z-avatar z-avatar--initials z-avatar--sm" aria-hidden="true"><i class="fa-solid fa-user" aria-hidden="true"></i></span>{% endif %}
+    <div class="z-mb-who">
+        <strong>{{ m.display_name }}</strong>
+        <span class="z-mb-user">@{{ m.user.username }}</span>
+    </div>
+    <span class="z-mb-mail">{{ m.user.email|default:"—" }}</span>
+    <span class="z-mb-tags">
+        {% if m.user_id == request.user.id %}<span class="z-badge">{% translate "Tú" %}</span>{% endif %}
+        {% if m.is_admin %}<span class="z-badge z-badge--lime">{% translate "Capitán" %}</span>{% elif m.is_manager %}<span class="z-badge">{% translate "Gestor" %}</span>{% endif %}
+        {% if not m.player %}<span class="z-badge z-badge--warning">{% translate "Sin enlazar" %}</span>{% endif %}
+    </span>
+    {% if m.player or not m.is_admin or m.user_id == request.user.id %}
+    <button type="button" class="z-mb-dots" data-dialog-open="member-{{ m.public_id }}" aria-haspopup="dialog" aria-label="{% blocktranslate with name=m.display_name %}Acciones de {{ name }}{% endblocktranslate %}"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></button>
+    <dialog class="z-mb-menu" id="member-{{ m.public_id }}" aria-label="{% blocktranslate with name=m.display_name %}Acciones de {{ name }}{% endblocktranslate %}" data-dialog data-dialog-anchored>
+        <div class="z-mb-menu-head"><strong>{{ m.display_name }}</strong><span>{{ m.user.email|default:m.user.username }}</span></div>
+        {% if m.player %}<a href="{% url 'show_player' m.player.public_id %}"><i class="fa-solid fa-id-card" aria-hidden="true"></i> {% translate "Ver ficha" %}</a>{% endif %}
+        {# El email se cambia en «Mi perfil», que pide la contraseña actual. #}
+        {% if m.user_id == request.user.id %}<a href="{% url 'my_profile' %}?edit=email"><i class="fa-solid fa-envelope" aria-hidden="true"></i> {% translate "Cambiar email" %}</a>{% endif %}
+        {% if not m.is_admin %}
+        {% if m.is_manager %}
+        <form method="post" action="{% url 'set_manager' m.public_id %}" data-loading-text="{% translate 'Guardando el rol…' %}">
+            {% csrf_token %}<input type="hidden" name="enable" value="0">
+            <button type="submit"><i class="fa-solid fa-user-minus" aria-hidden="true"></i> {% translate "Quitar gestor" %}</button>
+        </form>
+        {% elif managers_full %}
+        <button type="button" disabled><i class="fa-solid fa-user-gear" aria-hidden="true"></i> <span>{% translate "Hacer gestor" %}<small>{% translate "Ya hay dos gestores" %}</small></span></button>
+        {% else %}
+        <form method="post" action="{% url 'set_manager' m.public_id %}" data-confirm-title="{% translate 'Hacer gestor' %}" data-confirm-action="{% translate 'Hacer gestor' %}" data-confirm="{% blocktranslate with username=m.display_name %}¿Hacer gestor a {{ username }}? Podrá crear enfrentamientos, convocatorias, alineaciones y resultados, cerrar actas, poner advertencias y gestionar jugadores y equipos. No podrá gestionar miembros, la cuenta SNP, reabrir actas ni eliminar el club.{% endblocktranslate %}" data-loading-text="{% translate 'Guardando el rol…' %}">
+            {% csrf_token %}<input type="hidden" name="enable" value="1">
+            <button type="submit"><i class="fa-solid fa-user-gear" aria-hidden="true"></i> {% translate "Hacer gestor" %}</button>
+        </form>
+        {% endif %}
+        {% if m.pk in successor_ids %}
+        <form method="post" action="{% url 'transfer_captaincy' m.public_id %}" data-confirm-title="{% translate 'Hacer capitán' %}" data-confirm-action="{% translate 'Hacer capitán' %}" data-confirm="{% blocktranslate with username=m.display_name %}¿Traspasar la capitanía a {{ username }}? Tú pasarás a ser miembro.{% endblocktranslate %}" data-loading-text="{% translate 'Traspasando la capitanía…' %}">
+            {% csrf_token %}
+            <button type="submit"><i class="fa-solid fa-crown" aria-hidden="true"></i> {% translate "Hacer capitán" %}</button>
+        </form>
+        {% else %}
+        <button type="button" disabled><i class="fa-solid fa-crown" aria-hidden="true"></i> <span>{% translate "Hacer capitán" %}<small>{% translate "Falta enlazar su jugador" %}</small></span></button>
+        {% endif %}
+        <form method="post" action="{% url 'remove_member' m.public_id %}" data-confirm-danger data-confirm-title="{% translate 'Quitar del equipo' %}" data-confirm-action="{% translate 'Quitar' %}" data-confirm="{% blocktranslate with username=m.display_name %}¿Quitar a {{ username }} del club?{% endblocktranslate %}" data-loading-text="{% translate 'Quitando al miembro…' %}">
+            {% csrf_token %}
+            <button type="submit" class="is-danger"><i class="fa-solid fa-user-xmark" aria-hidden="true"></i> {% translate "Quitar del equipo" %}</button>
+        </form>
+        {% endif %}
+    </dialog>
+    {% endif %}
+</li>

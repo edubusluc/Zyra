@@ -276,10 +276,12 @@ class ClubHubTests(TestCase):
         self.assertIn("Zona de peligro", html)
         self.assertLess(html.index("Zona de peligro"), html.index("leaveClubModal"))
 
-    def test_members_page_has_a_one_line_intro_and_folded_details(self):
+    def test_members_page_explains_invitations_and_roles_in_tooltips(self):
         html = self.client.get(reverse("club_members")).content.decode()
-        self.assertIn("Invita por email o comparte un enlace. Caduca a las 24 horas.", html)
-        self.assertIn("<summary>Más información</summary>", html)
+        self.assertIn('data-tip="Sirve para una sola persona, que podrá registrarse', html)
+        self.assertIn('data-tip="Lo pueden usar varias personas', html)
+        self.assertIn('data-tip="Capitán: gestiona todo el equipo', html)
+        self.assertNotIn("<summary>Más información</summary>", html)
 
     def test_club_legend_explains_club_team_and_group(self):
         self.assertContains(self.client.get(reverse("club_home")), "Aquí configuras este equipo: sus miembros")
