@@ -87,8 +87,8 @@
 
 /* ---------- Grupos y filas ---------- */
 .z-ml-group { margin-top: 56px; }
-.z-ml-group-title { display: flex; align-items: baseline; gap: 14px; margin: 0 0 16px; font: 400 clamp(1.8rem, 3.4vw, 2.5rem)/1 var(--z-display); letter-spacing: .005em; text-transform: uppercase; color: var(--z-text); }
-.z-ml-group-title span { font-size: .55em; color: var(--z-muted); }
+.z-ml-group-title { display: flex; align-items: center; gap: 14px; margin: 0 0 16px; font: 400 clamp(1.8rem, 3.4vw, 2.5rem)/1 var(--z-display); letter-spacing: .005em; text-transform: uppercase; color: var(--z-text); }
+.z-ml-group-title span { font-size: .55em; line-height: 1; color: var(--z-muted); }
 .z-ml-group--action .z-ml-group-title span { color: var(--z-warning); }
 .z-ml-group--upcoming .z-ml-group-title span { color: var(--z-lime); }
 .z-ml-group .z-fixtures { display: block; border-bottom: 1px solid var(--z-border); }
