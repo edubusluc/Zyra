@@ -1,10 +1,11 @@
-// Listado de enfrentamientos: paneles laterales («Filtrar y ordenar» y «Pendientes de acción») y filtros sin recarga.
+// Listados de enfrentamientos y de la plantilla: paneles laterales («Filtrar y ordenar» y «Pendientes de acción») y filtros sin recarga.
 // Los paneles se abren con su botón y se cierran con la aspa, Escape o pulsando fuera, deslizándose hacia la izquierda;
 // el foco vuelve al botón. Cada opción de «Filtrar y ordenar» es un enlace (o un selector) que sigue funcionando sin
 // JavaScript; con él, se pide la página nueva y se sustituye el contenido sin cerrar el panel ni recargar.
 (function () {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const FILTERS = 'match-filters';
+  // Panel de filtros de la página: el que lleva data-filters-main (los demás, como «Pendientes», solo se abren y cierran).
+  const filtersDialog = (doc = document) => doc.querySelector('[data-filters-main]');
 
   // Cierra ``dialog`` deslizándolo; ``animationend`` lo cierra y el temporizador cubre navegadores que no lo emiten.
   function slideClose(dialog) {
@@ -30,8 +31,8 @@
   // del panel se cambia por lo nuevo y, dentro, solo la lista de opciones (con sus acordeones como estaban).
   function swapContent(html) {
     const next = new DOMParser().parseFromString(html, 'text/html');
-    const oldDialog = document.getElementById(FILTERS);
-    const newDialog = next.getElementById(FILTERS);
+    const oldDialog = filtersDialog();
+    const newDialog = filtersDialog(next);
     if (!oldDialog || !newDialog) return false;
     const oldRoot = oldDialog.parentElement;
     const newRoot = newDialog.parentElement;
@@ -54,13 +55,14 @@
     if (body) body.scrollTop = scroll;
     document.title = next.title || document.title;
     window.zyraPicker?.init();
+    window.zyraSelector?.init();
     setupDialogs();
     return true;
   }
 
   // Pide ``url`` y sustituye el contenido; rechaza la promesa si algo falla (quien llama navega con normalidad).
   async function loadView(url, focus) {
-    const dialog = document.getElementById(FILTERS);
+    const dialog = filtersDialog();
     dialog?.setAttribute('aria-busy', 'true');
     try {
       const response = await fetch(url, { headers: { 'X-Requested-With': 'fetch' }, credentials: 'same-origin' });
@@ -68,13 +70,13 @@
       history.pushState({ zyraList: true }, '', url);
       focus();
     } finally {
-      document.getElementById(FILTERS)?.removeAttribute('aria-busy');
+      filtersDialog()?.removeAttribute('aria-busy');
     }
   }
 
   // Tras sustituir el panel, el foco vuelve a la misma opción (por posición) o al mismo selector.
   function focusAgain(link, select) {
-    const dialog = document.getElementById(FILTERS);
+    const dialog = filtersDialog();
     if (!dialog) return;
     let target = null;
     if (select?.id) target = dialog.querySelector('#' + select.id);
@@ -109,7 +111,7 @@
     dialog.addEventListener('click', (event) => {
       if (event.target === dialog || event.target.closest('[data-filters-close]')) { closeDialog(dialog); return; }
       const link = event.target.closest('a.z-fchip, a.z-fclear');
-      if (!link || dialog.id !== FILTERS || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      if (!link || !dialog.hasAttribute('data-filters-main') || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
       event.preventDefault();
       const index = [...dialog.querySelectorAll('a.z-fchip, a.z-fclear')].indexOf(link);
       applyOption(link.href, { index });

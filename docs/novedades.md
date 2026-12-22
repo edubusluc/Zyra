@@ -3,6 +3,12 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 22/12/2026 · Plantilla con portada grande, filas con índice y panel «Filtrar | Ordenar»
+
+- `players/templates/list_players.html` usa el lenguaje de Enfrentamientos: título grande con las cifras del equipo (jugadores y reparto por posición), barra con «Filtrar | Ordenar», buscador en vivo y acciones (Gestionar plantilla, Nuevo jugador y «Más» con Copiar de SNP / LAPI y Advertencias, solo capitán y gestores), y filas con índice (`includes/player_row.html`, estilos en `static/player-list.css`) en dos grupos: «En el equipo» y, si quien gestiona elige «Incluir fuera del equipo», «Fuera del equipo». El jugador ve su propia fila marcada con «Tú» y nunca a quien ya no está en el equipo.
+- El panel lateral reúne Ordenar por (Nombre o SNP, solo con SNP), Posición, Mano y Equipo (solo gestores) y se aplica sin recargar ni cerrar el panel, con el mismo `static/js/match-filters.js` que Enfrentamientos (el panel principal lleva `data-filters-main`). Los filtros nuevos son `?pos=` y `?hand=`; `?order_by=` y `?team=0` siguen igual.
+- Los avisos de «Copiar de…» y «¿Han llegado jugadores nuevos?» pasan de tarjeta a una franja fina. Se mantiene el cambio entre filas y tarjetas (se recuerda la última vista); la antigua tabla queda sustituida por las filas. `static/js/player-selector.js` ahora se puede reiniciar (`window.zyraSelector.init()`) y oculta el grupo que se queda sin jugadores en la página.
+
 ## 22/12/2026 · Listado de enfrentamientos con «Filtrar | Ordenar» y siguiente enfrentamiento
 
 - `match/templates/list_match.html` estrena portada: título grande, balance de lo mostrado, barra con «Filtrar | Ordenar» a la izquierda y «Equipos rivales» / «Nuevo enfrentamiento» (solo capitán y gestores) a la derecha, y las filas como índice con la fecha en grande (estilos en `static/match-list.css`).

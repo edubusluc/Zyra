@@ -19415,3 +19415,26 @@ msgstr "%(n)s matches need action"
 
 msgid "Ver pendientes"
 msgstr "See pending"
+
+msgid "Jugadores del equipo"
+msgstr "Team players"
+
+msgid "Solo mi equipo"
+msgstr "My team only"
+
+msgid "Incluir fuera del equipo"
+msgstr "Include players outside the team"
+
+msgid "Tú"
+msgstr "You"
+
+msgid "Vista de filas"
+msgstr "Row view"
+
+msgid "Ningún jugador coincide con los filtros."
+msgstr "No players match the filters."
+
+msgid "Ver %(n)s jugador"
+msgid_plural "Ver %(n)s jugadores"
+msgstr[0] "See %(n)s player"
+msgstr[1] "See %(n)s players"
