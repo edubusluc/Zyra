@@ -84,6 +84,7 @@ class AppChromeTests(TestCase):
         html = self.page(BROWSER_UA)
         self.assertIn('<header class="z-header">', html)
         self.assertIn('class="z-bottom-nav"', html)
+        self.assertIn('class="z-header-dl" href="https://apps.apple.com/', html)  # pastilla «Descargar» de la cápsula
         self.assertIn("<body>", html)
         self.assertNotIn("z-app", html)
 

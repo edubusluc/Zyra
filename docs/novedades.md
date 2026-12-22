@@ -5,7 +5,7 @@ añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la docume
 
 ## 21/12/2026 · Cabecera en cápsula flotante con indicador deslizante
 
-- La cabecera es una cápsula fija (60 % del ancho en escritorio, ajustada al contenido en móvil) que flota sobre el contenido y ya no se esconde al bajar. Un indicador lima se desliza de la pestaña anterior a la actual (cabecera y barra inferior, `static/js/nav.js`) y los bloques de la página entran en cascada. Solo opacidad salvo `left/top/width/height` del indicador (sin clics, sin `transform`); con movimiento reducido salta. ([#583](https://github.com/edubusluc/Zyra/pull/583))
+- La cabecera es una cápsula fija (60 % del ancho en escritorio, ajustada al contenido en móvil) que flota sobre el contenido y ya no se esconde al bajar. Un indicador lima se desliza de la pestaña anterior a la actual (cabecera y barra inferior, `static/js/nav.js`) y los bloques de la página entran en cascada. A la derecha de la cápsula, fuera de ella, una pastilla «Descargar» con el logo de Apple enlaza a la App Store (`APP_STORE_URL`; solo el icono en móvil y tablet; no se pinta dentro de la app). Solo opacidad salvo `left/top/width/height` del indicador (sin clics, sin `transform`); con movimiento reducido salta. ([#583](https://github.com/edubusluc/Zyra/pull/583))
 
 ## 21/12/2026 · Lápiz para editar la convocatoria en la tarjeta «Cerrar convocatoria»
 

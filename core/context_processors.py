@@ -118,8 +118,11 @@ def is_app_request(request):
 
 
 def app_mode(request):
-    """``is_app``: la web se ve dentro de la app, sin cabecera ni menú (``core/templates/base.html``)."""
-    return {"is_app": is_app_request(request)}
+    """
+    ``is_app``: la web se ve dentro de la app, sin cabecera ni menú (``core/templates/base.html``).
+    ``app_store_url``: enlace de la pastilla «Descargar» de la cabecera.
+    """
+    return {"is_app": is_app_request(request), "app_store_url": settings.APP_STORE_URL}
 
 
 def google_login(request):

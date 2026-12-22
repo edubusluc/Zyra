@@ -19210,3 +19210,7 @@ msgstr "MIXED"
 
 msgid "= MISMA QUE A"
 msgstr "= SAME AS A"
+
+#: core/templates/base.html
+msgid "Descargar"
+msgstr "Download"

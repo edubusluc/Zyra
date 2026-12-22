@@ -146,6 +146,8 @@
             {% endif %}
         </div>
     </div>
+    {# Pastilla de descarga: fuera de la cápsula, a su derecha y siempre visible (la cabecera no se pinta dentro de la app). #}
+    {% if app_store_url %}<a class="z-header-dl" href="{{ app_store_url }}" rel="noopener" aria-label="{% translate 'Descargar Zyra en la App Store' %}">{% include 'includes/apple_logo.html' %}<span>{% translate "Descargar" %}</span></a>{% endif %}
 </header>{% endif %}
 {# nav.js justo tras la cabecera: el indicador de la cápsula se coloca antes del primer pintado (sin parpadeo). La barra inferior se completa en DOMContentLoaded. #}
 <script src="{% static 'js/nav.js' %}"></script>
