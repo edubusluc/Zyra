@@ -36,15 +36,15 @@
 </div>
 
 {% if pending %}
-{# Pendientes de acción (capitán y gestores): franja roja bajo la barra; con uno va directo, con varios abre el panel izquierdo. #}
+{# Capitán y gestores: franja roja con lo vencido sin cerrar (ámbar si solo queda por preparar); con uno va directo, con varios abre el panel izquierdo. #}
 {% with first=pending.0 %}
 {% if pending|length == 1 %}
-<a class="z-ml-alert" href="{% url 'call_for_match' first.public_id %}{{ first.space_query }}"><span class="z-ml-alert-dot" aria-hidden="true"></span><span class="z-ml-alert-text"><b>{% translate "1 enfrentamiento pendiente de acción" %}</b> <span>{{ first.local_name }} {% translate "VS" %} {{ first.visiting_name }} · {{ first.phase.label }}</span></span><span class="z-ml-alert-go">{% translate "Ver enfrentamiento" %} <span aria-hidden="true">&rarr;</span></span></a>
+<a class="z-ml-alert{% if not pending_overdue %} is-ahead{% endif %}" href="{% url 'call_for_match' first.public_id %}{{ first.space_query }}"><span class="z-ml-alert-dot" aria-hidden="true"></span><span class="z-ml-alert-text"><b>{% if pending_overdue %}{% blocktranslate trimmed count n=pending_overdue %}{{ n }} enfrentamiento vencido sin cerrar{% plural %}{{ n }} enfrentamientos vencidos sin cerrar{% endblocktranslate %}{% else %}{% blocktranslate trimmed count n=pending_ahead %}{{ n }} enfrentamiento por preparar{% plural %}{{ n }} enfrentamientos por preparar{% endblocktranslate %}{% endif %}</b> <span>{{ first.local_name }} {% translate "VS" %} {{ first.visiting_name }} · {{ first.phase.label }}</span></span><span class="z-ml-alert-go">{% translate "Ver enfrentamiento" %} <span aria-hidden="true">&rarr;</span></span></a>
 {% else %}
-<button type="button" class="z-ml-alert" data-filters-open="match-pending" aria-haspopup="dialog" aria-controls="match-pending"><span class="z-ml-alert-dot" aria-hidden="true"></span><span class="z-ml-alert-text"><b>{% blocktranslate trimmed with n=pending|length %}{{ n }} enfrentamientos pendientes de acción{% endblocktranslate %}</b></span><span class="z-ml-alert-go">{% translate "Ver pendientes" %} <span aria-hidden="true">&rarr;</span></span></button>
+<button type="button" class="z-ml-alert{% if not pending_overdue %} is-ahead{% endif %}" data-filters-open="match-pending" aria-haspopup="dialog" aria-controls="match-pending"><span class="z-ml-alert-dot" aria-hidden="true"></span><span class="z-ml-alert-text"><b>{% if pending_overdue %}{% blocktranslate trimmed count n=pending_overdue %}{{ n }} enfrentamiento vencido sin cerrar{% plural %}{{ n }} enfrentamientos vencidos sin cerrar{% endblocktranslate %}{% else %}{% blocktranslate trimmed count n=pending_ahead %}{{ n }} enfrentamiento por preparar{% plural %}{{ n }} enfrentamientos por preparar{% endblocktranslate %}{% endif %}</b>{% if pending_overdue and pending_ahead %} <span>{% blocktranslate trimmed count n=pending_ahead %}y {{ n }} por preparar{% plural %}y {{ n }} por preparar{% endblocktranslate %}</span>{% endif %}</span><span class="z-ml-alert-go">{% translate "Ver todos" %} <span aria-hidden="true">&rarr;</span></span></button>
 <dialog class="z-fdrawer" id="match-pending" aria-labelledby="match-pending-title" data-filters-dialog>
     <div class="z-fdrawer-head">
-        <h2 id="match-pending-title"><span class="z-ml-alert-dot" aria-hidden="true"></span> {% translate "Pendientes de acción" %}</h2>
+        <h2 id="match-pending-title"><span class="z-ml-alert-dot{% if not pending_overdue %} is-ahead{% endif %}" aria-hidden="true"></span> {% translate "Enfrentamientos sin cerrar" %}</h2>
         <button type="button" class="z-fdrawer-close" data-filters-close aria-label="{% translate 'Cerrar' %}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
     <ul class="z-fdrawer-body z-ml-pending">
@@ -52,7 +52,7 @@
         <li><a href="{% url 'call_for_match' m.public_id %}{{ m.space_query }}">
             <time datetime="{{ m.start_date|date:'Y-m-d' }}"><b>{{ m.start_date|date:"d" }}</b> {{ m.start_date|date:"M" }}</time>
             <span class="z-ml-pending-teams">{{ m.local_name }} <i>{% translate "VS" %}</i> {{ m.visiting_name }}</span>
-            <span class="z-ml-pending-meta"><span class="z-fixture-state is-overdue">{{ m.phase.label }}</span> <span class="z-fixture-type">{% if m.round_number and m.is_league %}{% blocktranslate with n=m.round_number %}Jornada {{ n }}{% endblocktranslate %}{% else %}{{ m.type_label }}{% endif %}</span></span>
+            <span class="z-ml-pending-meta"><span class="z-fixture-state {% if m.overdue %}is-overdue{% else %}is-upcoming{% endif %}">{{ m.phase.label }}</span> <span class="z-fixture-type">{% if m.round_number and m.is_league %}{% blocktranslate with n=m.round_number %}Jornada {{ n }}{% endblocktranslate %}{% else %}{{ m.type_label }}{% endif %}</span></span>
         </a></li>
         {% endfor %}
     </ul>
@@ -148,7 +148,8 @@
         <div><p class="z-eyebrow">{% translate "Recorrido del enfrentamiento" %}{% if m.called %} · {% blocktranslate trimmed count n=m.called %}{{ n }} apuntado{% plural %}{{ n }} apuntados{% endblocktranslate %}{% endif %}</p>
         <ol class="z-flow4" aria-label="{% translate 'Recorrido del enfrentamiento' %}">{% for step in m.phase.track %}<li class="{% if step.state == 'done' %}is-done{% elif step.state == 'cur' %}is-cur{% endif %}"><i aria-hidden="true">{% if step.state == 'done' %}&#10003;{% elif step.state == 'cur' %}!{% endif %}</i>{{ step.label }}</li>{% endfor %}</ol></div>
         {% endif %}
-        <p class="z-ml-hero-state"><span class="z-fixture-state is-upcoming">{{ m.phase.label }}</span></p>
+        {% if m.can_manage %}<p class="z-ml-hero-state"><span class="z-fixture-state is-upcoming">{{ m.phase.label }}</span></p>
+        {% elif m.phase.has_call or not m.mine %}<p class="z-ml-hero-state"><span class="z-fixture-type">{{ m.state_label }}</span></p>{% endif %}
         <a href="{% url 'call_for_match' m.public_id %}" class="btn btn-primary stretched-link z-ml-hero-open">{% translate "Ver enfrentamiento" %}<span class="visually-hidden"> {% blocktranslate with local=m.local_name visiting=m.visiting_name %}{{ local }} contra {{ visiting }}{% endblocktranslate %}</span></a>
     </div>
 </section>
@@ -168,9 +169,9 @@ o estado. Toda la tarjeta es pulsable.{% endcomment %}
 <div class="z-ml-group-head"><h2 class="z-ml-group-title">{% if g.key == 'upcoming' %}{% translate "Próximos" %}{% elif g.key == 'all' %}{% if order == 'recientes' %}{% translate "Más recientes primero" %}{% else %}{% translate "Más antiguos primero" %}{% endif %}{% else %}{% translate "Jugados" %}{% endif %} <span>{{ g.rows|length }}</span></h2>{% if g.key == 'upcoming' and hidden_far %}{% include 'includes/list_ahead_link.html' %}{% endif %}</div>
 <ol class="z-fixtures">
     {% for m in g.rows %}
-    <li class="z-fixture{% if m.outcome %} z-fixture--closed{% elif not m.can_manage %} is-player{% endif %} {% if m.outcome == 'V' %}is-win{% elif m.outcome == 'D' %}is-loss{% elif m.outcome == 'E' %}is-draw{% else %}is-pending{% endif %}" data-comp="{{ m.club.competition }}">
-        {% if m.outcome %}
-        {# EST-038: el enfrentamiento cerrado, en una línea y con el resultado desde nuestro equipo (igual para capitán y jugador). #}
+    <li class="z-fixture{% if m.outcome or m.awaiting %} z-fixture--closed{% elif not m.can_manage %} is-player{% endif %} {% if m.outcome == 'V' %}is-win{% elif m.outcome == 'D' %}is-loss{% elif m.outcome == 'E' %}is-draw{% else %}is-pending{% endif %}" data-comp="{{ m.club.competition }}">
+        {% if m.outcome or m.awaiting %}
+        {# EST-038: el enfrentamiento cerrado, en una línea y con el resultado desde nuestro equipo (igual para capitán y jugador). El jugador ve igual lo pasado con el acta abierta, con «Resultado pendiente». #}
         <time class="z-closed-date" datetime="{{ m.start_date|date:'Y-m-d' }}" title="{% blocktranslate with season=m.season %}Temporada {{ season }}{% endblocktranslate %}">{{ m.start_date|date:"j M" }}<small>{{ m.start_date|date:"Y" }}</small></time>
         <div class="z-closed-main">
             <span class="z-closed-rival">{% translate "vs" %} {{ m.rival_label }}</span>
@@ -182,8 +183,9 @@ o estado. Toda la tarjeta es pulsable.{% endcomment %}
             </span>
         </div>
         <span class="z-closed-result">
+            {% if m.awaiting %}<span class="z-fixture-state is-open">{{ m.state_label }}</span>{% else %}
             <b class="z-closed-score">{% if m.own_points is not None %}{{ m.own_points }}–{{ m.rival_points }}{% else %}—{% endif %}</b>
-            <span class="z-fixture-state {% if m.outcome == 'V' %}is-win{% elif m.outcome == 'D' %}is-loss{% else %}is-draw{% endif %}" title="{% if m.outcome == 'V' %}{% translate 'Victoria' %}{% elif m.outcome == 'D' %}{% translate 'Derrota' %}{% else %}{% translate 'Empate' %}{% endif %}">{{ m.outcome }}</span>
+            <span class="z-fixture-state {% if m.outcome == 'V' %}is-win{% elif m.outcome == 'D' %}is-loss{% else %}is-draw{% endif %}" title="{% if m.outcome == 'V' %}{% translate 'Victoria' %}{% elif m.outcome == 'D' %}{% translate 'Derrota' %}{% else %}{% translate 'Empate' %}{% endif %}">{{ m.outcome }}</span>{% endif %}
         </span>
         <a href="{% url 'call_for_match' m.public_id %}" class="z-closed-open stretched-link" aria-label="{% blocktranslate with local=m.local_name visiting=m.visiting_name %}Ver {{ local }} contra {{ visiting }}{% endblocktranslate %}"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
         {% elif not m.can_manage %}
@@ -191,16 +193,15 @@ o estado. Toda la tarjeta es pulsable.{% endcomment %}
             {% include 'includes/competition_badge.html' with code=m.club.competition name=m.club.rules.name short=True %}
             <span class="z-fixture-type">{% if m.round_number and m.is_league %}{% blocktranslate with n=m.round_number %}Jornada {{ n }}{% endblocktranslate %}{% else %}{{ m.type_label }}{% endif %}</span>
             {% if m.no_show %}<span class="z-fixture-type">{% translate "No presentado" %}</span>{% endif %}
-            {% if m.outcome == 'V' %}<span class="z-fixture-state is-win">{% translate "Victoria" %}</span>
-            {% elif m.outcome == 'D' %}<span class="z-fixture-state is-loss">{% translate "Derrota" %}</span>
-            {% elif m.outcome == 'E' %}<span class="z-fixture-state is-draw">{% translate "Empate" %}</span>
-            {% else %}<span class="z-fixture-state {% if m.upcoming %}is-upcoming{% else %}is-open{% endif %}">{{ m.phase.label }}</span>{% endif %}
+            {# Sin convocatoria ya lo dice «Aún sin convocatoria» (su estado), abajo. #}
+            {% if m.phase.has_call or not m.mine %}<span class="z-fixture-type">{{ m.state_label }}</span>{% endif %}
+            <span class="visually-hidden">{{ m.start_date|date_long }}</span>
         </div>
-        <time class="z-pfx-date" datetime="{{ m.start_date|date:'Y-m-d' }}" title="{% blocktranslate with season=m.season %}Temporada {{ season }}{% endblocktranslate %}">{{ m.start_date|date_short }}<small>{{ m.start_date|date:"Y" }}</small></time>
+        <time class="z-fixture-date" datetime="{{ m.start_date|date:'Y-m-d' }}" title="{% blocktranslate with season=m.season %}Temporada {{ season }}{% endblocktranslate %}"><b>{{ m.start_date|date:"d" }}</b><small>{{ m.start_date|date:"M" }}</small></time>
         <p class="z-pfx-meta">{% if m.start_time %}<strong>{{ m.start_time|time:"H:i" }}</strong>{% endif %}{% if m.location %}<span class="z-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>{{ m.location }}</span></span>{% endif %}</p>
         <div class="z-pfx-teams">
             <span class="z-pfx-team{% if m.local.is_own %} is-own{% endif %}">{{ m.local_name }}{% if not m.neutral_venue %}<small>{% translate "Local" %}</small>{% endif %}</span>
-            <span class="z-pfx-vs">{% if m.outcome %}{{ m.local_points }}–{{ m.visiting_points }}{% else %}VS{% endif %}</span>
+            <span class="z-pfx-vs">VS</span>
             <span class="z-pfx-team{% if m.visiting.is_own %} is-own{% endif %}">{{ m.visiting_name }}{% if not m.neutral_venue %}<small>{% translate "Visitante" %}</small>{% endif %}</span>
         </div>
         <div class="z-pfx-foot">{% if m.mine %}<span class="z-ml-mine is-{{ m.mine.kind }}">{{ m.mine.text }}</span>{% endif %}{% if multi_space and create_spaces %}<span class="z-fixture-meta z-fixture-role">{% translate "Eres jugador aquí" %}</span>{% endif %}

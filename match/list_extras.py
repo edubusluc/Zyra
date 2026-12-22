@@ -61,6 +61,11 @@ def sort_key(match):
     return match.start_date, match.start_time or datetime.time.min
 
 
+def played_key(match):
+    """Clave de «Jugados»; en orden inverso equivale a ``PLAYED_ORDER`` (lo más reciente primero, sin hora al final)."""
+    return *sort_key(match), match.id
+
+
 def next_match(matches):
     """El enfrentamiento próximo más cercano de ``matches`` (los de ``upcoming``) o ``None``."""
     upcoming = [m for m in matches if m.upcoming]

@@ -5,7 +5,7 @@ el inicio («Pendiente») y el listado, para que todas digan lo mismo.
 
 Estado visible (``MatchPhase.label``): dice lo que falta y es el mismo en la ficha, el listado, el
 calendario y el inicio: «Por convocar», «Convocatoria abierta», «Por alinear», «Faltan 2 resultados»,
-«Acta por cerrar» y «Acta cerrada».
+«Acta por cerrar» y «Acta cerrada». Quien no gestiona el equipo lee otro, sin tareas del capitán (``MatchPhase.label_for``).
 """
 from dataclasses import dataclass
 
@@ -29,6 +29,16 @@ ACTION_LABELS = {
     CLOSE_CALL: _("Convocatoria abierta"),
     CREATE_GAMES: _("Por alinear"),
     CLOSE_MATCH: _("Acta por cerrar"),
+    NOTHING: _("Acta cerrada"),
+}
+
+# Los mismos estados para quien solo juega: cómo va el enfrentamiento, sin las tareas del capitán.
+PLAYER_LABELS = {
+    CREATE_CALL: _("Sin convocatoria"),
+    CLOSE_CALL: _("Convocatoria abierta"),
+    CREATE_GAMES: _("Convocatoria cerrada"),
+    ENTER_RESULTS: _("Parejas decididas"),
+    CLOSE_MATCH: _("Resultado pendiente"),
     NOTHING: _("Acta cerrada"),
 }
 
@@ -62,6 +72,16 @@ class MatchPhase:
             missing = max(self.total_games - self.results, 0)
             return ngettext("Falta %(n)s resultado", "Faltan %(n)s resultados", missing) % {"n": missing}
         return ACTION_LABELS[self.action]
+
+    def label_for(self, can_manage, past=False):
+        """
+        Estado según quién mira: ``label`` para quien gestiona el equipo y, para el jugador, uno sin tareas del
+        capitán («Sin convocatoria», «Parejas decididas»...). Con la fecha pasada (``past``) y el acta abierta,
+        el jugador lee «Resultado pendiente».
+        """
+        if can_manage:
+            return self.label
+        return PLAYER_LABELS[CLOSE_MATCH if past and self.action != NOTHING else self.action]
 
     @property
     def track(self):

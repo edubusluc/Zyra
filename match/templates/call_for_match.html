@@ -28,7 +28,7 @@
         <div class="z-versus-team">{% if stage_view %}{% include 'includes/crest_3d.html' with team=match.local name=match.local_name side="local" %}<span class="z-versus-name">{{ match.local_name }}<small>{% if not match.neutral_venue %}{% translate "Local" %}{% if match.local.division %} · {% endif %}{% endif %}{% if match.local.division %}{{ match.local.get_division_display }}{% endif %}</small></span>{% else %}<span class="z-versus-name">{% if not match.neutral_venue %}<small>{% translate "Local" %}</small>{% endif %}{{ match.local_name }}</span>{% endif %}</div>
         <div class="z-versus-mid">
                         <div class="z-versus-vs{% if outcome == 'D' %} is-loss{% elif outcome == 'E' %} is-draw{% endif %}">{% if score_local %}{{ score_local }}–{{ score_visiting }}{% else %}VS{% endif %}</div>
-            {% if stage_view %}<span class="z-stage-sub{% if outcome == 'V' %} is-win{% elif outcome == 'D' %} is-loss{% endif %}">{% if outcome %}{{ outcome_label }}{% else %}{{ phase.label }}{% endif %}</span>{% endif %}
+            {% if stage_view %}<span class="z-stage-sub{% if outcome == 'V' %} is-win{% elif outcome == 'D' %} is-loss{% endif %}">{% if outcome %}{{ outcome_label }}{% else %}{{ state_label }}{% endif %}</span>{% endif %}
             {% if stage_view and countdown %}<span class="z-stage-count">{{ countdown }}</span>{% endif %}
             {% if stage_view and my_status and match.draft_mode and not match.no_show %}{% include 'includes/stage_me.html' %}{% endif %}
             {% if stage_view and can_manage and not match.draft_mode %}{% include 'includes/ficha_closed_actions.html' %}{% endif %}
@@ -38,7 +38,7 @@
     {% if not stage_view %}
     <aside class="z-ficha-side">
         <div class="z-kind"><b>{{ kind.title }}</b><small>{{ kind.subtitle }}</small></div>
-        <p class="z-ficha-outcome {% if outcome == 'V' %}is-win{% elif outcome == 'D' %}is-loss{% endif %}">{% if outcome %}{{ outcome_label }}{% else %}{{ phase.label }}{% endif %}</p>
+        <p class="z-ficha-outcome {% if outcome == 'V' %}is-win{% elif outcome == 'D' %}is-loss{% endif %}">{% if outcome %}{{ outcome_label }}{% else %}{{ state_label }}{% endif %}</p>
         <p class="z-ficha-when">{{ match.start_date|date_long }}{% if can_manage and match.draft_mode %} <a href="{% url 'edit_match_date' match.public_id %}" class="z-edit-date" title="{% translate 'Cambiar fecha y hora' %}"><i class="fa-solid fa-pen" aria-hidden="true"></i><span class="visually-hidden">{% translate "Cambiar fecha y hora" %}</span></a>{% endif %}</p>
         {% if match.location %}<p class="z-ficha-where"><a class="z-location" href="{{ match.maps_url }}" target="_blank" rel="noopener"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>{{ match.location }}</span></a></p>{% endif %}
         <p class="z-ficha-tags">

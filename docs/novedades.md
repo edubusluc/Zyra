@@ -3,6 +3,13 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 22/12/2026 · Pendientes y próximos fiables (hito 2 de la auditoría de interfaz)
+
+- Enfrentamientos, como jugador: «Próximos» solo tiene partidos de hoy en adelante. Los pasados con el acta abierta van en «Jugados» con «Resultado pendiente», y el filtro «Estado» sigue el mismo reparto.
+- El jugador ya no ve estados que son tareas del capitán («Por convocar», «Faltan 5 resultados»…): lee «Sin convocatoria», «Convocatoria cerrada», «Parejas decididas» o «Resultado pendiente», también en el calendario y en la ficha (`MatchPhase.label_for` en `match/phase.py`).
+- La fecha de las tarjetas del jugador usa el mismo bloque de día y mes que las del capitán.
+- Inicio muestra «2 vencidos» en rojo junto al total de «Pendiente», y la franja de Enfrentamientos dice «2 enfrentamientos vencidos sin cerrar»: es el mismo recuento. La franja cuenta todos, también con más de una página. Quien gestiona un equipo y juega en otro ve aparte los que quedan por preparar.
+
 ## 22/12/2026 · Fallos visibles de la auditoría de interfaz (hito 1)
 
 - Hojas de estilo: se quitan dos llaves de cierre sobrantes en `static/style.css` y las reglas sueltas entran en su capa (`@layer screens`). Vuelven dos reglas que se perdían: la tarjeta «Así se verá» de Crear rival solo sale en escritorio y, en la disponibilidad, el convocado que dijo «No» o «Quizá» se marca en rojo o ámbar.
