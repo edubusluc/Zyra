@@ -114,7 +114,7 @@ PAGE_PARAM = "page"
 RECENT_SEASONS = 3
 
 
-def season_filter_context(request, seasons, selected_season, all_value=ALL_SEASONS, anchor=""):
+def season_filter_context(request, seasons, selected_season, all_value=ALL_SEASONS):
     """
     Chips "Todas" y las ``RECENT_SEASONS`` temporadas más recientes (``seasons`` de más nueva a
     más antigua); si la elegida es más antigua, aparece también como chip activo. Con más temporadas
@@ -132,7 +132,7 @@ def season_filter_context(request, seasons, selected_season, all_value=ALL_SEASO
         else:
             params.pop(SEASON_PARAM, None)
         query = params.urlencode()
-        return f"{request.path}?{query}{anchor}" if query else f"{request.path}{anchor}"
+        return f"{request.path}?{query}" if query else request.path
 
     all_active = selected_season in (None, "", all_value)
     chips = list(seasons[:RECENT_SEASONS])
@@ -145,7 +145,6 @@ def season_filter_context(request, seasons, selected_season, all_value=ALL_SEASO
         # Resto de la URL para el formulario del buscador.
         'season_keep': [(key, value) for key, values in request.GET.lists() if key not in (SEASON_PARAM, PAGE_PARAM)
                         for value in values],
-        'season_anchor': anchor,
     }
 
 
@@ -203,6 +202,37 @@ def match_type_context(request, match_type, by_type=False, stats=False):
         'match_type_changed': (match_type != COMPETITIVE) if stats else bool(match_type),
         'match_type_qs': f"&{MATCH_TYPE_PARAM}={(match_type or ALL_TYPES) if stats else match_type}" if (stats or match_type) else "",
     }
+
+
+def stats_filter_context(request, seasons, selected_season, match_type=None, by_type=False, with_type=True):
+    """
+    Todo lo que pinta la barra de filtros de Estadísticas y Advertencias (``includes/stats_filters.html``): los chips
+    de temporada y de tipo, ``filters_count`` (los que se apartan de lo que sale por defecto: temporada actual y
+    Competitivos), ``filter_scope`` (textos de lo que se está viendo) y ``clear_url``. La temporada y el tipo se
+    recuerdan en la sesión, así que «Borrar filtros» vuelve a ellos de forma explícita y conserva el resto de la URL
+    (jugador, pareja o rival). Con ``with_type`` False (Advertencias) solo hay temporada.
+    """
+    selected = selected_season or ALL_SEASONS
+    default = current_season() if current_season() in seasons else ALL_SEASONS
+    clear = request.GET.copy()
+    clear.pop(PAGE_PARAM, None)
+    clear[SEASON_PARAM] = default
+    season_text = (_("Todas las temporadas") if selected == ALL_SEASONS
+                   else _("Temporada %(season)s") % {"season": selected})
+    context = {
+        **season_filter_context(request, seasons, selected_season),
+        "all_seasons": ALL_SEASONS,
+        "filters_count": int(selected != default),
+        "filter_scope": [season_text],
+    }
+    if with_type:
+        types = match_type_context(request, match_type, by_type=by_type, stats=True)
+        context.update(types)
+        context["filters_count"] += types["match_type_changed"]
+        context["filter_scope"].append(types["selected_match_type_label"] or _("Todos los partidos"))
+        clear[MATCH_TYPE_PARAM] = COMPETITIVE
+    context["clear_url"] = f"{request.path}?{clear.urlencode()}"
+    return context
 
 
 def _by_type(matches, match_type, prefix=""):
@@ -389,8 +419,7 @@ def team_statistics(request):
     column_chart_data = format_for_chart(dicc)
 
     if not team:
-        return render(request, 'team_statistics.html', {"seasons": seasons, **match_type_context(request, match_type, stats=True),
-                                                        **season_filter_context(request, seasons, selected_season)})
+        return render(request, 'team_statistics.html', {"seasons": seasons, **stats_filter_context(request, seasons, selected_season, match_type)})
 
     (total_matches, total_won, drawn_matches, lost_matches,
      percentage_won, _percentage_drawn, _percentage_lost) = calculate_match_statistics(selected_season or None, team, match_type)
@@ -402,8 +431,7 @@ def team_statistics(request):
     log = pair_stats.club_game_log(request.club, selected_season or None, match_type)
 
     context = {
-        **match_type_context(request, match_type, stats=True, by_type=True),
-        **season_filter_context(request, seasons, selected_season),
+        **stats_filter_context(request, seasons, selected_season, match_type, by_type=True),
         'team': team,
         'total_matches': total_matches,
         'won_matches': total_won,
@@ -476,8 +504,7 @@ def my_statistics(request):
     charts = players_charts(players, logs, selected_season, match_type)
 
     return render(request, 'stats_mine.html', {
-        **match_type_context(request, match_type, stats=True),
-        **season_filter_context(request, seasons, selected_season),
+        **stats_filter_context(request, seasons, selected_season, match_type),
         **mine_chips(request, players, None),
         **charts,
         'selected_season': selected_season,
@@ -1070,8 +1097,7 @@ def _player_page(request, player_id, history=False):
         snp = records.snp_ranking(request.club, selected_season or current_season()) if request.club.rules.has_snp else None
         return render(request, 'player_statistics.html', {
             'players': players, 'selected_season': selected_season,
-            **match_type_context(request, match_type, stats=True, by_type=True),
-            **season_filter_context(request, seasons, selected_season),
+            **stats_filter_context(request, seasons, selected_season, match_type, by_type=True),
             **roster_context(request, list(players), log, selected_season, match_type, snp),
         })
 
@@ -1139,8 +1165,7 @@ def _player_page(request, player_id, history=False):
         # La elegibilidad para fases finales es de la temporada en curso, como en la tarjeta del equipo (``finals_roster``).
         'finals_eligibility': player_card.league_rounds(player, current_season()),
         'snp_seasons': player_card.snp_by_season(player),
-        **match_type_context(request, match_type, stats=True, by_type=True),
-        **season_filter_context(request, all_seasons, selected_season),
+        **stats_filter_context(request, all_seasons, selected_season, match_type, by_type=True),
         'players': players,
         'history_view': history,
         # Inicio de los enlaces a otra temporada de esta misma ficha (se le añade ``&season=…``).
@@ -1247,8 +1272,7 @@ def statistics_per_pair(request):
 
     p1_id, p2_id = request.GET.get('p1', ''), request.GET.get('p2', '')
     context = {
-        **match_type_context(request, match_type, stats=True),
-        **season_filter_context(request, seasons, selected_season),
+        **stats_filter_context(request, seasons, selected_season, match_type),
         'selected_season': selected_season,
         'players': club_players,
         'selected_p1': p1_id or None,
@@ -1423,10 +1447,9 @@ def warnings_statistics(request):
 
     return render(request, 'warnings_statistics.html', {
         'by_kind': by_kind,
-        **season_filter_context(request, seasons, selected_season, all_value=ALL_SEASONS),
+        **stats_filter_context(request, seasons, selected_season, with_type=False),
         'seasons': seasons,
         'selected_season': selected_season,
-        'all_seasons': ALL_SEASONS,
         'penalties': penalties,
         'ranking': ranking,
         'total': len(penalties),
@@ -1494,8 +1517,7 @@ def rival_statistics(request):
         params["sort"] = value
         sort_links.append({"label": label, "url": f"{request.path}?{params.urlencode()}", "active": value == sort})
     return render(request, "rival_statistics.html", {
-        **match_type_context(request, match_type, stats=True),
-        **season_filter_context(request, seasons, selected_season),
+        **stats_filter_context(request, seasons, selected_season, match_type),
         "selected_season": selected_season,
         "rivals": page,
         "sort_links": sort_links,
@@ -1532,8 +1554,7 @@ def rival_detail(request):
     keep.pop(PAGE_PARAM, None)
     history = Paginator(detail["history"], HISTORY_PER_PAGE).get_page(request.GET.get(PAGE_PARAM)) if detail else None
     return render(request, "rival_detail.html", {
-        **match_type_context(request, match_type, stats=True),
-        **season_filter_context(request, seasons, selected_season),
+        **stats_filter_context(request, seasons, selected_season, match_type),
         "selected_season": selected_season,
         "detail": detail,
         "history": history,

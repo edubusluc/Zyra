@@ -98,3 +98,21 @@ class MarkupTests(TestCase):
         self.assertContains(self.client.get(reverse("login")), "<span>Descargar</span></a>")
         css = (STATIC / "public-header.css").read_text(encoding="utf-8")
         self.assertNotRegex(css, r"\.z-l-dl span \{[^}]*display: none")
+
+
+class DrawerAnimationTests(SimpleTestCase):
+    """El panel lateral se cierra con su propia animación, tan suave como la de entrada."""
+
+    def test_page_entrance_does_not_animate_dialogs(self):
+        """``z-page-in`` va en una capa posterior: si alcanza al <dialog>, anula su deslizamiento."""
+        css = (STATIC / "style.css").read_text(encoding="utf-8")
+        entrance = css[css.index("@keyframes z-page-in"):css.index("body.z-leaving .main-content")]
+        exclusions = re.findall(r":not\((script[^)]*?)(?:\)|, div:only)", entrance)
+        self.assertTrue(exclusions)
+        for excluded in exclusions:
+            self.assertIn("dialog", excluded)
+
+    def test_backdrop_has_its_own_closing_keyframes(self):
+        """Con los fotogramas de la entrada al revés el navegador no repite la animación y el fondo desaparece de golpe."""
+        css = (STATIC / "style.css").read_text(encoding="utf-8")
+        self.assertRegex(css, r"\.z-fdrawer\.is-closing::backdrop \{ animation: z-fdrawer-fade-out ")

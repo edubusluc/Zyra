@@ -7,10 +7,7 @@
   <script src="{% static 'js/player-picker.js' %}" defer></script>
   <div class="st-page">
     {% include 'includes/stats_head.html' %}
-    <div class="st-toolbar">
-      {% include 'includes/stats_tabs.html' %}
-      {% include 'includes/stats_filters.html' with season=True type=True %}
-    </div>
+    {% include 'includes/stats_filters.html' %}
     <p class="st-subtitle">{% if s %}{% blocktranslate trimmed count n=s.played %}{{ n }} partido juntos{% plural %}{{ n }} partidos juntos{% endblocktranslate %} {% blocktranslate trimmed count n=s.matches %}en {{ n }} enfrentamiento{% plural %}en {{ n }} enfrentamientos{% endblocktranslate %} · <a href="{% url 'pair_statistics' %}?match_type={{ match_type_param }}{% if selected_season %}&amp;season={{ selected_season|urlencode:'' }}{% endif %}">{% translate "Ver todas las parejas" %}</a>{% else %}{% translate "Busca dos jugadores para ver cómo rinden juntos." %}{% endif %}</p>
 
     <form class="st-picker" method="GET" action="{% url 'pair_statistics' %}">
@@ -190,13 +187,15 @@
             {% translate "Aparecerán cuando alguna pareja dispute un partido cerrado." %}
           </div>
         {% else %}
-          <form method="get" class="st-search" role="search" action="{% url 'pair_statistics' %}">
+          <form method="get" class="st-search" role="search" data-live-search action="{% url 'pair_statistics' %}">
             {% for name, value in pair_keep_fields %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
             <label class="visually-hidden" for="pair-q">{% translate "Buscar pareja por nombre" %}</label>
             <input class="st-input" type="search" id="pair-q" name="q" value="{{ pair_search }}" placeholder="{% translate 'Buscar pareja por nombre…' %}" autocomplete="off">
-            <button class="st-btn" type="submit">{% translate "Buscar" %}</button>
-            {% if pair_search %}<a class="st-chip" href="{% url 'pair_statistics' %}?match_type={{ match_type_param }}{% if selected_season %}&amp;season={{ selected_season|urlencode:'' }}{% endif %}">{% translate "Quitar búsqueda" %}</a>{% endif %}
+            <noscript><button class="st-btn" type="submit">{% translate "Buscar" %}</button></noscript>
+            <span id="pair-clear" data-live-part>{% if pair_search %}<a class="st-chip" href="{% url 'pair_statistics' %}?match_type={{ match_type_param }}{% if selected_season %}&amp;season={{ selected_season|urlencode:'' }}{% endif %}">{% translate "Quitar búsqueda" %}</a>{% endif %}</span>
           </form>
+          <output class="visually-hidden" id="pair-status" data-live-part>{% if pair_search %}{% blocktranslate trimmed count n=pair_total %}{{ n }} pareja encontrada{% plural %}{{ n }} parejas encontradas{% endblocktranslate %}{% endif %}</output>
+          <div id="pair-results" data-live-part>
           <nav class="st-sort" aria-label="{% translate 'Ordenar parejas' %}">
             <span class="st-filter-label">{% translate "Ordenar por" %}</span>
             {% for link in pair_sort_links %}<a class="st-chip" href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>{{ link.label }}</a>{% endfor %}
@@ -229,6 +228,8 @@
           </div>
           {% include 'includes/pagination.html' with page=pair_rows extra=pair_page_extra %}
           {% endif %}
+          </div>
+          <script src="{% static 'js/live-search.js' %}" defer></script>
         {% endif %}
       </section>
     {% endif %}

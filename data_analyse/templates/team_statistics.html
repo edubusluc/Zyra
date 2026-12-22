@@ -16,10 +16,7 @@
     <div class="st-layout">
     <div class="st-main">
     {% include 'includes/stats_head.html' %}
-    <div class="st-toolbar">
-      {% include 'includes/stats_tabs.html' %}
-      {% include 'includes/stats_filters.html' with season=True type=True %}
-    </div>
+    {% include 'includes/stats_filters.html' %}
 
     {% if not total_matches %}
       <div class="st-empty">

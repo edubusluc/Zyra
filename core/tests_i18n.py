@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.test import TestCase
 from django.urls import reverse
 
@@ -12,6 +13,7 @@ class LanguageTests(TestCase):
     """La web sale en español salvo que el usuario elija inglés en el selector."""
 
     def setUp(self):
+        cache.clear()  # el límite de intentos de acceso de otras pruebas no debe llegar aquí
         user = User.objects.create_user("admin", password="pass-12345")
         create_club("Club A", "Sevilla", user)
         self.client.login(username="admin", password="pass-12345")

@@ -16,10 +16,7 @@
     {% else %}
     {% include 'includes/stats_head.html' %}
     {% endif %}
-    <div class="st-toolbar">
-      {% include 'includes/stats_tabs.html' %}
-      {% include 'includes/stats_filters.html' with season=True type=True %}
-    </div>
+    {% include 'includes/stats_filters.html' %}
     {% if not history_view %}<form class="st-picker st-picker--bar" method="GET" action="{% url 'player_statistics' %}">
       <label class="st-label" for="player">{% translate "Jugador" %}</label>
       <select class="st-select" name="player" id="player" onchange="this.form.submit()" data-picker data-picker-toggle data-placeholder="{% translate 'Busca o elige un jugador' %}">

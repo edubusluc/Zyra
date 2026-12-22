@@ -1,0 +1,10 @@
+{% load i18n %}
+{# Apartado «Tipo» del panel de filtros: todos, competitivos (con sus tipos) o amistosos (data_analyse.views.match_type_context). Parámetro: open=True para que salga desplegado. #}
+<details class="z-facc"{% if open %} open{% endif %}>
+    <summary><span>{% translate "Tipo" %}</span></summary>
+    <div class="z-fchips">{% for option in match_types %}<a class="z-fchip{% if option.active %} is-active{% endif %}" href="{{ option.url }}" {% if option.active %}aria-current="page"{% endif %}>{{ option.label }}</a>{% endfor %}</div>
+    {% if competitive_types %}
+    <p class="z-fsub">{% translate "Competitivo" %}</p>
+    <div class="z-fchips">{% for option in competitive_types %}<a class="z-fchip{% if option.active %} is-active{% endif %}" href="{{ option.url }}" {% if option.active %}aria-current="page"{% endif %}>{{ option.label }}</a>{% endfor %}</div>
+    {% endif %}
+</details>

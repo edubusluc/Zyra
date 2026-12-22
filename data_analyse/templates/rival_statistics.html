@@ -6,19 +6,18 @@
 {% block content %}
   <div class="st-page">
     {% include 'includes/stats_head.html' %}
-    <div class="st-toolbar">
-      {% include 'includes/stats_tabs.html' %}
-      {% include 'includes/stats_filters.html' with season=True type=True %}
-    </div>
+    {% include 'includes/stats_filters.html' %}
 
-    <form method="get" class="st-search" role="search" action="{% url 'rival_statistics' %}">
+    <form method="get" class="st-search" role="search" data-live-search action="{% url 'rival_statistics' %}">
       {% for name, value in season_keep_fields %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
       <label class="visually-hidden" for="rival-q">{% translate "Buscar rival por nombre" %}</label>
       <input class="st-input" type="search" id="rival-q" name="q" value="{{ search }}" placeholder="{% translate 'Buscar rival por nombre…' %}" autocomplete="off">
-      <button class="st-btn" type="submit">{% translate "Buscar" %}</button>
-      {% if search %}<a class="st-chip" href="{% url 'rival_statistics' %}?match_type={{ match_type_param }}{% if selected_season %}&amp;season={{ selected_season|urlencode:'' }}{% endif %}">{% translate "Quitar búsqueda" %}</a>{% endif %}
+      <noscript><button class="st-btn" type="submit">{% translate "Buscar" %}</button></noscript>
+      <span id="rival-clear" data-live-part>{% if search %}<a class="st-chip" href="{% url 'rival_statistics' %}?match_type={{ match_type_param }}{% if selected_season %}&amp;season={{ selected_season|urlencode:'' }}{% endif %}">{% translate "Quitar búsqueda" %}</a>{% endif %}</span>
     </form>
+    <output class="visually-hidden" id="rival-status" data-live-part>{% if search %}{% blocktranslate trimmed count n=total_rivals %}{{ n }} rival encontrado{% plural %}{{ n }} rivales encontrados{% endblocktranslate %}{% endif %}</output>
 
+    <div id="rival-results" data-live-part>
     {% if not total_rivals %}
       <div class="st-empty">
         {% if search %}
@@ -67,5 +66,7 @@
       </div>
       {% include 'includes/pagination.html' with page=rivals extra=page_extra %}
     {% endif %}
+    </div>
+    <script src="{% static 'js/live-search.js' %}" defer></script>
   </div>
 {% endblock %}

@@ -3,6 +3,16 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 22/12/2026 · Una sola cabecera y barra de filtros: Estadísticas y Advertencias (hito 3, segunda parte)
+
+- Estadísticas (Yo, Equipo, Jugadores, Parejas, Rivales y la ficha de un rival) y Advertencias usan la barra común, `core/templates/includes/filter_bar.html`: «Filtrar» queda junto a las pestañas, con el número de filtros activos y, a su derecha, lo que se está viendo. En móvil las pestañas van en la primera línea y «Filtrar» en la segunda.
+- Se pueden elegir varios filtros seguidos: la página se recarga (lleva gráficos) y el panel se vuelve a abrir como estaba (`data-filters-reload` en `static/js/match-filters.js`).
+- «Borrar filtros» vuelve a la temporada actual y a Competitivos y conserva el jugador, la pareja o el rival (`stats_filter_context` en `data_analyse/views.py`).
+- Parejas y Rivales buscan al escribir, sin pulsar «Buscar» (`static/js/live-search.js`); sin JavaScript sigue el botón.
+- Advertencias tiene el título grande, el selector de competición de quien gestiona varios equipos y su propio botón, «Ver advertencias». En móvil sus tres cifras ya no dejan una suelta.
+- El panel lateral se cierra deslizándose y con el fondo atenuándose, igual de suave que al abrirse. En Enfrentamientos, Calendario y Plantilla la aparición de la página (`z-page-in`) sustituía a su animación.
+- Los apartados «Temporada» y «Tipo» del panel son plantillas comunes (`includes/filter_season.html` y `includes/filter_type.html`).
+
 ## 22/12/2026 · Una sola cabecera y barra de filtros: Lista, Calendario y Plantilla (hito 3, primera parte)
 
 - El Calendario usa la misma portada, la misma barra y el mismo panel de filtros que la Lista (`match/templates/includes/match_head.html` y `match_filters_panel.html`), así que el título, las pestañas y el botón «Filtrar» no se mueven al cambiar de vista. Filtra por equipo, tipo, estado y rival, y las pestañas conservan los filtros.

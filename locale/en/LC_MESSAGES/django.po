@@ -10509,10 +10509,6 @@ msgstr "Player pages"
 msgid "En esta página"
 msgstr "On this page"
 
-#: data_analyse/templates/warnings_statistics.html:15
-msgid "solo lo ven el capitán y los gestores"
-msgstr "only the captain and managers see this"
-
 #: data_analyse/templates/warnings_statistics.html:24
 msgid "Sin advertencias"
 msgstr "No warnings"
@@ -19470,3 +19466,21 @@ msgid "%(n)s vencido"
 msgid_plural "%(n)s vencidos"
 msgstr[0] "%(n)s overdue"
 msgstr[1] "%(n)s overdue"
+
+#: data_analyse/templates/warnings_statistics.html
+msgid "Ver advertencias"
+msgstr "View warnings"
+
+#: data_analyse/templates/rival_statistics.html
+#, python-format
+msgid "%(n)s rival encontrado"
+msgid_plural "%(n)s rivales encontrados"
+msgstr[0] "%(n)s opponent found"
+msgstr[1] "%(n)s opponents found"
+
+#: data_analyse/templates/pair_statistics.html
+#, python-format
+msgid "%(n)s pareja encontrada"
+msgid_plural "%(n)s parejas encontradas"
+msgstr[0] "%(n)s pair found"
+msgstr[1] "%(n)s pairs found"
