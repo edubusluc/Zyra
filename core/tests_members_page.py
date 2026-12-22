@@ -79,7 +79,7 @@ class MembersPageTests(TestCase):
         response = self.page()
         self.assertEqual([inv for inv, *_ in response.context["invitations"]], [email])
         self.assertEqual((response.context["active_link"], response.context["pending_total"]), (link, 2))
-        self.assertContains(response, f"Anular la invitación a {email.email}")
+        self.assertContains(response, f'Anular <span class="visually-hidden">{email.email}</span>')
 
     def test_search_and_pages_open_the_invitations_tab(self):
         self.assertFalse(self.page().context["show_invitations"])

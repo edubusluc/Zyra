@@ -19614,9 +19614,6 @@ msgstr "Expires on %(date)s at %(time)s"
 msgid "Crear otro"
 msgstr "Create another"
 
-msgid "Anular el enlace compartido"
-msgstr "Revoke the shared link"
-
 msgid "Crear enlace"
 msgstr "Create link"
 
@@ -19643,10 +19640,6 @@ msgstr "View only: sees the call-up, their results and their statistics. Cannot 
 
 msgid "Nadie coincide con la búsqueda."
 msgstr "Nobody matches the search."
-
-#, python-format
-msgid "Anular la invitación a %(email)s"
-msgstr "Revoke the invitation to %(email)s"
 
 msgid "Por email"
 msgstr "By email"

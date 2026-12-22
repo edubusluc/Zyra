@@ -15,7 +15,7 @@
     </form>
     <form method="post" action="{% url 'revoke_invitation' active_link.public_id %}" data-loading-text="{% translate 'Revocando la invitación…' %}">
         {% csrf_token %}
-        <button type="submit" class="z-mb-text is-danger" aria-label="{% translate 'Anular el enlace compartido' %}">{% translate "Anular" %}</button>
+        <button type="submit" class="z-mb-text is-danger">{% translate "Anular" %} <span class="visually-hidden">{% translate "Enlace compartido" %}</span></button>
     </form>
 </div>
 {% else %}

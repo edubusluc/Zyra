@@ -25,7 +25,7 @@
     <button type="button" role="tab" id="tab-invitaciones" aria-controls="invitaciones" aria-selected="{% if show_invitations %}true{% else %}false{% endif %}"{% if not show_invitations %} tabindex="-1"{% endif %}>{% translate "Invitaciones" %} <span>{{ pending_total }}</span></button>
 </div>
 
-<section id="miembros" class="z-mb-panel" role="tabpanel" aria-labelledby="tab-miembros"{% if show_invitations %} hidden{% endif %}>
+<section id="miembros" class="z-mb-panel" role="tabpanel" aria-label="{% translate 'Miembros' %}"{% if show_invitations %} hidden{% endif %}>
     <div class="z-mb-tools" data-member-tools>
         <div class="z-search" role="search">
             <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
@@ -56,7 +56,7 @@
     </div>
 </section>
 
-<section id="invitaciones" class="z-mb-panel" role="tabpanel" aria-labelledby="tab-invitaciones"{% if not show_invitations %} hidden{% endif %}>
+<section id="invitaciones" class="z-mb-panel" role="tabpanel" aria-label="{% translate 'Invitaciones' %}"{% if not show_invitations %} hidden{% endif %}>
     <div class="z-mb-card">{% include 'includes/invite_link.html' %}</div>
     {% if invitations or search %}
     <form method="get" action="#invitaciones" class="z-search z-mb-find" role="search" data-live-search>
@@ -75,7 +75,7 @@
             <span class="z-mb-when">{% blocktranslate trimmed with date=inv.expires_at|timezone:'Europe/Madrid'|date:'d/m' time=inv.expires_at|timezone:'Europe/Madrid'|date:'H:i' %}Caduca el {{ date }} a las {{ time }}{% endblocktranslate %}</span>
             <form method="post" action="{% url 'revoke_invitation' inv.public_id %}" data-loading-text="{% translate 'Revocando la invitación…' %}">
                 {% csrf_token %}
-                <button type="submit" class="z-mb-text is-danger" aria-label="{% blocktranslate with email=inv.email|default:url %}Anular la invitación a {{ email }}{% endblocktranslate %}">{% translate "Anular" %}</button>
+                <button type="submit" class="z-mb-text is-danger">{% translate "Anular" %} <span class="visually-hidden">{{ inv.email|default:url }}</span></button>
             </form>
         </li>
         {% endfor %}
