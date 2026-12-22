@@ -3,6 +3,23 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 22/12/2026 · «¿Cómo quieres usar Zyra?» en panel dividido
+
+- La pantalla de elección (`register_choose.html`) usa el mismo panel dividido que el inicio de sesión, con tarjetas más sencillas (título, una línea, «i» con la explicación y flecha; toda la tarjeta es un enlace) y la misma vista previa (`includes/auth_preview.html`). Al pasar de una a otra solo se funde el formulario: la vista previa se queda fija (`static/login.css`, solo opacidad, sin retrasar la navegación).
+
+## 22/12/2026 · Inicio de sesión en panel dividido
+
+- `registration/login.html` pasa a un panel dividido: formulario a la izquierda (usuario o email, contraseña con ojo, «Mantener la sesión iniciada», «Entrar», Google y Apple lado a lado) y, en pantallas anchas, una vista previa decorativa de la app con datos de muestra a la derecha (`static/login.css`). Cabecera mínima como la portada (`includes/public_header.html`, `static/public-header.css`: solo idioma y «Descargar»). Los datos de muestra usan «Jugador 1…» y «Zyra Club A…», también en la portada.
+
+## 22/12/2026 · Portada pública de una sola página con el logo 3D
+
+- La portada para quien no ha iniciado sesión (`landing.html`) pasa a ser una página de desplazamiento por secciones: ZYRA gigante y difuminada con el logo en 3D mate delante (`static/js/landing-scene.js`, three.js; sin WebGL queda el logo en SVG), los botones «Crear cuenta» e «Iniciar sesión» como una pastilla de cristal, y las secciones Convoca, Alinea, Analiza, Compite, Zyra en tu iPhone y el cierre, con el logo flotando centrado sobre el contenido de cada una. Puntos laterales para ir a cada sección; «Cómo funciona», guías y preguntas frecuentes siguen debajo para los buscadores.
+- Sin cápsula de navegación: arriba solo quedan el selector de idioma (`includes/language_menu.html`) y «Descargar». `base.html` gana los bloques `header`, `extra_head` y `body_attrs`. Estilos en `static/landing.css`.
+
+## 21/12/2026 · Cabecera en cápsula flotante con indicador deslizante
+
+- La cabecera es una cápsula fija (60 % del ancho en escritorio, ajustada al contenido en móvil) que flota sobre el contenido y ya no se esconde al bajar. Un indicador lima se desliza de la pestaña anterior a la actual (cabecera y barra inferior, `static/js/nav.js`) y los bloques de la página entran en cascada. A la derecha de la cápsula, fuera de ella, una pastilla «Descargar» con el logo de Apple enlaza a la App Store (`APP_STORE_URL`; solo el icono en móvil y tablet; no se pinta dentro de la app). Solo opacidad salvo `left/top/width/height` del indicador (sin clics, sin `transform`); con movimiento reducido salta. ([#583](https://github.com/edubusluc/Zyra/pull/583))
+
 ## 21/12/2026 · Lápiz para editar la convocatoria en la tarjeta «Cerrar convocatoria»
 
 - Con la convocatoria guardada (siguiente paso «Cerrar convocatoria») la tarjeta lleva un lápiz arriba a la derecha (`.z-menu-edit`, `aria-label` «Editar convocatoria») que abre la edición; con resultados guardados abre el popup informativo de siempre. En ese estado «Más» ya no repite «Editar convocatoria»; en el resto de fases sigue ahí. Los jugadores no lo ven.

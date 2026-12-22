@@ -135,12 +135,16 @@ class RegisterChooseLayoutTests(TestCase):
         self.assertEqual(html.count('class="z-tip"'), 2)
         self.assertIn("Necesitas la invitación de tu capitán", html)
         for url in (reverse("register_account"), reverse("register_club")):
-            self.assertIn(f'<a class="z-role-go" href="{url}">', html)
+            self.assertIn(f'<a class="z-login-opt-go" href="{url}">', html)
         # No hay botones «i» dentro de un enlace.
         self.assertIsNone(re.search(r"<a [^>]*>(?:(?!</a>).)*z-tip", html, re.S))
         self.assertIn("stats-tips.js", html)
 
-    def test_card_scales_with_the_window_height(self):
-        css = _static("style.css")
-        self.assertIn(".z-auth-card--choose h1 { font-size: clamp(", css)
-        self.assertIn(".z-role-go::after", css)
+    def test_whole_card_links_and_only_the_form_fades_between_auth_pages(self):
+        css = _static("login.css")
+        self.assertIn(".z-login-opt-go::after", css)
+        # Entre el inicio de sesión y esta pantalla solo se funde el formulario; la vista previa queda fija.
+        self.assertIn("body.z-login-page.z-leaving .z-login-form { opacity: .12; }", css)
+        self.assertIn("animation: none", css)
+        for name in ("login", "register"):
+            self.assertContains(self.client.get(reverse(name)), 'class="z-login-preview"')

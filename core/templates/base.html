@@ -40,13 +40,14 @@
     {# Fuentes servidas desde la propia web (style.css): sin Google Fonts no se envía la IP del visitante a Google #}
     <link rel="preload" href="{% static 'zyra/fonts/Archivo-Regular.ttf' %}" as="font" type="font/ttf" crossorigin>
     <link rel="stylesheet" href="{% static 'style.css' %}">
+    {% block extra_head %}{% endblock %}
     <script src="{% url 'javascript-catalog' %}"></script>
 </head>
-<body{% if is_app %} class="z-app"{% endif %}>
+<body{% block body_attrs %}{% if is_app %} class="z-app"{% endif %}{% endblock %}>
 {% include 'includes/impersonation_banner.html' %}
 <a class="z-skip-link" href="#contenido">{% translate "Saltar al contenido" %}</a>
 
-{% if not is_app %}<header class="z-header">
+{% block header %}{% if not is_app %}<header class="z-header">
     <div class="z-header-inner">
         <a href="{% url 'home' %}" class="z-brand" aria-label="{% translate 'Zyra, inicio' %}">
             <img src="{% static 'zyra/logo.svg' %}" alt="">
@@ -68,30 +69,7 @@
         {% endif %}
 
         <div class="z-header-actions">
-            {% get_current_language as current_language %}
-            {% get_available_languages as available_languages %}
-            {% get_language_info_list for available_languages as language_list %}
-            <div class="dropdown z-lang-menu">
-                <button class="btn btn-secondary btn-sm dropdown-toggle d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% translate 'Idioma' %}">
-                    <i class="fa-solid fa-globe" aria-hidden="true"></i>
-                    <span>{{ current_language|upper }}</span>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end">
-                    <li><span class="dropdown-header">{% translate "Idioma" %}</span></li>
-                    {% for language in language_list %}
-                    <li>
-                        <form action="{% url 'set_language' %}" method="post" data-loading-text="{% translate 'Cambiando de idioma…' %}">
-                            {% csrf_token %}
-                            <input type="hidden" name="next" value="{{ language_next }}">
-                            <input type="hidden" name="language" value="{{ language.code }}">
-                            <button type="submit" class="dropdown-item {% if language.code == current_language %}active{% endif %}" lang="{{ language.code }}">
-                                <i class="fa-solid {% if language.code == current_language %}fa-check{% else %}fa-language{% endif %}" aria-hidden="true"></i> {{ language.name_local|capfirst }}
-                            </button>
-                        </form>
-                    </li>
-                    {% endfor %}
-                </ul>
-            </div>
+            {% include 'includes/language_menu.html' %}
             {% if user.is_authenticated %}
             <div class="dropdown z-user-menu">
                 <button class="btn btn-secondary btn-sm dropdown-toggle d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -146,7 +124,11 @@
             {% endif %}
         </div>
     </div>
-</header>{% endif %}
+    {# Pastilla de descarga: fuera de la cápsula, a su derecha y siempre visible (la cabecera no se pinta dentro de la app). #}
+    {% if app_store_url %}<a class="z-header-dl" href="{{ app_store_url }}" rel="noopener">{% include 'includes/apple_logo.html' %}<span>{% translate "Descargar" %}</span></a>{% endif %}
+</header>{% endif %}{% endblock %}
+{# nav.js justo tras la cabecera: el indicador de la cápsula se coloca antes del primer pintado (sin parpadeo). La barra inferior se completa en DOMContentLoaded. #}
+<script src="{% static 'js/nav.js' %}"></script>
 
 {% if sync_running and request.resolver_match.url_name != 'complete_team_welcome' %}{% include 'includes/sync_bar.html' %}{% endif %}
 <main class="main-content" id="contenido" tabindex="-1">
@@ -225,7 +207,6 @@
 <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
 <script src="{% static 'js/password.js' %}"></script>
 <script src="{% static 'js/submit-lock.js' %}"></script>
-<script src="{% static 'js/nav.js' %}"></script>
 <script src="{% static 'js/a11y.js' %}"></script>
 <script src="{% static 'js/confirm-modal.js' %}"></script>
 <script src="{% static 'js/custom-select.js' %}"></script>

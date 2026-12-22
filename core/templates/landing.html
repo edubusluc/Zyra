@@ -6,96 +6,131 @@
 {% block og_title %}{% translate "Zyra · App para gestionar equipos de pádel" %}{% endblock %}
 {% block og_description %}{% translate "Organiza tu equipo de pádel de liga por equipos: convocatorias, parejas, resultados y estadísticas de cada jugador. Gratis para capitanes y clubes." %}{% endblock %}
 
+{% block body_attrs %} class="z-landing-page{% if is_app %} z-app{% endif %}"{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'public-header.css' %}"><link rel="stylesheet" href="{% static 'landing.css' %}">{% endblock %}
+
+{% block header %}{% if not is_app %}
+{% include 'includes/public_header.html' %}
+{% endif %}{% endblock %}
+
 {% block content %}
-<section class="z-hero">
-    <div class="z-hero-main">
-        <p class="z-hero-tag">{% translate "Sube el nivel de tu equipo" %}</p>
-        <h1 class="z-hero-title"><span class="visually-hidden">Zyra · {% translate "Gestión de equipos de pádel" %}. </span>{% translate "Convoca." %}<br>{% translate "Alinea." %}<br>{% translate "Gana." %}</h1>
-        <p class="z-hero-text">{% translate "La app para capitanes de equipos de pádel que juegan ligas por equipos: convoca a tus jugadores, organiza las parejas, apunta los resultados y descubre qué parejas funcionan mejor." %}</p>
-        <div class="z-hero-actions">
-            <a class="btn btn-primary btn-lg" href="{% url 'register' %}">{% translate "Registrarme gratis" %}</a>
-            <a class="btn btn-outline-light btn-lg" href="{% url 'login' %}">{% translate "Ya tengo cuenta" %}</a>
+{% translate "Jugador" as pl %}
+{# Escenario fijo: ZYRA difuminada y logo 3D (landing-scene.js; sin WebGL queda el logo en SVG). Decorativo. #}
+<div class="z-l-stage" data-landing-stage data-three-src="{% static 'vendor/three/three.min.js' %}" aria-hidden="true">
+    <div class="z-l-bg"><div class="z-l-big" data-big>ZY<span class="z-l-br"></span>RA</div><div class="z-l-floor"></div></div>
+    <img class="z-l-poster" data-poster src="{% static 'zyra/logo.svg' %}" alt="" width="553" height="742">
+</div>
+
+<nav class="z-l-dots" aria-label="{% translate 'Secciones' %}" data-dots>
+    <a href="#inicio" class="is-on" aria-current="true"><span>{% translate "Inicio" %}</span></a>
+    <a href="#convoca"><span>{% translate "Convoca" %}</span></a>
+    <a href="#alinea"><span>{% translate "Alinea" %}</span></a>
+    <a href="#analiza"><span>{% translate "Analiza" %}</span></a>
+    <a href="#compite"><span>{% translate "Compite" %}</span></a>
+    <a href="#app"><span>{% translate "Zyra en tu iPhone" %}</span></a>
+    <a href="#cuenta"><span>{% translate "Crear cuenta" %}</span></a>
+</nav>
+
+<section class="z-l-sec z-l-hero" id="inicio" data-section>
+        <div class="z-l-headline">
+        <p>{% translate "Sube el nivel de tu equipo" %}</p>
+        <h1><span class="visually-hidden">Zyra · {% translate "Gestión de equipos de pádel" %}. </span>{% translate "Convoca." %} {% translate "Alinea." %} {% translate "Gana." %}</h1>
+    </div>
+    <div class="z-l-dock">
+        <a class="z-l-btn is-primary" href="{% url 'register' %}">{% translate "Crear cuenta" %}</a>
+        <a class="z-l-btn" href="{% url 'login' %}">{% translate "Iniciar sesión" %}</a>
+    </div>
+    <p class="z-l-tag z-l-tag--bl"><b>{% translate "Ligas por equipos" %}</b>SNP · LAPI</p>
+    <p class="z-l-tag z-l-tag--br"><b>{% translate "App gratis" %}</b>{% translate "Para capitanes y clubes" %}</p>
+    <a class="z-l-scroll" href="#convoca">{% translate "Desliza" %}<i aria-hidden="true"></i></a>
+</section>
+
+<section class="z-l-sec" id="convoca" data-section aria-labelledby="convoca-title">
+    <div class="z-l-col">
+        <p class="z-l-kick">01 · {% translate "Convocatorias" %}</p>
+        <h2 id="convoca-title">{% translate "Convoca" %}</h2>
+        <p class="z-l-lead">{% translate "Convoca jugadores para cada partido, registra los cambios y envía el informe de la convocatoria en PDF por email." %}</p>
+        <div class="z-l-demo" aria-hidden="true">
+            <div class="z-l-row"><span class="z-l-av">J1</span>{{ pl }} 1<span class="z-l-sp"></span><span class="z-l-chip is-ok">{% translate "Convocado" %}</span></div>
+            <div class="z-l-row"><span class="z-l-av">J2</span>{{ pl }} 2<span class="z-l-sp"></span><span class="z-l-chip is-ok">{% translate "Convocado" %}</span></div>
+            <div class="z-l-row"><span class="z-l-av">J3</span>{{ pl }} 3<span class="z-l-sp"></span><span class="z-l-chip is-pe">{% translate "Pendiente" %}</span></div>
+            <div class="z-l-row"><span class="z-l-av">J4</span>{{ pl }} 4<span class="z-l-sp"></span><span class="z-l-chip is-ko">{% translate "No puede" %}</span></div>
+            <div class="z-l-row is-hl">{% translate "Informe de la convocatoria" %}<span class="z-l-sp"></span><span class="z-l-chip is-ok">{% translate "PDF enviado" %}</span></div>
         </div>
     </div>
-    <aside class="z-hero-comps" aria-labelledby="comps-title">
-        <span class="z-hero-sticker">{% translate "Gratis" %}</span>
-        <p id="comps-title" class="z-hero-comps-title">{% translate "Competiciones disponibles" %}</p>
-        <div class="z-hero-comp" data-comp="snp">
-            <span class="z-comp-badge z-comp-badge--snp">SNP</span>
-            <strong>{% translate "Liga SNP" %}</strong>
-            <p>{% translate "Enfrentamientos por equipos con categoría (Future, 500, 1000, Grand Slam), puntos SNP por jugador y orden de parejas como en la liga." %}</p>
+</section>
+
+<section class="z-l-sec" id="alinea" data-section aria-labelledby="alinea-title">
+    <div class="z-l-col">
+        <p class="z-l-kick">02 · {% translate "Partidos y parejas" %}</p>
+        <h2 id="alinea-title">{% translate "Alinea" %}</h2>
+        <p class="z-l-lead">{% translate "Organiza las parejas de cada enfrentamiento, con alineación sugerida, y apunta el resultado de cada set." %}</p>
+        <div class="z-l-demo" aria-hidden="true">
+            <div class="z-l-row"><b>P1</b>{{ pl }} 1 / {{ pl }} 2<span class="z-l-sp"></span>6-4 · 6-3</div>
+            <div class="z-l-row"><b>P2</b>{{ pl }} 3 / {{ pl }} 4<span class="z-l-sp"></span>3-6 · 6-4 · 7-5</div>
+            <div class="z-l-row"><b>P3</b>{{ pl }} 5 / {{ pl }} 6<span class="z-l-sp"></span>4-6 · 2-6</div>
+            <div class="z-l-row is-hl">{% translate "Alineación sugerida" %}<span class="z-l-sp"></span><span class="z-l-chip is-ok">{% translate "Aplicar" %}</span></div>
         </div>
-        <div class="z-hero-comp" data-comp="lapi">
-            <span class="z-comp-badge z-comp-badge--lapi">LAPI</span>
-            <strong>{% translate "Liga LAPI" %}</strong>
-            <p>{% translate "Liga, playoffs y fase final, clasificación por puntos (4 / 3 / 1) y estadísticas propias de la competición." %}</p>
+    </div>
+</section>
+
+<section class="z-l-sec" id="analiza" data-section aria-labelledby="analiza-title">
+    <div class="z-l-col">
+        <p class="z-l-kick">03 · {% translate "Estadísticas" %}</p>
+        <h2 id="analiza-title">{% translate "Analiza" %}</h2>
+        <p class="z-l-lead">{% translate "Victorias por jugador y pareja, rachas, afinidad entre compañeros y evolución por temporada." %}</p>
+        <div class="z-l-demo" aria-hidden="true">
+            <div class="z-l-card">
+                <p class="z-l-kick is-muted">{% translate "Mejores parejas" %}</p>
+                <div class="z-l-bar" style="--w:84%"><span>{{ pl }} 1 / {{ pl }} 2</span><i><b></b></i><span>84%</span></div>
+                <div class="z-l-bar" style="--w:71%"><span>{{ pl }} 3 / {{ pl }} 4</span><i><b></b></i><span>71%</span></div>
+                <div class="z-l-bar" style="--w:63%"><span>{{ pl }} 5 / {{ pl }} 6</span><i><b></b></i><span>63%</span></div>
+                <div class="z-l-bar" style="--w:72%"><span>{% translate "Racha del equipo" %}</span><i><b></b></i><span>72%</span></div>
+            </div>
         </div>
-        {% if app_store_url and not is_app %}
-        <div class="z-hero-ios">
-            <a class="z-store-badge" href="{{ app_store_url }}" rel="noopener">
+    </div>
+</section>
+
+<section class="z-l-sec" id="compite" data-section aria-labelledby="compite-title">
+    <div class="z-l-col">
+        <p class="z-l-kick">04 · {% translate "Competiciones" %}</p>
+        <h2 id="compite-title">{% translate "Compite" %}</h2>
+        <p class="z-l-lead">{% translate "Cada liga con sus reglas: categorías y puntos por jugador en SNP, playoffs y clasificación en LAPI." %}</p>
+        <div class="z-l-demo">
+            <div class="z-l-card z-l-comp"><span class="z-comp-badge z-comp-badge--snp">SNP</span><strong>{% translate "Liga SNP" %}</strong><p>{% translate "Enfrentamientos por equipos con categoría (Future, 500, 1000, Grand Slam), puntos SNP por jugador y orden de parejas como en la liga." %}</p></div>
+            <div class="z-l-card z-l-comp"><span class="z-comp-badge z-comp-badge--lapi">LAPI</span><strong>{% translate "Liga LAPI" %}</strong><p>{% translate "Liga, playoffs y fase final, clasificación por puntos (4 / 3 / 1) y estadísticas propias de la competición." %}</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="z-l-sec" id="app" data-section aria-labelledby="app-title">
+    <div class="z-l-col">
+        <p class="z-l-kick">05 · App</p>
+        <h2 id="app-title">{% translate "Zyra en tu iPhone" %}</h2>
+        <p class="z-l-lead">{% translate "Tu equipo, tus convocatorias y tus resultados en el bolsillo. Mismo equipo y mismos datos que en la web." %}</p>
+        <div class="z-l-demo">
+            <div class="z-l-row" aria-hidden="true">{% translate "Aviso 2 horas antes del partido" %}<span class="z-l-sp"></span><span class="z-l-chip is-ok">{% translate "Activo" %}</span></div>
+            <div class="z-l-row" aria-hidden="true">{% translate "Convocatoria y resultados desde el móvil" %}<span class="z-l-sp"></span><span class="z-l-chip is-ok">{% translate "Sí" %}</span></div>
+            {% if app_store_url %}
+            <a class="z-store-badge z-l-store" href="{{ app_store_url }}" rel="noopener">
                 <img src="{% if LANGUAGE_CODE == 'en' %}{% static 'zyra/appstore/badge-en.svg' %}{% else %}{% static 'zyra/appstore/badge-es.svg' %}{% endif %}" width="150" height="50" alt="{% translate 'Descargar Zyra en la App Store' %}">
             </a>
-            <p>{% translate "Zyra en tu iPhone" %}</p>
-        </div>
-        {% endif %}
-    </aside>
-</section>
-
-<section class="z-landing-section z-landing-preview" aria-labelledby="preview-title">
-    <div class="z-landing-preview-text">
-        <h2 id="preview-title" class="z-landing-title">{% translate "Tu próximo enfrentamiento" %}</h2>
-        <p>{% translate "Fecha, rival, convocados y lo que falta por hacer, en la primera pantalla. El capitán convoca y alinea; los jugadores ven si están convocados y con quién juegan." %}</p>
-    </div>
-    <figure class="z-preview-card" aria-label="{% translate 'Ejemplo de la pantalla de inicio de Zyra' %}">
-        <p class="z-preview-kicker">{% translate "Próximo enfrentamiento" %} · <span class="z-comp-badge z-comp-badge--snp">SNP</span> 500</p>
-        <p class="z-preview-date">{% translate "Sáb 14" %} <small>{% translate "Nov" %}</small></p>
-        <p class="z-preview-teams"><span>{% translate "Tu equipo" %}</span><span class="z-preview-vs">vs</span><span>{% translate "Rival" %}</span></p>
-        <ol class="z-preview-steps" aria-hidden="true">
-            <li class="is-done">{% translate "Convoc." %}</li>
-            <li class="is-done">{% translate "Parejas" %}</li>
-            <li class="is-now">{% translate "Result." %}</li>
-            <li>{% translate "Acta" %}</li>
-        </ol>
-        <figcaption>{% translate "Ejemplo con datos de muestra" %}</figcaption>
-    </figure>
-</section>
-
-<section class="z-landing-section" aria-labelledby="features-title">
-    <h2 id="features-title" class="z-landing-title">{% translate "Herramientas para el capitán de un equipo de pádel" %}</h2>
-    <div class="z-features">
-        <div class="z-card z-feature">
-            <span class="z-feature-num" aria-hidden="true">1</span>
-            <h3>{% translate "Convocatorias" %}</h3>
-            <p>{% translate "Convoca jugadores para cada partido, registra los cambios y envía el informe de la convocatoria en PDF por email." %}</p>
-        </div>
-        <div class="z-card z-feature">
-            <span class="z-feature-num" aria-hidden="true">2</span>
-            <h3>{% translate "Partidos y parejas" %}</h3>
-            <p>{% translate "Organiza las parejas de cada enfrentamiento, con alineación sugerida, y apunta el resultado de cada set." %}</p>
-        </div>
-        <div class="z-card z-feature">
-            <span class="z-feature-num" aria-hidden="true">3</span>
-            <h3>{% translate "Estadísticas de pádel" %}</h3>
-            <p>{% translate "Victorias por jugador y pareja, rachas, afinidad entre compañeros y evolución por temporada." %}</p>
-        </div>
-        <div class="z-card z-feature">
-            <span class="z-feature-num" aria-hidden="true">4</span>
-            <h3>{% translate "Puntos SNP" %}</h3>
-            <p>{% translate "Trae los puntos SNP de tus jugadores para ordenar las parejas como en la liga." %}</p>
-        </div>
-        <div class="z-card z-feature">
-            <span class="z-feature-num" aria-hidden="true">5</span>
-            <h3>{% translate "Tu equipo, en privado" %}</h3>
-            <p>{% translate "Invita a tus jugadores con un enlace. Nadie de fuera del club ve sus datos." %}</p>
-        </div>
-        <div class="z-card z-feature">
-            <span class="z-feature-num" aria-hidden="true">6</span>
-            <h3>{% translate "En el móvil" %}</h3>
-            <p>{% translate "Descarga la app para iPhone o úsala en el navegador del móvil y del ordenador, en español y en inglés. Mismo equipo y mismos datos." %}</p>
+            {% endif %}
         </div>
     </div>
 </section>
 
+<section class="z-l-sec z-l-final" id="cuenta" data-section aria-labelledby="cuenta-title">
+    <p class="z-l-kick">{% translate "Gratis para capitanes y clubes" %}</p>
+    <h2 id="cuenta-title">{% translate "Sube el nivel de tu equipo" %}</h2>
+    <div class="z-l-dock">
+        <a class="z-l-btn is-primary" href="{% url 'register' %}">{% translate "Crear cuenta" %}</a>
+        <a class="z-l-btn" href="{% url 'login' %}">{% translate "Iniciar sesión" %}</a>
+    </div>
+</section>
+
+{# Resto de la portada (cómo funciona, guías, preguntas): contenido para buscadores y para quien quiere leer más. #}
+<div class="z-l-more" data-more>
 <section class="z-landing-section" aria-labelledby="steps-title">
     <h2 id="steps-title" class="z-landing-title">{% translate "Cómo funciona" %}</h2>
     <ol class="z-steps">
@@ -126,13 +161,9 @@
         </details>
         {% endfor %}
     </div>
-    {# El registro ya está arriba: en ordenador se ofrece volver a él en vez de repetirlo. #}
-    <div class="z-hero-actions z-landing-cta">
-        <a class="btn btn-outline-light btn-lg d-none d-lg-inline-flex z-back-to-top" href="#contenido" data-scroll-top>
-            <i class="fa-solid fa-arrow-up" aria-hidden="true"></i> {% translate "Volver arriba" %}
-        </a>
-    </div>
 </section>
+</div>
 
 {{ structured_data }}
+<script src="{% static 'js/landing-scene.js' %}" defer></script>
 {% endblock %}

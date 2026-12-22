@@ -52,7 +52,9 @@ jobs:
         if: matrix.database == 'sqlite'
         run: |
           pip install --only-binary ':all:' --require-hashes -r requirements-ci.txt
-          pip-audit --no-deps --disable-pip -r requirements.txt
+          # GHSA-rr9w-vmjp-9cg9 (Pillow, ImageMath): Zyra no usa ImageMath y aún no hay versión corregida.
+          # Quitar esta excepción cuando salga la corrección y subir Pillow.
+          pip-audit --no-deps --disable-pip -r requirements.txt --ignore-vuln GHSA-rr9w-vmjp-9cg9
 
       - name: Las migraciones están al día con los modelos
         run: python manage.py makemigrations --check --dry-run

@@ -103,6 +103,7 @@ a:hover { color: var(--z-lime-hover); }
     --z-brand: 'Syncopate', 'Archivo', system-ui, sans-serif;     /* logotipo y portada pública */
     --z-body: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --z-nav-h: 88px;
+    --z-header-h: 76px;   /* hueco que reserva la cápsula flotante (escritorio) */
     --z-ease: cubic-bezier(.22, 1, .36, 1);
     /* Relieve: filo de luz arriba + sombra tintada hacia abajo */
     --z-edge: inset 0 1px 0 rgba(255, 255, 255, .05);
@@ -168,12 +169,12 @@ html {
     /* Bloques: los hijos de main o, si la página lo envuelve todo en un único div, los de ese div. */
     .main-content > :not(script, style, link, div:only-of-type),
     .main-content > div:only-of-type > :not(script, style, link) {
-        animation: z-page-in .42s cubic-bezier(.25, .1, .25, 1) var(--z-in-delay, 0s) backwards;
+        animation: z-page-in .45s cubic-bezier(.25, .1, .25, 1) var(--z-in-delay, 0s) backwards;
     }
-    :is(.main-content, .main-content > div:only-of-type) > :nth-child(2 of :not(script, style, link)) { --z-in-delay: .05s; }
-    :is(.main-content, .main-content > div:only-of-type) > :nth-child(3 of :not(script, style, link)) { --z-in-delay: .1s; }
-    :is(.main-content, .main-content > div:only-of-type) > :nth-child(4 of :not(script, style, link)) { --z-in-delay: .15s; }
-    :is(.main-content, .main-content > div:only-of-type) > :nth-child(n+5 of :not(script, style, link)) { --z-in-delay: .2s; }
+    :is(.main-content, .main-content > div:only-of-type) > :nth-child(2 of :not(script, style, link)) { --z-in-delay: .07s; }
+    :is(.main-content, .main-content > div:only-of-type) > :nth-child(3 of :not(script, style, link)) { --z-in-delay: .14s; }
+    :is(.main-content, .main-content > div:only-of-type) > :nth-child(4 of :not(script, style, link)) { --z-in-delay: .21s; }
+    :is(.main-content, .main-content > div:only-of-type) > :nth-child(n+5 of :not(script, style, link)) { --z-in-delay: .28s; }
     body.z-leaving .main-content { opacity: .12; }
 }
 
@@ -327,18 +328,55 @@ main { scroll-margin-top: 0; }
     position: sticky;
     top: 0;
     z-index: 1030;
-    background: var(--z-bg);
+    /* Cápsula flotante: la cabecera no ocupa alto (el contenido pasa por debajo, sin franja que capture clics);
+       el hueco que deja arriba lo reserva el margen inferior. */
+    height: 0;
+    margin-bottom: var(--z-header-h);
 }
 
 .z-header-inner {
+    position: absolute;
+    top: 14px;
+    left: 0;
+    right: 0;
     display: flex;
     align-items: center;
-    gap: 24px;
-    max-width: 1200px;
-    height: 76px;
+    gap: 16px;
+    width: clamp(720px, 60%, 920px);
+    max-width: calc(100% - 32px);
+    height: 60px;
     margin: 0 auto;
-    padding: 0 24px;
+    padding: 0 8px;
+    background: rgba(20, 21, 18, .84);
+    border: 1px solid var(--z-border);
+    border-radius: 999px;
+    box-shadow: 0 18px 44px -14px #000, 0 0 0 1px rgba(255, 255, 255, .04), inset 0 1px 0 rgba(255, 255, 255, .07);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    backdrop-filter: blur(16px) saturate(1.2);
 }
+
+.z-header-dl {
+    position: absolute;
+    top: 20px;
+    left: calc(50% + clamp(360px, 30%, 460px) + 12px);
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    height: 48px;
+    padding: 0 18px 0 14px;
+    font-size: var(--z-fs-sm);
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--z-text);
+    background: rgba(20, 21, 18, .84);
+    border: 1px solid var(--z-border);
+    border-radius: 999px;
+    box-shadow: 0 18px 44px -14px #000, inset 0 1px 0 rgba(255, 255, 255, .07);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    backdrop-filter: blur(16px) saturate(1.2);
+}
+.z-header-dl:hover { color: #FFFFFF; background: var(--z-surface-3); }
+.z-header-dl svg { width: 16px; height: 16px; }
 
 .z-brand {
     display: inline-flex;
@@ -348,7 +386,7 @@ main { scroll-margin-top: 0; }
     flex-shrink: 0;
 }
 .z-brand:hover { color: #FFFFFF; }
-.z-brand img { width: 46px; height: 46px; padding: 12px 13px; object-fit: contain; background: var(--z-surface-2); border-radius: 50%; }
+.z-brand img { width: 44px; height: 44px; padding: 11px 12px; object-fit: contain; background: var(--z-surface-2); border-radius: 50%; }
 @media (max-width: 991.98px) { .z-brand img { width: 38px; height: 38px; padding: 9px 10px; } }
 
 .z-wordmark {
@@ -358,8 +396,11 @@ main { scroll-margin-top: 0; }
     letter-spacing: .04em;
     line-height: 1;
 }
+/* En la cápsula solo va el logo (el enlace conserva su aria-label) */
+.z-header .z-wordmark { display: none; }
 
 .z-nav {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 4px;
@@ -372,15 +413,39 @@ main { scroll-margin-top: 0; }
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 11px 20px;
+    padding: 11px 14px;
     font-size: var(--z-fs-sm);
     font-weight: 700;
     color: var(--z-text);
     border-radius: 999px;
-    transition: color .2s var(--z-ease), background-color .2s var(--z-ease), box-shadow .2s var(--z-ease);
+    transition: background-color .2s var(--z-ease), box-shadow .2s var(--z-ease);
 }
-.z-nav-link:hover { color: #FFFFFF; background: var(--z-surface-2); }
+.z-nav-link { position: relative; z-index: 1; }
+.z-nav-link:hover { color: #FFFFFF; background: var(--z-surface-3); }
 .z-nav-link.is-active { color: var(--z-ink); background: var(--z-lime); }
+/* Indicador deslizante (static/js/nav.js): elemento decorativo, sin clics, que va de la pestaña anterior a la
+   actual. Solo anima left/width/top/height: nada de transform, de hover/active ni de retrasar la navegación.
+   Con el indicador activo (data-ind) la pastilla propia de cada enlace se apaga. */
+.z-nav-ind { position: absolute; z-index: 0; left: 0; top: 0; width: 0; height: 0; border-radius: 999px; background: var(--z-lime); pointer-events: none; }
+[data-ind] > li > .is-active, [data-ind] > li > .is-active:hover { background: transparent; animation: none; }
+/* Hasta que nav.js toma el relevo (el script se descarga tras la cabecera) la pastilla propia del enlace activo
+   se ve como respaldo, pero solo pasados 0,25 s: si el script llega antes no hay destello lima sobre la pestaña
+   nueva. */
+@keyframes z-nav-late { from { background-color: transparent; color: var(--z-text); } }
+@keyframes z-bn-late { from { background-color: transparent; color: var(--z-muted); } }
+.z-nav-link.is-active { animation: z-nav-late .01s linear .25s backwards; }
+.z-bottom-nav a.is-active { animation: z-bn-late .01s linear .25s backwards; }
+[data-ind] > li > .is-active, [data-ind] > li > .is-active:hover { animation: none; }
+[data-ind] > li > a:not(.is-active):hover { background: var(--z-surface-3); }
+[data-ind].is-sliding > li > .is-active { color: var(--z-text); }
+.z-bottom-nav [data-ind].is-sliding > li > .is-active { color: var(--z-muted); }
+@media (prefers-reduced-motion: no-preference) {
+    .z-nav-ind.is-moving { transition: left .5s var(--z-ease), top .5s var(--z-ease), width .5s var(--z-ease), height .5s var(--z-ease); }
+    .z-nav-link, .z-bottom-nav a { transition: background-color .2s var(--z-ease); }
+    /* El texto de la pestaña nueva pasa de claro a oscuro justo cuando el indicador llega debajo (nav.js quita
+       is-sliding a los 0,17 s): fundido corto, sin saltos bruscos. */
+    [data-ind] > li > .is-active { transition: color .17s ease-out, background-color .2s var(--z-ease); }
+}
 /* Cabecera como el mockup: pestañas solo con texto; los iconos quedan para la barra móvil */
 .z-nav-link i { display: none; }
 
@@ -392,7 +457,11 @@ main { scroll-margin-top: 0; }
 }
 
 .z-club-role { font-weight: 700; }
-.z-header-actions .btn-secondary { --bs-btn-bg: var(--z-surface); --bs-btn-border-color: transparent; --bs-btn-hover-bg: var(--z-surface-2); --bs-btn-hover-border-color: transparent; --bs-btn-padding-x: 1.1rem; --bs-btn-padding-y: .6rem; }
+.z-header-actions .btn-secondary { --bs-btn-bg: var(--z-surface-3); --bs-btn-border-color: transparent; --bs-btn-hover-bg: var(--z-border); --bs-btn-hover-border-color: transparent; --bs-btn-padding-x: 1.1rem; --bs-btn-padding-y: .6rem; }
+/* Menú de usuario: píldora clara que destaca sobre la cápsula oscura */
+.z-user-menu .btn-secondary { --bs-btn-color: var(--z-ink); --bs-btn-hover-color: var(--z-ink); --bs-btn-active-color: var(--z-ink); --bs-btn-bg: var(--z-text); --bs-btn-hover-bg: #FFFFFF; --bs-btn-active-bg: #FFFFFF; --bs-btn-active-border-color: transparent; height: 44px; }
+.z-user-menu .z-club-name { color: var(--z-ink); }
+.z-user-menu .z-club-role { display: none; }
 @media (min-width: 992px) { .z-user-menu .dropdown-toggle > i { display: none; } }
 .z-club-name {
     max-width: 200px;
@@ -421,6 +490,10 @@ main { scroll-margin-top: 0; }
 .z-icon-btn:hover { color: var(--z-lime); border-color: var(--z-lime); }
 
 .z-user-menu .dropdown-menu { min-width: 240px; padding: 8px; }
+/* Menús de la cápsula (usuario, idioma): misma tipografía que los enlaces de la barra */
+.z-header .dropdown-menu { --bs-dropdown-font-size: var(--z-fs-sm); --bs-dropdown-bg: rgba(28, 29, 26, .98); }
+.z-header .dropdown-item, .z-header .dropdown-item-text { font-size: var(--z-fs-sm); font-weight: 700; }
+.z-header .dropdown-header { font-size: var(--z-fs-xs); }
 .z-lang-menu .dropdown-menu { min-width: 160px; padding: 8px; }
 .z-lang-menu .btn { font-size: var(--z-fs-sm); font-weight: 700; }
 
@@ -440,6 +513,7 @@ main { scroll-margin-top: 0; }
     box-shadow: 0 14px 34px -8px rgba(0, 0, 0, .75);
 }
 .z-bottom-nav ul {
+    position: relative;
     display: flex;
     justify-content: space-between;
     margin: 0;
@@ -448,6 +522,7 @@ main { scroll-margin-top: 0; }
 }
 /* Cada pestaña mide lo que su etiqueta: «Enfrentamientos» cabe entera a 390 px sin recortar a las demás */
 .z-bottom-nav li { flex: 1 1 auto; min-width: 0; }
+.z-bottom-nav a { position: relative; z-index: 1; }
 .z-bottom-nav a {
     display: flex;
     flex-direction: column;
@@ -458,7 +533,7 @@ main { scroll-margin-top: 0; }
     font-size: var(--z-fs-lg);
     color: var(--z-muted);
     border-radius: 999px;
-    transition: background-color .2s var(--z-ease), color .2s var(--z-ease);
+    transition: background-color .2s var(--z-ease);
 }
 /* Barra oscura: el lima queda reservado a la pestaña activa (como la pastilla de la cabecera) */
 .z-bottom-nav a.is-active { color: var(--z-ink); background: var(--z-lime); }
@@ -466,14 +541,23 @@ main { scroll-margin-top: 0; }
 .z-bn-label { max-width: 100%; overflow: hidden; font-size: var(--z-fs-xs); font-weight: 700; line-height: 1; letter-spacing: 0; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 359.98px) { .z-bn-label { font-size: var(--z-fs-xs); } }
 
-/* La cabecera se esconde al bajar y vuelve al subir (static/js/nav.js); la barra inferior se queda (UX-054) */
-.z-header { transition: transform .35s var(--z-ease); }
+/* Escritorio: cápsula siempre fija. Móvil: la cápsula se esconde al bajar y vuelve al subir (static/js/nav.js);
+   la barra inferior se queda (UX-054) y solo se esconde al escribir. */
 .z-bottom-nav { transition: transform .35s var(--z-ease); }
-.z-nav-hidden .z-header { transform: translateY(-100%); }
+@media (max-width: 991.98px) {
+    .z-header { transition: transform .35s var(--z-ease); }
+    .z-nav-hidden .z-header { transform: translateY(-80px); }
+}
 .z-typing .z-bottom-nav { transform: translate(-50%, calc(100% + 24px + env(safe-area-inset-bottom))); }
 
 @media (max-width: 991.98px) {
-    .z-header-inner { gap: 12px; height: 60px; padding: 0 16px; justify-content: space-between; }
+    :root { --z-header-h: 60px; }
+    /* Móvil: cápsula y botón de descarga (solo el icono) forman una fila centrada */
+    .z-header { display: flex; justify-content: center; align-items: flex-start; gap: 8px; padding-top: 10px; }
+    .z-header-inner, .z-header-dl { position: relative; top: 0; left: auto; right: auto; margin: 0; }
+    .z-header-dl { width: 40px; height: 40px; margin-top: 5px; padding: 0; justify-content: center; gap: 0; }
+    .z-header-dl span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .z-header-inner { top: 0; gap: 12px; width: fit-content; height: 50px; padding: 0 6px; justify-content: space-between; }
     .z-bottom-nav { display: block; }
     .main-content { padding: 20px 16px calc(var(--z-nav-h) + 40px); }
     .table-container, .styled-table, .z-panel { padding: 20px 16px; }
@@ -2008,7 +2092,10 @@ button.st-chip { font-family: inherit; line-height: inherit; cursor: pointer; }
 
 /* Tablet horizontal (992-1199 px): la cabecera de escritorio no cabe, se compacta */
 @media (min-width: 992px) and (max-width: 1199.98px) {
-    .z-header-inner { gap: 12px; padding: 0 16px; }
+    .z-header-inner { gap: 10px; width: min(calc(100% - 128px), 860px); }
+    /* Sin sitio a los lados para el texto: la pastilla de descarga es solo el icono, a la derecha de la cápsula */
+    .z-header-dl { left: calc(50% + min(calc(50% - 64px), 430px) + 10px); width: 48px; padding: 0; justify-content: center; gap: 0; }
+    .z-header-dl span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .z-nav { gap: 2px; }
     .z-nav-link { padding: 9px 12px; gap: 6px; font-size: var(--z-fs-sm); }
     .z-header-actions { gap: 6px; min-width: 0; }
@@ -2349,8 +2436,8 @@ button.st-chip { font-family: inherit; line-height: inherit; cursor: pointer; }
 /* ---------- Selector de jugadores (convocatorias) ---------- */
 .z-selector-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
 /* UX-034: buscador y filtros fijos bajo la cabecera al recorrer la lista */
-.z-selector-tools { position: sticky; top: 0; z-index: 15; padding: 10px 0; background: var(--z-bg); border-bottom: 1px solid var(--z-border); }
-@media (max-width: 991.98px) { .z-selector-tools { top: 60px; } .z-nav-hidden .z-selector-tools { top: 0; } }
+.z-selector-tools { position: sticky; top: var(--z-header-h); z-index: 15; padding: 10px 0; background: var(--z-bg); border-bottom: 1px solid var(--z-border); }
+@media (max-width: 991.98px) { .z-selector-tools { top: var(--z-header-h); } .z-nav-hidden .z-selector-tools { top: 0; } }
 .z-selector-tools .z-selector-more ul { top: 100%; right: 0; bottom: auto; left: auto; min-width: 260px; margin-top: 6px; }
 .z-selector-tools .z-search { flex: 1 1 240px; }
 .z-selector-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 8px; }
@@ -3805,12 +3892,8 @@ a.z-eyebrow { display: inline-flex; align-items: center; min-height: 24px; }
 /* UX-038: «Equipo» aprovecha el ancho: accesos rápidos como botones iguales en una rejilla */
 .z-quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 .z-quick .btn { width: 100%; min-height: 44px; font-size: var(--z-fs-md); }
-/* UX-047: el cambio de página no hace esperar: fundido corto y sin retardos */
-@media (prefers-reduced-motion: no-preference) {
-    .main-content > :not(script, style, link, div:only-of-type),
-    .main-content > div:only-of-type > :not(script, style, link) { animation-duration: .2s; }
-    :is(.main-content, .main-content > div:only-of-type) > :nth-child(n of :not(script, style, link)) { --z-in-delay: 0s; }
-}
+/* UX-047 (revisado con la cápsula flotante): la entrada sigue siendo rápida; la cascada escalonada de arriba
+   llega al último bloque en 0,28 s de retardo como máximo. */
 /* UX-048: las líneas de la pista se desvanecen bajo el texto del hero */
 .z-hero-main::before { -webkit-mask-image: linear-gradient(180deg, #000 0, #000 38%, rgba(0, 0, 0, .12) 62%); mask-image: linear-gradient(180deg, #000 0, #000 38%, rgba(0, 0, 0, .12) 62%); }
 /* UX-053: Mi perfil en dos columnas en escritorio */

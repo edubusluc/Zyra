@@ -109,6 +109,27 @@ class FormErrorsAccessibilityTests(TestCase):
         self.assertIn(".z-typing .z-bottom-nav", css)
         self.assertIn("z-typing", open(finders.find("js/nav.js"), encoding="utf-8").read())
 
+    def test_floating_capsule_nav_never_blocks_clicks(self):
+        """Cápsula flotante: fija, sin franja que capture clics y con un indicador que no recibe clics (PR #92)."""
+        import re
+        from django.contrib.staticfiles import finders
+        css = open(finders.find("style.css"), encoding="utf-8").read()
+        js = open(finders.find("js/nav.js"), encoding="utf-8").read()
+        header = re.search(r"\.z-header \{[^}]*\}", css).group(0)
+        self.assertIn("height: 0", header)  # la cabecera no ocupa alto: ninguna franja transparente sobre el contenido
+        # En escritorio la cápsula no se esconde; en móvil sí (cápsula y botón de descarga), solo dentro de su media query
+        hide_rule = css.index(".z-nav-hidden .z-header {")
+        self.assertIn("max-width: 991.98px", css[css.rindex("@media", 0, hide_rule):hide_rule])
+        indicator = re.search(r"\.z-nav-ind \{[^}]*\}", css).group(0)
+        self.assertIn("pointer-events: none", indicator)  # el indicador decorativo nunca recibe clics
+        moving = re.search(r"\.z-nav-ind\.is-moving \{[^}]*\}", css).group(0)
+        self.assertNotIn("transform", moving)
+        self.assertIn("prefers-reduced-motion: no-preference", css.split(".z-nav-ind.is-moving")[0].rsplit("@media", 1)[1])
+        self.assertIn(".z-header-dl", css)  # pastilla de descarga fuera de la cápsula, también sin pointer-events
+        self.assertNotIn("pointer-events", re.search(r"\.z-header-dl \{[^}]*\}", css).group(0))
+        self.assertIn("zyraNavPrev", js)
+        self.assertNotIn(".preventDefault(", js)  # la navegación nunca se retrasa ni se cancela
+
 
 class HomeFirstStepsTests(TestCase):
     """U6, U8, U9: avisos y «Primeros pasos» primero, sin bloques vacíos."""
