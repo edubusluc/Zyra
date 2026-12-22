@@ -7,12 +7,10 @@
 <div class="z-ml-head">
     <div>
         <span class="z-eyebrow">{% translate "Configuración" %} · {{ current_club.name }} {% include 'includes/competition_badge.html' with code=current_club.competition name=current_club.rules.name %}</span>
-        <h1>{% translate "Equipo" %}</h1>
+        {% if can_manage %}<div class="z-title-tip"><h1>{% translate "Equipo" %}</h1> {% translate "Aquí configuras este equipo: sus miembros (las cuentas que lo usan en Zyra), sus datos y sus rivales. Cada equipo es de una competición y tiene sus propios miembros." as tip %}{% include 'includes/stat_tip.html' %}</div>{% else %}<h1>{% translate "Equipo" %}</h1>{% endif %}
     </div>
 </div>
 {% include 'includes/space_switcher.html' %}
-
-<p class="text-muted z-club-legend">{% translate "Aquí configuras este equipo: sus miembros (las cuentas que lo usan en Zyra), sus datos y sus rivales. Cada equipo es de una competición y tiene sus propios miembros." %}</p>
 
 {% if can_manage %}
 {# Accesos rápidos: cualquier alta de uso frecuente queda a dos toques del inicio. #}
@@ -55,7 +53,7 @@
     </li>
     {% if is_club_admin %}
     <li>
-        <form method="post" action="{% url 'set_call_list_visibility' %}" class="z-hub-card z-hub-form" data-loading-text="{% translate 'Guardando…' %}">
+        <form method="post" action="{% url 'set_call_list_visibility' %}" class="z-hub-card z-hub-form" data-autosave data-loading-text="{% translate 'Guardando…' %}">
             {% csrf_token %}
             <input type="hidden" name="team" value="{{ request.club.public_id }}">
             <i class="fa-solid fa-eye" aria-hidden="true"></i>
@@ -64,6 +62,8 @@
                 <input class="form-check-input" type="checkbox" role="switch" id="call-list-public" name="public" value="1"{% if call_list_public %} checked{% endif %}>
                 <label class="form-check-label" for="call-list-public">{% translate "Visible para los jugadores" %}</label>
             </span>
+            <output class="z-autosave" data-autosave-status></output>
+            {# Sin JavaScript se guarda con el botón; js/autosave.js lo oculta y guarda al mover el interruptor. #}
             <button type="submit" class="btn btn-secondary btn-sm">{% translate "Guardar" %}</button>
         </form>
     </li>
@@ -86,5 +86,6 @@
     <p class="text-muted">{% translate "Si abandonas este equipo dejarás de ver sus jugadores, enfrentamientos y estadísticas; tus otros equipos no cambian. Te pediremos confirmarlo." %}</p>
     <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#leaveClubModal"><i class="fa-solid fa-door-open me-1" aria-hidden="true"></i> {% blocktranslate with club=current_club.name %}Abandonar {{ club }}{% endblocktranslate %}</button>
 </section>
-{% if is_club_admin %}<script src="{% static 'js/stats-tips.js' %}"></script>{% endif %}
+{% if can_manage %}<script src="{% static 'js/stats-tips.js' %}" defer></script>{% endif %}
+{% if is_club_admin %}<script src="{% static 'js/autosave.js' %}"></script>{% endif %}
 {% endblock %}

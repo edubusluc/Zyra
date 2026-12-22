@@ -1,4 +1,4 @@
-/* Inicio de sesión y «¿Cómo quieres usar Zyra?» en panel dividido (registration/login.html, register_choose.html): formulario a la izquierda y, en pantallas anchas,
+/* Pantallas de acceso en panel dividido (auth_base.html: iniciar sesión, elegir uso, crear cuenta, invitación y contraseñas): formulario a la izquierda y, en pantallas anchas,
    una vista previa decorativa de la app con datos de muestra a la derecha. Cabecera mínima (public-header.css). */
 @layer screens {
 .z-login-page .main-content { max-width: none; margin: 0; padding: 0; }
@@ -9,12 +9,12 @@
 .z-login-box { width: min(100%, 460px); }
 .z-login-mark { display: grid; place-items: center; width: 76px; height: 76px; margin: 0 auto 26px; background: var(--z-surface-2); border: 1px solid var(--z-border); border-radius: 22px; box-shadow: 0 0 50px -12px rgba(var(--z-lime-rgb), .35), inset 0 1px 0 rgba(255, 255, 255, .07); }
 .z-login-mark img { width: 30px; height: auto; }
-.z-login-box h1 { margin: 0 0 10px; font: 400 clamp(2.3rem, 3.4vw, 3rem)/1.02 var(--z-display); letter-spacing: .01em; text-align: center; text-transform: uppercase; }
+.z-login-box h1 { margin: 0 0 10px; overflow-wrap: break-word; font: 400 clamp(2.3rem, 3.4vw, 3rem)/1.02 var(--z-display); letter-spacing: .01em; text-align: center; text-transform: uppercase; }
 .z-login-box h1 em { font-style: normal; color: var(--z-lime); }
 .z-login-sub { margin: 0 0 28px; font-size: var(--z-fs-base); line-height: 1.5; text-align: center; color: var(--z-muted); }
-.z-login-box form > p { margin: 0 0 18px; }
+.z-login-box form > p, .z-login-field { margin: 0 0 18px; }
 .z-login-box label { display: block; margin: 0 0 8px; font-size: var(--z-fs-md); font-weight: 700; }
-.z-login-box input[type="text"], .z-login-box input[type="password"] { width: 100%; height: 54px; padding: 0 18px; font-size: var(--z-fs-base); background: var(--z-surface); border: 1px solid var(--z-border-strong); border-radius: 14px; }
+.z-login-box :is(input[type="text"], input[type="email"], input[type="password"]) { width: 100%; height: 54px; padding: 0 18px; font-size: var(--z-fs-base); background: var(--z-surface); border: 1px solid var(--z-border-strong); border-radius: 14px; }
 .z-login-box input[type="password"] { padding-right: 3.2rem; }
 .z-login-box input:focus-visible { outline: none; border-color: var(--z-lime); box-shadow: 0 0 0 3px rgba(var(--z-lime-rgb), .18); }
 .z-login-error { display: flex; align-items: flex-start; gap: 10px; text-align: left; }
@@ -24,10 +24,15 @@
 .z-login-row .form-check-input { float: none; margin: 0; }
 .z-login-row .form-check-label { margin: 0; font-weight: 600; }
 .z-login-row a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-.z-login-box form .btn { width: 100%; height: 58px; border-radius: 14px; font-weight: 800; }
+.z-login-box form .btn, .z-login-box > .btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 58px; border-radius: 14px; font-weight: 800; }
+.z-login-box .helptext { display: block; margin-top: 6px; font-size: var(--z-fs-sm); line-height: 1.45; color: var(--z-muted); }
+.z-login-box h1 + form { margin-top: 26px; }
+.z-login-box > .alert { margin: 0 0 22px; }
+.z-login-box > .btn + form { margin-top: 14px; }
+.z-login-badge { margin: 0 0 12px; text-align: center; }
 .z-login-box .z-or { margin: 24px 0; font-size: var(--z-fs-md); }
 .z-login-social { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-.z-login-social .btn { width: 100%; height: 54px; border-radius: 14px; font-weight: 700; }
+.z-login-box .z-login-social .btn { min-height: 54px; border-radius: 14px; font-weight: 700; }
 .z-login-box .z-auth-foot { margin-top: 22px; }
 
 /* ---- Elegir cómo usar Zyra ---- */
@@ -46,7 +51,7 @@
 .z-login-opt-arrow { flex: none; display: grid; place-items: center; width: 40px; height: 40px; color: var(--z-lime); background: var(--z-surface-3); border-radius: 50%; transition: background-color .2s, color .2s; }
 .z-login-opt:hover .z-login-opt-arrow, .z-login-opt.is-main .z-login-opt-arrow { color: var(--z-ink); background: var(--z-lime); }
 
-/* Entre estas dos pantallas solo se funde el formulario: la vista previa de la derecha es la misma y queda fija. */
+/* Entre estas pantallas solo se funde el formulario: la vista previa de la derecha es la misma y queda fija. */
 @media (prefers-reduced-motion: no-preference) {
     .z-login-page .main-content .z-login > .z-login-preview { animation: none; }
     .z-login-form { transition: opacity .2s cubic-bezier(.4, 0, .2, 1); }

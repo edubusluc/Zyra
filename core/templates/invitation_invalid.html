@@ -1,21 +1,16 @@
-{% extends 'base.html' %}
-{% load static i18n %}
+{% extends 'auth_base.html' %}
+{% load i18n %}
 
 {% block title %}{% translate "Invitación no válida" %} · Zyra{% endblock %}
 
-{% block content %}
-<div class="z-auth">
-    <div class="z-auth-card text-center">
-        <img src="{% static 'zyra/logo.svg' %}" alt="Zyra" class="z-auth-logo">
-        <h1>{% translate "Invitación no válida" %}</h1>
-        <p class="text-muted">
-            {% if invitation and invitation.is_used %}{% translate "Este enlace ya se ha usado: las invitaciones por email sirven para una sola persona." %}
-            {% elif invitation and invitation.is_replaced %}{% translate "Este enlace ya no vale: el capitán ha creado uno nuevo." %}
-            {% elif invitation %}{% translate "Este enlace ha caducado: las invitaciones son válidas durante 24 horas." %}
-            {% else %}{% translate "No encontramos esta invitación." %}{% endif %}
-            {% translate "Pide al capitán de tu equipo que te envíe una nueva." %}
-        </p>
-        <a class="btn btn-primary btn-lg" href="{% url 'home' %}">{% translate "Ir a Zyra" %}</a>
-    </div>
-</div>
+{% block auth %}
+    <h1>{% translate "Invitación no válida" %}</h1>
+    <p class="z-login-sub">
+        {% if invitation and invitation.is_used %}{% translate "Este enlace ya se ha usado: las invitaciones por email sirven para una sola persona." %}
+        {% elif invitation and invitation.is_replaced %}{% translate "Este enlace ya no vale: el capitán ha creado uno nuevo." %}
+        {% elif invitation %}{% translate "Este enlace ha caducado: las invitaciones son válidas durante 24 horas." %}
+        {% else %}{% translate "No encontramos esta invitación." %}{% endif %}
+        {% translate "Pide al capitán de tu equipo que te envíe una nueva." %}
+    </p>
+    <a class="btn btn-primary btn-lg" href="{% url 'home' %}">{% translate "Ir a Zyra" %}</a>
 {% endblock %}

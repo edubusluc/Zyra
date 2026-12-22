@@ -494,3 +494,6 @@ msgstr[1] "%s members"
 
 msgid "Copiado"
 msgstr "Copied"
+
+msgid "No se ha podido guardar. Vuelve a intentarlo."
+msgstr "It could not be saved. Try again."

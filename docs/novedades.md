@@ -3,6 +3,14 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 22/12/2026 · Acceso y estados especiales (hito 6 de la auditoría de interfaz)
+
+- Recuperar y cambiar la contraseña, crear cuenta, invitación (también la no válida), confirmar el email, elegir cuenta con Apple y cerrar sesión usan el mismo panel dividido que el inicio de sesión. Es una sola plantilla, `core/templates/auth_base.html`, con los errores en `includes/auth_errors.html`; cada error queda enlazado a su campo.
+- Estadísticas sin enfrentamientos cerrados conserva el título, el selector de competición y las pestañas. El jugador tiene ahora «Ver enfrentamientos».
+- «Convocatoria cerrada» muestra el título, de qué enfrentamiento es y el botón «Ver enfrentamiento».
+- Los textos fijos que explicaban la pantalla pasan a la «i» en Equipo, Gestionar plantilla, Gestionar equipos, Plantilla, Parejas, Cuenta SNP, Copiar jugadores, «¿Quién eres en el equipo?», Editar mi jugador y Mi perfil. El jugador ya no lee en Equipo que puede configurarlo.
+- Equipo: los accesos rápidos van en dos columnas en móvil y «Lista de convocados» se guarda al mover el interruptor (`static/js/autosave.js`), con confirmación al lado. Sin JavaScript queda «Guardar».
+
 ## 22/12/2026 · Miembros e invitaciones para plantillas largas
 
 - La página tiene dos pestañas con su número: «Miembros» e «Invitaciones» (`static/js/members.js`, `static/members.css`). La pestaña va en la dirección (`#invitaciones`), así que tras anular o invitar se vuelve a la misma.

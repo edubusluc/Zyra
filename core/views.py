@@ -641,13 +641,17 @@ def club_home(request):
 def set_call_list_visibility(request):
     """
     El capitán decide si los jugadores ven el listado final de convocados cuando se cierra la convocatoria
-    (``public=1``) o no lo ven nunca (``public=0``, por defecto). Solo el capitán, solo POST; vuelve a «Equipo».
+    (``public=1``) o no lo ven nunca (``public=0``, por defecto). Solo el capitán, solo POST; vuelve a «Equipo» o, si lo pide
+    ``static/js/autosave.js``, responde con el mensaje en JSON.
     """
     club = request.club
     club.call_list_public = request.POST.get("public") == "1"
     club.save(update_fields=["call_list_public"])
-    messages.success(request, _("Los jugadores verán la lista de convocados al cerrar la convocatoria.")
-                     if club.call_list_public else _("Los jugadores ya no verán la lista de convocados."))
+    message = (_("Los jugadores verán la lista de convocados al cerrar la convocatoria.")
+               if club.call_list_public else _("Los jugadores ya no verán la lista de convocados."))
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return JsonResponse({"message": message})
+    messages.success(request, message)
     return redirect("club_home")
 
 

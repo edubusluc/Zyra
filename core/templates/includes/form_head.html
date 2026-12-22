@@ -1,10 +1,10 @@
 {% load static i18n %}
 {# Cabecera común de los formularios de crear y editar (z-form-page): volver, título y, si procede, el equipo en el que se guarda. #}
-{# Recibe: back_url, back_text, title, subtitle opcional; team_chip=True para mostrar el equipo activo y change_url para poder cambiarlo. #}
+{# Recibe: back_url, back_text, title, subtitle y title_tip opcionales (title_tip es la explicación que abre la «i» y necesita js/stats-tips.js); team_chip=True para mostrar el equipo activo y change_url para poder cambiarlo. #}
 <div class="z-page-head z-fp-head">
     <div>
         <a href="{{ back_url }}" class="z-eyebrow"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> {{ back_text }}</a>
-        <h1>{{ title }}</h1>
+        {% if title_tip %}<div class="z-title-tip"><h1>{{ title }}</h1>{% include 'includes/stat_tip.html' with tip=title_tip %}</div>{% else %}<h1>{{ title }}</h1>{% endif %}
         {% if subtitle %}<p class="z-fp-sub">{{ subtitle }}</p>{% endif %}
     </div>
     {% if team_chip and request.club %}

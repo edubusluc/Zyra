@@ -13361,15 +13361,6 @@ msgstr "to"
 msgid "Copiar desde"
 msgstr "Copy from"
 
-#: players/templates/copy_players.html:26
-#, python-format
-msgid ""
-"Tu plantilla de %(competition)s tiene %(n)s jugadores; el máximo es %(max)s."
-" Zyra te avisa si te pasas, pero no te lo impide."
-msgstr ""
-"Your %(competition)s squad has %(n)s players; the maximum is %(max)s. Zyra "
-"warns you if you go over, but does not stop you."
-
 #: players/templates/copy_players.html:29
 #, python-format
 msgid ""
@@ -13717,17 +13708,6 @@ msgstr "Copy from %(competition)s"
 #: players/templates/manage_roster.html:9
 msgid "Gestionar plantilla"
 msgstr "Manage roster"
-
-#: players/templates/list_players.html:24
-#, python-format
-msgid ""
-"¿Tus jugadores de %(competition)s también juegan aquí? Cópialos en vez de "
-"crearlos a mano: solo se copian nombre, foto y posición, nunca sus "
-"estadísticas."
-msgstr ""
-"Do your %(competition)s players also play here? Copy them instead of "
-"creating them by hand: only name, photo and position are copied, never their"
-" statistics."
 
 #: players/templates/list_players.html:30
 msgid ""
@@ -19649,3 +19629,24 @@ msgstr "It is for one person only, who can sign up or join with an account they 
 
 msgid "nombre@correo.com"
 msgstr "name@email.com"
+
+#, python-format
+msgid "La convocatoria de %(local)s contra %(visiting)s ya está cerrada."
+msgstr "The call-up for %(local)s against %(visiting)s is already closed."
+
+#, python-format
+msgid "¿Tus jugadores de %(competition)s también juegan aquí?"
+msgstr "Do your %(competition)s players also play here?"
+
+msgid "Cópialos en vez de crearlos a mano: solo se copian nombre, foto y posición, nunca sus estadísticas."
+msgstr "Copy them instead of creating them by hand: only name, photo and position are copied, never their statistics."
+
+#, python-format
+msgid "Plantilla de %(competition)s: %(n)s de %(max)s jugadores"
+msgstr "%(competition)s squad: %(n)s of %(max)s players"
+
+msgid "Zyra te avisa si pasas del máximo, pero no te lo impide."
+msgstr "Zyra warns you if you go over the maximum, but does not stop you."
+
+msgid "Ver enfrentamientos"
+msgstr "View matches"

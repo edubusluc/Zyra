@@ -1,47 +1,32 @@
-{% extends 'base.html' %}
-{% load static tz i18n %}{% load zyra_format %}
+{% extends 'auth_base.html' %}
+{% load tz i18n %}{% load zyra_format %}
 
 {% block title %}{% blocktranslate with club=club.name %}Únete a {{ club }}{% endblocktranslate %} · Zyra{% endblock %}
 
-{% block content %}
-<div class="z-auth">
-    <div class="z-auth-card">
-        <img src="{% static 'zyra/logo.svg' %}" alt="Zyra" class="z-auth-logo">
-        <h1>{% blocktranslate with club=club.name %}Únete a {{ club }}{% endblocktranslate %}</h1>
-        <p class="text-center">{% include 'includes/competition_badge.html' with code=club.competition name=club.rules.name %}</p>
-        <p class="text-muted text-center">
-            {% if invitation.created_by %}{% blocktranslate trimmed with name=invitation.created_by.get_full_name|default:invitation.created_by.username %}{{ name }} te invita a entrar en el equipo para consultar partidos, convocatorias y estadísticas.{% endblocktranslate %}{% else %}{% translate "Te han invitado a entrar en el equipo para consultar partidos, convocatorias y estadísticas." %}{% endif %}
-            {% blocktranslate trimmed with date=invitation.expires_at|timezone:"Europe/Madrid"|date_day time=invitation.expires_at|timezone:"Europe/Madrid"|date:"H:i" %}La invitación caduca el {{ date }} a las {{ time }}.{% endblocktranslate %}
-        </p>
+{% block auth %}
+    <h1>{% blocktranslate with club=club.name %}Únete a {{ club }}{% endblocktranslate %}</h1>
+    <p class="z-login-badge">{% include 'includes/competition_badge.html' with code=club.competition name=club.rules.name %}</p>
+    <p class="z-login-sub">
+        {% if invitation.created_by %}{% blocktranslate trimmed with name=invitation.created_by.get_full_name|default:invitation.created_by.username %}{{ name }} te invita a entrar en el equipo para consultar partidos, convocatorias y estadísticas.{% endblocktranslate %}{% else %}{% translate "Te han invitado a entrar en el equipo para consultar partidos, convocatorias y estadísticas." %}{% endif %}
+        {% blocktranslate trimmed with date=invitation.expires_at|timezone:"Europe/Madrid"|date_day time=invitation.expires_at|timezone:"Europe/Madrid"|date:"H:i" %}La invitación caduca el {{ date }} a las {{ time }}.{% endblocktranslate %}
+    </p>
 
-        {% if one_space_message %}
-        <div class="alert alert-warning text-center">{{ one_space_message }}</div>
-        <a class="btn btn-secondary btn-lg mt-2" href="{% url 'home' %}">{% translate "Volver a mi equipo" %}</a>
-        {% elif user.is_authenticated %}
-        <form method="post" data-loading-text="{% translate 'Uniéndote al club…' %}">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-primary btn-lg mt-2">{% blocktranslate with username=user.username %}Unirme como {{ username }}{% endblocktranslate %}</button>
-        </form>
-        {% else %}
-        {% if form.non_field_errors %}
-        <div class="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>
-        {% endif %}
-        <form method="post" novalidate data-loading-text="{% translate 'Creando tu usuario…' %}">
-            {% csrf_token %}
-            {% for field in form %}
-            <p>
-                {{ field.label_tag }}
-                {{ field }}
-                {% if field.help_text %}<small class="text-muted d-block" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>{% endif %}
-                {% for error in field.errors %}<span class="text-danger d-block small">{{ error }}</span>{% endfor %}
-            </p>
-            {% endfor %}
-            <button type="submit" class="btn btn-primary btn-lg mt-2">{% translate "Crear cuenta y unirme" %}</button>
-        </form>
-        {% translate "Registrarme con Google" as google_label %}
-        {% include 'includes/google_button.html' with next=request.path label=google_label %}
-        {% url 'login' as login_url %}<p class="z-auth-foot">{% blocktranslate trimmed with next=request.path|urlencode %}¿Ya tienes cuenta? <a href="{{ login_url }}?next={{ next }}">Inicia sesión</a> para unirte.{% endblocktranslate %}</p>
-        {% endif %}
-    </div>
-</div>
+    {% if one_space_message %}
+    <div class="alert alert-warning text-center">{{ one_space_message }}</div>
+    <a class="btn btn-secondary btn-lg" href="{% url 'home' %}">{% translate "Volver a mi equipo" %}</a>
+    {% elif user.is_authenticated %}
+    <form method="post" data-loading-text="{% translate 'Uniéndote al club…' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary btn-lg">{% blocktranslate with username=user.username %}Unirme como {{ username }}{% endblocktranslate %}</button>
+    </form>
+    {% else %}
+    <form method="post" novalidate data-loading-text="{% translate 'Creando tu usuario…' %}">
+        {% csrf_token %}
+        {% include 'includes/form_fields.html' %}
+        <button type="submit" class="btn btn-primary btn-lg">{% translate "Crear cuenta y unirme" %}</button>
+    </form>
+    {% translate "Registrarme con Google" as google_label %}
+    {% include 'includes/google_button.html' with next=request.path label=google_label %}
+    {% url 'login' as login_url %}<p class="z-auth-foot">{% blocktranslate trimmed with next=request.path|urlencode %}¿Ya tienes cuenta? <a href="{{ login_url }}?next={{ next }}">Inicia sesión</a> para unirte.{% endblocktranslate %}</p>
+    {% endif %}
 {% endblock %}

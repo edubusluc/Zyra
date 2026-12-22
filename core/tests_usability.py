@@ -284,7 +284,7 @@ class ClubHubTests(TestCase):
         self.assertNotIn("<summary>Más información</summary>", html)
 
     def test_club_legend_explains_club_team_and_group(self):
-        self.assertContains(self.client.get(reverse("club_home")), "Aquí configuras este equipo: sus miembros")
+        self.assertContains(self.client.get(reverse("club_home")), 'data-tip="Aquí configuras este equipo: sus miembros')
 
 
 class EmptyStatesTests(TestCase):
@@ -312,12 +312,13 @@ class EmptyStatesTests(TestCase):
         self.assertContains(page, '<input type="radio" name="kind" value="amistoso">', html=True)
         self.assertContains(page, "Tipo de enfrentamiento")
 
-    def test_stats_without_closed_matches_are_one_card_without_tabs_or_filters(self):
+    def test_stats_without_closed_matches_keep_title_and_tabs_without_filters(self):
         for name in ("team_statistics", "player_statistics", "pair_statistics"):
             page = self.client.get(reverse(name))
             self.assertTemplateUsed(page, "stats_empty.html")
             self.assertContains(page, "Cierra tu primer enfrentamiento y verás esto")
-            self.assertNotContains(page, "st-tabs")
+            self.assertContains(page, "<h1>Estadísticas</h1>", html=True)
+            self.assertContains(page, "st-tabs")
             self.assertNotContains(page, "st-seasons")
 
     def test_stats_come_back_with_a_closed_match(self):
@@ -335,6 +336,7 @@ class EmptyStatesTests(TestCase):
         page = self.client.get(reverse("team_statistics"))
         self.assertContains(page, "Cuando tu capitán cierre el primer enfrentamiento")
         self.assertNotContains(page, reverse("create_match"))
+        self.assertContains(page, "Ver enfrentamientos")
 
     def test_players_list_empty_state_has_an_action_for_the_captain(self):
         Player.objects.filter(club=self.club).delete()
