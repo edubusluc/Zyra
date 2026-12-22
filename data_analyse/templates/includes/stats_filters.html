@@ -1,3 +1,18 @@
 {% load i18n static %}
-{# Barra «Filtrar» de las pestañas de estadísticas con su panel lateral izquierdo (el mismo de Enfrentamientos y Plantilla). Parámetros: season=True y/o type=True. Las opciones son enlaces: la página se vuelve a pedir entera porque lleva gráficos. La competición sale de mine_chips, space_chips o request.space_switcher, lo que haya; en la ficha de un equipo anterior no se cambia. #}
-{% include 'includes/stats_filters_panel.html' %}
+{# Barra «Filtrar» de Estadísticas y Advertencias (la común, includes/filter_bar.html) con su panel lateral. Contexto: data_analyse.views.stats_filter_context. Parámetros: tabs=False para no llevar las pestañas; done=texto del botón que cierra el panel. Las opciones son enlaces y la página se vuelve a pedir entera porque lleva gráficos: data-filters-reload reabre el panel como estaba (match-filters.js). #}
+{% if tabs == False %}{% include 'includes/filter_bar.html' with panel='stats-filters' %}{% else %}{% include 'includes/filter_bar.html' with panel='stats-filters' bar_tabs='includes/stats_tabs.html' %}{% endif %}
+<dialog class="z-fdrawer" id="stats-filters" aria-labelledby="stats-filters-title" data-filters-dialog data-filters-reload>
+  <div class="z-fdrawer-head">
+    <h2 id="stats-filters-title"><i class="fa-solid fa-sliders" aria-hidden="true"></i> {% translate "Filtrar" %}</h2>
+    <button type="button" class="z-fdrawer-close" data-filters-close aria-label="{% translate 'Cerrar' %}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+  </div>
+  <div class="z-fdrawer-body" id="stats-filters-body" data-live-part>
+    {% include 'includes/filter_season.html' with open=True %}
+    {% if match_types %}{% include 'includes/filter_type.html' with open=True %}{% endif %}
+  </div>
+  <div class="z-fdrawer-foot" id="stats-filters-foot" data-live-part>
+    {% if filters_count %}<a class="z-fclear" href="{{ clear_url }}">{% translate "Borrar filtros" %}</a>{% else %}<span></span>{% endif %}
+    <button type="button" class="btn btn-primary" data-filters-close>{% if done %}{{ done }}{% else %}{% translate "Ver estadísticas" %}{% endif %}</button>
+  </div>
+</dialog>
+<script src="{% static 'js/match-filters.js' %}" defer></script>

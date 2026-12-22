@@ -12,10 +12,7 @@
         {% if team and team.division %}<p class="st-subtitle">{{ team.get_division_display }}</p>{% endif %}
       </div>
     </header>
-    <div class="st-toolbar">
-      {% include 'includes/stats_tabs.html' %}
-      {% include 'includes/stats_filters.html' with season=True type=True %}
-    </div>
+    {% include 'includes/stats_filters.html' %}
 
 
     {% if not detail %}

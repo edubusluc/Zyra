@@ -1,7 +1,8 @@
-// Listado y calendario de enfrentamientos y plantilla: paneles laterales («Filtrar y ordenar» y «Pendientes de acción») y filtros sin recarga.
+// Listado y calendario de enfrentamientos, plantilla y estadísticas: paneles laterales («Filtrar y ordenar» y «Pendientes de acción») y filtros sin recarga.
 // Los paneles se abren con su botón y se cierran con la aspa, Escape o pulsando fuera, deslizándose hacia la izquierda;
 // el foco vuelve al botón. Cada opción de «Filtrar y ordenar» es un enlace (o un selector) que sigue funcionando sin
 // JavaScript; con él, se pide la página nueva y se sustituye el contenido sin cerrar el panel ni recargar.
+// En las páginas con gráficos (data-filters-reload) la página sí se recarga y el panel se reabre como estaba.
 (function () {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   // Panel de filtros de la página: el que lleva data-filters-main (los demás, como «Pendientes», solo se abren y cierran).
@@ -101,6 +102,41 @@
     loadView(url, () => focusAgain(link, select)).catch(() => { window.location.href = url; });
   }
 
+  // ---- Páginas con gráficos: recarga y vuelve a abrir el panel ----
+  const REOPEN_KEY = 'zyraFiltersReopen';
+  const REOPEN_MS = 15000;
+  const facetName = (details) => details.querySelector('summary')?.textContent.trim();
+
+  // Guarda cómo está el panel ``dialog`` para reabrirlo igual al cargar la página siguiente.
+  function rememberPanel(dialog, focus) {
+    const state = {
+      id: dialog.id, path: window.location.pathname, at: Date.now(), focus,
+      scroll: dialog.querySelector('.z-fdrawer-body')?.scrollTop || 0,
+      facets: [...dialog.querySelectorAll('details')].map((d) => [facetName(d), d.open]),
+    };
+    try { sessionStorage.setItem(REOPEN_KEY, JSON.stringify(state)); } catch { /* sin almacenamiento: el panel queda cerrado */ }
+  }
+
+  function reopenPanel() {
+    let state = null;
+    try {
+      state = JSON.parse(sessionStorage.getItem(REOPEN_KEY));
+      sessionStorage.removeItem(REOPEN_KEY);
+    } catch { return; }
+    if (!state || state.path !== window.location.pathname || Date.now() - state.at > REOPEN_MS) return;
+    const dialog = document.getElementById(state.id);
+    if (!dialog?.hasAttribute('data-filters-reload') || typeof dialog.showModal !== 'function') return;
+    const facets = new Map(state.facets);
+    dialog.querySelectorAll('details').forEach((d) => { d.open = facets.get(facetName(d)) ?? d.open; });
+    dialog.classList.add('is-restored');  // ya estaba abierto: sin animación de entrada
+    dialog.showModal();
+    dialog.addEventListener('close', () => dialog.classList.remove('is-restored'), { once: true });
+    const body = dialog.querySelector('.z-fdrawer-body');
+    if (body) body.scrollTop = state.scroll;
+    const active = [...dialog.querySelectorAll('a.z-fchip')].find((a) => a.textContent.trim() === state.focus);
+    (active || dialog.querySelector('[data-filters-close]'))?.focus({ preventScroll: true });
+  }
+
   function setupDialog(dialog) {
     if (dialog.dataset.ready) return;
     dialog.dataset.ready = '1';
@@ -116,14 +152,20 @@
     dialog.addEventListener('click', (event) => {
       if (event.target === dialog || event.target.closest('[data-filters-close]')) { closeDialog(dialog); return; }
       const link = event.target.closest('a.z-fchip, a.z-fclear');
-      if (!link || !dialog.hasAttribute('data-filters-main') || opensElsewhere(event)) return;
+      if (!link || opensElsewhere(event)) return;
+      if (dialog.hasAttribute('data-filters-reload')) { rememberPanel(dialog, link.textContent.trim()); return; }
+      if (!dialog.hasAttribute('data-filters-main')) return;
       event.preventDefault();
       const options = Array.from(dialog.querySelectorAll('a.z-fchip, a.z-fclear'));
       applyOption(link.href, { index: options.indexOf(link) });
     });
     dialog.addEventListener('change', (event) => {
       const select = event.target.closest?.('select[data-filters-submit]');
-      if (select?.form) applyOption(formUrl(select.form), null, select);
+      if (!select?.form) return;
+      if (dialog.hasAttribute('data-filters-reload')) {
+        rememberPanel(dialog, select.value);
+        window.location.href = formUrl(select.form);
+      } else applyOption(formUrl(select.form), null, select);
     });
     // Si el panel se cerró con el ratón, el botón recupera el foco sin marco (con Escape o el teclado, con él).
     dialog.addEventListener('close', () => {
@@ -148,7 +190,10 @@
     if (dialog && typeof dialog.showModal === 'function' && !dialog.open) dialog.showModal();
   });
   // Atrás/adelante tras filtrar sin recarga: se pide la página de esa dirección.
-  window.addEventListener('popstate', (event) => { if (event.state?.zyraList) window.location.reload(); });
-  history.replaceState({ zyraList: true }, '');
+  if (filtersDialog()) {
+    window.addEventListener('popstate', (event) => { if (event.state?.zyraList) window.location.reload(); });
+    history.replaceState({ zyraList: true }, '');
+  }
   setupDialogs();
+  reopenPanel();
 })();

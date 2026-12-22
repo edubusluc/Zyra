@@ -11,10 +11,7 @@
 <div class="st-page st-page--mine">
     {% translate "Todas tus competiciones" as all_comps %}
     {% include 'includes/stats_head.html' with eyebrow=all_comps %}
-    <div class="st-toolbar">
-      {% include 'includes/stats_tabs.html' %}
-      {% include 'includes/stats_filters.html' with season=True type=True %}
-    </div>
+    {% include 'includes/stats_filters.html' %}
 
     <section aria-label="{% translate 'Tus partidos' %}" class="st-section">
       <div class="z-space-kpis z-space-kpis--four">
