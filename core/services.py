@@ -111,15 +111,20 @@ def create_club(name, location, admin_user, gender="", country="", division="",
     Crea un club (el espacio de la competición ``competition``) con su equipo propio y deja a
     admin_user como capitán. Con
     ``player_name`` y ``player_last_name`` crea también el jugador del capitán en el
-    equipo propio, enlazado a su cuenta. ``default_time`` es la hora habitual de juego del equipo.
+    equipo propio, enlazado a su cuenta; si la cuenta ya ha sido jugador en otro equipo, con los datos de esa
+    persona (``players.claim.person``) y no con los recibidos. ``default_time`` es la hora habitual de juego del equipo.
     """
     club = Club.objects.create(name=name, competition=competition)
     own_team = Team.objects.create(club=club, name=name, location=location, gender=gender, country=country,
                                    division=division, is_own=True, in_group=True, default_time=default_time)
     Membership.objects.create(user=admin_user, club=club, role=Membership.ADMIN)
     if player_name and player_last_name:
-        Player.objects.create(club=club, team=own_team, name=player_name, last_name=player_last_name,
-                              user=admin_user)
+        from players.claim import person  # import tardío: claim importa core
+
+        me = person(admin_user)
+        extra = {"position": me.position, "skillfull_hand": me.skillfull_hand, "photo": me.photo.name or None} if me else {}
+        Player.objects.create(club=club, team=own_team, name=me.name if me else player_name,
+                              last_name=me.last_name if me else player_last_name, user=admin_user, **extra)
     return club
 
 

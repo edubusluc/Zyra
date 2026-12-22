@@ -1,8 +1,7 @@
 """Vistas de convocatorias."""
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db import transaction
-from django.db.models import Q
+from django.http import Http404
 from django.shortcuts import redirect, render, get_object_or_404
 from django.utils.translation import gettext as _, ngettext
 from django.views.decorators.cache import never_cache
@@ -10,6 +9,7 @@ from django.views.decorators.http import require_POST
 from core import spaces
 from core.decorators import club_admin_required, club_required
 from match.models import Match
+from players import claim
 from players.models import Player
 from . import availability as availability_logic
 from .models import Availability, Call
@@ -39,20 +39,15 @@ def _match_by_token(token):
 
 
 def _link_player(request, match):
-    """«Soy yo» desde el enlace: enlaza la cuenta con un jugador libre de la plantilla (POST ``player``)."""
-    with transaction.atomic():
-        player = Player.objects.select_for_update().filter(
-            public_id=request.POST.get("player", ""), club=match.club).first()
-        if player is None or Player.objects.filter(club=match.club, user=request.user).exists():
-            return
-        if not player.is_claimable_by(request.user):
-            messages.error(request, _("Ese jugador ya está enlazado a otra cuenta. Si eres tú, habla con tu capitán."))
-            return
-        player.user = request.user
-        player.save(update_fields=["user"])
-        if not (request.user.first_name or request.user.last_name):
-            request.user.first_name, request.user.last_name = player.name, player.last_name
-            request.user.save(update_fields=["first_name", "last_name"])
+    """«Soy yo» desde el enlace: enlaza la cuenta con un jugador libre de la plantilla (POST ``player``), con las reglas de ``claim``."""
+    try:
+        player = claim.link(request.user, match.club, request.POST.get("player", ""))
+    except claim.ClaimError as exc:
+        if exc.code != claim.ALREADY_LINKED:  # un doble envío no es un error: ya está enlazado
+            messages.error(request, str(exc))
+    except Http404:
+        pass  # jugador borrado o de otro club: la página vuelve a pedir que elija
+    else:
         messages.success(request, _("Tu cuenta está enlazada a %(player)s.") % {"player": player.short_name})
 
 
@@ -105,8 +100,7 @@ def availability(request, token):
         "state": "closed" if not is_open else "link" if player is None else "answer",
     }
     if player is None and is_open:
-        context["free_players"] = Player.objects.filter(club=match.club, user__isnull=True, in_team=True).filter(
-            Q(past_user__isnull=True) | Q(past_user=request.user)).order_by("name", "last_name")
+        context["free_players"] = [p for p in claim.candidates(request.user, match.club) if p.available and p.in_team]
     return render(request, "availability.html", context)
 
 

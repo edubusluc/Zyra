@@ -116,12 +116,19 @@ class NewOwnPlayerForm(OwnPlayerForm):
     class Meta(OwnPlayerForm.Meta):
         fields = ['name', 'last_name', 'position', 'skillfull_hand', 'photo']
 
-    def __init__(self, *args, club=None, **kwargs):
-        """``club`` es el club en el que se crea el jugador (para comprobar que no exista ya)."""
+    def __init__(self, *args, club=None, person=None, **kwargs):
+        """
+        ``club`` es el club en el que se crea el jugador (para comprobar que no exista ya). ``person`` es la ficha que
+        dice quién es la cuenta (``players.claim.person``): su nombre queda fijo y su posición y su mano, ya puestas.
+        """
         self.club = club
+        if person is not None:
+            kwargs["initial"] = {**{f: getattr(person, f) for f in ("name", "last_name", "position", "skillfull_hand")},
+                                 **(kwargs.get("initial") or {})}
         super().__init__(*args, **kwargs)
         for name in ('name', 'last_name'):
             self.fields[name].widget.attrs["class"] = "form-control"
+            self.fields[name].disabled = person is not None
         player_name(self, 'name', 'last_name')
 
     def clean(self):
