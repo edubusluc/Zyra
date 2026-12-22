@@ -2,5 +2,5 @@
 <header class="z-l-top">
     {% if back_url %}<a class="z-l-back" href="{{ back_url }}" aria-label="{% translate 'Volver' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>{% endif %}
     {% include 'includes/language_menu.html' %}
-    {% if app_store_url %}<a class="z-l-dl" href="{{ app_store_url }}" rel="noopener" aria-label="{% translate 'Descargar Zyra en la App Store' %}">{% include 'includes/apple_logo.html' %}<span>{% translate "Descargar" %}</span></a>{% endif %}
+    {% if app_store_url %}<a class="z-l-dl" href="{{ app_store_url }}" rel="noopener">{% include 'includes/apple_logo.html' %}<span>{% translate "Descargar" %}</span></a>{% endif %}
 </header>

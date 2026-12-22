@@ -1,13 +1,16 @@
 // Escena de la portada pública: ZYRA difuminada al fondo y el logo en 3D (three.js, static/vendor/three/) que
 // se mueve y gira al pasar de una sección a otra; los puntos laterales marcan la sección. Sin WebGL, con
 // la librería sin cargar o si falla la descarga queda el logo en SVG. Con «reducir movimiento» se pinta un
-// fotograma por cambio, sin animación. El escenario es decorativo (canvas aria-hidden dentro de un contenedor role="img").
+// fotograma por cambio, sin animación. El escenario es decorativo (el canvas se crea por JS dentro de un contenedor aria-hidden).
 (function () {
   const stage = document.querySelector('[data-landing-stage]');
   if (!stage) return;
   const big = stage.querySelector('[data-big]');
   const poster = stage.querySelector('[data-poster]');
-  const canvas = stage.querySelector('[data-canvas]');
+  const canvas = document.createElement('canvas');
+  canvas.className = 'z-l-gl';
+  canvas.hidden = true;
+  stage.appendChild(canvas);
   const sections = Array.from(document.querySelectorAll('[data-section]'));
   const dots = document.querySelector('[data-dots]');
   const dotLinks = dots ? Array.from(dots.querySelectorAll('a')) : [];
@@ -28,8 +31,8 @@
   fitBig();
   window.addEventListener('resize', fitBig);
   if (document.fonts) {
-    document.fonts.load('700 100px Syncopate').then(fitBig, () => {});
-    document.fonts.ready.then(fitBig);
+    void document.fonts.load('700 100px Syncopate').then(fitBig, fitBig);
+    void document.fonts.ready.then(fitBig);
   }
 
   function onScroll() {
@@ -54,7 +57,9 @@
     try {
       const probe = document.createElement('canvas');
       return !!(window.WebGLRenderingContext && (probe.getContext('webgl') || probe.getContext('experimental-webgl')));
-    } catch (e) { return false; }
+    } catch (e) {
+      return false; // sin WebGL: se queda el póster
+    }
   }
 
   function loadThree() {
@@ -192,5 +197,5 @@
   }
 
   if (!hasWebGL()) return;
-  loadThree().then(() => { try { start(window.THREE); } catch (e) { canvas.hidden = true; poster.hidden = false; } }, () => {});
+  loadThree().then(() => { try { start(window.THREE); } catch (e) { canvas.hidden = true; poster.hidden = false; } }, () => poster.removeAttribute('hidden'));
 })();

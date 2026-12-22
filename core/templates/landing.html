@@ -16,10 +16,9 @@
 {% block content %}
 {% translate "Jugador" as pl %}
 {# Escenario fijo: ZYRA difuminada y logo 3D (landing-scene.js; sin WebGL queda el logo en SVG). Decorativo. #}
-<div class="z-l-stage" data-landing-stage data-three-src="{% static 'vendor/three/three.min.js' %}" role="img" aria-label="{% translate 'Logotipo de Zyra' %}">
+<div class="z-l-stage" data-landing-stage data-three-src="{% static 'vendor/three/three.min.js' %}" aria-hidden="true">
     <div class="z-l-bg"><div class="z-l-big" data-big>ZY<span class="z-l-br"></span>RA</div><div class="z-l-floor"></div></div>
     <img class="z-l-poster" data-poster src="{% static 'zyra/logo.svg' %}" alt="" width="553" height="742">
-    <canvas class="z-l-gl" data-canvas aria-hidden="true" hidden></canvas>
 </div>
 
 <nav class="z-l-dots" aria-label="{% translate 'Secciones' %}" data-dots>
@@ -43,7 +42,7 @@
     </div>
     <p class="z-l-tag z-l-tag--bl"><b>{% translate "Ligas por equipos" %}</b>SNP · LAPI</p>
     <p class="z-l-tag z-l-tag--br"><b>{% translate "App gratis" %}</b>{% translate "Para capitanes y clubes" %}</p>
-    <a class="z-l-scroll" href="#convoca" aria-label="{% translate 'Ir a la siguiente sección' %}">{% translate "Desliza" %}<i aria-hidden="true"></i></a>
+    <a class="z-l-scroll" href="#convoca">{% translate "Desliza" %}<i aria-hidden="true"></i></a>
 </section>
 
 <section class="z-l-sec" id="convoca" data-section aria-labelledby="convoca-title">

@@ -46,14 +46,14 @@
                 <form method="post" action="{% provider_login_url 'google' %}" data-loading-text="{% translate 'Conectando con Google…' %}">
                     {% csrf_token %}
                     {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-                    <button type="submit" class="btn btn-outline-light btn-lg z-google-btn" aria-label="{% translate 'Continuar con Google' %}">{% include 'includes/google_logo.html' %}Google</button>
+                    <button type="submit" class="btn btn-outline-light btn-lg z-google-btn">{% include 'includes/google_logo.html' %}<span class="visually-hidden">{% translate "Continuar con Google" %}</span><span aria-hidden="true">Google</span></button>
                 </form>
                 {% endif %}
                 {% if apple_login_enabled %}
                 <form method="post" action="{% url 'apple_login' %}" data-loading-text="{% translate 'Conectando con Apple…' %}">
                     {% csrf_token %}
                     {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-                    <button type="submit" class="btn btn-outline-light btn-lg z-google-btn" aria-label="{% translate 'Continuar con Apple' %}">{% include 'includes/apple_logo.html' %}Apple</button>
+                    <button type="submit" class="btn btn-outline-light btn-lg z-google-btn">{% include 'includes/apple_logo.html' %}<span class="visually-hidden">{% translate "Continuar con Apple" %}</span><span aria-hidden="true">Apple</span></button>
                 </form>
                 {% endif %}
             </div>
