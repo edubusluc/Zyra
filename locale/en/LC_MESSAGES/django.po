@@ -19447,6 +19447,3 @@ msgstr "Cards"
 
 msgid "Usuario o contraseña incorrectos. Revisa las mayúsculas."
 msgstr "Incorrect username or password. Check your capital letters."
-
-msgid "Descargar la app para iPhone"
-msgstr "Download the iPhone app"

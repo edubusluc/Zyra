@@ -87,5 +87,8 @@ class MarkupTests(TestCase):
         self.assertTrue(title.startswith("Equipo · "), title)
 
     @override_settings(APP_STORE_URL="https://apps.apple.com/es/app/zyra/id1")
-    def test_app_store_link_has_a_name_without_its_text(self):
-        self.assertContains(self.client.get(reverse("login")), 'aria-label="Descargar la app para iPhone"')
+    def test_app_store_link_keeps_its_name_on_mobile(self):
+        """En el móvil solo se ve el logotipo: el texto se oculta a la vista, no con display: none."""
+        self.assertContains(self.client.get(reverse("login")), "<span>Descargar</span></a>")
+        css = (STATIC / "public-header.css").read_text(encoding="utf-8")
+        self.assertNotRegex(css, r"\.z-l-dl span \{[^}]*display: none")

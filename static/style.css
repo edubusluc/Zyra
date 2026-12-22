@@ -1013,7 +1013,7 @@ a.z-card:hover, .z-card--link:hover {
     gap: 6px;
     margin: 24px 0 0;
 }
-.pagination .page-link { border-radius: 999px !important; font-weight: 700; font-size: var(--z-fs-sm); }
+.pagination .page-link { --z-hit-w: 100%; border-radius: 999px !important; font-weight: 700; font-size: var(--z-fs-sm); }
 .pagination .page-item.active .page-link { font-weight: 800; }
 
 /* ---------- Mensajes y avisos ---------- */
@@ -3984,12 +3984,10 @@ a.z-eyebrow { display: inline-flex; align-items: center; min-height: 24px; }
 .z-title-tip :is(h1, h2) { margin: 0; }
 /* Fuente única de todos los globos «i»: la de cuerpo de la app, peso normal; nunca la del título que los contiene. */
 :root { --z-tip-font: 400 var(--z-fs-xs)/1.4 var(--z-body); }
-.z-tip { position: relative; display: inline-flex; vertical-align: middle; margin-left: 6px; padding: 2px; font-size: var(--z-fs-sm); line-height: 1; color: var(--z-muted); background: none; border: 0; cursor: help; }
+.z-tip { --z-hit: 28px; position: relative; display: inline-flex; vertical-align: middle; margin-left: 6px; padding: 2px; font-size: var(--z-fs-sm); line-height: 1; color: var(--z-muted); background: none; border: 0; cursor: help; }
 .z-tip:hover, .z-tip:focus-visible, .z-tip.is-open { color: var(--z-lime); }
 /* Zona táctil ampliada sin cambiar el dibujo: 44 px en los botones de icono y 28 px en la «i», que va dentro de textos */
-.z-tip { --z-hit: 28px; }
-.z-tip::before, .z-edit::before, .z-pl-edit::before, .pagination a.page-link::before { content: ""; position: absolute; top: 50%; left: 50%; width: max(100%, var(--z-hit, 44px)); height: max(100%, var(--z-hit, 44px)); transform: translate(-50%, -50%); }
-.pagination a.page-link::before { width: 100%; }
+.z-tip::before, .z-edit::before, .z-pl-edit::before, .pagination a.page-link::before { content: ""; position: absolute; top: 50%; left: 50%; width: max(100%, var(--z-hit-w, var(--z-hit, 44px))); height: max(100%, var(--z-hit, 44px)); transform: translate(-50%, -50%); }
 .z-tip::after { content: attr(data-tip); position: absolute; z-index: 5; left: 50%; bottom: calc(100% + 8px); width: max-content; max-width: min(240px, 70vw); padding: 8px 12px; font: var(--z-tip-font); line-height: 1.4; letter-spacing: normal; text-transform: none; font-variant-numeric: normal; white-space: normal; text-align: left; color: var(--z-text); background: var(--z-ink); border: 1px solid var(--z-border-strong); border-radius: var(--z-radius-sm); transform: translateX(-30%); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s var(--z-ease); }
 .z-tip:hover::after, .z-tip:focus-visible::after, .z-tip.is-open::after { opacity: 1; visibility: visible; }
 
