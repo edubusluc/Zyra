@@ -2,6 +2,20 @@
 // botón, se cierran con la aspa, Escape o pulsando fuera (deslizándose hacia la izquierda) y el foco vuelve al botón.
 // En el de filtros, cada opción es un enlace que recarga: se vuelve a abrir tras elegirla.
 (function () {
+  // Cierra ``dialog`` deslizándolo; ``animationend`` lo cierra y el temporizador cubre navegadores que no lo emiten.
+  function slideClose(dialog) {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      dialog.classList.remove('is-closing');
+      dialog.close();
+    };
+    dialog.classList.add('is-closing');
+    dialog.addEventListener('animationend', (event) => { if (event.target === dialog) finish(); });
+    setTimeout(finish, 400);
+  }
+
   const KEY = 'zyra-match-filters-open';
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   document.querySelectorAll('[data-filters-dialog]').forEach((dialog) => {
@@ -12,11 +26,7 @@
     const close = () => {
       if (!dialog.open || dialog.classList.contains('is-closing')) return;
       if (reduced.matches) { dialog.close(); return; }
-      dialog.classList.add('is-closing');
-      let done = false;
-      const finish = () => { if (done) return; done = true; dialog.classList.remove('is-closing'); dialog.close(); };
-      dialog.addEventListener('animationend', (event) => { if (event.target === dialog) finish(); });
-      setTimeout(finish, 400); // respaldo si el navegador no emite animationend
+      slideClose(dialog);
     };
     if (trigger) trigger.addEventListener('click', open);
     dialog.querySelectorAll('[data-filters-close]').forEach((button) => button.addEventListener('click', close));
@@ -25,7 +35,7 @@
     dialog.addEventListener('cancel', (event) => { event.preventDefault(); close(); });
     dialog.addEventListener('click', (event) => {
       if (event.target === dialog) close();
-      if (remember && event.target.closest && event.target.closest('a.z-fchip')) sessionStorage.setItem(KEY, '1');
+      if (remember && event.target.closest?.('a.z-fchip')) sessionStorage.setItem(KEY, '1');
     });
     if (remember) dialog.querySelectorAll('select').forEach((select) => select.addEventListener('change', () => sessionStorage.setItem(KEY, '1')));
     // Si el panel se cerró con el ratón, el botón recupera el foco sin marco (con Escape o el teclado, con él).

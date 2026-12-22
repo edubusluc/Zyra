@@ -148,7 +148,7 @@
         <ol class="z-flow4" aria-label="{% translate 'Recorrido del enfrentamiento' %}">{% for step in m.phase.track %}<li class="{% if step.state == 'done' %}is-done{% elif step.state == 'cur' %}is-cur{% endif %}"><i aria-hidden="true">{% if step.state == 'done' %}&#10003;{% elif step.state == 'cur' %}!{% endif %}</i>{{ step.label }}</li>{% endfor %}</ol></div>
         {% endif %}
         <p class="z-ml-hero-state"><span class="z-fixture-state is-upcoming">{{ m.phase.label }}</span></p>
-        <a href="{% url 'call_for_match' m.public_id %}" class="btn btn-primary stretched-link z-ml-hero-open" aria-label="{% blocktranslate with local=m.local_name visiting=m.visiting_name %}Ver {{ local }} contra {{ visiting }}{% endblocktranslate %}">{% translate "Ver enfrentamiento" %}</a>
+        <a href="{% url 'call_for_match' m.public_id %}" class="btn btn-primary stretched-link z-ml-hero-open">{% translate "Ver enfrentamiento" %}<span class="visually-hidden"> {% blocktranslate with local=m.local_name visiting=m.visiting_name %}{{ local }} contra {{ visiting }}{% endblocktranslate %}</span></a>
     </div>
 </section>
 {% endfor %}

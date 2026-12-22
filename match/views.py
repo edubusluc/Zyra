@@ -169,6 +169,17 @@ def spaces_filtered(space):
     return space not in (None, spaces.ALL_SPACES)
 
 
+def _list_group(match, order, dual_role, today):
+    """Grupo de ``match`` en el listado: ``all`` (orden pedido), ``played``, ``action`` (lo que gestiona quien lo ve) o ``upcoming``."""
+    if order:
+        return 'all'
+    if not match.draft_mode:
+        return 'played'
+    if match.can_manage and (dual_role or match.start_date < today):
+        return 'action'
+    return 'upcoming'
+
+
 @club_required
 def list_match(request):
     """Listado paginado de los enfrentamientos del club, filtrable por temporada, tipo, rival y nombre.
@@ -310,8 +321,7 @@ def list_match(request):
         m.called = called.get(m.id)
         m.upcoming = m.outcome is None and not m.pending_close and m.start_date >= today
         # «Pendientes de acción» es solo para quien gestiona ese equipo; los jugadores ven Próximos y Jugados.
-        m.group = ('all' if order else 'played' if not m.draft_mode else
-                   'action' if m.can_manage and (dual_role or m.start_date < today) else 'upcoming')
+        m.group = _list_group(m, order, dual_role, today)
     list_extras.personal_status(request.user, matches)
     heroes = list_extras.next_matches(matches) if matches.number == 1 else []
     # Pendientes de acción (solo quien gestiona): van en la franja roja y su panel, no en una sección de la lista.
