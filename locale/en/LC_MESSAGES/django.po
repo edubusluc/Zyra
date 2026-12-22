@@ -19444,3 +19444,6 @@ msgstr "View"
 
 msgid "Tarjetas"
 msgstr "Cards"
+
+msgid "Usuario o contraseña incorrectos. Revisa las mayúsculas."
+msgstr "Incorrect username or password. Check your capital letters."

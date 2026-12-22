@@ -13,6 +13,6 @@
     .z-l-back { top: 12px; left: 12px; width: 40px; height: 40px; }
     .z-l-top { top: 12px; right: 12px; gap: 8px; }
     .z-l-top .z-lang-menu .btn { height: 40px; }
-    .z-l-dl { width: 40px; height: 40px; padding: 0; justify-content: center; }
-    .z-l-dl span { display: none; }
+    .z-l-dl { position: relative; width: 40px; height: 40px; padding: 0; justify-content: center; }
+    .z-l-dl span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }

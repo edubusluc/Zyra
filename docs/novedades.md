@@ -3,6 +3,15 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 22/12/2026 · Fallos visibles de la auditoría de interfaz (hito 1)
+
+- Hojas de estilo: se quitan dos llaves de cierre sobrantes en `static/style.css` y las reglas sueltas entran en su capa (`@layer screens`). Vuelven dos reglas que se perdían: la tarjeta «Así se verá» de Crear rival solo sale en escritorio y, en la disponibilidad, el convocado que dijo «No» o «Quizá» se marca en rojo o ámbar.
+- Gestionar plantilla: el aviso de equipo sin jugadores solo aparece cuando de verdad no queda ninguno (`[hidden]` gana ahora a las utilidades de Bootstrap).
+- Sin desplazamiento lateral desde 320 px en Inicio, Enfrentamientos, Calendario, editar convocatoria, acceso y back-office.
+- Inicio de sesión: el error de credenciales es una frase corta en rojo, con icono, y los lectores de pantalla la anuncian (`LoginForm` en `core/forms.py`).
+- Con el panel «Filtrar» abierto, la página de detrás no se desplaza. El título de la pestaña de Equipo ya no muestra código y Copiar jugadores no da error cuando no hay a quién copiar.
+- Accesibilidad: más contraste en la tarjeta del próximo partido, el índice de Plantilla y los días de otro mes del calendario; el enlace a la App Store tiene nombre en el móvil; zonas táctiles mayores en la «i», los botones de editar, la paginación y los puntos de la portada.
+
 ## 22/12/2026 · Estadísticas: título único, selector de competición junto al título y tarjetas por competición
 
 - Todas las pestañas de Estadísticas (Yo, Equipo, Jugadores, Parejas y Rivales) se titulan «Estadísticas», con el equipo y su insignia encima; la pestaña activa dice dónde estás (`data_analyse/templates/includes/stats_head.html`).
