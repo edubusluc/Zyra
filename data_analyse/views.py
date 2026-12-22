@@ -84,13 +84,23 @@ def selected_match_type(request):
 ALL_TYPES = "todos"
 
 
+STATS_TYPE_SESSION_KEY = "stats_match_type"
+STATS_TYPE_REMEMBERED = (ALL_TYPES, COMPETITIVE, Match.AMISTOSO)
+
+
 def stats_match_type(request):
     """
-    Filtro de tipo de las pantallas de Estadísticas: sin nada en la URL, ``competitivo`` (lo que cuenta
-    para la clasificación; los amistosos no se mezclan por defecto, igual que en «Mi forma»);
-    ``?match_type=todos`` los incluye (devuelve None) y cualquier otro valor válido filtra por él.
+    Filtro de tipo de las pantallas de Estadísticas: sin nada en la URL, el último elegido en otra pestaña de
+    Estadísticas (así Yo, Equipo, Jugadores, Parejas y Rivales comparten el filtro) y, sin ninguno, ``competitivo``
+    (lo que cuenta para la clasificación; los amistosos no se mezclan por defecto, igual que en «Mi forma»);
+    ``?match_type=todos`` los incluye (devuelve None) y cualquier otro valor válido filtra por él. Solo se recuerdan
+    Todos, Competitivos y Amistosos: los tipos concretos dependen de la competición.
     """
     value = request.GET.get(MATCH_TYPE_PARAM)
+    if value in STATS_TYPE_REMEMBERED:
+        request.session[STATS_TYPE_SESSION_KEY] = value
+    elif value is None:
+        value = request.session.get(STATS_TYPE_SESSION_KEY)
     if value == ALL_TYPES:
         return None
     return value if value in pair_stats.FILTER_VALUES else COMPETITIVE

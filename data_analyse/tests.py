@@ -305,6 +305,15 @@ class MatchTypeFilterTests(TestCase):
         match(datetime.date(2025, 10, 22), Match.PLAYOFF, self.a, self.b, False)
         self.client.force_login(self.user)
 
+    def test_type_is_shared_between_statistics_tabs(self):
+        """El tipo de partido elegido en una pestaña de Estadísticas se mantiene en las demás (la temporada ya se recuerda en la sesión)."""
+        self.client.get(reverse("team_statistics"), {"match_type": "amistoso", "season": "all"})
+        for name in ("player_statistics", "pair_statistics", "rival_statistics", "team_statistics"):
+            page = self.client.get(reverse(name))
+            self.assertEqual(page.context["selected_match_type"], "amistoso", name)
+        self.client.get(reverse("team_statistics"), {"match_type": "todos"})
+        self.assertIsNone(self.client.get(reverse("rival_statistics")).context["selected_match_type"])
+
     def test_existing_matches_default_to_enfrentamiento(self):
         m = Match.objects.create(club=self.club, local=self.club.own_team,
                                  visiting=Team.objects.get(name="Rival"), start_date=datetime.date(2025, 11, 1))
