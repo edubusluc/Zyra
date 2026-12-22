@@ -3,6 +3,10 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 22/12/2026 · Portada en móvil sin textos sobre los botones
+
+- Hasta 860 px la portada vuelve a ocultar los puntos laterales, las etiquetas del pie y «Desliza» (`static/landing.css`): se pintaban encima de «Crear cuenta» e «Iniciar sesión».
+
 ## 22/12/2026 · «¿Cómo quieres usar Zyra?» en panel dividido
 
 - La pantalla de elección (`register_choose.html`) usa el mismo panel dividido que el inicio de sesión, con tarjetas más sencillas (título, una línea, «i» con la explicación y flecha; toda la tarjeta es un enlace) y la misma vista previa (`includes/auth_preview.html`). Al pasar de una a otra solo se funde el formulario: la vista previa se queda fija (`static/login.css`, solo opacidad, sin retrasar la navegación).
