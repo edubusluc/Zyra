@@ -172,17 +172,21 @@ def decline(invitation):
 
 def take_person(sheet, user):
     """
-    Pone en ``sheet`` (sin guardarla) el nombre, los apellidos y la foto de la otra ficha enlazada de ``user``: manda
-    la persona, nunca la ficha que se enlaza, que si no renombraría las de sus otros equipos (``sync_linked_sheets``).
-    Hay que llamarla antes de asignar la cuenta. Sin otra ficha enlazada no cambia nada.
+    Iguala ``sheet`` (sin guardarla) con la otra ficha enlazada de ``user``: la foto es la de la persona y el nombre
+    también, salvo que ``sheet`` sea la de un equipo con puntos SNP: SNP los asigna por nombre, así que manda el
+    suyo y al guardar pasa a las demás (``sync_linked_sheets``). Hay que llamarla antes de asignar la cuenta. Sin
+    otra ficha enlazada no cambia nada.
     """
-    current = Player.objects.filter(user=user).exclude(pk=sheet.pk).order_by("pk").first()
-    if current is not None:
-        sheet.name, sheet.last_name, sheet.photo = current.name, current.last_name, current.photo.name or None
+    current = Player.objects.filter(user=user).exclude(pk=sheet.pk).select_related("club").order_by("pk").first()
+    if current is None:
+        return
+    sheet.photo = current.photo.name or None
+    if not sheet.club.rules.has_snp:
+        sheet.name, sheet.last_name = current.name, current.last_name
 
 
 def _link(sheet, user):
-    """Enlaza ``sheet`` a ``user`` con el nombre, los apellidos y la foto de su otra ficha enlazada (``take_person``)."""
+    """Enlaza ``sheet`` a ``user`` igualando nombre, apellidos y foto con su otra ficha enlazada (``take_person``)."""
     take_person(sheet, user)
     sheet.user = user
     if sheet.past_user_id == user.pk:

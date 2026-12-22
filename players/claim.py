@@ -121,7 +121,7 @@ def link(user, club, player_id):
 
 
 def _attach(player, user):
-    """Enlaza la ficha, ya comprobada y bloqueada, con la cuenta: mandan el nombre y la foto de la persona."""
+    """Enlaza la ficha, ya comprobada y bloqueada, con la cuenta: mandan los datos de la persona (``take_person``)."""
     # Volver a su ficha anterior (salió o lo dieron de baja) es un alta: vuelve a la plantilla.
     returning = player.past_user_id == user.id and not player.in_team
     take_person(player, user)

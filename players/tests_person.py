@@ -92,6 +92,19 @@ class PersonTests(TestCase):
             player.refresh_from_db()
             self.assertEqual((player.full_name, player.photo.name), ("Eduardo Bustamante", "players/edu.webp"))
 
+    def test_snp_name_wins_so_points_keep_loading(self):
+        """De LAPI a SNP: la ficha de SNP conserva su nombre (SNP asigna los puntos por él) y la de LAPI lo toma."""
+        user = User.objects.create_user("lapi", "lapi@example.com", "x")
+        for club in (self.lapi, self.b):
+            Membership.objects.create(user=user, club=club, role=Membership.MEMBER)
+        first = self.sheet(self.lapi, "Edu", "Bustamante", photo="players/yo.webp")
+        claim.link(user, self.lapi, first.public_id)
+        snp = self.sheet(self.b, "Eduardo", "Bustamante")
+        claim.link(user, self.b, snp.public_id)
+        for player in (first, snp):
+            player.refresh_from_db()
+            self.assertEqual((player.full_name, player.photo.name), ("Eduardo Bustamante", "players/yo.webp"))
+
     def test_creating_in_another_competition_keeps_the_photo(self):
         self.join(self.lapi)
         self.client.post(reverse("my_player") + "?en=lapi", {"team": self.lapi.public_id, "position": "NONE", "skillfull_hand": "NONE"})

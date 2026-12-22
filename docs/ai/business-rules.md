@@ -134,8 +134,8 @@ Comportamiento visible para el usuario, explicado en lenguaje llano: `docs/funci
   (`suggested_sheet`), y si crea la suya (también al registrar otro equipo, `create_club`) es con su nombre, fijo, y su foto,
   posición y mano. Quien nunca ha tenido ficha elige libremente. Si el nombre no se parece, el capitán enlaza la ficha con un
   miembro sin jugador desde «Editar jugador» (`assign_player`, `claim.assign`). Tests: `players/tests_person.py`.
-- [V] Al enlazar manda el nombre y la foto de la ficha que la cuenta ya tiene enlazada en otro equipo (`copy.take_person`), nunca los
-  de la ficha elegida: si no, `sync_linked_sheets` renombraría las de sus otros equipos.
+- [V] Al enlazar manda la foto de la ficha que la cuenta ya tiene en otro equipo y también su nombre, salvo que la elegida sea de un
+  equipo SNP (`copy.take_person`): los puntos se asignan por nombre, así que el de SNP manda siempre y pasa a la ficha de LAPI.
 - [V] Solo se elimina a mano (`delete_player`) un jugador sin cuenta que nunca ha jugado un partido; antes se avisa
   de lo que se pierde (convocatorias, advertencias, historial SNP; plantilla `players/templates/confirm_delete.html`).
   Si ha jugado, se da de baja (`in_team=False`): eliminarlo sacaba sus partidos de las cifras del equipo y de sus compañeros
