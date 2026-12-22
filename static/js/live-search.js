@@ -55,5 +55,5 @@
     timer = setTimeout(search, 300);
   });
   // Intro busca en el momento, sin recargar.
-  form.addEventListener('submit', (event) => { event.preventDefault(); search(); });
+  form.addEventListener('submit', (event) => { event.preventDefault(); void search(); });
 })();
