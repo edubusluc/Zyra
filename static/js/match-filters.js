@@ -1,4 +1,4 @@
-// Listados de enfrentamientos y de la plantilla: paneles laterales («Filtrar y ordenar» y «Pendientes de acción») y filtros sin recarga.
+// Listado y calendario de enfrentamientos y plantilla: paneles laterales («Filtrar y ordenar» y «Pendientes de acción») y filtros sin recarga.
 // Los paneles se abren con su botón y se cierran con la aspa, Escape o pulsando fuera, deslizándose hacia la izquierda;
 // el foco vuelve al botón. Cada opción de «Filtrar y ordenar» es un enlace (o un selector) que sigue funcionando sin
 // JavaScript; con él, se pide la página nueva y se sustituye el contenido sin cerrar el panel ni recargar.
@@ -47,10 +47,12 @@
     old.after.forEach((el) => el.remove());
     oldDialog.before(...fresh.before.map((el) => document.importNode(el, true)));
     oldDialog.after(...fresh.after.map((el) => document.importNode(el, true)));
-    const opened = [...oldDialog.querySelectorAll('details')].map((d) => d.open);
+    // Por su título y no por posición: al cambiar de competición puede haber un apartado más o menos.
+    const facet = (details) => details.querySelector('summary')?.textContent.trim();
+    const opened = new Map([...oldDialog.querySelectorAll('details')].map((d) => [facet(d), d.open]));
     const scroll = oldDialog.querySelector('.z-fdrawer-body')?.scrollTop || 0;
     oldDialog.innerHTML = newDialog.innerHTML;
-    oldDialog.querySelectorAll('details').forEach((d, i) => { d.open = opened[i] ?? d.open; });
+    oldDialog.querySelectorAll('details').forEach((d) => { d.open = opened.get(facet(d)) ?? d.open; });
     const body = oldDialog.querySelector('.z-fdrawer-body');
     if (body) body.scrollTop = scroll;
     document.title = next.title || document.title;

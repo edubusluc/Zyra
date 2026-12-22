@@ -2,7 +2,6 @@
 {% load static i18n l10n %}{% load zyra_format %}
 {% block page_title %}{% if selected_player %}{% blocktranslate with name=player.full_name %}Estadísticas de {{ name }}{% endblocktranslate %}{% else %}{% translate "Estadísticas de jugadores" %}{% endif %} · {% endblock %}
 
-{% block extra_head %}<link rel="stylesheet" href="{% static 'match-list.css' %}">{% endblock %}
 
 {% block content %}
   <script src="{% static 'js/player-picker.js' %}" defer></script>

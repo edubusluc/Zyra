@@ -1,7 +1,7 @@
 /* Portada pública de una sola página (landing.html): escenario fijo con ZYRA difuminada y el logo 3D
    (landing-scene.js), secciones a pantalla completa con ajuste de desplazamiento y puntos laterales.
    Solo se carga en la portada. No hay transformaciones ni bloqueos de clic: los enlaces navegan de forma nativa. */
-
+@layer screens {
 :root:has(.z-landing-page) { scroll-padding: 0; }
 @media (prefers-reduced-motion: no-preference) { :root:has(.z-landing-page) { scroll-behavior: smooth; } }
 @media (min-width: 861px) and (pointer: fine) { :root:has(.z-landing-page) { scroll-snap-type: y mandatory; } }
@@ -117,4 +117,5 @@
     .z-l-dots, .z-l-tag, .z-l-scroll { position: absolute; left: 0; right: 0; bottom: 28px; display: flex; flex-direction: column; align-items: center; gap: 8px; width: max-content; margin-inline: auto; padding-left: .2em; font: 600 .7rem/1 var(--z-body); letter-spacing: .2em; text-transform: uppercase; color: var(--z-muted); text-decoration: none; }
     .z-l-hero .z-l-dock { width: 100%; }
     .z-l-btn { flex: 1; padding: 0 14px; }
+}
 }

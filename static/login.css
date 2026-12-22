@@ -1,6 +1,6 @@
 /* Inicio de sesión y «¿Cómo quieres usar Zyra?» en panel dividido (registration/login.html, register_choose.html): formulario a la izquierda y, en pantallas anchas,
    una vista previa decorativa de la app con datos de muestra a la derecha. Cabecera mínima (public-header.css). */
-
+@layer screens {
 .z-login-page .main-content { max-width: none; margin: 0; padding: 0; }
 .z-login { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100vh; min-height: 100svh; }
 
@@ -108,4 +108,5 @@
     .z-login-preview { display: none; }
     .z-login-form { padding: 84px 20px 36px; }
     .z-login-social { grid-template-columns: minmax(0, 1fr); }
+}
 }

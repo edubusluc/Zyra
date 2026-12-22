@@ -1,0 +1,15 @@
+{% load i18n %}
+{# Portada de Enfrentamientos, igual en Lista y Calendario para que nada se mueva al cambiar de vista. Con summary (solo la lista) añade el balance de lo filtrado; su hueco se reserva siempre. #}
+<div class="z-ml-head z-ml-head--balance">
+    <div>
+        <span class="z-eyebrow">{% if multi_space and space_only_name %}{% blocktranslate with name=space_only_name %}Equipos de {{ name }}{% endblocktranslate %}{% elif multi_space %}{% translate "Todos tus equipos" %}{% else %}{{ current_club.name }}{% endif %}</span>
+        <h1>{% translate "Enfrentamientos" %}</h1>
+    </div>
+    {% if summary.played %}
+    <dl class="z-ml-balance" aria-label="{% translate 'Balance de lo mostrado' %}">
+        <div class="is-win"><dd>{{ summary.won }}</dd><dt>{% translate "Victorias" %}</dt></div>
+        {% if has_draws %}<div><dd>{{ summary.drawn }}</dd><dt>{% translate "Empates" %}</dt></div>{% endif %}
+        <div class="is-loss"><dd>{{ summary.lost }}</dd><dt>{% translate "Derrotas" %}</dt></div>
+    </dl>
+    {% endif %}
+</div>

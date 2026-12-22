@@ -3439,7 +3439,9 @@ a.z-eyebrow { display: inline-flex; align-items: center; min-height: 24px; }
 .st-table--fit .st-nw { white-space: nowrap; }
 
 /* Calendario de Enfrentamientos: cuadrícula en pantallas anchas y agenda por días en las estrechas */
-.z-view-tabs { margin-bottom: 16px; width: fit-content; }
+.z-view-tabs { flex: 0 0 auto; width: fit-content; }
+@media (max-width: 575.98px) { .z-view-tabs .btn i { display: none; } }
+@media (max-width: 359.98px) { .z-view-tabs .btn { padding-inline: 9px; } }
 .z-cal-nav { display: flex; align-items: center; gap: 10px; margin: 8px 0 14px; }
 .z-cal-title { margin: 0; flex: 1; text-align: center; font-size: var(--z-fs-base); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
 .z-cal-grid { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 4px; }
@@ -3615,12 +3617,6 @@ a.z-eyebrow { display: inline-flex; align-items: center; min-height: 24px; }
 .z-fsel-menu a:hover, .z-fsel-menu a:focus-visible { background: var(--z-surface-2); }
 .z-fsel-menu a[aria-current="page"] { color: var(--z-lime); background: var(--z-surface-2); }
 .z-fsel-wrap .st-type-select, .z-fsel-wrap .st-season-search { margin: 0; }
-.z-fsel-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 10px; }
-.z-fsel-row > .z-fsel-wrap, .z-fsel-row > .z-match-filters { margin: 0 0 10px; }
-.z-fsel-row .z-match-filters { display: flex; align-items: center; gap: 8px; }
-.z-fsel-row .z-space-note { flex: 0 0 100%; order: 9; margin: 0 0 10px; }
-.z-fsel-row .z-match-filters { flex-wrap: nowrap; align-items: center; align-self: flex-start; min-height: 52px; }
-.z-fsel-row .z-match-filters .st-filter-label { margin: 0; }
 
 /* Idea «marco de competición, dato en lima»: cada competición tiene su marco (tinte suave y línea superior de su color) y
    los datos dentro van en lima, el color de Zyra. Los gráficos que comparan competiciones mantienen su color para distinguir series. */
@@ -4950,4 +4946,132 @@ html:has(body.z-app) { scroll-padding-top: 12px; scroll-padding-bottom: 24px; }
     .z-menu-card.is-missed { border-top-color: var(--z-danger); }
     .z-menu-card.is-missed .z-menu-ic { color: var(--z-danger); }
 }
+}
+
+/* ==================== Cabecera de sección, barra de filtros y panel lateral ====================
+   Comunes a Enfrentamientos, Calendario, Plantilla, Estadísticas y Equipo. Cada hoja de página solo añade lo suyo. */
+@layer components {
+/* ---------- Portada ---------- */
+.z-ml-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 32px; margin: 4px 0 26px; }
+/* El margen deja sitio a la tilde de las mayúsculas (la Í de Estadísticas) */
+.z-ml-head h1 { margin: max(6px, .16em) 0 0; font: 400 clamp(2.6rem, 9.4vw, 8rem)/1 var(--z-display); letter-spacing: .005em; text-transform: uppercase; overflow-wrap: anywhere; }
+.z-ml-balance { display: flex; gap: 12px 32px; margin: 0; }
+.z-ml-balance > div { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 2px; }
+.z-ml-balance dd { margin: 0; font: 400 clamp(2.4rem, 5vw, 3.8rem)/1 var(--z-display); }
+.z-ml-balance dt { font-size: var(--z-fs-sm); color: var(--z-muted); }
+.z-ml-balance .is-win dd { color: var(--z-lime); }
+.z-ml-balance .is-loss dd { color: var(--z-danger); }
+
+@media (max-width: 991.98px) {
+    /* El balance, en una línea bajo el título; en Enfrentamientos su hueco se reserva siempre para que la barra no salte de Lista a Calendario */
+    .z-ml-head { gap: 8px 24px; margin-bottom: 16px; }
+    .z-ml-balance { flex-wrap: wrap; gap: 4px 16px; }
+    .z-ml-balance > div { flex-direction: row; align-items: baseline; gap: 6px; }
+    .z-ml-balance dd { font-size: 1.5rem; }
+    .z-ml-head--balance { position: relative; padding-bottom: 34px; }
+    .z-ml-head--balance .z-ml-balance { position: absolute; inset: auto 0 0; flex-wrap: nowrap; }
+}
+
+/* ---------- Barra (includes/filter_bar.html) ---------- */
+/* Pestañas, filtros, ámbito, buscador y acciones en una línea; en móvil, pestañas y filtros comparten la primera. */
+.z-ml-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 0 0 8px; padding: 14px 0; border-top: 1px solid var(--z-border); border-bottom: 1px solid var(--z-border); }
+.z-ml-filter-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 20px; border-radius: 999px; white-space: nowrap; }
+.z-ml-scope { margin: 0; min-width: 0; font-size: var(--z-fs-sm); color: var(--z-muted); }
+.z-ml-bar .z-ml-scope { flex: 1 1 160px; }
+.z-ml-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-left: auto; }
+.z-only-narrow { display: none; }
+@media (max-width: 767.98px) {
+    .z-only-wide { display: none; }
+    .z-only-narrow { display: inline; }
+    .z-ml-bar { gap: 12px 10px; }
+    .z-ml-filter-btn { flex: 1 1 auto; justify-content: center; padding-inline: 14px; }
+    .z-ml-bar .z-ml-scope, .z-ml-actions { flex: 1 1 100%; }
+    .z-ml-actions { margin-left: 0; }
+    .z-ml-actions > * { flex: 1 1 auto; justify-content: center; }
+    .z-ml-actions .z-create-choice > .btn { width: 100%; }
+    .z-ml-actions > .z-create-choice, .z-ml-actions > .btn-primary { flex-grow: 3; }
+}
+/* Junto a las pestañas no cabe «| Ordenar»: lo dice el título del panel */
+@media (max-width: 479.98px) { .z-view-tabs ~ .z-ml-filter-btn .z-ml-filter-order { display: none; } }
+@media (max-width: 359.98px) { .z-view-tabs ~ .z-ml-filter-btn { gap: 6px; padding-inline: 10px; } }
+
+/* ---------- Panel lateral ---------- */
+.z-fdrawer { margin: 0 auto 0 0; padding: 0; width: min(460px, 100vw); max-width: 100vw; height: 100dvh; max-height: none; color: var(--z-text); background: var(--z-surface); border: 0; border-right: 1px solid var(--z-border); border-radius: 0; }
+.z-fdrawer[open] { display: flex; flex-direction: column; animation: z-fdrawer-in .28s var(--z-ease) both; }
+.z-fdrawer[open]::backdrop { animation: z-fdrawer-fade .28s var(--z-ease) both; }
+.z-fdrawer.is-closing { animation: z-fdrawer-out .22s var(--z-ease) both; }
+.z-fdrawer.is-closing::backdrop { animation: z-fdrawer-fade .22s var(--z-ease) reverse both; }
+.z-fdrawer::backdrop { background: rgba(10, 11, 9, .72); }
+@keyframes z-fdrawer-in { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes z-fdrawer-out { from { transform: none; } to { transform: translateX(-100%); } }
+@keyframes z-fdrawer-fade { from { opacity: 0; } to { opacity: 1; } }
+.z-fdrawer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 24px 28px 14px; }
+.z-fdrawer-head h2 { display: flex; align-items: center; gap: 12px; margin: 0; font: 400 1.7rem/1 var(--z-display); text-transform: uppercase; }
+.z-fdrawer-close { display: grid; place-items: center; width: 44px; height: 44px; font-size: 1.2rem; color: var(--z-text); background: none; border: 1px solid var(--z-border-control); border-radius: 50%; cursor: pointer; }
+.z-fdrawer-close:hover { background: var(--z-surface-3); }
+/* Con el panel abierto, la página de detrás no se desplaza */
+html:has(dialog.z-fdrawer[open]) { overflow: hidden; }
+.z-fdrawer-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0 28px; }
+.z-facc { border-top: 1px solid var(--z-border); }
+.z-facc > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 16px 0; list-style: none; cursor: pointer; font: 400 1.5rem/1 var(--z-display); text-transform: uppercase; }
+.z-facc > summary::-webkit-details-marker { display: none; }
+.z-facc > summary::after { content: "+"; font: 300 1.9rem/1 var(--z-body); color: var(--z-muted); }
+.z-facc[open] > summary::after { content: "–"; }
+.z-facc > summary:focus-visible, .z-fchip:focus-visible, .z-fclear:focus-visible { outline: 2px solid var(--z-lime); outline-offset: 2px; }
+.z-fchips { display: flex; flex-wrap: wrap; gap: 10px; padding: 2px 0 20px; }
+.z-fchip { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 18px; font-size: var(--z-fs-md); font-weight: 500; color: var(--z-text); text-decoration: none; border: 1px solid var(--z-border-control); border-radius: 999px; }
+.z-fchip:hover { background: var(--z-surface-3); color: var(--z-text); }
+.z-fchip.is-active { color: var(--z-ink); background: var(--z-lime); border-color: var(--z-lime); font-weight: 700; }
+.z-fsub { margin: 0 0 10px; font-size: var(--z-fs-xs); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--z-muted); }
+.z-fform { padding: 0 0 20px; }
+.z-fdrawer-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 28px 24px; border-top: 1px solid var(--z-border); }
+.z-fclear { min-height: 44px; display: inline-flex; align-items: center; color: var(--z-text); text-decoration: underline; }
+@media (max-width: 575.98px) { .z-fdrawer-head, .z-fdrawer-foot { padding-inline: 20px; } .z-fdrawer-body { padding-inline: 20px; } }
+@media (prefers-reduced-motion: reduce) { .z-fdrawer[open], .z-fdrawer.is-closing, .z-fdrawer[open]::backdrop, .z-fdrawer.is-closing::backdrop { animation: none; } }
+button.z-fchip { font-family: inherit; cursor: pointer; background: transparent; }
+.z-ml-filter-btn.no-ring:focus-visible { outline: none; }
+
+/* Título de un grupo de filas, con su total */
+.z-ml-group-title { display: flex; align-items: center; gap: 14px; margin: 0 0 16px; font: 400 clamp(1.8rem, 3.4vw, 2.5rem)/1 var(--z-display); letter-spacing: .005em; text-transform: uppercase; color: var(--z-text); }
+.z-ml-group-title span { font-size: .55em; line-height: 1; color: var(--z-muted); }
+.z-ml-group-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 20px; margin: 0 0 16px; }
+.z-ml-group-head .z-ml-group-title { margin: 0; }
+}
+
+@layer screens {
+/* Estadísticas: pestañas a la izquierda y «Filtrar» (con lo aplicado) a la derecha, en la misma línea; en móvil pasan a dos líneas. */
+.st-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 0 0 20px; }
+.st-toolbar .st-tabs { margin: 0; }
+.st-filterbar { display: flex; align-items: center; gap: 12px 16px; margin-left: auto; }
+.st-filterbar .z-ml-scope { text-align: right; }
+.st-filterbar .order-1 { order: 1; } .st-filterbar .order-2 { order: 2; }
+@media (max-width: 767px) {
+    .st-toolbar { flex-direction: column; align-items: stretch; }
+    .st-filterbar { margin-left: 0; flex-direction: column; align-items: stretch; }
+    .st-filterbar .z-ml-scope { text-align: left; }
+    .st-filterbar .order-1 { order: 2; } .st-filterbar .order-2 { order: 1; }
+}
+
+/* Selector de competición de Estadísticas (solo con más de un equipo): a la derecha del título. */
+.st-comps { display: flex; flex-wrap: wrap; gap: 8px; }
+.st-comps a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border: 1px solid var(--z-border-control, var(--z-border)); border-radius: 999px; font-weight: 700; color: inherit; text-decoration: none; transition: background-color .2s ease, color .2s ease; }
+.st-comps a:hover { background: var(--z-surface-2); }
+.st-comps a[aria-current="page"] { background: #F4F5F1; border-color: #F4F5F1; color: #0A0A0A; }
+@media (prefers-reduced-motion: reduce) { .st-comps a { transition: none; } }
+
+/* «Mis estadísticas · Todas»: una tarjeta por competición, con el % de victorias grande y su barra. */
+.st-compcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 767px) { .st-compcards { grid-template-columns: 1fr; } }
+.z-space-rows.st-compcards li.z-comp-frame { display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin: 0; padding: 24px 28px; border: 1px solid var(--z-border); border-radius: 24px; background: var(--z-surface); }
+.st-compcards .z-space-rows-name { flex: none; }
+.st-compcards .z-space-rows-name > span:last-child { white-space: normal; }
+.st-compcard-pct { display: flex; flex-direction: column; gap: 10px; order: 1; }
+.st-compcard-pct b { font: 400 clamp(3rem, 6vw, 4rem)/1 var(--z-display); }
+.st-compcard-bar { height: 10px; border-radius: 999px; background: var(--z-surface-2); overflow: hidden; }
+.st-compcard-bar i { display: block; height: 100%; border-radius: 999px; background: var(--z-lime); }
+.st-compcards li.z-comp-frame--lapi .st-compcard-bar i { background: var(--z-lapi); }
+.st-compcards li.z-comp-frame--snp .st-compcard-bar i { background: var(--z-snp); }
+.st-compcards .z-space-rows-name { order: 0; }
+.st-compcards .z-space-rows-calls { order: 2; }
+.st-compcards li > a { order: 3; margin-left: 0; }
 }

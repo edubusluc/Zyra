@@ -49,6 +49,12 @@ class StylesheetTests(SimpleTestCase):
                  if not rule.startswith(("@layer", "@font-face"))]
         self.assertEqual(loose, [])
 
+    def test_page_stylesheets_live_in_a_layer(self):
+        """UI-25: fuera de una capa ganarían a cualquier regla de style.css."""
+        for name in ("landing", "login", "match-list", "player-list", "public-header"):
+            with self.subTest(name):
+                self.assertEqual(top_level_rules((STATIC / f"{name}.css").read_text(encoding="utf-8")), ["@layer screens"])
+
     def test_hidden_beats_bootstrap_display_utilities(self):
         css = (STATIC / "style.css").read_text(encoding="utf-8")
         overrides = css[css.index("@layer overrides {"):css.index("@layer base")]

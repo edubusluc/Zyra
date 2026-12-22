@@ -1,6 +1,6 @@
 {% load i18n %}
-{# Lista | Calendario de Enfrentamientos. Recibe current: "list" o "calendar". #}
+{# Lista | Calendario de Enfrentamientos. Contexto: view_tab ("list" o "calendar") y view_urls, que conservan los filtros al cambiar de vista. #}
 <nav class="z-segmented z-view-tabs" aria-label="{% translate 'Vista de enfrentamientos' %}">
-  <a class="btn btn-sm{% if current == 'list' %} active{% endif %}" href="{% url 'list_match' %}"{% if current == 'list' %} aria-current="page"{% endif %}><i class="fa-solid fa-list me-1" aria-hidden="true"></i> {% translate "Lista" %}</a>
-  <a class="btn btn-sm{% if current == 'calendar' %} active{% endif %}" href="{% url 'calendar_match' %}"{% if current == 'calendar' %} aria-current="page"{% endif %}><i class="fa-regular fa-calendar me-1" aria-hidden="true"></i> {% translate "Calendario" %}</a>
+  <a class="btn btn-sm{% if view_tab == 'list' %} active{% endif %}" href="{{ view_urls.list }}"{% if view_tab == 'list' %} aria-current="page"{% endif %}><i class="fa-solid fa-list me-1" aria-hidden="true"></i> {% translate "Lista" %}</a>
+  <a class="btn btn-sm{% if view_tab == 'calendar' %} active{% endif %}" href="{{ view_urls.calendar }}"{% if view_tab == 'calendar' %} aria-current="page"{% endif %}><i class="fa-regular fa-calendar me-1" aria-hidden="true"></i> {% translate "Calendario" %}</a>
 </nav>
