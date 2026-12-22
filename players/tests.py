@@ -1519,6 +1519,24 @@ class ListPlayersFiltersTests(TestCase):
         self.assertTrue(positions["Revés"]["active"])
         self.assertIn("Mixto", positions)
 
+    def test_action_bar_keeps_one_button_and_a_menu(self):
+        page = self.client.get(reverse("list_players"))
+        self.assertContains(page, "Nuevo jugador")
+        self.assertContains(page, 'class="dropdown-item" href="/players/roster/"')
+        self.assertNotContains(page, 'class="btn btn-secondary">Gestionar plantilla')
+        # el cambio de vista vive en el panel, no en la barra
+        self.assertContains(page, 'data-player-view-set="cards"')
+        self.assertNotContains(page, "btn-view-cards")
+
+    def test_player_sees_no_actions(self):
+        player_user = User.objects.create_user("jug2", password="pass-12345")
+        Membership.objects.create(user=player_user, club=self.club, role=Membership.MEMBER)
+        self.client.force_login(player_user)
+        page = self.client.get(reverse("list_players"))
+        self.assertNotContains(page, "Nuevo jugador")
+        self.assertNotContains(page, "Gestionar plantilla")
+        self.assertContains(page, "Filtrar | Ordenar")
+
     def test_player_cannot_use_the_team_filter_to_see_outsiders(self):
         Player.objects.create(club=self.club, name="Eva", last_name="Gil", in_team=False)
         player_user = User.objects.create_user("jug", password="pass-12345")

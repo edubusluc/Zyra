@@ -19438,3 +19438,9 @@ msgid "Ver %(n)s jugador"
 msgid_plural "Ver %(n)s jugadores"
 msgstr[0] "See %(n)s player"
 msgstr[1] "See %(n)s players"
+
+msgid "Vista"
+msgstr "View"
+
+msgid "Tarjetas"
+msgstr "Cards"
