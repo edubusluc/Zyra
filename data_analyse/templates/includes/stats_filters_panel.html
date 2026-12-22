@@ -10,12 +10,6 @@
     <button type="button" class="z-fdrawer-close" data-filters-close aria-label="{% translate 'Cerrar' %}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
   </div>
   <div class="z-fdrawer-body">
-    {% if comp_items and not history_view %}
-    <details class="z-facc" open>
-      <summary><span>{% translate "Competición" %}</span></summary>
-      <div class="z-fchips">{% for item in comp_items %}<a class="z-fchip{% if item.active %} is-active{% endif %}" href="{% if item.url %}{{ item.url }}{% else %}{{ request.path }}?en={{ item.code }}{% endif %}" {% if item.active %}aria-current="page"{% endif %}>{% if item.club %}{{ item.club.name }} · {{ item.name }}{% else %}{{ item.label }}{% endif %}</a>{% endfor %}</div>
-    </details>
-    {% endif %}
     {% if season %}
     <details class="z-facc" open>
       <summary><span>{% translate "Temporada" %}</span></summary>

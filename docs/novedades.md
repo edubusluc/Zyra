@@ -3,6 +3,14 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 22/12/2026 · Estadísticas: título único, selector de competición junto al título y tarjetas por competición
+
+- Todas las pestañas de Estadísticas (Yo, Equipo, Jugadores, Parejas y Rivales) se titulan «Estadísticas», con el equipo y su insignia encima; la pestaña activa dice dónde estás (`data_analyse/templates/includes/stats_head.html`).
+- Con más de un equipo, a la derecha del título aparece el selector de competición (SNP | LAPI, y «Todas» en Yo); con uno solo no se pinta. El panel «Filtrar» queda con Temporada y Tipo.
+- Temporada, tipo y competición son comunes a todas las pestañas: lo que eliges en Yo se mantiene en Equipo, Jugadores, Parejas y Rivales (el tipo se recuerda en la sesión, `stats_match_type`).
+- En Parejas, el buscador de dos jugadores baja bajo la barra de pestañas.
+- «Mis estadísticas · Todas» muestra una tarjeta por competición con el % de victorias grande y su barra (`static/match-list.css`).
+
 ## 22/12/2026 · Estadísticas y Equipo: título grande y filtros en el panel «Filtrar»
 
 - Estadísticas (Equipo, Jugadores, Parejas, Rivales y Mis estadísticas) y la página Equipo usan el mismo título grande que Enfrentamientos y Plantilla, con el equipo y su competición encima (`z-ml-head` de `static/match-list.css`).

@@ -7,12 +7,8 @@
 {% block content %}
 {# «Mis estadísticas» sin ficha enlazada (data_analyse.views.my_statistics): dice por qué no hay datos y lleva a enlazarla. #}
 <div class="st-page">
-    <header class="z-ml-head">
-      <div>
-        <span class="z-eyebrow">{% translate "Todas tus competiciones" %}</span>
-        <h1>{% translate "Mis estadísticas" %}</h1>
-      </div>
-    </header>
+    {% translate "Todas tus competiciones" as all_comps %}
+    {% include 'includes/stats_head.html' with eyebrow=all_comps %}
     {% include 'includes/stats_tabs.html' %}
     <div class="st-empty">
       <strong>{% translate "Enlaza tu ficha para verlas" %}</strong>

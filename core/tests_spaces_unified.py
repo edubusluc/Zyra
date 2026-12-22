@@ -401,7 +401,7 @@ class UnifiedSpacesTests(TestCase):
             self.assertFalse(self.client.get(reverse("player_statistics") + f"?en=snp&player={other.public_id}").context["hero"]["is_me"])
 
     def test_competition_selector_shows_which_competition_is_open(self):
-        """El desplegable cerrado indica SNP o LAPI junto al nombre (dos equipos pueden llamarse igual)."""
+        """El título lleva el equipo con su insignia y el selector SNP | LAPI marca la competición abierta."""
         self._close(self.lapi_match)
         page = self.client.get(reverse("team_statistics") + "?en=lapi")
         html = page.content.decode()
@@ -409,8 +409,10 @@ class UnifiedSpacesTests(TestCase):
         eyebrow = html[html.index('class="z-eyebrow"'):html.index("</h1>")]
         self.assertIn("z-comp-badge--lapi", eyebrow)
         self.assertIn(self.lapi.name, eyebrow)
-        panel = html[html.index('id="stats-filters"'):]
-        self.assertRegex(panel, r'is-active" href="[^"]*" aria-current="page">[^<]*' + self.lapi.name)
+        # El selector junto al título marca la competición abierta.
+        switch = html[html.index('class="st-comps"'):]
+        switch = switch[:switch.index("</nav>")]
+        self.assertRegex(switch, r'href="[^"]*" aria-current="page">LAPI')
 
     def test_player_statistics_has_competition_chips(self):
         self._close(self.snp_match)

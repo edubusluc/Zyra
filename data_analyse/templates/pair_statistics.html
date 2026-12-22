@@ -7,50 +7,41 @@
 {% block content %}
   <script src="{% static 'js/player-picker.js' %}" defer></script>
   <div class="st-page">
-    <header class="z-ml-head">
-      <div>
-        <span class="z-eyebrow">{{ current_club.name }} {% include 'includes/competition_badge.html' with code=current_club.competition name=current_club.rules.name %}</span>
-        <h1>{% translate "Parejas" %}</h1>
-        {% if s %}
-          <p class="st-subtitle">{% blocktranslate trimmed count n=s.played %}{{ n }} partido juntos{% plural %}{{ n }} partidos juntos{% endblocktranslate %} {% blocktranslate trimmed count n=s.matches %}en {{ n }} enfrentamiento{% plural %}en {{ n }} enfrentamientos{% endblocktranslate %} · <a href="{% url 'pair_statistics' %}?match_type={{ match_type_param }}{% if selected_season %}&amp;season={{ selected_season|urlencode:'' }}{% endif %}">{% translate "Ver todas las parejas" %}</a></p>
-        {% else %}
-          <p class="st-subtitle">{% translate "Busca dos jugadores para ver cómo rinden juntos." %}</p>
-        {% endif %}
-      </div>
-
-      <form class="st-picker" method="GET" action="{% url 'pair_statistics' %}">
-        <label class="visually-hidden" for="p1">{% translate "Jugador 1" %}</label>
-        <select class="st-select" name="p1" id="p1" data-picker data-picker-toggle data-placeholder="{% translate 'Jugador 1: buscar...' %}">
-          <option value="">{% translate "Jugador 1" %}</option>
-          {% for p in players %}
-            <option value="{{ p.public_id }}" {% if p.public_id == selected_p1 %}selected{% endif %}>{{ p.full_name }}{% if not p.in_team %} {% translate "(fuera del equipo)" %}{% endif %}</option>
-          {% endfor %}
-        </select>
-        <label class="visually-hidden" for="p2">{% translate "Jugador 2" %}</label>
-        <select class="st-select" name="p2" id="p2" data-picker data-picker-toggle data-placeholder="{% translate 'Jugador 2: buscar...' %}">
-          <option value="">{% translate "Jugador 2" %}</option>
-          {% for p in players %}
-            <option value="{{ p.public_id }}" {% if p.public_id == selected_p2 %}selected{% endif %}>{{ p.full_name }}{% if not p.in_team %} {% translate "(fuera del equipo)" %}{% endif %}</option>
-          {% endfor %}
-        </select>
-        {% if selected_season %}<input type="hidden" name="season" value="{{ selected_season }}">{% endif %}
-        <input type="hidden" name="match_type" value="{{ match_type_param }}">
-        <button class="st-btn" type="submit" id="pair-go"{% if not selected_p1 or not selected_p2 %} disabled{% endif %}>{% translate "Ver pareja" %}</button>
-      </form>
-      <script>
-        // Al elegir los dos jugadores se abre directamente su detalle
-        document.querySelectorAll('#p1, #p2').forEach(function (sel) {
-          sel.addEventListener('change', function () {
-            document.getElementById('pair-go').disabled = !(document.getElementById('p1').value && document.getElementById('p2').value);
-            if (document.getElementById('p1').value && document.getElementById('p2').value) sel.form.submit();
-          });
-        });
-      </script>
-    </header>
+    {% include 'includes/stats_head.html' %}
     <div class="st-toolbar">
       {% include 'includes/stats_tabs.html' %}
       {% include 'includes/stats_filters.html' with season=True type=True %}
     </div>
+    <p class="st-subtitle">{% if s %}{% blocktranslate trimmed count n=s.played %}{{ n }} partido juntos{% plural %}{{ n }} partidos juntos{% endblocktranslate %} {% blocktranslate trimmed count n=s.matches %}en {{ n }} enfrentamiento{% plural %}en {{ n }} enfrentamientos{% endblocktranslate %} · <a href="{% url 'pair_statistics' %}?match_type={{ match_type_param }}{% if selected_season %}&amp;season={{ selected_season|urlencode:'' }}{% endif %}">{% translate "Ver todas las parejas" %}</a>{% else %}{% translate "Busca dos jugadores para ver cómo rinden juntos." %}{% endif %}</p>
+
+    <form class="st-picker" method="GET" action="{% url 'pair_statistics' %}">
+      <label class="visually-hidden" for="p1">{% translate "Jugador 1" %}</label>
+      <select class="st-select" name="p1" id="p1" data-picker data-picker-toggle data-placeholder="{% translate 'Jugador 1: buscar...' %}">
+        <option value="">{% translate "Jugador 1" %}</option>
+        {% for p in players %}
+          <option value="{{ p.public_id }}" {% if p.public_id == selected_p1 %}selected{% endif %}>{{ p.full_name }}{% if not p.in_team %} {% translate "(fuera del equipo)" %}{% endif %}</option>
+        {% endfor %}
+      </select>
+      <label class="visually-hidden" for="p2">{% translate "Jugador 2" %}</label>
+      <select class="st-select" name="p2" id="p2" data-picker data-picker-toggle data-placeholder="{% translate 'Jugador 2: buscar...' %}">
+        <option value="">{% translate "Jugador 2" %}</option>
+        {% for p in players %}
+          <option value="{{ p.public_id }}" {% if p.public_id == selected_p2 %}selected{% endif %}>{{ p.full_name }}{% if not p.in_team %} {% translate "(fuera del equipo)" %}{% endif %}</option>
+        {% endfor %}
+      </select>
+      {% if selected_season %}<input type="hidden" name="season" value="{{ selected_season }}">{% endif %}
+      <input type="hidden" name="match_type" value="{{ match_type_param }}">
+      <button class="st-btn" type="submit" id="pair-go"{% if not selected_p1 or not selected_p2 %} disabled{% endif %}>{% translate "Ver pareja" %}</button>
+    </form>
+    <script>
+      // Al elegir los dos jugadores se abre directamente su detalle
+      document.querySelectorAll('#p1, #p2').forEach(function (sel) {
+        sel.addEventListener('change', function () {
+          document.getElementById('pair-go').disabled = !(document.getElementById('p1').value && document.getElementById('p2').value);
+          if (document.getElementById('p1').value && document.getElementById('p2').value) sel.form.submit();
+        });
+      });
+    </script>
 
     {% if error %}
       <div class="alert warning">{{ error }}</div>
