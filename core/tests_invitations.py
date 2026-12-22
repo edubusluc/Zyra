@@ -63,10 +63,10 @@ class InvitationTests(TestCase):
 
         page = self.client.get(reverse("club_members"))
         self.assertContains(page, "jugador@example.com")
-        # Las invitaciones por correo se gestionan por correo: sin enlace ni WhatsApp en la tabla.
+        # Las invitaciones por correo se gestionan por correo: sin enlace ni WhatsApp en la lista.
         self.assertNotContains(page, f"/core/invite/{invitation.token}/")
         self.assertNotContains(page, "wa.me")
-        self.assertContains(page, "Se gestiona por correo")
+        self.assertContains(page, "Enviadas por email")
 
     def test_captain_generates_shareable_link(self):
         self.client.login(username="capitan", password="pass-12345")

@@ -261,6 +261,7 @@ class InviteMemberForm(forms.Form):
     email = forms.EmailField(
         label=_("Email del jugador"),
         help_text=_("Le enviaremos un enlace para registrarse (o unirse con su cuenta) como miembro. Caduca en 24 horas."),
+        widget=forms.EmailInput(attrs={"placeholder": _("nombre@correo.com"), "autocomplete": "off"}),
     )
 
     def __init__(self, *args, club=None, **kwargs):

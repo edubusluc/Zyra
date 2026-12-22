@@ -485,3 +485,12 @@ msgstr "Type the opponent's name."
 
 msgid "Elige el rival."
 msgstr "Choose the opponent."
+
+#, python-format
+msgid "%s miembro"
+msgid_plural "%s miembros"
+msgstr[0] "%s member"
+msgstr[1] "%s members"
+
+msgid "Copiado"
+msgstr "Copied"

@@ -3,6 +3,14 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 22/12/2026 · Miembros e invitaciones para plantillas largas
+
+- La página tiene dos pestañas con su número: «Miembros» e «Invitaciones» (`static/js/members.js`, `static/members.css`). La pestaña va en la dirección (`#invitaciones`), así que tras anular o invitar se vuelve a la misma.
+- Cada persona ocupa una fila con el nombre de su jugador (o su usuario si no está enlazado), el email y el rol. El capitán y los gestores van arriba; el resto, por orden alfabético.
+- Buscador por nombre, usuario o email, sin contar tildes, y filtros Todos, Gestión, Jugadores y Sin enlazar. La barra queda fija al bajar.
+- Las acciones están en un menú por persona, junto a su botón en escritorio y como hoja inferior en móvil, con las confirmaciones de siempre. «Hacer gestor» y «Hacer capitán» dicen por qué no se pueden usar. Nuevo acceso a la ficha del jugador.
+- «Invitar» abre un panel con el enlace compartido (copiar, WhatsApp, crear otro y anular) y la invitación por email. La explicación de los roles y de las invitaciones pasa a los botones «i».
+
 ## 22/12/2026 · Formularios nuevos y una sola plantilla (hito 5 de la auditoría de interfaz)
 
 - «Crear enfrentamiento» se rellena sobre la pista: el tipo en pastillas, el rival en un selector con buscador y escudos, «Jugáis en casa / fuera» para cambiar de lado y, abajo, la fecha, la hora y el lugar según se eligen. Los próximos días están a un toque y el calendario queda tras «Otro día» (también al cambiar la fecha). Sustituye a la tarjeta «Así se verá».

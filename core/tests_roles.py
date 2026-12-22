@@ -142,7 +142,7 @@ class SetManagerTests(ManagerBase):
         self.membership.refresh_from_db()
         self.assertEqual(self.membership.role, Membership.MEMBER)
         page = self.client.get(reverse("club_members"))
-        self.assertContains(page, "como máximo dos gestores")
+        self.assertContains(page, "Ya hay dos gestores")
         self.assertEqual(extra.club.memberships.filter(role=Membership.MANAGER).count(), 2)
 
     def test_captain_cannot_be_changed_and_foreign_membership_is_404(self):
