@@ -1,0 +1,6 @@
+{% load i18n %}
+{# Cabecera común de las pestañas de Estadísticas: equipo y competición encima, título «Estadísticas» y, a la derecha, el selector de competición cuando la cuenta tiene más de un equipo (mine_chips, space_chips o request.space_switcher). Parámetros: eyebrow=«texto» para sustituir el nombre del equipo; subtitle_html no existe: las páginas añaden su subtítulo después. #}
+{% if history_view %}{% include 'includes/stats_head_body.html' with comp_items=None %}
+{% elif mine_chips %}{% include 'includes/stats_head_body.html' with comp_items=mine_chips %}
+{% elif space_chips %}{% include 'includes/stats_head_body.html' with comp_items=space_chips %}
+{% else %}{% include 'includes/stats_head_body.html' with comp_items=request.space_switcher %}{% endif %}

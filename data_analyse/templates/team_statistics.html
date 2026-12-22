@@ -16,12 +16,7 @@
   <div class="st-page">
     <div class="st-layout">
     <div class="st-main">
-    <div class="z-ml-head">
-      <div>
-        <span class="z-eyebrow">{{ current_club.name }} {% include 'includes/competition_badge.html' with code=current_club.competition name=current_club.rules.name %}</span>
-        <h1>{% translate "Estadísticas" %}</h1>
-      </div>
-    </div>
+    {% include 'includes/stats_head.html' %}
     <div class="st-toolbar">
       {% include 'includes/stats_tabs.html' %}
       {% include 'includes/stats_filters.html' with season=True type=True %}

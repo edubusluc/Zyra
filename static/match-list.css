@@ -183,3 +183,26 @@
     .st-filterbar .z-ml-scope { text-align: left; }
     .st-filterbar .order-1 { order: 2; } .st-filterbar .order-2 { order: 1; }
 }
+
+/* Selector de competición de Estadísticas (solo con más de un equipo): a la derecha del título. */
+.st-comps { display: flex; flex-wrap: wrap; gap: 8px; }
+.st-comps a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border: 1px solid var(--z-border-control, var(--z-border)); border-radius: 999px; font-weight: 700; color: inherit; text-decoration: none; transition: background-color .2s ease, color .2s ease; }
+.st-comps a:hover { background: var(--z-surface-2); }
+.st-comps a[aria-current="page"] { background: #F4F5F1; border-color: #F4F5F1; color: #0A0A0A; }
+@media (prefers-reduced-motion: reduce) { .st-comps a { transition: none; } }
+
+/* «Mis estadísticas · Todas»: una tarjeta por competición, con el % de victorias grande y su barra. */
+.st-compcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 767px) { .st-compcards { grid-template-columns: 1fr; } }
+.z-space-rows.st-compcards li.z-comp-frame { display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin: 0; padding: 24px 28px; border: 1px solid var(--z-border); border-radius: 24px; background: var(--z-surface); }
+.st-compcards .z-space-rows-name { flex: none; }
+.st-compcards .z-space-rows-name > span:last-child { white-space: normal; }
+.st-compcard-pct { display: flex; flex-direction: column; gap: 10px; order: 1; }
+.st-compcard-pct b { font: 400 clamp(3rem, 6vw, 4rem)/1 var(--z-display); }
+.st-compcard-bar { height: 10px; border-radius: 999px; background: var(--z-surface-2); overflow: hidden; }
+.st-compcard-bar i { display: block; height: 100%; border-radius: 999px; background: var(--z-lime); }
+.st-compcards li.z-comp-frame--lapi .st-compcard-bar i { background: var(--z-lapi); }
+.st-compcards li.z-comp-frame--snp .st-compcard-bar i { background: var(--z-snp); }
+.st-compcards .z-space-rows-name { order: 0; }
+.st-compcards .z-space-rows-calls { order: 2; }
+.st-compcards li > a { order: 3; margin-left: 0; }
