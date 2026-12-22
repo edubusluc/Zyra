@@ -69,7 +69,6 @@
     {% endif %}
     {% if team_players %}
     <section class="z-pl-group" data-selector-group>
-        <div class="z-ml-group-head"><h2 class="z-ml-group-title">{% translate "En el equipo" %} <span>{{ team_count }}</span></h2></div>
         {% for player in team_players %}{% include 'includes/player_row.html' with n=forloop.counter %}{% endfor %}
     </section>
     {% endif %}

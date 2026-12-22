@@ -17,7 +17,7 @@ body:not([data-player-view="cards"]) #btn-view-rows, body[data-player-view="card
 .z-pl-cols, .z-pl-row { display: grid; grid-template-columns: 44px 56px minmax(0, 1fr) 150px 110px 110px 44px; align-items: center; gap: 0 16px; }
 .z-pl-rows--no-snp .z-pl-cols, .z-pl-rows--no-snp .z-pl-row { grid-template-columns: 44px 56px minmax(0, 1fr) 150px 110px 44px; }
 .z-pl-cols { padding: 18px 20px 0; font-size: var(--z-fs-xs); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--z-muted); }
-.z-pl-group { margin-top: 28px; }
+.z-pl-group { margin-top: 8px; }
 .z-pl-group + .z-pl-group { margin-top: 48px; }
 .z-pl-row { position: relative; padding: 14px 20px; border-bottom: 1px solid var(--z-border); border-radius: 14px; transition: background-color .3s var(--z-ease); }
 .z-pl-row:hover { background-color: rgba(var(--z-lime-rgb), .07); }
