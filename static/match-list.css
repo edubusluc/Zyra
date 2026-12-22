@@ -140,12 +140,11 @@
 }
 @media (prefers-reduced-motion: reduce) { .z-fdrawer[open], .z-fdrawer.is-closing, .z-fdrawer[open]::backdrop, .z-fdrawer.is-closing::backdrop { animation: none; } }
 
-/* Lo programado más adelante: una banda editorial entre la portada y las filas, con el mismo trazo que el índice. */
-.z-ml-ahead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin: 34px 0 0; padding: 20px 0; border-block: 1px solid var(--z-border); }
-.z-ml-ahead-main { display: grid; gap: 8px; min-width: 0; }
-.z-ml-ahead h2 { margin: 0; font: 400 1.5rem/1 var(--z-display); letter-spacing: .005em; text-transform: uppercase; }
-.z-ml-ahead-months { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; color: var(--z-muted); font-size: var(--z-fs-sm); }
-.z-ml-ahead-months b { color: var(--z-text); font-weight: 700; }
-.z-ml-ahead-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; color: var(--z-text); text-decoration: none; border-bottom: 1px solid var(--z-lime); transition: color .15s var(--z-ease); }
+/* Lo programado más adelante: un enlace discreto en la cabecera de «Próximos» (o, sin ese grupo, bajo la portada). */
+.z-ml-group-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 20px; margin: 0 0 16px; }
+.z-ml-group-head .z-ml-group-title { margin: 0; }
+.z-ml-group-head .z-ml-ahead-link { font-size: var(--z-fs-sm); }
+.z-ml-ahead { display: flex; justify-content: flex-end; margin: 14px 0 0; }
+.z-ml-ahead-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; color: var(--z-muted); text-decoration: none; transition: color .15s var(--z-ease); }
 .z-ml-ahead-link:hover { color: var(--z-lime); }
 .z-ml-ahead-back { margin: 28px 0 0; text-align: center; }

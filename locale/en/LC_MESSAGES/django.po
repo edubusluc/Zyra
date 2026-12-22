@@ -19401,3 +19401,8 @@ msgstr[1] "View %(n)s matches"
 
 msgid "Mismo día"
 msgstr "Same day"
+
+msgid "%(n)s más programado · Ver el calendario completo"
+msgid_plural "%(n)s más programados · Ver el calendario completo"
+msgstr[0] "%(n)s more scheduled · See the full calendar"
+msgstr[1] "%(n)s more scheduled · See the full calendar"

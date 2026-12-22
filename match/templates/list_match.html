@@ -128,17 +128,8 @@
 {% endfor %}
 {% endif %}
 
-{% if hidden_far %}
-{# Lo programado más adelante, por mes: se ve que el calendario está generado aunque no se liste entero. #}
-<section class="z-ml-ahead" aria-labelledby="ahead-title">
-    <div class="z-ml-ahead-main">
-        <h2 id="ahead-title">{% blocktranslate trimmed count n=hidden_far %}{{ n }} enfrentamiento más programado{% plural %}{{ n }} enfrentamientos más programados{% endblocktranslate %}</h2>
-        <ul class="z-ml-ahead-months">
-            {% for item in far_months %}<li><b>{{ item.month|date:"F"|capfirst }}{% if item.month.year != horizon_end.year %} {{ item.month.year }}{% endif %}</b> {{ item.n }}</li>{% endfor %}
-        </ul>
-    </div>
-    <a class="z-ml-ahead-link" href="{{ full_calendar_url }}">{% translate "Ver el calendario completo" %} <span aria-hidden="true">&rarr;</span></a>
-</section>
+{% if hidden_far and not has_upcoming_group %}
+<p class="z-ml-ahead">{% include 'includes/list_ahead_link.html' %}</p>
 {% endif %}
 
 {% if matches %}
@@ -147,7 +138,7 @@ lugar y convocados, recorrido de cuatro pasos (convocatoria, parejas, resultados
 o estado. Toda la tarjeta es pulsable.{% endcomment %}
 {% for g in groups %}
 <section class="z-ml-group z-ml-group--{{ g.key }}">
-<h2 class="z-ml-group-title">{% if g.key == 'action' %}{% translate "Pendientes de acción" %}{% elif g.key == 'upcoming' %}{% translate "Próximos" %}{% elif g.key == 'all' %}{% if order == 'recientes' %}{% translate "Más recientes primero" %}{% else %}{% translate "Más antiguos primero" %}{% endif %}{% else %}{% translate "Jugados" %}{% endif %} <span>{{ g.rows|length }}</span></h2>
+<div class="z-ml-group-head"><h2 class="z-ml-group-title">{% if g.key == 'action' %}{% translate "Pendientes de acción" %}{% elif g.key == 'upcoming' %}{% translate "Próximos" %}{% elif g.key == 'all' %}{% if order == 'recientes' %}{% translate "Más recientes primero" %}{% else %}{% translate "Más antiguos primero" %}{% endif %}{% else %}{% translate "Jugados" %}{% endif %} <span>{{ g.rows|length }}</span></h2>{% if g.key == 'upcoming' and hidden_far %}{% include 'includes/list_ahead_link.html' %}{% endif %}</div>
 <ol class="z-fixtures">
     {% for m in g.rows %}
     <li class="z-fixture{% if m.outcome %} z-fixture--closed{% elif not m.can_manage %} is-player{% endif %} {% if m.outcome == 'V' %}is-win{% elif m.outcome == 'D' %}is-loss{% elif m.outcome == 'E' %}is-draw{% else %}is-pending{% endif %}" data-comp="{{ m.club.competition }}">

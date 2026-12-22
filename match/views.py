@@ -329,6 +329,7 @@ def list_match(request):
         'horizon_end': horizon_end,
         'far_months': far_months,
         'far_last': far_dates[-1] if far_dates else None,
+        'has_upcoming_group': any(g['key'] == 'upcoming' for g in groups),
         'full_calendar_url': list_extras.option_url(request, ver=FULL_CALENDAR),
         'short_calendar_url': list_extras.option_url(request, ver=''),
         'full_calendar': request.GET.get('ver') == FULL_CALENDAR and not (search or rival),
