@@ -19656,3 +19656,43 @@ msgstr "Close sessions"
 #, python-format
 msgid "%(username)s dejará de ver el equipo. Para volver necesitará otra invitación."
 msgstr "%(username)s will no longer see the team. They will need a new invitation to come back."
+
+msgid ""
+"Esa ficha no tiene tu nombre. Si eres tú, tu capitán puede enlazarla con tu "
+"cuenta."
+msgstr ""
+"That player doesn't have your name. If it's you, your captain can link it to"
+" your account."
+
+#, python-format
+msgid "%(player)s está enlazado a su cuenta."
+msgstr "%(player)s is now linked to their account."
+
+msgid "Esta ficha del equipo tiene tu nombre."
+msgstr "This player on the team has your name."
+
+msgid "No tiene tu nombre"
+msgstr "Doesn't have your name"
+
+msgid "Si eres tú, tu capitán puede enlazarla con tu cuenta"
+msgstr "If it's you, your captain can link it to your account"
+
+#, python-format
+msgid ""
+"La cuenta elegida será %(name)s en el equipo. Verá esta ficha y sus "
+"estadísticas como suyas."
+msgstr ""
+"The chosen account will be %(name)s in the team. They will see this player "
+"and its stats as their own."
+
+msgid "Vinculando el jugador…"
+msgstr "Linking the player…"
+
+msgid "Enlazar con un miembro"
+msgstr "Link to a member"
+
+msgid "Elige una cuenta"
+msgstr "Choose an account"
+
+msgid "Enlazar"
+msgstr "Link"

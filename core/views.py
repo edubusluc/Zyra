@@ -56,7 +56,7 @@ from .onboarding import onboarding_for
 from api import access as api_access
 from api import tokens as api_tokens
 from . import email_verification, login_throttle, ratelimit, seo, sessions
-from players import copy as player_copy, snp_service
+from players import claim, copy as player_copy, snp_service
 from .unsubscribe import user_from_news_token, user_from_result_token, user_from_token
 from .services import (
     CaptaincyError, DELETE_ACCOUNT_LIMIT, DELETE_ACCOUNT_WINDOW, InvitationError, accept_invitation,
@@ -422,10 +422,9 @@ def register_club(request):
     # Nombre y apellidos para el jugador del capitán. Con Google vienen de su perfil si
     # los tiene; si falta alguno, se avisa de que hay que escribirlos.
     known = {} if anonymous else {"name": request.user.first_name.strip(), "last_name": request.user.last_name.strip()}
-    # Si la cuenta ya tiene jugador en otro espacio, el nuevo jugador se crea con su mismo nombre
+    # Si la cuenta ya es o ha sido jugador en otro equipo, el nuevo jugador se crea con su mismo nombre
     # y no se vuelve a preguntar.
-    linked_player = None if anonymous else (
-        Player.objects.filter(user=request.user).select_related("club").order_by("pk").first())
+    linked_player = None if anonymous else claim.person(request.user)
     linked_data = {"player-name": linked_player.name, "player-last_name": linked_player.last_name} if linked_player else None
     google_missing_name = (
         not anonymous and not linked_player and not all(known.values())

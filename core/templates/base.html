@@ -47,7 +47,7 @@
 {% include 'includes/impersonation_banner.html' %}
 <a class="z-skip-link" href="#contenido">{% translate "Saltar al contenido" %}</a>
 
-{% block header %}{% if not is_app %}<header class="z-header">
+{% block header %}{% if not is_app %}<header class="z-header{% if not current_club %} z-header--compact{% endif %}">
     <div class="z-header-inner">
         <a href="{% url 'home' %}" class="z-brand" aria-label="{% translate 'Zyra, inicio' %}">
             <img src="{% static 'zyra/logo.svg' %}" alt="">

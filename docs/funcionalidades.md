@@ -106,7 +106,9 @@ En Enfrentamientos hay dos vistas: **Lista** y **Calendario**. El calendario (`m
   propio enlace de baja en el correo) ([`core.views.my_profile`](referencia/core/views.md)).
 - **Mi jugador**: cada miembro enlaza su cuenta con su jugador y sube su foto. Al elegir quién es
   ve en lima los jugadores libres y apagados los ya enlazados, el buscador filtra mientras escribe
-  y «Soy yo» pide confirmación con su nombre y apellidos. Las fotos se
+  y «Soy yo» pide confirmación con su nombre y apellidos. Quien ya ha jugado en otro equipo solo puede
+  elegir una ficha con su nombre o crear la suya con sus datos; si el nombre no se parece, el capitán la
+  enlaza desde «Editar jugador». Las fotos se
   validan (opcionalmente con AWS Rekognition) y el personal las revisa
   ([`core.images`](referencia/core/images.md), [`core.moderation`](referencia/core/moderation.md)).
 - **Cuenta SNP** del club, cifrada ([`core.crypto`](referencia/core/crypto.md)), para:

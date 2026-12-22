@@ -255,6 +255,7 @@ def edit_player(request, player_id):
         'form': form,
         'positions': with_placeholder(Player.POSITIONS),
         'hands': with_placeholder(Player.HAND),
+        'assignable': claim.assignable_members(player) if request.membership.is_admin else [],
     }
     return render(request, 'edit_player.html', context)
 
@@ -787,7 +788,8 @@ def my_player(request):
             return redirect(player_sheet_url(player))
         return render(request, "my_player.html", {"player": player, "form": form})
 
-    new_form = NewOwnPlayerForm(request.POST or None, request.FILES or None, club=request.club)
+    person = claim.person(request.user)
+    new_form = NewOwnPlayerForm(request.POST or None, request.FILES or None, club=request.club, person=person)
     new_form.uploader = request.user
     if request.method == "POST" and new_form.is_valid():
         try:
@@ -797,23 +799,27 @@ def my_player(request):
         messages.success(request, _("Jugador creado y enlazado a tu cuenta."))
         return redirect(player_sheet_url(player))
 
-    # Quien vuelve al club y tuvo una única ficha en él: se le pregunta si es esa antes de enseñar la lista
+    # Quien vuelve al club y tuvo una única ficha en él, o llega de otro equipo y hay una sola ficha libre con su
+    # nombre: se le pregunta si es esa antes de enseñar la lista
     # (``todos=1`` es «No soy yo»). El enlace sigue siendo «Soy yo» (``link_player``): un alta de vuelta.
     if request.method == "GET" and not request.GET.get("q") and not request.GET.get("todos"):
         previous = claim.previous_sheet(request.user, request.club)
         if previous:
-            return render(request, "confirm_previous_sheet.html", {"player": previous})
+            return render(request, "confirm_previous_sheet.html", {"player": previous, "returning": True})
+        suggested = claim.suggested_sheet(request.user, request.club)
+        if suggested:
+            return render(request, "confirm_previous_sheet.html", {"player": suggested, "returning": False})
 
-    # Todos los jugadores del club: primero los que se pueden elegir (sin cuenta, se ven en
-    # lima) y después los ya enlazados (apagados). El buscador filtra la lista mientras se
+    # Todos los jugadores del club: primero los que se pueden elegir (se ven en lima) y después los
+    # ya enlazados y los que no se llaman como la persona (apagados). El buscador filtra la lista mientras se
     # escribe; ``q`` queda para quien navega sin JavaScript.
     search = request.GET.get("q", "").strip()
-    candidates = claim.candidates(request.user, request.club)
-    if search:
-        candidates = candidates.filter(Q(name__icontains=search) | Q(last_name__icontains=search))
+    candidates = claim.candidates(request.user, request.club, search)
     return render(request, "link_player.html", {
         "candidates": candidates, "search": search, "new_form": new_form,
-        "show_new": request.method == "POST",
+        # Quien ya se sabe quién es y no tiene ficha con su nombre en la lista ve abierto el formulario para crearla.
+        "show_new": request.method == "POST" or bool(person and not search and not any(p.available for p in candidates)),
+        "person": person,
         # Recién traído el equipo de SNP: se recuerda completar la posición de cada jugador.
         "position_notice": POSITION_NOTICE if request.GET.get(WELCOME_PARAM) else "",
     })
@@ -842,6 +848,16 @@ def unlink_player(request, player_id):
     player.user = None
     player.save(update_fields=["user"])
     messages.success(request, _("%(player)s ya no está enlazado a ninguna cuenta.") % {"player": player.short_name})
+    return redirect("edit_player", player_id=player.public_id)
+
+
+@spaces.follow_player
+@club_admin_required
+@require_POST
+def assign_player(request, player_id):
+    """El capitán enlaza una ficha libre con un miembro del club sin jugador (POST ``member``)."""
+    player = claim.assign(player_id, request.club, request.POST.get("member", ""))
+    messages.success(request, _("%(player)s está enlazado a su cuenta.") % {"player": player.short_name})
     return redirect("edit_player", player_id=player.public_id)
 
 

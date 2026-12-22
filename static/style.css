@@ -2113,6 +2113,14 @@ button.st-chip { font-family: inherit; line-height: inherit; cursor: pointer; }
     .z-club-name { max-width: 120px; }
 }
 
+/* Sin secciones (sin equipo, aceptar invitación): la cápsula se recorta a logo, idioma y perfil y la pastilla «Descargar» queda a su derecha */
+@media (min-width: 992px) {
+    .z-header--compact { display: flex; justify-content: center; align-items: flex-start; gap: 10px; padding-top: 14px; }
+    .z-header--compact .z-header-inner, .z-header--compact .z-header-dl { position: relative; top: 0; left: auto; right: auto; margin: 0; }
+    .z-header--compact .z-header-inner { width: fit-content; gap: 16px; padding: 0 8px 0 18px; justify-content: space-between; }
+    .z-header--compact .z-header-dl { margin-top: 6px; }
+}
+
 /* Tablet horizontal (992-1199 px): la cabecera de escritorio no cabe, se compacta */
 @media (min-width: 992px) and (max-width: 1199.98px) {
     .z-header-inner { gap: 10px; width: min(calc(100% - 128px), 860px); }

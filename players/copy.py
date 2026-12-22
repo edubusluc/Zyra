@@ -170,14 +170,24 @@ def decline(invitation):
     invitation.delete()
 
 
+def take_person(sheet, user):
+    """
+    Iguala ``sheet`` (sin guardarla) con la otra ficha enlazada de ``user``: la foto es la de la persona y el nombre
+    también, salvo que ``sheet`` sea la de un equipo con puntos SNP: SNP los asigna por nombre, así que manda el
+    suyo y al guardar pasa a las demás (``sync_linked_sheets``). Hay que llamarla antes de asignar la cuenta. Sin
+    otra ficha enlazada no cambia nada.
+    """
+    current = Player.objects.filter(user=user).exclude(pk=sheet.pk).select_related("club").order_by("pk").first()
+    if current is None:
+        return
+    sheet.photo = current.photo.name or None
+    if not sheet.club.rules.has_snp:
+        sheet.name, sheet.last_name = current.name, current.last_name
+
+
 def _link(sheet, user):
-    """
-    Enlaza ``sheet`` a ``user`` tomando el nombre, los apellidos y la foto de su otra ficha
-    enlazada (la de la cuenta manda); al guardar, ``sync_linked_sheets`` deja todas iguales.
-    """
-    current = Player.objects.filter(user=user).exclude(pk=sheet.pk).first()
-    if current is not None:
-        sheet.name, sheet.last_name, sheet.photo = current.name, current.last_name, current.photo.name or None
+    """Enlaza ``sheet`` a ``user`` igualando nombre, apellidos y foto con su otra ficha enlazada (``take_person``)."""
+    take_person(sheet, user)
     sheet.user = user
     if sheet.past_user_id == user.pk:
         sheet.in_team = True  # volver a su ficha anterior (de baja) es un alta

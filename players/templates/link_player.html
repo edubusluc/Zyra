@@ -19,7 +19,7 @@
 {% endif %}
 <p class="z-claim-legend">
     <span><span class="z-claim-dot is-free"></span>{% translate "Disponible" %}</span>
-    <span><span class="z-claim-dot is-taken"></span>{% translate "Ya enlazado a otra cuenta" %}</span>
+    <span><span class="z-claim-dot is-taken"></span>{% if person %}{% translate "No disponible" %}{% else %}{% translate "Ya enlazado a otra cuenta" %}{% endif %}</span>
 </p>
 
 <form method="get" class="z-selector-tools" data-claim-search-form>
@@ -31,16 +31,16 @@
 
 <div class="z-selector-grid" data-claim-list>
     {% for p in candidates %}
-    {% if p.linked %}<div class="z-claim is-taken" data-name="{{ p.full_name }}">
+    {% if not p.available %}<div class="z-claim is-taken" data-name="{{ p.full_name }}">
     {% else %}<form method="post" action="{% url 'link_player' p.public_id %}" class="z-claim is-free" data-name="{{ p.full_name }}" data-loading-text="{% translate 'Vinculando tu jugador…' %}">
         {% csrf_token %}{% endif %}
         {% include 'includes/player_avatar.html' with player=p size="z-avatar--sm" alt="" %}
         <span class="z-pick-body">
             <span class="z-pick-name">{{ p.full_name }}</span>
-            <span class="z-pick-meta">{% if p.linked %}{% translate "Ya enlazado" %}{% elif p.previous %}{% translate "Tu ficha anterior" %}{% else %}{{ p.get_position_display }}{% endif %}</span>
+            <span class="z-pick-meta">{% if p.linked %}{% translate "Ya enlazado" %}{% elif not p.available %}{% translate "No tiene tu nombre" %}{% elif p.previous %}{% translate "Tu ficha anterior" %}{% else %}{{ p.get_position_display }}{% endif %}</span>
         </span>
-        {% if p.linked %}
-        <span class="z-claim-lock" title="{% translate 'Ya enlazado a otra cuenta' %}"><i class="fa-solid fa-lock" aria-hidden="true"></i></span>
+        {% if not p.available %}
+        <span class="z-claim-lock" title="{% if p.linked %}{% translate 'Ya enlazado a otra cuenta' %}{% else %}{% translate 'Si eres tú, tu capitán puede enlazarla con tu cuenta' %}{% endif %}"><i class="fa-solid fa-lock" aria-hidden="true"></i></span>
     </div>
         {% else %}
         <button type="submit" class="btn btn-primary btn-sm" data-claim-pick>{% translate "Soy yo" %}</button>

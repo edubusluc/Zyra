@@ -3,6 +3,16 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 22/12/2026 · Una cuenta es la misma persona en todos sus equipos
+
+- Al unirse a otro equipo ya no se puede elegir la ficha de otra persona: solo las que tienen tu nombre o uno parecido (con una sola, se pregunta «¿Eres tú?») o crear la tuya con tu nombre, foto, posición y mano. Vale en la web, en la app y en el enlace de disponibilidad (`players/claim.py`).
+- Corregido: enlazarse en otra competición a una ficha con otro nombre renombraba la ficha del primer equipo. Ahora mandan la foto y el nombre de la persona; entre SNP y LAPI, siempre el nombre de SNP, que es el que usa la carga de puntos.
+- El capitán puede enlazar una ficha libre con un miembro sin jugador («Enlazar con un miembro» en «Editar jugador») y ve en «Miembros» qué jugador es cada cuenta.
+
+## 22/12/2026 · Portada en móvil sin textos sobre los botones
+
+- Hasta 860 px la portada vuelve a ocultar los puntos laterales, las etiquetas del pie y «Desliza» (`static/landing.css`): se pintaban encima de «Crear cuenta» e «Iniciar sesión».
+
 ## 22/12/2026 · Los paneles se abren sin nada marcado
 
 - Al abrir con el ratón o el dedo las acciones de un miembro, «Invitar», los filtros o el selector de rival, la primera opción ya no aparece con el contorno lima, como si estuviera elegida (pasaba en Safari). Con el teclado el contorno sigue saliendo.

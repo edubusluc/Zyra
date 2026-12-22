@@ -1,7 +1,9 @@
 from core.testing import TeamClient
 import datetime
 import io
+from pathlib import Path
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import SimpleTestCase, TestCase, override_settings
@@ -370,6 +372,12 @@ class HomeTests(TestCase):
         self.assertIn("Zyra Club A", html)
         self.assertNotIn("Montaño", html)
         self.assertNotIn("Montaño", self.client.get(reverse("home")).content.decode())
+
+    def test_landing_hides_secondary_texts_over_the_buttons_on_mobile(self):
+        """Hasta 860 px los puntos, las etiquetas y «Desliza» se ocultan: si no, tapan «Crear cuenta» e «Iniciar sesión»."""
+        css = Path(settings.BASE_DIR, "static", "landing.css").read_text(encoding="utf-8")
+        mobile = css.split("@media (max-width: 860px) {", 1)[1]
+        self.assertIn(".z-l-dots, .z-l-tag, .z-l-scroll { display: none; }", mobile)
 
     def test_landing_links_to_app_store(self):
         """La portada pública enlaza con la ficha de la app en la App Store, también en inglés."""
