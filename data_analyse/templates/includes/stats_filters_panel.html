@@ -1,8 +1,8 @@
 {% load i18n static %}
 {# Barra y panel de stats_filters.html; comp_items = opciones de competición (puede estar vacío). #}
-<div class="z-ml-bar">
-  <button type="button" class="btn btn-secondary z-ml-filter-btn" data-filters-open="stats-filters" aria-haspopup="dialog" aria-controls="stats-filters"><i class="fa-solid fa-sliders" aria-hidden="true"></i> {% translate "Filtrar" %}</button>
-  <p class="z-ml-scope">{% if season %}{% if selected_season and not season_all.active %}{% blocktranslate with season=selected_season %}Temporada {{ season }}{% endblocktranslate %}{% else %}{% translate "Todas las temporadas" %}{% endif %}{% endif %}{% if type %}{% for option in match_types %}{% if option.active %} · {{ option.label }}{% endif %}{% endfor %}{% endif %}</p>
+<div class="st-filterbar">
+  <button type="button" class="btn btn-secondary z-ml-filter-btn order-2" data-filters-open="stats-filters" aria-haspopup="dialog" aria-controls="stats-filters"><i class="fa-solid fa-sliders" aria-hidden="true"></i> {% translate "Filtrar" %}</button>
+  <p class="z-ml-scope order-1">{% if season %}{% if selected_season and not season_all.active %}{% blocktranslate with season=selected_season %}Temporada {{ season }}{% endblocktranslate %}{% else %}{% translate "Todas las temporadas" %}{% endif %}{% endif %}{% if type %}{% for option in match_types %}{% if option.active %} · {{ option.label }}{% endif %}{% endfor %}{% endif %}</p>
 </div>
 <dialog class="z-fdrawer" id="stats-filters" aria-labelledby="stats-filters-title" data-filters-dialog>
   <div class="z-fdrawer-head">

@@ -47,8 +47,10 @@
         });
       </script>
     </header>
-    {% include 'includes/stats_tabs.html' %}
-    {% include 'includes/stats_filters.html' with season=True type=True %}
+    <div class="st-toolbar">
+      {% include 'includes/stats_tabs.html' %}
+      {% include 'includes/stats_filters.html' with season=True type=True %}
+    </div>
 
     {% if error %}
       <div class="alert warning">{{ error }}</div>

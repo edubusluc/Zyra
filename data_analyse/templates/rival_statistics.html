@@ -13,8 +13,10 @@
         <p class="st-subtitle">{% translate "Cómo te va contra cada equipo. Solo cuentan los enfrentamientos con el acta cerrada." %}</p>
       </div>
     </div>
-    {% include 'includes/stats_tabs.html' %}
-    {% include 'includes/stats_filters.html' with season=True type=True %}
+    <div class="st-toolbar">
+      {% include 'includes/stats_tabs.html' %}
+      {% include 'includes/stats_filters.html' with season=True type=True %}
+    </div>
 
     <form method="get" class="st-search" role="search" action="{% url 'rival_statistics' %}">
       {% for name, value in season_keep_fields %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
