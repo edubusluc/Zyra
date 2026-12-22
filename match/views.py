@@ -16,6 +16,7 @@ from django.contrib import messages
 from .forms import MatchForm, MatchDateForm
 from .models import Match, Game, Result
 from .ordering import PLAYED_ORDER, UPCOMING_ORDER
+from . import list_extras
 from . import league, lineup, month_view, pair_no_show, phase as match_phase
 from .notifications import admin_emails, is_old_match, is_past_match, send_call_report, report_filename
 from .result_email import notify_match_closed, recipients as result_recipients
@@ -163,6 +164,11 @@ def search_matches(matches, text):
     return matches.filter(query)
 
 
+def spaces_filtered(space):
+    """True si el listado se limita a un solo equipo (no es «Todas» ni hay un único espacio)."""
+    return space not in (None, spaces.ALL_SPACES)
+
+
 @club_required
 def list_match(request):
     """Listado paginado de los enfrentamientos del club, filtrable por temporada, tipo, rival y nombre.
@@ -212,6 +218,12 @@ def list_match(request):
         matches = filter_by_rival(matches, rival)
     if search:
         matches = search_matches(matches, search)
+    order = list_extras.chosen_order(request)
+    status = list_extras.chosen_status(request)
+    if status == list_extras.STATUS_UPCOMING:
+        matches = matches.filter(draft_mode=True)
+    elif status == list_extras.STATUS_PLAYED:
+        matches = matches.filter(draft_mode=False)
 
     managed = spaces.managed_clubs(request, clubs)
     outcomes = [match_outcome(m) for m in matches]
@@ -251,8 +263,12 @@ def list_match(request):
     all_clubs = spaces.user_clubs(request)
     n_managed = len(spaces.managed_clubs(request, all_clubs))
     dual_role = 0 < n_managed < len(all_clubs)
-    matches.sort(key=lambda m: 2 if not m.draft_mode else
-                 0 if m.club in managed and (dual_role or m.start_date < today) else 1)
+    if order:
+        # Orden pedido por fecha: sin grupos (``group`` = ``all``).
+        matches.sort(key=list_extras.sort_key, reverse=order == list_extras.ORDER_NEW)
+    else:
+        matches.sort(key=lambda m: 2 if not m.draft_mode else
+                     0 if m.club in managed and (dual_role or m.start_date < today) else 1)
     paginator = Paginator(matches, MATCHES_PER_PAGE)
     page = request.GET.get('page')
     try:
@@ -294,8 +310,11 @@ def list_match(request):
         m.called = called.get(m.id)
         m.upcoming = m.outcome is None and not m.pending_close and m.start_date >= today
         # «Pendientes de acción» es solo para quien gestiona ese equipo; los jugadores ven Próximos y Jugados.
-        m.group = ('played' if not m.draft_mode else
+        m.group = ('all' if order else 'played' if not m.draft_mode else
                    'action' if m.can_manage and (dual_role or m.start_date < today) else 'upcoming')
+    list_extras.personal_status(request.user, matches)
+    hero = list_extras.next_match(matches) if matches.number == 1 else None
+    groups = list_extras.grouped(matches, hero)
 
     # Resto de filtros para la paginación y para los formularios de búsqueda.
     keep = {'season': season, 'q': search, 'rival': rival, 'match_type': match_type,
@@ -324,6 +343,14 @@ def list_match(request):
         # Equipos donde puede crear (todos, no solo los del filtro): con uno, el botón dice cuál; con
         # varios, pregunta siempre.
         'create_spaces': spaces.managed_clubs(request),
+        'hero': hero,
+        'groups': groups,
+        'order': order,
+        'order_chips': list_extras.order_chips(request, order),
+        'status': status,
+        'status_chips': list_extras.status_chips(request, status),
+        'filters_count': sum([season != current_season(),
+                              spaces_filtered(space), bool(match_type), bool(rival), bool(order), bool(status)]),
     })
 
 @club_required

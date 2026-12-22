@@ -3,6 +3,12 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 22/12/2026 · Listado de enfrentamientos con «Filtrar | Ordenar» y siguiente enfrentamiento
+
+- `match/templates/list_match.html` estrena portada: título grande, balance de lo mostrado, barra con «Filtrar | Ordenar» a la izquierda y «Equipos rivales» / «Nuevo enfrentamiento» (solo capitán y gestores) a la derecha, y las filas como índice con la fecha en grande (estilos en `static/match-list.css`).
+- Los filtros viven en un panel lateral (`<dialog>`, `static/js/match-filters.js`): Ordenar por, Temporada, Equipo, Tipo, Estado y Rival. Por defecto: temporada actual, todos los equipos del usuario y todos los partidos; el botón cuenta los filtros activos. Nuevos parámetros `?orden=recientes|antiguos` y `?estado=proximos|jugados` (`match/list_extras.py`).
+- «Siguiente enfrentamiento» (el próximo sin jugar, solo en la primera página): el capitán y los gestores ven el recorrido de cuatro pasos y el jugador solo su estado personal (convocado, apuntado, pendiente de su respuesta…), calculado sin consultas por fila (`list_extras.personal_status`).
+
 ## 22/12/2026 · «¿Cómo quieres usar Zyra?» en panel dividido
 
 - La pantalla de elección (`register_choose.html`) usa el mismo panel dividido que el inicio de sesión, con tarjetas más sencillas (título, una línea, «i» con la explicación y flecha; toda la tarjeta es un enlace) y la misma vista previa (`includes/auth_preview.html`). Al pasar de una a otra solo se funde el formulario: la vista previa se queda fija (`static/login.css`, solo opacidad, sin retrasar la navegación).
