@@ -135,6 +135,10 @@
 
   // Diálogo para elegir rival: un botón por cada opción del desplegable
   const search = picker.querySelector('[data-picker-search]');
+  function closePicker(event) {
+    picker.close();
+    window.ZyraForms.returnFocus(opener, event);
+  }
   const plain = (text) => text.normalize('NFD').replaceAll(/\p{M}/gu, '').toLowerCase();
   const buttons = Array.from(rivalSelect.options).filter((option) => option.value).map((option) => {
     const button = document.createElement('button');
@@ -146,11 +150,10 @@
     crest.setAttribute('aria-hidden', 'true');
     crest.append(window.ZyraCrest.crest(name, option.dataset.photo));
     button.append(crest, name);
-    button.addEventListener('click', () => {
+    button.addEventListener('click', (event) => {
       rivalSelect.value = option.value;
-      picker.close();
+      closePicker(event);
       rivalSelect.dispatchEvent(new Event('change', { bubbles: true }));
-      opener.focus();
     });
     return button;
   });
@@ -164,8 +167,8 @@
     filter();
     picker.showModal();
   });
-  picker.querySelector('[data-picker-close]').addEventListener('click', () => picker.close());
-  picker.addEventListener('click', (event) => { if (event.target === picker) picker.close(); });
+  picker.querySelector('[data-picker-close]').addEventListener('click', closePicker);
+  picker.addEventListener('click', (event) => { if (event.target === picker) closePicker(event); });
 
   // Sin rival no se envía: el aviso sale bajo la pista. El resto lo comprueban js/date-picker.js y el servidor.
   form.addEventListener('submit', (event) => {

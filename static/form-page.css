@@ -17,12 +17,15 @@
 .z-fp-head { align-items: flex-end; }
 .z-fp-head > div { min-width: 0; }
 .z-fp-sub { margin: 6px 0 0; color: var(--z-muted); }
-.z-fp-team { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; min-height: 48px; margin: 0; padding: 4px 6px 4px 6px; font-size: var(--z-fs-sm); background: var(--z-surface); border: 1px solid var(--z-border); border-radius: 999px; }
+.z-fp-team { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; min-height: 48px; margin: 0; padding: 4px 16px 4px 6px; font-size: var(--z-fs-sm); background: var(--z-surface); border: 1px solid var(--z-border); border-radius: 999px; }
 .z-fp-team > img { flex: none; width: 36px; height: 36px; object-fit: contain; }
 .z-fp-team > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.z-fp-team > :last-child:not(a) { margin-right: 10px; }
-.z-fp-team > a { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin: -4px 0; color: var(--z-muted); text-decoration: none; border-radius: 50%; }
-.z-fp-team > a:hover, .z-fp-team > a:focus-visible { color: var(--z-lime); }
+.z-fp-team, .z-fp-team:hover { color: var(--z-text); text-decoration: none; }
+a.z-fp-team { transition: border-color .2s var(--z-ease); }
+a.z-fp-team:hover { border-color: var(--z-text); }
+a.z-fp-team:focus-visible { outline: 2px solid var(--z-lime); outline-offset: 3px; }
+.z-fp-team > i { color: var(--z-muted); }
+a.z-fp-team:hover > i { color: var(--z-lime); }
 
 /* Campos */
 .z-fp-flow { display: grid; align-content: start; gap: 34px; max-width: 640px; min-width: 0; }
@@ -101,7 +104,7 @@
 .z-fp-court::before { content: ""; position: absolute; z-index: 2; inset: -1px -6px auto; height: 9px; border-top: 3px solid #FFFFFF; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .6) 0 1px, transparent 1px 7px), repeating-linear-gradient(0deg, rgba(255, 255, 255, .5) 0 1px, transparent 1px 4px); pointer-events: none; }
 .z-fp-court label { position: relative; display: grid; place-items: center; margin: 0; font: 400 1.4rem var(--z-display); letter-spacing: 0; text-transform: uppercase; background: #24310D; cursor: pointer; transition: background-color .25s var(--z-ease); }
 .z-fp-court label:first-of-type { border-right: 2px solid rgba(255, 255, 255, .45); }
-.z-fp-court label:not(.is-both):hover { background: #31430F; }
+.z-fp-court:not(:has(.is-both :checked)) label:not(.is-both, :has(:checked)):hover { background: #31430F; }
 .z-fp-court label:has(:checked), .z-fp-court:has(.is-both :checked) label { color: var(--z-ink); background: var(--z-lime); }
 .z-form-page .z-fp-court .is-both { position: absolute; z-index: 3; left: 50%; bottom: 16px; display: flex; align-items: center; min-height: 46px; padding: 0 20px; translate: -50%; font: 700 var(--z-fs-md) var(--z-body); text-transform: none; color: var(--z-text); background: var(--z-bg); border: 1px solid rgba(255, 255, 255, .6); border-radius: 999px; }
 .z-form-page .z-fp-court .is-both:hover { background: var(--z-surface-3); }
@@ -159,10 +162,13 @@
 .z-fp-vs.is-swapped > :first-child { animation: z-fp-from-right .5s var(--z-ease); }
 .z-fp-vs.is-swapped > :last-child { animation: z-fp-from-left .5s var(--z-ease); }
 
+.z-form-page .is-quiet:focus-visible { outline: none; }
+
 /* Cuándo y dónde */
 .z-fp-cols { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 34px 48px; margin-top: 30px; }
 .z-fp-when { display: grid; align-content: start; gap: 22px; min-width: 0; }
 .z-datepicker.is-strip { display: grid; grid-template-columns: minmax(0, max-content) 78px; gap: 8px; }
+.z-datepicker:not(.is-open) .z-datepicker-trigger.is-quiet { border-color: var(--z-border-control); box-shadow: none; }
 .z-datepicker.is-strip .z-datepicker-pop { grid-column: 1 / -1; }
 .z-fp-days { display: flex; gap: 8px; min-width: 0; margin: -4px; padding: 4px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: 4px; }
 .z-fp-day, .z-datepicker.is-strip .z-datepicker-trigger { display: flex; flex: 0 0 62px; flex-direction: column; align-items: center; justify-content: center; gap: 0; width: auto; height: 82px; padding: 0; color: var(--z-text); background: none; border: 1px solid var(--z-border-control); border-radius: 18px; scroll-snap-align: start; transition: background-color .2s var(--z-ease), border-color .2s var(--z-ease); }

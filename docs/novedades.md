@@ -6,6 +6,8 @@ añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la docume
 ## 22/12/2026 · Formularios nuevos y una sola plantilla (hito 5 de la auditoría de interfaz)
 
 - «Crear enfrentamiento» se rellena sobre la pista: el tipo en pastillas, el rival en un selector con buscador y escudos, «Jugáis en casa / fuera» para cambiar de lado y, abajo, la fecha, la hora y el lugar según se eligen. Los próximos días están a un toque y el calendario queda tras «Otro día» (también al cambiar la fecha). Sustituye a la tarjeta «Así se verá».
+- La pastilla del equipo en el que se crea es pulsable entera para cambiar de equipo.
+- Posición: la mitad elegida se ve en lima también con el ratón encima. Al elegir rival o día con el ratón ya no queda el contorno lima del foco; con el teclado sí (`ZyraForms.returnFocus`).
 - «Crear rival», «Nuevo jugador» y sus ediciones muestran la ficha, que se completa al rellenar; la foto se sube pulsando sobre ella. La posición se elige sobre media pista y la mano hábil con dos palas; pulsar lo elegido lo quita.
 - Todos los formularios (también advertencia, Cuenta SNP e invitar en Miembros) tienen enlace de vuelta, título exterior y «Cancelar» (`includes/form_head.html`, `choice_chips.html`, `form_actions.html` y `static/form-page.css`). En móvil la barra de acciones ocupa el sitio de la navegación.
 - Cada error sale bajo su campo, con el foco en el primero, en lugar del globo del navegador (`static/js/form-errors.js`); la validación del servidor no cambia.

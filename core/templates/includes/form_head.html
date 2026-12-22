@@ -8,12 +8,13 @@
         {% if subtitle %}<p class="z-fp-sub">{{ subtitle }}</p>{% endif %}
     </div>
     {% if team_chip and request.club %}
-    <p class="z-fp-team">
+    {# Con change_url la pastilla entera es el enlace para cambiar de equipo. #}
+    {% if change_url %}<a href="{{ change_url }}" class="z-fp-team" title="{% translate 'Cambiar de equipo' %}">{% else %}<p class="z-fp-team">{% endif %}
         {% with own=request.club.own_team %}<img src="{% if own.photo %}{{ own.photo.url }}{% else %}{% static 'zyra/team.svg' %}{% endif %}" alt="">{% endwith %}
         <span class="visually-hidden">{% translate "Se creará en" %}</span>
         <strong>{{ request.club.name }}</strong>
         {% include 'includes/competition_badge.html' with code=request.club.competition name=request.club.rules.name short=True %}
-        {% if change_url %}<a href="{{ change_url }}" aria-label="{% translate 'Cambiar de equipo' %}" title="{% translate 'Cambiar de equipo' %}"><i class="fa-solid fa-right-left" aria-hidden="true"></i></a>{% endif %}
-    </p>
+        {% if change_url %}<span class="visually-hidden">{% translate "Cambiar de equipo" %}</span><i class="fa-solid fa-right-left" aria-hidden="true"></i>
+    </a>{% else %}</p>{% endif %}
     {% endif %}
 </div>

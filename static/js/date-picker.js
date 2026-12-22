@@ -190,10 +190,11 @@
       if (overflow > 0) window.scrollBy({ top: overflow, behavior: 'smooth' });
     }
 
-    function close(returnFocus) {
+    // ``event``: la pulsación que lo cierra, si el foco debe volver al botón
+    function close(event) {
       wrap.classList.remove('is-open');
       trigger.setAttribute('aria-expanded', 'false');
-      if (returnFocus) trigger.focus();
+      if (event) window.ZyraForms.returnFocus(trigger, event);
     }
 
     function select(date) {
@@ -204,7 +205,7 @@
       input.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
-    trigger.addEventListener('click', () => (wrap.classList.contains('is-open') ? close(false) : open()));
+    trigger.addEventListener('click', () => (wrap.classList.contains('is-open') ? close() : open()));
 
     pop.addEventListener('click', (e) => {
       // Lo pulsado dentro del calendario nunca cuenta como «clic fuera»
@@ -221,15 +222,15 @@
       const day = e.target.closest('.z-datepicker-day');
       if (day) {
         select(parseISO(day.dataset.date));
-        close(true);
+        close(e);
         return;
       }
       if (e.target.closest('.z-datepicker-today')) {
         select(today());
-        close(true);
+        close(e);
       } else if (e.target.closest('.z-datepicker-clear')) {
         select(null);
-        close(true);
+        close(e);
       }
     });
 
@@ -253,7 +254,7 @@
     wrap.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && wrap.classList.contains('is-open')) {
         e.preventDefault();
-        close(true);
+        close(e);
       }
     });
 
@@ -262,14 +263,14 @@
     document.addEventListener('click', (e) => {
       if (!wrap.classList.contains('is-open')) return;
       const inside = e.composedPath ? e.composedPath().includes(wrap) : wrap.contains(e.target);
-      if (!inside && e.target.isConnected) close(false);
+      if (!inside && e.target.isConnected) close();
     });
     // Tab hacia fuera: solo con el teclado. Con el ratón Safari manda el foco al contenedor de la
     // página (<main>) al pulsar una flecha, así que el foco no sirve para saber si se pulsó fuera.
     wrap.addEventListener('keydown', (e) => {
       if (e.key !== 'Tab') return;
       setTimeout(() => {
-        if (wrap.classList.contains('is-open') && !wrap.contains(document.activeElement)) close(false);
+        if (wrap.classList.contains('is-open') && !wrap.contains(document.activeElement)) close();
       }, 0);
     });
 
