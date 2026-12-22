@@ -10,6 +10,7 @@ añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la docume
 - «Borrar filtros» vuelve a la temporada actual y a Competitivos y conserva el jugador, la pareja o el rival (`stats_filter_context` en `data_analyse/views.py`).
 - Parejas y Rivales buscan al escribir, sin pulsar «Buscar» (`static/js/live-search.js`); sin JavaScript sigue el botón.
 - Advertencias tiene el título grande, el selector de competición de quien gestiona varios equipos y su propio botón, «Ver advertencias». En móvil sus tres cifras ya no dejan una suelta.
+- El panel lateral se cierra deslizándose y con el fondo atenuándose, igual de suave que al abrirse. En Enfrentamientos, Calendario y Plantilla la aparición de la página (`z-page-in`) sustituía a su animación.
 - Los apartados «Temporada» y «Tipo» del panel son plantillas comunes (`includes/filter_season.html` y `includes/filter_type.html`).
 
 ## 22/12/2026 · Una sola cabecera y barra de filtros: Lista, Calendario y Plantilla (hito 3, primera parte)

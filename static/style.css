@@ -169,14 +169,14 @@ html {
 @media (prefers-reduced-motion: no-preference) {
     .main-content { transition: opacity .2s cubic-bezier(.4, 0, .2, 1); }
     /* Bloques: los hijos de main o, si la página lo envuelve todo en un único div, los de ese div. */
-    .main-content > :not(script, style, link, div:only-of-type),
-    .main-content > div:only-of-type > :not(script, style, link) {
+    .main-content > :not(script, style, link, dialog, div:only-of-type),
+    .main-content > div:only-of-type > :not(script, style, link, dialog) {
         animation: z-page-in .45s cubic-bezier(.25, .1, .25, 1) var(--z-in-delay, 0s) backwards;
     }
-    :is(.main-content, .main-content > div:only-of-type) > :nth-child(2 of :not(script, style, link)) { --z-in-delay: .07s; }
-    :is(.main-content, .main-content > div:only-of-type) > :nth-child(3 of :not(script, style, link)) { --z-in-delay: .14s; }
-    :is(.main-content, .main-content > div:only-of-type) > :nth-child(4 of :not(script, style, link)) { --z-in-delay: .21s; }
-    :is(.main-content, .main-content > div:only-of-type) > :nth-child(n+5 of :not(script, style, link)) { --z-in-delay: .28s; }
+    :is(.main-content, .main-content > div:only-of-type) > :nth-child(2 of :not(script, style, link, dialog)) { --z-in-delay: .07s; }
+    :is(.main-content, .main-content > div:only-of-type) > :nth-child(3 of :not(script, style, link, dialog)) { --z-in-delay: .14s; }
+    :is(.main-content, .main-content > div:only-of-type) > :nth-child(4 of :not(script, style, link, dialog)) { --z-in-delay: .21s; }
+    :is(.main-content, .main-content > div:only-of-type) > :nth-child(n+5 of :not(script, style, link, dialog)) { --z-in-delay: .28s; }
     body.z-leaving .main-content { opacity: .12; }
 }
 
@@ -5001,12 +5001,14 @@ html:has(body.z-app) { scroll-padding-top: 12px; scroll-padding-bottom: 24px; }
 .z-fdrawer[open] { display: flex; flex-direction: column; animation: z-fdrawer-in .28s var(--z-ease) both; }
 .z-fdrawer[open]::backdrop { animation: z-fdrawer-fade .28s var(--z-ease) both; }
 .z-fdrawer.is-restored[open]:not(.is-closing), .z-fdrawer.is-restored[open]:not(.is-closing)::backdrop { animation: none; }
-.z-fdrawer.is-closing { animation: z-fdrawer-out .22s var(--z-ease) both; }
-.z-fdrawer.is-closing::backdrop { animation: z-fdrawer-fade .22s var(--z-ease) reverse both; }
+/* La salida acelera y frena: con --z-ease casi todo el recorrido se hacía en los primeros fotogramas. El fondo lleva sus propios fotogramas (con los de la entrada invertidos no se vuelve a animar) */
+.z-fdrawer.is-closing { animation: z-fdrawer-out .28s cubic-bezier(.4, 0, .2, 1) both; }
+.z-fdrawer.is-closing::backdrop { animation: z-fdrawer-fade-out .28s cubic-bezier(.4, 0, .2, 1) both; }
 .z-fdrawer::backdrop { background: rgba(10, 11, 9, .72); }
 @keyframes z-fdrawer-in { from { transform: translateX(-100%); } to { transform: none; } }
 @keyframes z-fdrawer-out { from { transform: none; } to { transform: translateX(-100%); } }
 @keyframes z-fdrawer-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes z-fdrawer-fade-out { from { opacity: 1; } to { opacity: 0; } }
 .z-fdrawer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 24px 28px 14px; }
 .z-fdrawer-head h2 { display: flex; align-items: center; gap: 12px; margin: 0; font: 400 1.7rem/1 var(--z-display); text-transform: uppercase; }
 .z-fdrawer-close { display: grid; place-items: center; width: 44px; height: 44px; font-size: 1.2rem; color: var(--z-text); background: none; border: 1px solid var(--z-border-control); border-radius: 50%; cursor: pointer; }

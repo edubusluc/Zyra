@@ -15,7 +15,7 @@
       <noscript><button class="st-btn" type="submit">{% translate "Buscar" %}</button></noscript>
       <span id="rival-clear" data-live-part>{% if search %}<a class="st-chip" href="{% url 'rival_statistics' %}?match_type={{ match_type_param }}{% if selected_season %}&amp;season={{ selected_season|urlencode:'' }}{% endif %}">{% translate "Quitar búsqueda" %}</a>{% endif %}</span>
     </form>
-    <p class="visually-hidden" role="status" id="rival-status" data-live-part>{% if search %}{% blocktranslate trimmed count n=total_rivals %}{{ n }} rival encontrado{% plural %}{{ n }} rivales encontrados{% endblocktranslate %}{% endif %}</p>
+    <output class="visually-hidden" id="rival-status" data-live-part>{% if search %}{% blocktranslate trimmed count n=total_rivals %}{{ n }} rival encontrado{% plural %}{{ n }} rivales encontrados{% endblocktranslate %}{% endif %}</output>
 
     <div id="rival-results" data-live-part>
     {% if not total_rivals %}

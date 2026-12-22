@@ -11,14 +11,19 @@
   // Cierra ``dialog`` deslizándolo; ``animationend`` lo cierra y el temporizador cubre navegadores que no lo emiten.
   function slideClose(dialog) {
     let done = false;
+    // Solo cuenta el final del deslizamiento: el fondo y la entrada de la página también emiten «animationend».
+    const ended = (event) => {
+      if (event.target === dialog && event.animationName === 'z-fdrawer-out' && !event.pseudoElement) finish();
+    };
     const finish = () => {
       if (done) return;
       done = true;
+      dialog.removeEventListener('animationend', ended);
       dialog.classList.remove('is-closing');
       dialog.close();
     };
     dialog.classList.add('is-closing');
-    dialog.addEventListener('animationend', (event) => { if (event.target === dialog) finish(); });
+    dialog.addEventListener('animationend', ended);
     setTimeout(finish, 400);
   }
 
@@ -105,6 +110,7 @@
   // ---- Páginas con gráficos: recarga y vuelve a abrir el panel ----
   const REOPEN_KEY = 'zyraFiltersReopen';
   const REOPEN_MS = 15000;
+  const reloads = (dialog) => dialog.dataset.filtersReload !== undefined;
   const facetName = (details) => details.querySelector('summary')?.textContent.trim();
 
   // Guarda cómo está el panel ``dialog`` para reabrirlo igual al cargar la página siguiente.
@@ -123,9 +129,9 @@
       state = JSON.parse(sessionStorage.getItem(REOPEN_KEY));
       sessionStorage.removeItem(REOPEN_KEY);
     } catch { return; }
-    if (!state || state.path !== window.location.pathname || Date.now() - state.at > REOPEN_MS) return;
+    if (state?.path !== window.location.pathname || Date.now() - state.at > REOPEN_MS) return;
     const dialog = document.getElementById(state.id);
-    if (!dialog?.hasAttribute('data-filters-reload') || typeof dialog.showModal !== 'function') return;
+    if (!dialog || !reloads(dialog) || typeof dialog.showModal !== 'function') return;
     const facets = new Map(state.facets);
     dialog.querySelectorAll('details').forEach((d) => { d.open = facets.get(facetName(d)) ?? d.open; });
     dialog.classList.add('is-restored');  // ya estaba abierto: sin animación de entrada
@@ -153,8 +159,8 @@
       if (event.target === dialog || event.target.closest('[data-filters-close]')) { closeDialog(dialog); return; }
       const link = event.target.closest('a.z-fchip, a.z-fclear');
       if (!link || opensElsewhere(event)) return;
-      if (dialog.hasAttribute('data-filters-reload')) { rememberPanel(dialog, link.textContent.trim()); return; }
-      if (!dialog.hasAttribute('data-filters-main')) return;
+      if (reloads(dialog)) { rememberPanel(dialog, link.textContent.trim()); return; }
+      if (dialog.dataset.filtersMain === undefined) return;
       event.preventDefault();
       const options = Array.from(dialog.querySelectorAll('a.z-fchip, a.z-fclear'));
       applyOption(link.href, { index: options.indexOf(link) });
@@ -162,7 +168,7 @@
     dialog.addEventListener('change', (event) => {
       const select = event.target.closest?.('select[data-filters-submit]');
       if (!select?.form) return;
-      if (dialog.hasAttribute('data-filters-reload')) {
+      if (reloads(dialog)) {
         rememberPanel(dialog, select.value);
         window.location.href = formUrl(select.form);
       } else applyOption(formUrl(select.form), null, select);

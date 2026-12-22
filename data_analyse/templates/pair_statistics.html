@@ -194,7 +194,7 @@
             <noscript><button class="st-btn" type="submit">{% translate "Buscar" %}</button></noscript>
             <span id="pair-clear" data-live-part>{% if pair_search %}<a class="st-chip" href="{% url 'pair_statistics' %}?match_type={{ match_type_param }}{% if selected_season %}&amp;season={{ selected_season|urlencode:'' }}{% endif %}">{% translate "Quitar búsqueda" %}</a>{% endif %}</span>
           </form>
-          <p class="visually-hidden" role="status" id="pair-status" data-live-part>{% if pair_search %}{% blocktranslate trimmed count n=pair_total %}{{ n }} pareja encontrada{% plural %}{{ n }} parejas encontradas{% endblocktranslate %}{% endif %}</p>
+          <output class="visually-hidden" id="pair-status" data-live-part>{% if pair_search %}{% blocktranslate trimmed count n=pair_total %}{{ n }} pareja encontrada{% plural %}{{ n }} parejas encontradas{% endblocktranslate %}{% endif %}</output>
           <div id="pair-results" data-live-part>
           <nav class="st-sort" aria-label="{% translate 'Ordenar parejas' %}">
             <span class="st-filter-label">{% translate "Ordenar por" %}</span>
