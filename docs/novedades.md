@@ -3,6 +3,12 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 22/12/2026 · Móvil con el contenido primero (hito 4 de la auditoría de interfaz)
+
+- Enfrentamientos en móvil: el siguiente enfrentamiento cabe entero en la primera pantalla (fecha a la izquierda, equipos al lado, recorrido y botón) y la lista empieza justo debajo. La franja de vencidos ocupa una línea y la barra solo nombra el tipo si se ha elegido uno.
+- Ficha en móvil: arriba van volver, el tipo y el interruptor «3D»; después los dos equipos con el VS o el marcador entre ellos y, debajo, fecha, lugar y estado. El orden del foco es el visual. En escritorio no cambia.
+- Los botones secundarios desactivados («Guardar y cerrar acta») usan la paleta de Zyra y se leen (`--bs-btn-disabled-*` en `static/style.css`).
+
 ## 22/12/2026 · Una sola cabecera y barra de filtros: Estadísticas y Advertencias (hito 3, segunda parte)
 
 - Estadísticas (Yo, Equipo, Jugadores, Parejas, Rivales y la ficha de un rival) y Advertencias usan la barra común, `core/templates/includes/filter_bar.html`: «Filtrar» queda junto a las pestañas, con el número de filtros activos y, a su derecha, lo que se está viendo. En móvil las pestañas van en la primera línea y «Filtrar» en la segunda.

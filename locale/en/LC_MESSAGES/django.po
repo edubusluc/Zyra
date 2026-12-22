@@ -19484,3 +19484,14 @@ msgid "%(n)s pareja encontrada"
 msgid_plural "%(n)s parejas encontradas"
 msgstr[0] "%(n)s pair found"
 msgstr[1] "%(n)s pairs found"
+
+#: match/templates/list_match.html
+#, python-format
+msgid "%(n)s vencido sin cerrar"
+msgid_plural "%(n)s vencidos sin cerrar"
+msgstr[0] "%(n)s overdue, not closed"
+msgstr[1] "%(n)s overdue, not closed"
+
+#: match/templates/list_match.html
+msgid "por preparar"
+msgstr "to prepare"
