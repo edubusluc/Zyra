@@ -59,7 +59,7 @@
   }
 
   // Pide ``url`` y sustituye el contenido; si algo falla, navega con normalidad.
-  async function loadView(url, focus) {
+  async function loadView(url, focus = null) {
     const dialog = document.getElementById(FILTERS);
     dialog?.setAttribute('aria-busy', 'true');
     try {
@@ -67,7 +67,7 @@
       if (!response.ok || !swapContent(await response.text())) throw new Error('swap');
       history.pushState({ zyraList: true }, '', url);
       focus?.();
-    } catch (error) {
+    } catch {
       window.location.href = url;
     } finally {
       document.getElementById(FILTERS)?.removeAttribute('aria-busy');
@@ -81,7 +81,19 @@
     let target = null;
     if (select?.id) target = dialog.querySelector('#' + select.id);
     else if (link) target = dialog.querySelectorAll('a.z-fchip, a.z-fclear')[link.index] || null;
-    (target?.matches('select') ? target.closest('.z-fform')?.querySelector('input') : null || target)?.focus({ preventScroll: true });
+    // El selector con buscador muestra un campo de texto: ahí va el foco.
+    const field = target?.matches('select') ? target.closest('.z-fform')?.querySelector('input') : target;
+    field?.focus({ preventScroll: true });
+  }
+
+  // Dirección a la que iría el formulario ``form`` (GET) con lo que lleva rellenado.
+  function formUrl(form) {
+    const path = new URL(form.getAttribute('action') || window.location.pathname, window.location.href).pathname;
+    return path + '?' + new URLSearchParams(new FormData(form));
+  }
+
+  function applyOption(url, link, select) {
+    loadView(url, () => focusAgain(link, select));
   }
 
   function setupDialog(dialog) {
@@ -102,14 +114,11 @@
       if (!link || dialog.id !== FILTERS || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
       event.preventDefault();
       const index = [...dialog.querySelectorAll('a.z-fchip, a.z-fclear')].indexOf(link);
-      loadView(link.href, () => focusAgain({ index }));
+      applyOption(link.href, { index });
     });
     dialog.addEventListener('change', (event) => {
       const select = event.target.closest?.('select[data-filters-submit]');
-      if (!select || !select.form) return;
-      const form = select.form;
-      const params = new URLSearchParams(new FormData(form));
-      loadView(new URL(form.getAttribute('action') || window.location.pathname, window.location.href).pathname + '?' + params, () => focusAgain(null, select));
+      if (select?.form) applyOption(formUrl(select.form), null, select);
     });
     // Si el panel se cerró con el ratón, el botón recupera el foco sin marco (con Escape o el teclado, con él).
     dialog.addEventListener('close', () => {

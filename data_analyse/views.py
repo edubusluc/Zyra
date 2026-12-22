@@ -104,12 +104,13 @@ PAGE_PARAM = "page"
 RECENT_SEASONS = 3
 
 
-def season_filter_context(request, seasons, selected_season, all_value=ALL_SEASONS, anchor=""):
+def season_filter_context(request, seasons, selected_season, all_value=ALL_SEASONS, anchor="", recent=RECENT_SEASONS):
     """
     Chips "Todas" y las ``RECENT_SEASONS`` temporadas más recientes (``seasons`` de más nueva a
     más antigua); si la elegida es más antigua, aparece también como chip activo. Con más temporadas
     de las que caben en los chips, ``season_search`` lista todas para el buscador. Cada enlace conserva
     el resto de la URL (jugador, tipo de partido) salvo la página, que vuelve a la primera.
+    Con ``recent=None`` hay un chip por cada temporada y no hay buscador (panel del listado de enfrentamientos).
     ``all_value`` es el valor de "Todas" en la URL (advertencias y el listado de partidos usan
     ?season=all porque sin parámetro muestran la temporada actual).
     """
@@ -125,13 +126,13 @@ def season_filter_context(request, seasons, selected_season, all_value=ALL_SEASO
         return f"{request.path}?{query}{anchor}" if query else f"{request.path}{anchor}"
 
     all_active = selected_season in (None, "", all_value)
-    chips = list(seasons[:RECENT_SEASONS])
+    chips = list(seasons if recent is None else seasons[:recent])
     if not all_active and selected_season not in chips:
         chips.append(selected_season)
     return {
         'season_all': {'url': url(all_value), 'active': all_active},
         'season_chips': [{'label': s, 'url': url(s), 'active': s == selected_season} for s in chips],
-        'season_search': list(seasons) if len(seasons) > RECENT_SEASONS else [],
+        'season_search': list(seasons) if recent is not None and len(seasons) > recent else [],
         # Resto de la URL para el formulario del buscador.
         'season_keep': [(key, value) for key, values in request.GET.lists() if key not in (SEASON_PARAM, PAGE_PARAM)
                         for value in values],

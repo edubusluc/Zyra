@@ -139,6 +139,16 @@ class ListFiltersTests(ListBase):
         self.assertEqual(response.context["pending"], [])
         self.assertNotContains(response, "z-ml-alert")
 
+    def test_every_season_is_its_own_option_without_a_search_box(self):
+        for season in ("2020-2021", "2021-2022", "2022-2023", "2023-2024", "2024-2025"):
+            self.at(-400, season=season, draft_mode=False)
+        response = self.get()
+        labels = [chip["label"] for chip in response.context["season_chips"]]
+        for season in ("2020-2021", "2022-2023", "2024-2025"):
+            self.assertIn(season, labels)
+        self.assertEqual(response.context["season_search"], [])
+        self.assertNotContains(response, 'id="season-search"')
+
     def test_no_hero_when_nothing_is_upcoming(self):
         self.at(-30, draft_mode=False)
         self.assertNotContains(self.get(), 'class="z-ml-hero"')

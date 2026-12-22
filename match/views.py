@@ -353,7 +353,7 @@ def list_match(request):
         'rival_filtering': bool(search or rival),
         **match_type_context(request, match_type),
         'page_extra': '&' + urlencode({k: v for k, v in keep.items() if v}),
-        **season_filter_context(request, seasons, season, all_value=ALL_SEASONS),
+        **season_filter_context(request, seasons, season, all_value=ALL_SEASONS, recent=None),
         **spaces.space_filter_context(request, space),
         # Equipos donde puede crear (todos, no solo los del filtro): con uno, el botón dice cuál; con
         # varios, pregunta siempre.
