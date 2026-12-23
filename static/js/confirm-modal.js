@@ -1,7 +1,7 @@
 // Confirmaciones propias: un formulario con data-confirm="texto" pide confirmación en un
 // popup de Zyra en vez del diálogo del navegador («127.0.0.1 dice…»).
-// Opcionales: data-confirm-title, data-confirm-action (texto del botón) y
-// data-confirm-danger (botón rojo) y data-confirm-check (+ -name, -hint): casilla desmarcada en el popup;
+// Siempre con data-confirm-title (nombra la acción) y data-confirm-action (el botón repite el verbo);
+// lo exige core/tests_styles.py. Opcionales: data-confirm-danger (botón rojo) y data-confirm-check (+ -name, -hint): casilla desmarcada en el popup;
 // [data-info-popup]: botón que abre un popup solo informativo (un único botón «Entendido», sin enviar nada);
 // si se marca, el formulario envía ese campo con valor 1. Sin JS el formulario se envía sin pedir confirmación.
 (function () {

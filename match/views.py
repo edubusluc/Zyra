@@ -16,6 +16,7 @@ from django.contrib import messages
 from .forms import MatchForm, MatchDateForm
 from .models import Match, Game, Result
 from .ordering import PLAYED_ORDER, UPCOMING_ORDER
+from . import list_extras
 from . import league, lineup, month_view, pair_no_show, phase as match_phase
 from .notifications import admin_emails, is_old_match, is_past_match, send_call_report, report_filename
 from .result_email import notify_match_closed, recipients as result_recipients
@@ -163,6 +164,64 @@ def search_matches(matches, text):
     return matches.filter(query)
 
 
+def spaces_filtered(space):
+    """True si el listado se limita a un solo equipo (no es «Todas» ni hay un único espacio)."""
+    return space not in (None, spaces.ALL_SPACES)
+
+
+def _common_filters(request, space, club_matches, managed, today):
+    """
+    Filtros que comparten la lista y el calendario: equipo, tipo, estado y rival. Devuelve el contexto de la barra y del
+    panel (``common_count`` son los activos) y una función que los aplica a una consulta de enfrentamientos.
+    """
+    rivals = rival_names(club_matches)
+    rival = request.GET.get('rival', '').strip()
+    rival = rival if rival in rivals else ''
+    match_type = selected_match_type(request)
+    status = list_extras.chosen_status(request)
+    # Lo ya jugado para quien mira: el acta cerrada y, en los equipos donde solo juega, también lo pasado sin cerrar.
+    played = Q(draft_mode=False) | Q(start_date__lt=today) & ~Q(club__in=managed)
+
+    def apply(matches):
+        """``matches`` con el tipo, el rival y el estado elegidos."""
+        matches = matches.filter(**match_type_lookup(match_type))
+        if rival:
+            matches = filter_by_rival(matches, rival)
+        if status == list_extras.STATUS_UPCOMING:
+            return matches.exclude(played)
+        return matches.filter(played) if status == list_extras.STATUS_PLAYED else matches
+
+    return {
+        'rival': rival,
+        'rivals': rivals,
+        'match_type': match_type,
+        **match_type_context(request, match_type),
+        'status': status,
+        'status_chips': list_extras.status_chips(request, status),
+        **spaces.space_filter_context(request, space),
+        # Equipos donde puede crear (todos, no solo los del filtro): con uno, el botón dice cuál; con
+        # varios, pregunta siempre.
+        'create_spaces': spaces.managed_clubs(request),
+        'own_name': request.club.name,
+        'view_urls': list_extras.view_urls(request),
+        'common_count': sum([spaces_filtered(space), bool(match_type), bool(rival), bool(status)]),
+    }, apply
+
+
+def _list_group(match, order, dual_role, today):
+    """
+    Grupo de ``match`` en el listado: ``all`` (orden pedido), ``played``, ``action`` (lo que gestiona quien lo ve) o
+    ``upcoming``. Para un jugador, lo pasado con el acta abierta (``match.awaiting``) ya está jugado: falta el resultado.
+    """
+    if order:
+        return 'all'
+    if not match.draft_mode or match.awaiting:
+        return 'played'
+    if match.can_manage and (dual_role or match.start_date < today):
+        return 'action'
+    return 'upcoming'
+
+
 @club_required
 def list_match(request):
     """Listado paginado de los enfrentamientos del club, filtrable por temporada, tipo, rival y nombre.
@@ -193,12 +252,11 @@ def list_match(request):
     # Temporadas para el selector (desc), incluida la actual aunque aún no tenga partidos
     seasons = set(club_matches.values_list('season', flat=True)) | {current_season()}
     seasons = sorted((x for x in seasons if x and x != "NONE"), reverse=True)
-    rivals = rival_names(club_matches)
-
+    managed = spaces.managed_clubs(request, clubs)
+    today = timezone.localdate()
+    filters, apply_filters = _common_filters(request, space, club_matches, managed, today)
+    rival, match_type = filters['rival'], filters['match_type']
     search = request.GET.get('q', '').strip()[:100]
-    rival = request.GET.get('rival', '').strip()
-    if rival not in rivals:
-        rival = ''
 
     # Por defecto, la temporada actual; "all" muestra todas. Al buscar, todas.
     season = choose_season(request, seasons, default_all=bool(search or rival))
@@ -206,14 +264,11 @@ def list_match(request):
     matches = club_matches.order_by(*PLAYED_ORDER)
     if season != ALL_SEASONS:
         matches = matches.filter(season=season)
-    match_type = selected_match_type(request)
-    matches = matches.filter(**match_type_lookup(match_type))
-    if rival:
-        matches = filter_by_rival(matches, rival)
+    matches = apply_filters(matches)
     if search:
         matches = search_matches(matches, search)
+    order = list_extras.chosen_order(request)
 
-    managed = spaces.managed_clubs(request, clubs)
     outcomes = [match_outcome(m) for m in matches]
     summary = {
         'played': sum(o is not None for o in outcomes),
@@ -226,7 +281,6 @@ def list_match(request):
     # Orden por lo que importa (UX-015): primero lo que requiere acción (acta abierta con la fecha pasada,
     # el más antiguo primero), luego los próximos (el más cercano primero) y al final los jugados (el
     # más reciente primero). Se pagina ya ordenado, así los grupos no se parten entre páginas distintas.
-    today = timezone.localdate()
     open_matches = matches.filter(draft_mode=True)
     # Con muchos enfrentamientos programados (calendario de liga cargado entero) se ocultan los que quedan a más
     # de LIST_HORIZON_DAYS días; al buscar, filtrar por rival o pedir el calendario completo se ven todos.
@@ -244,15 +298,27 @@ def list_match(request):
     matches = [*open_matches.filter(start_date__lt=today).order_by(*UPCOMING_ORDER),
                *upcoming_open.order_by(*UPCOMING_ORDER),
                *matches.filter(draft_mode=False).order_by(*PLAYED_ORDER)]
-    # Los enfrentamientos abiertos con fecha pasada («Pendientes de acción») solo van aparte para quien gestiona
-    # su equipo; para los jugadores son «Próximos». Orden estable: los grupos no se repiten con varios equipos.
+    # Los enfrentamientos abiertos con fecha pasada solo van aparte para quien gestiona su equipo; para los
+    # jugadores están en «Jugados», con el resultado pendiente.
     # Quien es capitán en un equipo y jugador en otro: en los que gestiona, todo enfrentamiento sin acta cerrada
-    # queda en «Pendientes de acción» (aunque su fecha sea futura) y los de jugador van en «Próximos».
+    # va aparte (aunque su fecha sea futura) y los de jugador, en «Próximos».
     all_clubs = spaces.user_clubs(request)
     n_managed = len(spaces.managed_clubs(request, all_clubs))
     dual_role = 0 < n_managed < len(all_clubs)
-    matches.sort(key=lambda m: 2 if not m.draft_mode else
-                 0 if m.club in managed and (dual_role or m.start_date < today) else 1)
+    for m in matches:
+        m.can_manage = m.club in managed
+        m.overdue = m.draft_mode and m.start_date < today
+        m.awaiting = m.overdue and not m.can_manage
+        m.group = _list_group(m, order, dual_role, today)
+    if order:
+        # Orden pedido por fecha: sin grupos (``group`` = ``all``).
+        matches.sort(key=list_extras.sort_key, reverse=order == list_extras.ORDER_NEW)
+    else:
+        by_group = {key: [m for m in matches if m.group == key] for key in ('action', 'upcoming', 'played')}
+        by_group['played'].sort(key=list_extras.played_key, reverse=True)
+        matches = [m for rows in by_group.values() for m in rows]
+    # Lo que gestiona y sigue abierto: la franja y su panel lo cuentan entero, sea cual sea la página.
+    managed_open = [m for m in matches if m.group == 'action']
     paginator = Paginator(matches, MATCHES_PER_PAGE)
     page = request.GET.get('page')
     try:
@@ -277,13 +343,15 @@ def list_match(request):
     with_result = dict(Game.objects.filter(match_id__in=open_ids).filter(Q(results__isnull=False) | ~Q(no_show='')).values('match_id')
                        .annotate(n=Count('id', distinct=True)).values_list('match_id', 'n'))
     # Estado de cada enfrentamiento abierto (mismas palabras que la ficha y el inicio: match.phase).
-    phases = match_phase.phases_for(matches)
+    phases = match_phase.phases_for({m.id: m for m in [*managed_open, *matches]}.values())
+    for m in managed_open:
+        m.phase = phases[m.id]
     for m in matches:
         m.outcome = match_outcome(m)
         m.phase = phases[m.id]
         n = games_count.get(m.id, 0)
         m.pending_close = m.draft_mode and n >= m.club.rules.games and with_result.get(m.id, 0) == n
-        m.can_manage = m.club in managed
+        m.state_label = m.phase.label_for(m.can_manage, m.overdue)
         # Las acciones de otro espacio llevan ?en= para que se abran en él (core.spaces.follow_space).
         m.space_query = f"?{spaces.SWITCH_PARAM}={m.club.competition}" if m.club != request.club else ""
         m.tiebreak = m.id in tiebreak_pairs and m.outcome in ("V", "D")
@@ -293,14 +361,30 @@ def list_match(request):
         m.own_points, m.rival_points = club_score(m) if m.outcome else (None, None)
         m.called = called.get(m.id)
         m.upcoming = m.outcome is None and not m.pending_close and m.start_date >= today
-        # «Pendientes de acción» es solo para quien gestiona ese equipo; los jugadores ven Próximos y Jugados.
-        m.group = ('played' if not m.draft_mode else
-                   'action' if m.can_manage and (dual_role or m.start_date < today) else 'upcoming')
+    list_extras.personal_status(request.user, matches)
+    heroes = list_extras.next_matches(matches) if matches.number == 1 else []
+    # Solo quien gestiona: van en la franja y su panel, no en una sección de la lista. Los vencidos son los mismos
+    # que cuenta «Pendiente» en el Inicio.
+    pending = [m for m in managed_open if m not in heroes]
+    pending_overdue = sum(m.overdue for m in pending)
+    groups = list_extras.grouped(matches, [*heroes, *pending])
 
     # Resto de filtros para la paginación y para los formularios de búsqueda.
     keep = {'season': season, 'q': search, 'rival': rival, 'match_type': match_type,
+            list_extras.ORDER_PARAM: order, list_extras.STATUS_PARAM: filters['status'],
             'ver': FULL_CALENDAR if request.GET.get('ver') == FULL_CALENDAR else ''}
+    filtering = bool(search or rival or match_type)
+    total = matches.paginator.count
+    scope = list_extras.scope(filters, _("Todas las temporadas") if season == ALL_SEASONS
+                              else _("Temporada %(season)s") % {'season': season})
+    if filtering:
+        scope.append(ngettext("%(n)s enfrentamiento", "%(n)s enfrentamientos", total) % {'n': total})
     return render(request, "list_match.html", {
+        **filters,
+        'view_tab': 'list',
+        'clear_url': list_extras.clear_url(request, filters, season=current_season()),
+        'filter_total': total,
+        'filter_scope': scope,
         'matches': matches,
         'seasons': seasons,
         'selected_season': season,
@@ -310,20 +394,25 @@ def list_match(request):
         'horizon_end': horizon_end,
         'far_months': far_months,
         'far_last': far_dates[-1] if far_dates else None,
+        'has_upcoming_group': any(g['key'] == 'upcoming' for g in groups),
+        'full_calendar_url': list_extras.option_url(request, ver=FULL_CALENDAR),
+        'short_calendar_url': list_extras.option_url(request, ver=''),
         'full_calendar': request.GET.get('ver') == FULL_CALENDAR and not (search or rival),
         'has_draws': any(c.rules.has_draws for c in clubs),
         'search': search,
-        'rival': rival,
-        'rivals': rivals,
-        'filtering': bool(search or rival or match_type),
+        'filtering': filtering,
         'rival_filtering': bool(search or rival),
-        **match_type_context(request, match_type),
         'page_extra': '&' + urlencode({k: v for k, v in keep.items() if v}),
         **season_filter_context(request, seasons, season, all_value=ALL_SEASONS),
-        **spaces.space_filter_context(request, space),
-        # Equipos donde puede crear (todos, no solo los del filtro): con uno, el botón dice cuál; con
-        # varios, pregunta siempre.
-        'create_spaces': spaces.managed_clubs(request),
+        'hero': heroes[0] if heroes else None,
+        'heroes': heroes,
+        'pending': pending,
+        'pending_overdue': pending_overdue,
+        'pending_ahead': len(pending) - pending_overdue,
+        'groups': groups,
+        'order': order,
+        'order_chips': list_extras.order_chips(request, order),
+        'filters_count': filters['common_count'] + (season != current_season()) + bool(order),
     })
 
 @club_required
@@ -334,35 +423,48 @@ def calendar_match(request):
     elige el mes (por defecto el actual). Cada enfrentamiento enlaza a su página y se ve su hora, rival,
     estado (próximo, jugado con marcador, o amistoso) sin enviar nada. En pantallas estrechas se pinta como
     agenda por días. Con varios espacios junta los de todos (``?espacio=``, core.spaces), cada uno
-    con la etiqueta de su competición.
+    con la etiqueta de su competición. Acepta los filtros de la lista salvo la temporada y el orden (tipo, estado y rival) y
+    conserva el resto de la URL, para volver a la lista tal como estaba.
     """
     today = timezone.localdate()
     first = month_view.parse_month(request.GET.get(month_view.MONTH_PARAM), today)
     weeks = month_view.month_weeks(first)
     space, clubs = spaces.selected_spaces(request)
-    by_day = month_view.month_events(clubs, weeks)
+    club_matches = Match.objects.filter(club__in=clubs)
+    managed = spaces.managed_clubs(request, clubs)
+    filters, apply_filters = _common_filters(request, space, club_matches, managed, today)
+    by_day = month_view.month_events(clubs, weeks, apply_filters(club_matches))
     phases = match_phase.phases_for(m for ms in by_day.values() for m in ms)
     for matches in by_day.values():
         for m in matches:
             m.outcome = match_outcome(m)
             m.phase = phases[m.id]
+            m.state_label = m.phase.label_for(m.club in managed, m.draft_mode and m.start_date < today)
             m.own_points, m.rival_points = club_score(m) if m.outcome else (None, None)
             m.upcoming = m.outcome is None and m.start_date >= today
     grid = [[{"date": d, "in_month": d.month == first.month, "today": d == today, "matches": by_day.get(d, [])}
              for d in week] for week in weeks]
     agenda = [{"date": d, "today": d == today, "matches": ms}
               for d, ms in sorted(by_day.items()) if d.month == first.month]
+    month_prev, month_next = (month_view.month_key(month_view.shift_month(first, step)) for step in (-1, 1))
+    month = "" if first == today.replace(day=1) else month_view.month_key(first)
     return render(request, "calendar_match.html", {
+        **filters,
         "month_first": first,
-        "month_prev": month_view.month_key(month_view.shift_month(first, -1)),
-        "month_next": month_view.month_key(month_view.shift_month(first, 1)),
+        "month_prev": month_prev,
+        "month_next": month_next,
+        "month_prev_url": list_extras.option_url(request, **{month_view.MONTH_PARAM: month_prev}),
+        "month_next_url": list_extras.option_url(request, **{month_view.MONTH_PARAM: month_next}),
+        "today_url": list_extras.option_url(request, **{month_view.MONTH_PARAM: ""}),
         "is_current_month": first == today.replace(day=1),
         "weekdays": weeks[0],
         "grid": grid,
         "agenda": agenda,
         "view_tab": "calendar",
-        **spaces.space_filter_context(request, space),
-        "create_spaces": spaces.managed_clubs(request),
+        "clear_url": list_extras.clear_url(request, filters, **{month_view.MONTH_PARAM: month}),
+        "filter_total": sum(len(day["matches"]) for day in agenda),
+        "filter_scope": list_extras.scope(filters),
+        "filters_count": filters["common_count"],
     })
 
 
@@ -791,7 +893,7 @@ def edit_call(request, call_id):
 def closed_call(request, call_id):
     """Aviso al intentar modificar una convocatoria ya cerrada (solo administradores del club)."""
     call = club_call(request, public_id=call_id)
-    return render(request, 'closed_call.html', {'match': call})
+    return render(request, 'closed_call.html', {'match': call.match})
 
 
 @spaces.follow_match
@@ -1067,6 +1169,7 @@ def _ficha_page(request, match, history=False):
         "kind": match_kind(match),
         "report_deliveries": list(call.report_deliveries.order_by("email")) if call else [],
         "phase": phase,
+        "state_label": phase.label_for(request.membership.can_manage, match.draft_mode and match.start_date < timezone.localdate()),
         "outcome": outcome,
         "outcome_label": OUTCOME_LABELS.get(outcome, ""),
         "own_points": own_points, "rival_points": rival_points,
@@ -1160,6 +1263,19 @@ def validate_game_for_match(call):
     
     return True, None
 
+def _lineup_context(match, call):
+    """Lo que necesita el formulario de parejas (``includes/lineup_form.html``) además de sus huecos."""
+    rules = competition_for(match)
+    return {
+        "call": call,
+        "match": match,
+        "players": call.players.order_by('name', 'last_name'),
+        "required_pairs": lineup.required_pairs(call),
+        "players_per_lineup": rules.players_per_lineup,
+        "pair_points": [rules.points_for(n) for n in range(1, rules.games + 1)],
+    }
+
+
 @spaces.follow_match
 @club_manager_required
 def create_game_for_match(request, match_id):
@@ -1191,12 +1307,7 @@ def create_game_for_match(request, match_id):
         return redirect('call_for_match', match_id=match.public_id)
 
     return render(request, "create_game.html", {
-        "call": call,
-        "match": match,
-        "players": call.players.order_by('name', 'last_name'),
-        "lineup_slots": range(1, competition_for(match).games + 1),
-        "required_pairs": lineup.required_pairs(call),
-        "players_per_lineup": competition_for(match).players_per_lineup,
+        "lineup_slots": range(1, competition_for(match).games + 1), **_lineup_context(match, call),
     })
 
 
@@ -1233,6 +1344,7 @@ def _save_result(request, game, result, template):
         setattr(result, field, value)
     result.retired = request.POST.get('retired') == 'on'
     result.injured_side = request.POST.get('injured_side', '')
+    values.update(retired=result.retired, injured_side=result.injured_side)
     try:
         result.full_clean(exclude=['game', 'result', 'retired', 'injured_side'] + list(SET_FIELDS), validate_unique=False)
         result.result = result.determine_winner()
@@ -1286,6 +1398,7 @@ def edit_result(request, game_id):
     if request.method == "POST":
         return _save_result(request, game, result, "edit_result.html")
     values = {f: '' if getattr(result, f) is None else getattr(result, f) for f in SET_FIELDS}
+    values.update(retired=result.retired, injured_side=result.injured_side)
     return render(request, "edit_result.html", {"game": game, "result": result, "values": values})
 
 
@@ -1444,8 +1557,7 @@ def enter_results(request, match_id):
         "match": match, "rows": rows, "is_future": match.start_date > timezone.localdate(),
         "old_match": is_old_match(match),
         "past_match": is_past_match(match),
-        "no_show_choices": Game.NO_SHOW_CHOICES,
-        # Para la vista previa del reparto de «pareja no presentada» (SNP, 20.2) en result-form.js.
+        # Para el reparto previsto con una pareja no presentada (SNP, 20.2) en result-form.js.
         "no_show_points": [match.club.rules.points_for(g.n_game) for g in games],
         "own_is_local": match.own_is_local,
         "min_close": len(games) == competition_for(match).games,
@@ -1736,7 +1848,7 @@ def edit_game_match(request, match_id):
         messages.error(request, _("No se pueden editar los partidos de un enfrentamiento ya confirmado"))
         return redirect('call_for_match', match_id=match_id)
 
-    games = list(Game.objects.filter(match=match).order_by('n_game'))
+    games = list(Game.objects.filter(match=match).order_by('n_game').prefetch_related('results'))
     if not games:
         return redirect('create_game', match_id=match.public_id)
     call = club_call(request, match__public_id=match_id)
@@ -1756,18 +1868,13 @@ def edit_game_match(request, match_id):
             'n_game': game.n_game,
             'player1Id': game.player_1_local_id or game.player_1_visiting_id,
             'player2Id': game.player_2_local_id or game.player_2_visiting_id,
+            # Con resultado, ni la pareja ni su número se pueden cambiar (match.lineup.update_games)
+            'result': " ".join(result.score_text for result in game.results.all()),
         }
         for game in games
     ]
 
-    return render(request, "edit_game_match.html", {
-        "games": games_data,
-        "match": match,
-        "call": call,
-        "required_pairs": lineup.required_pairs(call),
-        "players": call.players.order_by('name', 'last_name'),
-        "players_per_lineup": competition_for(match).players_per_lineup,
-    })
+    return render(request, "edit_game_match.html", {"games": games_data, **_lineup_context(match, call)})
 
 
 

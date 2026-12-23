@@ -92,6 +92,14 @@ class OwnPlayerTests(MediaMixin, TestCase):
         self.assertRegex(page, r'class="z-claim is-free" data-name="Luis Pérez"')
         self.assertEqual(page.count("data-claim-pick"), 1)
 
+    def test_own_player_uses_the_card_with_the_name_fixed(self):
+        self.ana.user = self.user
+        self.ana.save()
+        page = self.client.get(reverse("my_player"))
+        self.assertContains(page, "data-form-card")
+        self.assertContains(page, 'data-card-text>Ana Ruiz Gómez<')
+        self.assertNotContains(page, 'name="last_name"')
+
     def test_choose_player_page_has_live_search_and_confirmation(self):
         page = self.client.get(reverse("my_player"))
         self.assertContains(page, "data-claim-search")

@@ -3,6 +3,25 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 23/12/2026 · Los últimos formularios, con el diseño nuevo
+
+- **Registrar o añadir equipo:** primero se elige el país y de él salen las competiciones disponibles, que se eligen por su escudo. La categoría y la división son opciones a la vista. Una ficha enseña el equipo según se escribe: con el escudo en 3D en escritorio y en una tira compacta en móvil, donde ya no se descarga el 3D. Se puede volver a un paso ya hecho pulsándolo (`static/register.css`).
+- **Alinear y editar parejas:** se toca a un convocado y ocupa el hueco marcado; tocar un puesto ocupado lo vacía. Cada pareja dice qué partido juega y cuántos puntos vale, y al completarse su tarjeta se desliza hasta su puesto. Los puntos SNP de cada jugador y de la pareja se ven en grande. Al editar, las parejas con resultado se ven bloqueadas, y la alineación sugerida las respeta (`static/js/lineup.js`, `static/lineup-form.css`).
+- **Gestionar equipos:** lista con buscador y filtros (en tu grupo, fuera de grupo y sin completar). La categoría, la división y el país se cambian en un panel, de un equipo o de varios a la vez (`static/js/teams-form.js`).
+- **Poner advertencia:** el motivo se elige con botones con icono (los mismos al editarla, `includes/penalty_kinds.html`) y los jugadores en una lista con buscador, que empieza por los convocados (`static/js/penalty-form.js`).
+- **Mi jugador:** la misma ficha y la misma pista que al crear un jugador.
+- **Cabeceras de sección:** en escritorio el título de Enfrentamientos, Plantilla, Estadísticas, Advertencias, Equipo, Miembros y Equipos rivales mide lo mismo (80 px) y el contenido empieza más arriba. En móvil no cambia.
+- **Arreglos:** en «Mi perfil» los botones de cambiar el correo ya no quedan pegados a «Sesiones». En «Editar jugador», «Desenlazar» y «Bloquear correos del club» tienen un tamaño cómodo para el dedo. En la convocatoria en móvil, la barra de guardar ocupa menos y no tapa jugadores.
+
+## 23/12/2026 · Poner resultados, como un marcador
+
+- Cada partido es una fila con las dos parejas y sus sets. En escritorio los cinco se ven casi sin bajar y en móvil la página ocupa la mitad. El resultado de un solo partido usa la misma fila (`match/templates/includes/result_row.html`, `static/result-form.css`).
+- El set 3 solo aparece con un set para cada pareja, o si hubo lesión. Con un set no válido el cursor se queda en él, y borrar en una casilla vacía vuelve a la anterior.
+- La lesión y la pareja no presentada se marcan con el botón «Incidencia» de cada partido. La papelera solo sale si hay algo que borrar.
+- El marcador queda siempre a la vista, con una barra por partido: lima ganado, rojo perdido y ámbar ausencia. Si falta una pareja enseña el reparto de puntos previsto, con la regla en la «i».
+- «Guardar y cerrar acta» dice cuántos resultados faltan y pasa a ser el botón principal cuando están todos. También se puede cerrar con un partido acabado por lesión en el primer set.
+- La fecha futura se pregunta al cerrar el acta, no antes. Al rechazar el resultado de un solo partido se conserva la lesión que se había marcado.
+
 ## 22/12/2026 · Una cuenta es la misma persona en todos sus equipos
 
 - Al unirse a otro equipo ya no se puede elegir la ficha de otra persona: solo las que tienen tu nombre o uno parecido (con una sola, se pregunta «¿Eres tú?») o crear la tuya con tu nombre, foto, posición y mano. Vale en la web, en la app y en el enlace de disponibilidad (`players/claim.py`).
@@ -12,6 +31,112 @@ añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la docume
 ## 22/12/2026 · Portada en móvil sin textos sobre los botones
 
 - Hasta 860 px la portada vuelve a ocultar los puntos laterales, las etiquetas del pie y «Desliza» (`static/landing.css`): se pintaban encima de «Crear cuenta» e «Iniciar sesión».
+
+## 22/12/2026 · Los paneles se abren sin nada marcado
+
+- Al abrir con el ratón o el dedo las acciones de un miembro, «Invitar», los filtros o el selector de rival, la primera opción ya no aparece con el contorno lima, como si estuviera elegida (pasaba en Safari). Con el teclado el contorno sigue saliendo.
+
+## 22/12/2026 · Pulido y escalas comunes (hito 7 de la auditoría de interfaz)
+
+- Escalas de espacio (`--z-sp-*`) y de movimiento (`--z-dur-1` a `--z-dur-3`) en `static/style.css`. Botones, filas, tarjetas, paneles y modales comparten duración. La norma de cada pieza está en [Mantener la documentación](mantener-documentacion.md).
+- Al filtrar con mala cobertura el listado se atenúa y una línea recorre lo alto del panel mientras llega la respuesta. Lo mismo en el buscador de Parejas y Rivales y en la tabla de plantilla de Estadísticas. La entrada escalonada de los bloques solo se ve en la primera página de la sesión.
+- Las confirmaciones nombran la acción y el botón repite el verbo: Reabrir acta, Liberar ficha, Borrar cuenta SNP, Enviar recordatorio, Desvincular Apple, Cerrar las demás sesiones, Eliminar advertencia y Quitar del equipo, que además explica qué pasa con la persona.
+- «Nuevo…» abre un formulario y «Crear…» lo titula y lo envía, en Inicio, Equipo, Equipos rivales y Estadísticas. Se vuelve a «Plantilla», no a «Jugadores».
+- Equipos rivales no repite «En tu grupo» cuando ya se filtra por él. Las preferencias de Mi perfil se separan con líneas, sin marcos dentro de la tarjeta.
+- Los nombres de jugadores van con mayúscula inicial también en Plantilla, la convocatoria, los resultados y la importación de SNP.
+
+## 22/12/2026 · Acceso y estados especiales (hito 6 de la auditoría de interfaz)
+
+- Recuperar y cambiar la contraseña, crear cuenta, invitación (también la no válida), confirmar el email, elegir cuenta con Apple y cerrar sesión usan el mismo panel dividido que el inicio de sesión. Es una sola plantilla, `core/templates/auth_base.html`, con los errores en `includes/auth_errors.html`; cada error queda enlazado a su campo.
+- Estadísticas sin enfrentamientos cerrados conserva el título, el selector de competición y las pestañas. El jugador tiene ahora «Ver enfrentamientos».
+- «Convocatoria cerrada» muestra el título, de qué enfrentamiento es y el botón «Ver enfrentamiento».
+- Los textos fijos que explicaban la pantalla pasan a la «i» en Equipo, Gestionar plantilla, Gestionar equipos, Plantilla, Parejas, Cuenta SNP, Copiar jugadores, «¿Quién eres en el equipo?», Editar mi jugador y Mi perfil. El jugador ya no lee en Equipo que puede configurarlo.
+- Equipo: los accesos rápidos van en dos columnas en móvil y «Lista de convocados» se guarda al mover el interruptor (`static/js/autosave.js`), con confirmación al lado. Sin JavaScript queda «Guardar».
+
+## 22/12/2026 · Miembros e invitaciones para plantillas largas
+
+- La página tiene dos pestañas con su número: «Miembros» e «Invitaciones» (`static/js/members.js`, `static/members.css`). La pestaña va en la dirección (`#invitaciones`), así que tras anular o invitar se vuelve a la misma.
+- Cada persona ocupa una fila con el nombre de su jugador (o su usuario si no está enlazado), el email y el rol. El capitán y los gestores van arriba; el resto, por orden alfabético.
+- Buscador por nombre, usuario o email, sin contar tildes, y filtros Todos, Gestión, Jugadores y Sin enlazar. La barra queda fija al bajar.
+- Las acciones están en un menú por persona, junto a su botón en escritorio y como hoja inferior en móvil, con las confirmaciones de siempre. «Hacer gestor» y «Hacer capitán» dicen por qué no se pueden usar. Nuevo acceso a la ficha del jugador.
+- «Invitar» abre un panel con el enlace compartido (copiar, WhatsApp, crear otro y anular) y la invitación por email. La explicación de los roles y de las invitaciones pasa a los botones «i».
+
+## 22/12/2026 · Formularios nuevos y una sola plantilla (hito 5 de la auditoría de interfaz)
+
+- «Crear enfrentamiento» se rellena sobre la pista: el tipo en pastillas, el rival en un selector con buscador y escudos, «Jugáis en casa / fuera» para cambiar de lado y, abajo, la fecha, la hora y el lugar según se eligen. Los próximos días están a un toque y el calendario queda tras «Otro día» (también al cambiar la fecha). Sustituye a la tarjeta «Así se verá».
+- La pastilla del equipo en el que se crea es pulsable entera para cambiar de equipo.
+- Posición: la mitad elegida se ve en lima también con el ratón encima. Al elegir rival o día con el ratón ya no queda el contorno lima del foco; con el teclado sí (`ZyraForms.returnFocus`).
+- «Crear rival», «Nuevo jugador» y sus ediciones muestran la ficha, que se completa al rellenar; la foto se sube pulsando sobre ella. La posición se elige sobre media pista y la mano hábil con dos palas; pulsar lo elegido lo quita.
+- Todos los formularios (también advertencia, Cuenta SNP e invitar en Miembros) tienen enlace de vuelta, título exterior y «Cancelar» (`includes/form_head.html`, `choice_chips.html`, `form_actions.html` y `static/form-page.css`). En móvil la barra de acciones ocupa el sitio de la navegación.
+- Cada error sale bajo su campo, con el foco en el primero, en lugar del globo del navegador (`static/js/form-errors.js`); la validación del servidor no cambia.
+
+## 22/12/2026 · Móvil con el contenido primero (hito 4 de la auditoría de interfaz)
+
+- Enfrentamientos en móvil: el siguiente enfrentamiento cabe entero en la primera pantalla (fecha a la izquierda, equipos al lado, recorrido y botón) y la lista empieza justo debajo. La franja de vencidos ocupa una línea y la barra solo nombra el tipo si se ha elegido uno.
+- Ficha en móvil: arriba van volver, el tipo y el interruptor «3D»; después los dos equipos con el VS o el marcador entre ellos y, debajo, fecha, lugar y estado. El orden del foco es el visual. En escritorio no cambia.
+- Los botones secundarios desactivados («Guardar y cerrar acta») usan la paleta de Zyra y se leen (`--bs-btn-disabled-*` en `static/style.css`).
+
+## 22/12/2026 · Una sola cabecera y barra de filtros: Estadísticas y Advertencias (hito 3, segunda parte)
+
+- Estadísticas (Yo, Equipo, Jugadores, Parejas, Rivales y la ficha de un rival) y Advertencias usan la barra común, `core/templates/includes/filter_bar.html`: «Filtrar» queda junto a las pestañas, con el número de filtros activos y, a su derecha, lo que se está viendo. En móvil las pestañas van en la primera línea y «Filtrar» en la segunda.
+- Se pueden elegir varios filtros seguidos: la página se recarga (lleva gráficos) y el panel se vuelve a abrir como estaba (`data-filters-reload` en `static/js/match-filters.js`).
+- «Borrar filtros» vuelve a la temporada actual y a Competitivos y conserva el jugador, la pareja o el rival (`stats_filter_context` en `data_analyse/views.py`).
+- Parejas y Rivales buscan al escribir, sin pulsar «Buscar» (`static/js/live-search.js`); sin JavaScript sigue el botón.
+- Advertencias tiene el título grande, el selector de competición de quien gestiona varios equipos y su propio botón, «Ver advertencias». En móvil sus tres cifras ya no dejan una suelta.
+- El panel lateral se cierra deslizándose y con el fondo atenuándose, igual de suave que al abrirse. En Enfrentamientos, Calendario y Plantilla la aparición de la página (`z-page-in`) sustituía a su animación.
+- Los apartados «Temporada» y «Tipo» del panel son plantillas comunes (`includes/filter_season.html` y `includes/filter_type.html`).
+
+## 22/12/2026 · Una sola cabecera y barra de filtros: Lista, Calendario y Plantilla (hito 3, primera parte)
+
+- El Calendario usa la misma portada, la misma barra y el mismo panel de filtros que la Lista (`match/templates/includes/match_head.html` y `match_filters_panel.html`), así que el título, las pestañas y el botón «Filtrar» no se mueven al cambiar de vista. Filtra por equipo, tipo, estado y rival, y las pestañas conservan los filtros.
+- La barra es una plantilla común, `core/templates/includes/filter_bar.html`: pestañas, «Filtrar» con el número de filtros activos, lo que se está viendo, buscador y acciones. Cada apartado del panel es `includes/filter_facet.html`.
+- En la Plantilla la competición se elige dentro del panel y la barra resume los filtros. El desplegable de competición queda para Equipo, Rivales y Miembros, sin borde lima en reposo.
+- En móvil, las pestañas y «Filtrar» comparten línea y el balance va en una sola línea bajo el título.
+- «Borrar filtros» vuelve también a todos los equipos y a la temporada actual, que se recuerdan en la sesión, y al pasar de página se conservan el orden y el estado.
+- Los estilos de portada, barra y panel están en `style.css` (`@layer components`), y las hojas de página (`match-list.css`, `player-list.css`, `login.css`, `landing.css`, `public-header.css`) van dentro de `@layer screens` (lo comprueba `core/tests_styles.py`). Se eliminan `filters_row.html`, `space_filter.html`, `season_filter.html` y `match_type_filter.html`, que ya no usaba ninguna pantalla.
+
+## 22/12/2026 · Pendientes y próximos fiables (hito 2 de la auditoría de interfaz)
+
+- Enfrentamientos, como jugador: «Próximos» solo tiene partidos de hoy en adelante. Los pasados con el acta abierta van en «Jugados» con «Resultado pendiente», y el filtro «Estado» sigue el mismo reparto.
+- El jugador ya no ve estados que son tareas del capitán («Por convocar», «Faltan 5 resultados»…): lee «Sin convocatoria», «Convocatoria cerrada», «Parejas decididas» o «Resultado pendiente», también en el calendario y en la ficha (`MatchPhase.label_for` en `match/phase.py`).
+- La fecha de las tarjetas del jugador usa el mismo bloque de día y mes que las del capitán.
+- Inicio muestra «2 vencidos» en rojo junto al total de «Pendiente», y la franja de Enfrentamientos dice «2 enfrentamientos vencidos sin cerrar»: es el mismo recuento. La franja cuenta todos, también con más de una página. Quien gestiona un equipo y juega en otro ve aparte los que quedan por preparar.
+
+## 22/12/2026 · Fallos visibles de la auditoría de interfaz (hito 1)
+
+- Hojas de estilo: se quitan dos llaves de cierre sobrantes en `static/style.css` y las reglas sueltas entran en su capa (`@layer screens`). Vuelven dos reglas que se perdían: la tarjeta «Así se verá» de Crear rival solo sale en escritorio y, en la disponibilidad, el convocado que dijo «No» o «Quizá» se marca en rojo o ámbar.
+- Gestionar plantilla: el aviso de equipo sin jugadores solo aparece cuando de verdad no queda ninguno (`[hidden]` gana ahora a las utilidades de Bootstrap).
+- Sin desplazamiento lateral desde 320 px en Inicio, Enfrentamientos, Calendario, editar convocatoria, acceso y back-office.
+- Inicio de sesión: el error de credenciales es una frase corta en rojo, con icono, y los lectores de pantalla la anuncian (`LoginForm` en `core/forms.py`).
+- Con el panel «Filtrar» abierto, la página de detrás no se desplaza. El título de la pestaña de Equipo ya no muestra código y Copiar jugadores no da error cuando no hay a quién copiar.
+- Accesibilidad: más contraste en la tarjeta del próximo partido, el índice de Plantilla y los días de otro mes del calendario; el enlace a la App Store tiene nombre en el móvil; zonas táctiles mayores en la «i», los botones de editar, la paginación y los puntos de la portada.
+
+## 22/12/2026 · Estadísticas: título único, selector de competición junto al título y tarjetas por competición
+
+- Todas las pestañas de Estadísticas (Yo, Equipo, Jugadores, Parejas y Rivales) se titulan «Estadísticas», con el equipo y su insignia encima; la pestaña activa dice dónde estás (`data_analyse/templates/includes/stats_head.html`).
+- Con más de un equipo, a la derecha del título aparece el selector de competición (SNP | LAPI, y «Todas» en Yo); con uno solo no se pinta. El panel «Filtrar» queda con Temporada y Tipo.
+- Temporada, tipo y competición son comunes a todas las pestañas: lo que eliges en Yo se mantiene en Equipo, Jugadores, Parejas y Rivales (el tipo se recuerda en la sesión, `stats_match_type`).
+- En Parejas, el buscador de dos jugadores baja bajo la barra de pestañas.
+- «Mis estadísticas · Todas» muestra una tarjeta por competición con el % de victorias grande y su barra (`static/match-list.css`).
+
+## 22/12/2026 · Estadísticas y Equipo: título grande y filtros en el panel «Filtrar»
+
+- Estadísticas (Equipo, Jugadores, Parejas, Rivales y Mis estadísticas) y la página Equipo usan el mismo título grande que Enfrentamientos y Plantilla, con el equipo y su competición encima (`z-ml-head` de `static/match-list.css`).
+- Los desplegables «Temporada» y «Tipo» de Estadísticas se sustituyen por la barra «Filtrar» con el panel lateral izquierdo (`data_analyse/templates/includes/stats_filters.html`): Competición (cuando hay varias), Temporada (Todas, las tres últimas y buscador) y Tipo. Las opciones son enlaces y la página se pide entera, porque lleva gráficos.
+
+## 22/12/2026 · Plantilla con portada grande, filas con índice y panel «Filtrar | Ordenar»
+
+- `players/templates/list_players.html` usa el lenguaje de Enfrentamientos: título grande con las cifras del equipo (jugadores y reparto por posición), barra con «Filtrar | Ordenar», buscador en vivo y acciones (solo capitán y gestores: «Nuevo jugador» y un menú «···» con Gestionar plantilla, Advertencias y Copiar de SNP / LAPI), y filas con índice (`includes/player_row.html`, estilos en `static/player-list.css`) sin título para el equipo y, si quien gestiona elige «Incluir fuera del equipo», un segundo grupo «Fuera del equipo». El jugador ve su propia fila marcada con «Tú» y nunca a quien ya no está en el equipo.
+- El panel lateral reúne Ordenar por (Nombre o SNP, solo con SNP), Posición, Mano y Equipo (solo gestores) y se aplica sin recargar ni cerrar el panel, con el mismo `static/js/match-filters.js` que Enfrentamientos (el panel principal lleva `data-filters-main`). Los filtros nuevos son `?pos=` y `?hand=`; `?order_by=` y `?team=0` siguen igual.
+- Los avisos de «Copiar de…» y «¿Han llegado jugadores nuevos?» pasan de tarjeta a una franja fina. Se mantiene el cambio entre filas y tarjetas (se recuerda la última vista), ahora en la sección «Vista» del panel; la antigua tabla queda sustituida por las filas. `static/js/player-selector.js` ahora se puede reiniciar (`window.zyraSelector.init()`) y oculta el grupo que se queda sin jugadores en la página.
+
+## 22/12/2026 · Listado de enfrentamientos con «Filtrar | Ordenar» y siguiente enfrentamiento
+
+- `match/templates/list_match.html` estrena portada: título grande, balance de lo mostrado, barra con «Filtrar | Ordenar» a la izquierda y «Equipos rivales» / «Nuevo enfrentamiento» (solo capitán y gestores) a la derecha, y las filas como índice con la fecha en grande (estilos en `static/match-list.css`).
+- Los filtros viven en un panel que se desliza desde la izquierda (`<dialog>`, `static/js/match-filters.js`): Ordenar por, Temporada, Equipo, Tipo, Estado y Rival. Por defecto: temporada actual, todos los equipos del usuario y todos los partidos; el botón cuenta los filtros activos. Nuevos parámetros `?orden=recientes|antiguos` y `?estado=proximos|jugados` (`match/list_extras.py`).
+- «Siguiente enfrentamiento» (el próximo sin jugar, solo en la primera página): el capitán y los gestores ven el recorrido de cuatro pasos y el jugador solo su estado personal (convocado, apuntado, pendiente de su respuesta…), calculado sin consultas por fila (`list_extras.personal_status`).
+- Si hay dos o más enfrentamientos el mismo día, todos se destacan arriba («Mismo día»); «N más programados · Ver el calendario completo» es un enlace discreto en la cabecera de «Próximos» (o bajo la portada si no hay ese grupo) y conserva los filtros elegidos. Al cerrar el panel el foco vuelve al botón «Filtrar | Ordenar». Elegir una opción del panel (chips, buscador de temporada, rival) aplica el filtro sin recargar ni cerrar el panel (`static/js/match-filters.js` pide la página y sustituye el contenido; sin JavaScript siguen siendo enlaces y formularios normales).
+- Los «Pendientes de acción» (solo capitán y gestores) ya no son una sección: una franja roja bajo la barra avisa de cuántos hay; con uno enlaza directo al enfrentamiento y con varios abre un panel por la izquierda con la lista.
 
 ## 22/12/2026 · «¿Cómo quieres usar Zyra?» en panel dividido
 

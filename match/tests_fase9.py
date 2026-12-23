@@ -1,7 +1,10 @@
 """Fase 9 de la auditoría de estadísticas (EST-037 a EST-040): lista de enfrentamientos y acta, para capitán y jugador."""
+import datetime
+
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.urls import reverse
+from django.utils import timezone
 
 from core.models import Membership
 from match import outcomes
@@ -67,7 +70,7 @@ class ListAndActaTests(UxBase):
         self.assertIn('class="z-fixture-state is-win"', html)  # ganó el visitante, que ahora somos nosotros
 
     def test_open_match_keeps_the_four_step_track_for_the_captain_only(self):
-        self.match()
+        self.match(date=timezone.localdate() + datetime.timedelta(days=3))
         self.assertContains(self.client.get(reverse("list_match") + "?season=all"), "z-flow4")
         self.as_player()
         self.assertNotContains(self.client.get(reverse("list_match") + "?season=all"), "z-flow4")

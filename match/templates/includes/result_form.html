@@ -1,45 +1,23 @@
-{# Formulario de sets compartido por crear y editar resultado. Recibe: game, values, errors, title, submit #}
-{% load static i18n %}{% load zyra_format match_strip %}
-{% match_strip game.match %}
-<div class="z-page-head">
-    <div>
-        <div class="z-title-tip"><h1>{{ title }}</h1>{% translate "Un set se gana 6-0 a 6-4, 7-5 o 7-6. El set 3 solo se juega si cada pareja ha ganado un set; puede ser un set normal o un super tie-break a 10 (10-8, 11-9...)." as rules_tip %}{% include 'includes/stat_tip.html' with tip=rules_tip %}</div>
-        {% if game.pair_label %}
-        <p class="z-result-pair">{% blocktranslate with n=game.n_game %}Pareja {{ n }}{% endblocktranslate %}: <strong>{{ game.pair_label }}</strong></p>
-        {% endif %}
-    </div>
-    <span class="z-badge z-badge--outline">{% blocktranslate with n=game.n_game %}Partido {{ n }}{% endblocktranslate %} · {% blocktranslate with score=game.score|snp_points:"" %}{{ score }} pts{% endblocktranslate %}</span>
-</div>
-
-<div class="z-panel z-result">
-    {% if errors %}
-    <div class="alert-message warning">{% for e in errors %}<p>{{ e }}</p>{% endfor %}</div>
-    {% endif %}
-
-    <form method="POST" data-result novalidate data-loading-text="{% translate 'Guardando el resultado…' %}">
-        {% csrf_token %}
-        <div class="z-result-grid" role="group" aria-label="{% translate 'Juegos por set' %}">
-            <span></span>
-            <span class="z-result-head">Set 1</span>
-            <span class="z-result-head">Set 2</span>
-            <span class="z-result-head">Set 3</span>
-
-            <span class="z-result-team"{% if game.match.local.is_own %} data-own{% endif %}><span data-name>{{ game.match.local_name }}</span>{% if game.match.local.is_own %} <em class="z-own-tag">{% translate "Tu equipo" %}</em>{% endif %}{% if game.local_pair_label %}<small>{{ game.local_pair_label }}</small>{% endif %}</span>
-            <input type="text" inputmode="numeric" maxlength="2" name="set1_local" value="{{ values.set1_local }}" aria-label="Set 1, {{ game.match.local_name }}" data-set="1" data-side="l">
-            <input type="text" inputmode="numeric" maxlength="2" name="set2_local" value="{{ values.set2_local }}" aria-label="Set 2, {{ game.match.local_name }}" data-set="2" data-side="l">
-            <input type="text" inputmode="numeric" maxlength="2" name="set3_local" value="{{ values.set3_local }}" aria-label="Set 3, {{ game.match.local_name }}" data-set="3" data-side="l">
-
-            <span class="z-result-team"{% if game.match.visiting.is_own %} data-own{% endif %}><span data-name>{{ game.match.visiting_name }}</span>{% if game.match.visiting.is_own %} <em class="z-own-tag">{% translate "Tu equipo" %}</em>{% endif %}{% if game.visiting_pair_label %}<small>{{ game.visiting_pair_label }}</small>{% endif %}</span>
-            <input type="text" inputmode="numeric" maxlength="2" name="set1_visiting" value="{{ values.set1_visiting }}" aria-label="Set 1, {{ game.match.visiting_name }}" data-set="1" data-side="v">
-            <input type="text" inputmode="numeric" maxlength="2" name="set2_visiting" value="{{ values.set2_visiting }}" aria-label="Set 2, {{ game.match.visiting_name }}" data-set="2" data-side="v">
-            <input type="text" inputmode="numeric" maxlength="2" name="set3_visiting" value="{{ values.set3_visiting }}" aria-label="Set 3, {{ game.match.visiting_name }}" data-set="3" data-side="v">
+{# Resultado de un solo partido, compartido por crear y editar. Recibe: game, values, errors, submit #}
+{% load static i18n %}{% load result_row %}
+<div class="z-form-page z-rs z-rs--single">
+{% blocktranslate with n=game.n_game asvar title %}Partido {{ n }}{% endblocktranslate %}{% include 'includes/result_head.html' with match=game.match %}
+<form method="POST" novalidate data-results-form data-local="{{ game.match.local_name }}" data-visiting="{{ game.match.visiting_name }}" data-loading-text="{% translate 'Guardando el resultado…' %}">
+    {% csrf_token %}
+    <div class="z-rs-layout">
+        <div class="z-rs-games">
+            <div class="z-rs-sets z-rs-sets--head" aria-hidden="true"><span>Set 1</span><span>Set 2</span><span data-third-head>Set 3</span></div>
+            {% result_row game values errors %}
         </div>
-
-        {% include 'includes/injury_fields.html' with prefix='' retired=result.retired injured=result.injured_side %}
-
-        <ul class="z-result-checks" aria-live="polite" data-result-checks></ul>
-        <button type="submit" class="btn btn-primary" data-result-save>{{ submit }}</button>
-    </form>
+        <div class="z-rs-side">
+            <div class="z-fp-actions z-rs-actions">
+                <button type="submit" class="btn btn-primary">{{ submit }}</button>
+                <a href="{% url 'call_for_match' game.match.public_id %}" class="btn btn-secondary">{% translate "Cancelar" %}</a>
+            </div>
+        </div>
+    </div>
+</form>
 </div>
 <script src="{% static 'js/result-form.js' %}" defer></script>
+<script src="{% static 'js/delete-result.js' %}" defer></script>
 <script src="{% static 'js/stats-tips.js' %}" defer></script>

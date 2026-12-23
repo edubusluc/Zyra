@@ -1,7 +1,8 @@
 /*
  * Calendario propio con el estilo de Zyra.
  *
- * Uso: <input type="date" name="..." data-datepicker>
+ * Uso: <input type="date" name="..." data-datepicker>; con data-datepicker-strip se ven además los
+ * próximos días en una tira para elegirlos de un toque, y el calendario queda tras «Otro día».
  * El <input> original pasa a ser oculto pero sigue siendo el que se envía en
  * el formulario, con el valor en formato AAAA-MM-DD. Sin JavaScript se queda
  * el selector de fecha nativo del navegador.
@@ -34,6 +35,10 @@
   };
   const longLabel = (d) => longFmt.format(d);
 
+  const STRIP_DAYS = 12;
+  const dayFmt = new Intl.DateTimeFormat(LANG, { weekday: 'short' });
+  const shortMonthFmt = new Intl.DateTimeFormat(LANG, { month: 'short' });
+
   let counter = 0;
 
   function enhance(input) {
@@ -50,13 +55,24 @@
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.className = 'z-datepicker-trigger';
+    trigger.dataset.fieldControl = ''; // recibe el foco y el error del campo (js/form-errors.js)
     trigger.setAttribute('aria-haspopup', 'dialog');
     trigger.setAttribute('aria-expanded', 'false');
     trigger.setAttribute('aria-controls', uid);
     const triggerText = document.createElement('span');
     trigger.innerHTML = '<i class="fa-regular fa-calendar" aria-hidden="true"></i>';
     trigger.appendChild(triggerText);
-    if (input.id) {
+    const strip = 'datepickerStrip' in input.dataset ? document.createElement('div') : null;
+    if (strip) {
+      strip.className = 'z-fp-days';
+      strip.setAttribute('role', 'group');
+      strip.setAttribute('aria-label', gettext('Próximos días'));
+      wrap.classList.add('is-strip');
+      wrap.append(strip);
+    }
+    // En la tira el botón dice «Otro día»: el <label> pasa a ser un título
+    if (strip && input.labels) Array.from(input.labels).forEach((l) => l.removeAttribute('for'));
+    if (input.id && !strip) {
       // El <label for="..."> apunta ahora al botón
       trigger.id = input.id + '-trigger';
       document.querySelectorAll(`label[for="${input.id}"]`).forEach((l) => l.setAttribute('for', trigger.id));
@@ -87,7 +103,35 @@
     const required = input.required;
     input.type = 'hidden';
 
+    // Próximos días; el elegido con el calendario, si no está entre ellos, va delante
+    function renderStrip() {
+      const days = Array.from({ length: STRIP_DAYS }, (_, i) => addDays(today(), i));
+      if (selected && !days.some((d) => sameDay(d, selected))) days.unshift(selected);
+      const same = days.map(toISO).join() === Array.from(strip.children, (b) => b.dataset.date).join();
+      if (!same) {
+        strip.replaceChildren(...days.map((d) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'z-fp-day';
+          button.dataset.date = toISO(d);
+          [['small', dayFmt.format(d)], ['b', d.getDate()], ['small', shortMonthFmt.format(d)]].forEach(([tag, text]) => {
+            const el = document.createElement(tag);
+            el.textContent = text;
+            button.append(el, ' ');
+          });
+          return button;
+        }));
+        strip.scrollLeft = 0;
+      }
+      Array.from(strip.children).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.date === input.value)));
+    }
+
     function renderTrigger() {
+      if (strip) {
+        triggerText.textContent = gettext('Otro día');
+        renderStrip();
+        return;
+      }
       const label = selected ? longLabel(selected) : '';
       triggerText.textContent = selected ? label[0].toUpperCase() + label.slice(1) : (input.dataset.placeholder || gettext('Elegir fecha'));
       trigger.classList.toggle('is-empty', !selected);
@@ -139,17 +183,18 @@
       wrap.classList.add('is-open');
       trigger.setAttribute('aria-expanded', 'true');
       focusDay();
-      // Que el calendario no quede tapado por la barra de navegación inferior (móvil)
-      const nav = document.querySelector('.z-bottom-nav');
-      const navTop = nav && getComputedStyle(nav).display !== 'none' ? nav.getBoundingClientRect().top : window.innerHeight;
+      // Que el calendario no quede tapado por la barra fija de abajo (móvil)
+      const bars = Array.from(document.querySelectorAll('.z-bottom-nav, .z-fp-actions')).filter((bar) => getComputedStyle(bar).position === 'fixed' && bar.offsetHeight);
+      const navTop = Math.min(window.innerHeight, ...bars.map((bar) => bar.getBoundingClientRect().top));
       const overflow = pop.getBoundingClientRect().bottom + 12 - navTop;
       if (overflow > 0) window.scrollBy({ top: overflow, behavior: 'smooth' });
     }
 
-    function close(returnFocus) {
+    // ``event``: la pulsación que lo cierra, si el foco debe volver al botón
+    function close(event) {
       wrap.classList.remove('is-open');
       trigger.setAttribute('aria-expanded', 'false');
-      if (returnFocus) trigger.focus();
+      if (event) window.ZyraForms.returnFocus(trigger, event);
     }
 
     function select(date) {
@@ -160,7 +205,7 @@
       input.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
-    trigger.addEventListener('click', () => (wrap.classList.contains('is-open') ? close(false) : open()));
+    trigger.addEventListener('click', () => (wrap.classList.contains('is-open') ? close() : open()));
 
     pop.addEventListener('click', (e) => {
       // Lo pulsado dentro del calendario nunca cuenta como «clic fuera»
@@ -177,15 +222,15 @@
       const day = e.target.closest('.z-datepicker-day');
       if (day) {
         select(parseISO(day.dataset.date));
-        close(true);
+        close(e);
         return;
       }
       if (e.target.closest('.z-datepicker-today')) {
         select(today());
-        close(true);
+        close(e);
       } else if (e.target.closest('.z-datepicker-clear')) {
         select(null);
-        close(true);
+        close(e);
       }
     });
 
@@ -209,7 +254,7 @@
     wrap.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && wrap.classList.contains('is-open')) {
         e.preventDefault();
-        close(true);
+        close(e);
       }
     });
 
@@ -218,14 +263,14 @@
     document.addEventListener('click', (e) => {
       if (!wrap.classList.contains('is-open')) return;
       const inside = e.composedPath ? e.composedPath().includes(wrap) : wrap.contains(e.target);
-      if (!inside && e.target.isConnected) close(false);
+      if (!inside && e.target.isConnected) close();
     });
     // Tab hacia fuera: solo con el teclado. Con el ratón Safari manda el foco al contenedor de la
     // página (<main>) al pulsar una flecha, así que el foco no sirve para saber si se pulsó fuera.
     wrap.addEventListener('keydown', (e) => {
       if (e.key !== 'Tab') return;
       setTimeout(() => {
-        if (wrap.classList.contains('is-open') && !wrap.contains(document.activeElement)) close(false);
+        if (wrap.classList.contains('is-open') && !wrap.contains(document.activeElement)) close();
       }, 0);
     });
 
@@ -235,8 +280,15 @@
         if (!input.value) {
           e.preventDefault();
           wrap.classList.add('is-invalid');
-          trigger.focus();
+          window.ZyraForms.setError(trigger, gettext('Elige una fecha.'));
+          window.ZyraForms.focusControl(trigger);
         }
+      });
+    }
+    if (strip) {
+      strip.addEventListener('click', (e) => {
+        const day = e.target.closest('.z-fp-day');
+        if (day) select(parseISO(day.dataset.date));
       });
     }
 

@@ -136,7 +136,7 @@ class UnifiedSpacesTests(TestCase):
         self.assertContains(page, reverse("create_match") + "?en=snp")
         form = self.client.get(reverse("create_match") + "?en=lapi")
         self.assertTemplateUsed(form, "create_match.html")
-        self.assertContains(form, "Cambiar de equipo")
+        self.assertContains(form, f'<a href="{reverse("create_match")}" class="z-fp-team"')  # la pastilla entera
         self.assertContains(form, 'action="/match/create_match?en=lapi"')
 
     def test_create_match_goes_to_the_only_managed_team(self):
@@ -181,7 +181,8 @@ class UnifiedSpacesTests(TestCase):
     def test_calendar_joins_spaces(self):
         page = self.client.get(reverse("calendar_match") + "?month=" + self.lapi_match.start_date.strftime("%Y-%m"))
         self.assertContains(page, "z-cal-comp--lapi")
-        self.assertContains(page, "z-space-filter")
+        self.assertContains(page, "Todos mis equipos</p>")
+        self.assertContains(page, "espacio=lapi")
 
     def test_home_pending_only_where_managing(self):
         page = self.client.get(reverse("home"))
@@ -204,10 +205,22 @@ class UnifiedSpacesTests(TestCase):
         self.assertNotContains(page, "z-space-switcher")
         self.assertEqual(self.client.get(reverse("club_home")).context["current_club"], self.snp)
 
-    def test_captain_in_both_has_space_switcher(self):
+    def test_clear_filters_forgets_the_remembered_team_and_season(self):
+        for name in ("list_match", "calendar_match"):
+            page = self.client.get(reverse(name) + "?espacio=lapi&season=all")
+            self.assertEqual(page.context["space_selected"], "lapi")
+            page = self.client.get(page.context["clear_url"])
+            self.assertEqual((page.context["space_selected"], page.context["filters_count"]), ("todas", 0))
+
+    def test_captain_in_both_chooses_competition_in_the_roster_panel(self):
+        """UI-23: en Plantilla la competición es una opción del panel de filtros, que conserva lo ya elegido."""
         Membership.objects.filter(user=self.user, club=self.lapi).update(role=Membership.MANAGER)
-        page = self.client.get(reverse("list_players"))
-        self.assertContains(page, "z-space-switcher")
+        page = self.client.get(reverse("list_players") + "?en=snp&hand=R")
+        self.assertNotContains(page, "z-space-switcher")
+        self.assertEqual([(o["label"], o["url"], o["active"]) for o in page.context["space_options"]],
+                         [(f"{self.snp.name} · SNP", "/players/list_players?en=snp&hand=R", True),
+                          (f"{self.lapi.name} · LAPI", "/players/list_players?en=lapi&hand=R", False)])
+        self.assertContains(page, "<summary><span>Competición</span></summary>")
         page = self.client.get(reverse("list_players") + "?en=lapi")
         self.assertEqual(page.context["current_club"], self.lapi)
 
@@ -331,7 +344,7 @@ class UnifiedSpacesTests(TestCase):
         self.assertEqual(page.context["set_rows"][4]["hint"], "Sets ganados por 6-0.")
         self.assertEqual([c["r"]["pct"] for c in page.context["set_rows"][4]["comps"]], [None, None])
         self.assertContains(page, 'id="spacesSidesChart"')
-        self.assertContains(page, "z-fsel-row")
+        self.assertContains(page, 'id="stats-filters"')
         # Con una temporada elegida no hay victorias por temporada, pero sí las convocatorias de esa temporada.
         chosen = self.client.get(reverse("my_statistics") + f"?season={season}")
         self.assertNotContains(chosen, "spacesYearsChart")
@@ -401,18 +414,23 @@ class UnifiedSpacesTests(TestCase):
             self.assertFalse(self.client.get(reverse("player_statistics") + f"?en=snp&player={other.public_id}").context["hero"]["is_me"])
 
     def test_competition_selector_shows_which_competition_is_open(self):
-        """El desplegable cerrado indica SNP o LAPI junto al nombre (dos equipos pueden llamarse igual)."""
-        import re
+        """El título lleva el equipo con su insignia y el selector SNP | LAPI marca la competición abierta."""
         self._close(self.lapi_match)
         page = self.client.get(reverse("team_statistics") + "?en=lapi")
-        summary = re.search(r"<summary><small>Competición</small><span>(.*?)</span>\s*</summary>", page.content.decode(), re.S).group(1)
-        self.assertIn("z-comp-badge--lapi", summary)
-        self.assertIn(self.lapi.name, summary)
+        html = page.content.decode()
+        # El título lleva el equipo con su insignia y el panel «Filtrar» marca la competición abierta.
+        eyebrow = html[html.index('class="z-eyebrow"'):html.index("</h1>")]
+        self.assertIn("z-comp-badge--lapi", eyebrow)
+        self.assertIn(self.lapi.name, eyebrow)
+        # El selector junto al título marca la competición abierta.
+        switch = html[html.index('class="st-comps"'):]
+        switch = switch[:switch.index("</nav>")]
+        self.assertRegex(switch, r'href="[^"]*" aria-current="page">LAPI')
 
     def test_player_statistics_has_competition_chips(self):
         self._close(self.snp_match)
         page = self.client.get(reverse("player_statistics"))
-        self.assertContains(page, "z-fsel-row")
+        self.assertContains(page, 'id="stats-filters"')
         # Jugador, Parejas y Rivales no mezclan competiciones: sin «Todas».
         for name in ("player_statistics", "pair_statistics", "rival_statistics"):
             self.assertNotContains(self.client.get(reverse(name)), "espacio=todas")
@@ -507,11 +525,11 @@ class CreationInSpaceTests(TestCase):
         order = [m.id for m in page.context["matches"]]
         self.assertEqual(order, [overdue.id, soon.id, later.id, played.id])
         self.assertEqual([m.group for m in page.context["matches"]], ["action", "upcoming", "upcoming", "played"])
-        for heading in ("Pendientes de acción", "Próximos", "Jugados"):
+        for heading in ("vencido sin cerrar", "Próximos", "Jugados"):
             self.assertContains(page, heading)
 
     def test_players_do_not_see_the_action_group(self):
-        """Quien solo es jugador en un equipo ve sus enfrentamientos pasados sin cerrar como «Próximos»."""
+        """Quien solo es jugador en un equipo ve sus enfrentamientos pasados sin cerrar en «Jugados»."""
         today = datetime.date.today()
         boss = User.objects.create_user("jefe", password=PASSWORD, email="jefe@example.com")
         other = create_club("Otro club", "Cádiz", boss, competition="lapi", division="")
@@ -524,7 +542,7 @@ class CreationInSpaceTests(TestCase):
         page = self.client.get(reverse("list_match") + "?season=all")
         groups = {m.id: m.group for m in page.context["matches"]}
         self.assertEqual(groups[mine.id], "action")      # capitán: sí
-        self.assertEqual(groups[theirs.id], "upcoming")  # jugador: no
+        self.assertEqual(groups[theirs.id], "played")    # jugador: no
         order = [m.group for m in page.context["matches"]]
         self.assertEqual(order, sorted(order, key=("action", "upcoming", "played").index))
 
@@ -538,7 +556,7 @@ class UniqueSelectorsTests(TestCase):
 
     def test_filters_use_the_single_row_of_dropdowns(self):
         for path in self._templates():
-            if path.name in ("competition_selector.html", "space_filter.html"):
+            if path.name == "competition_selector.html":
                 continue
             self.assertNotIn("st-comp-chip", path.read_text(encoding="utf-8"), path)
             self.assertNotIn("st-type-chips", path.read_text(encoding="utf-8"), path)
@@ -559,7 +577,7 @@ class StatsEmptySpaceTests(TestCase):
         page = self.client.get(reverse("team_statistics") + "?en=lapi")
         self.assertTemplateUsed(page, "stats_empty.html")
         self.assertContains(page, "aún no tiene enfrentamientos cerrados")
-        self.assertContains(page, "z-space-switcher")
+        self.assertContains(page, "st-comps")
         self.assertContains(page, "?en=snp")
         self.assertEqual(self.client.session[SESSION_KEY], self.lapi.id)
 
@@ -615,4 +633,6 @@ class DualRoleMatchListGroupsTests(UnifiedSpacesTests):
         self.assertEqual(groups[self.snp_match.id], "action")    # gestiona, fecha futura
         self.assertEqual(groups[self.lapi_match.id], "upcoming")  # solo juega
         self.assertEqual(groups[closed.id], "played")
-        self.assertContains(page, "Pendientes de acción")
+        # Lo que gestiona y sigue abierto va a la franja de pendientes (no a una sección); lo de jugador, destacado o en la lista.
+        self.assertEqual([m.id for m in page.context["pending"]], [self.snp_match.id])
+        self.assertContains(page, "1 enfrentamiento por preparar")

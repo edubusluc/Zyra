@@ -1,13 +1,11 @@
 """
 Datos del selector de competición del alta de un equipo (``register_club``).
 
-Cada competición se ofrece como una tarjeta con su escudo 3D. Las que la cuenta aún no tiene se pueden
+Cada competición se ofrece como una tarjeta con su escudo. Las que la cuenta aún no tiene se pueden
 elegir; en las que ya pertenece (como capitán, gestor o jugador) la tarjeta sale bloqueada y dice a qué
 equipo pertenece. Qué se muestra de cada una (color, países, partidos, puntos…) sale de su ficha
 (``core.competitions``); añadir una competición nueva no exige tocar el selector.
 """
-from team.models import Team
-
 from .competition_style import style_of
 
 
@@ -45,8 +43,3 @@ def picker_entries(free, memberships):
             "role": str(membership.get_role_display()) if membership else "",
         })
     return entries
-
-
-def country_names():
-    """Nombre de cada país del alta (código de ``Team.COUNTRIES`` → nombre), para el aviso de las tarjetas."""
-    return {code: str(label) for code, label in Team.COUNTRIES}

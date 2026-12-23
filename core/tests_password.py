@@ -43,8 +43,8 @@ class PasswordResetTests(TestCase):
 
     def test_reset_pages_use_zyra_style(self):
         page = self.client.get(reverse("account_reset_password"))
-        self.assertContains(page, 'class="z-auth-card"')
-        self.assertContains(page, 'class="btn btn-primary btn-lg mt-2"')
+        self.assertTemplateUsed(page, "auth_base.html")
+        self.assertContains(page, 'class="btn btn-primary btn-lg"')
 
     def test_new_password_form_shows_live_rules_and_changes_password(self):
         self.request_reset()
@@ -53,7 +53,7 @@ class PasswordResetTests(TestCase):
         self.assertContains(page, 'data-password-rules="password-rules"')
         self.assertContains(page, 'id="password-rules"')
         self.assertContains(page, 'data-username="ana"')
-        self.assertContains(page, 'class="btn btn-primary btn-lg mt-2"')
+        self.assertContains(page, 'class="btn btn-primary btn-lg"')
 
         response = self.client.post(form_url, {"password1": "Nueva-clave-456", "password2": "Nueva-clave-456"})
         self.assertRedirects(response, reverse("account_reset_password_from_key_done"), fetch_redirect_response=False)

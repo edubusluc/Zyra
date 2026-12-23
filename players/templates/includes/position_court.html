@@ -1,0 +1,12 @@
+{% load i18n %}
+{# Posición elegida sobre media pista vista desde arriba: revés a la izquierda, derecha a la derecha y «Mixto» para las dos. Pulsar lo ya elegido lo quita. Recibe: field. #}
+<fieldset class="z-fp-set" data-field>
+    <legend class="z-fp-label">{% translate "Posición" %}</legend>
+    <input type="hidden" name="{{ field.html_name }}" value="NONE">
+    <div class="z-fp-court">
+        <label><input type="radio" name="{{ field.html_name }}" value="Revés" data-optional{% if field.value == 'Revés' %} checked{% endif %}><span>{% translate "Revés" %}</span></label>
+        <label><input type="radio" name="{{ field.html_name }}" value="Derecha" data-optional{% if field.value == 'Derecha' %} checked{% endif %}><span>{% translate "Derecha" %}</span></label>
+        <label class="is-both"><input type="radio" name="{{ field.html_name }}" value="Mixto" data-optional{% if field.value == 'Mixto' %} checked{% endif %}><span>{% translate " Mixto" %}</span></label>
+    </div>
+    {{ field.errors }}
+</fieldset>

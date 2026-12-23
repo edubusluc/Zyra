@@ -5,13 +5,9 @@
 // Si el envío falla, se usa el formulario de la forma clásica.
 (function () {
   function clearCard(card) {
-    card.querySelectorAll('input[data-set]').forEach((input) => { input.value = ''; });
-    card.querySelectorAll('input[type="checkbox"]').forEach((box) => { box.checked = false; });
-    card.querySelectorAll('select').forEach((select) => { select.selectedIndex = 0; });
-    card.querySelectorAll('.z-badge--lime').forEach((badge) => badge.remove());
-    const first = card.querySelector('input[data-set]');
-    if (first) first.dispatchEvent(new Event('input', { bubbles: true }));
-    card.querySelectorAll('select').forEach((select) => select.dispatchEvent(new Event('change', { bubbles: true })));
+    card.querySelectorAll('input[data-set], [data-incident-field]').forEach((input) => { input.value = ''; });
+    card.dispatchEvent(new CustomEvent('resultcleared', { bubbles: true })); // la fila se vuelve a pintar (result-form.js)
+    card.querySelector('input[data-set]').focus();
   }
 
   document.addEventListener('click', function (event) {

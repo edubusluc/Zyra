@@ -6,7 +6,7 @@
 <div class="z-page-head">
     <div>
         <span class="z-eyebrow">{{ current_club.name }}</span>
-        <h1>{% translate "¿Quién eres en el equipo?" %}</h1>
+        <div class="z-title-tip"><h1>{% translate "¿Quién eres en el equipo?" %}</h1> {% translate "Busca tu nombre y pulsa «Soy yo» para enlazar tu cuenta con tu jugador. Así podrás cambiar tu foto, tu posición y tu mano hábil. Si no estás en la lista, crea tu jugador más abajo." as tip %}{% include 'includes/stat_tip.html' %}</div>
     </div>
     <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-sm">{% translate "Ahora no" %}</a>
 </div>
@@ -17,7 +17,6 @@
     <p class="mb-0">{{ position_notice }}</p>
 </div>
 {% endif %}
-<p class="text-muted">{% translate "Busca tu nombre y pulsa «Soy yo» para enlazar tu cuenta con tu jugador. Así podrás cambiar tu foto, tu posición y tu mano hábil. Si no estás en la lista, crea tu jugador más abajo." %}</p>
 <p class="z-claim-legend">
     <span><span class="z-claim-dot is-free"></span>{% translate "Disponible" %}</span>
     <span><span class="z-claim-dot is-taken"></span>{% if person %}{% translate "No disponible" %}{% else %}{% translate "Ya enlazado a otra cuenta" %}{% endif %}</span>
@@ -90,4 +89,5 @@
         </div>
     </form>
 </details>
+<script src="{% static 'js/stats-tips.js' %}" defer></script>
 {% endblock %}

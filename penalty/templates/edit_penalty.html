@@ -1,34 +1,27 @@
 {% extends 'base.html' %}
-{% load i18n %}{% load zyra_format %}
+{% load i18n static %}{% load zyra_format %}
 {% block page_title %}{% translate "Editar advertencia" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'form-page.css' %}"><link rel="stylesheet" href="{% static 'penalty-form.css' %}">{% endblock %}
 
 {% block content %}
-<div class="table-container">
-    <h1>{% translate "Editar advertencia" %}</h1>
-    <p class="text-muted">
-        <strong>{{ penalty.player.full_name }}</strong> ·
-        {{ penalty.call.match.local_name }} vs {{ penalty.call.match.visiting_name }} · {{ penalty.call.match.start_date|date_day }}
-    </p>
-
-    {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+<div class="z-form-page is-narrow z-pn">
+    {% translate "Volver" as back_text %}{% translate "Editar advertencia" as title %}{% translate "Guardar cambios" as submit %}
+    {% with day=penalty.call.match.start_date|date_day %}{% blocktranslate trimmed asvar subtitle with player=penalty.player.full_name local=penalty.call.match.local_name visiting=penalty.call.match.visiting_name %}{{ player }} · {{ local }} contra {{ visiting }} · {{ day }}{% endblocktranslate %}
+    {% include 'includes/form_head.html' with back_url=back %}{% endwith %}
 
     <form method="POST" action="{% url 'edit_penalty' penalty.public_id %}" data-loading-text="{% translate 'Guardando la advertencia…' %}">
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ next }}">
-        <div class="z-penalty-fields">
-            <div>
-                <label for="penalty-kind" class="form-label">{% translate "Motivo" %}</label>
-                <select name="kind" id="penalty-kind" class="form-select" required>
-                    {% for value, label in penalty_kinds %}<option value="{{ value }}" {% if kind == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
-                </select>
-            </div>
-            <div>
-                <label for="penalty-reason" class="form-label">{% translate "Detalle" %} <small class="text-muted">({% translate "obligatorio si eliges «Otro»" %})</small></label>
-                <input type="text" name="reason" id="penalty-reason" class="form-control" maxlength="100" autocomplete="off" value="{{ detail }}">
+        <div class="z-fp-flow">
+            {% include 'includes/penalty_kinds.html' %}
+            <div class="z-fp-set" data-field>
+                <div class="z-fp-label"><label for="penalty-reason">{% translate "Detalle" %}</label> {% translate "Obligatorio si eliges «Otro»." as tip %}{% include 'includes/stat_tip.html' %}</div>
+                <div class="z-fp-line"><input type="text" name="reason" id="penalty-reason" maxlength="100" autocomplete="off" value="{{ detail }}"></div>
+                {% if errors.reason %}<ul class="errorlist"><li>{{ errors.reason }}</li></ul>{% endif %}
             </div>
         </div>
-        <button type="submit" class="btn btn-primary">{% translate "Guardar cambios" %}</button>
-        <a class="btn btn-outline-secondary" href="{{ back }}">{% translate "Cancelar" %}</a>
+        {% include 'includes/form_actions.html' with cancel_url=back %}
     </form>
 </div>
+<script src="{% static 'js/stats-tips.js' %}" defer></script>
 {% endblock %}

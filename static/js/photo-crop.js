@@ -239,6 +239,15 @@
     }, 'image/png');
   }
 
+  // Botón para reencuadrar: abre la foto recién elegida (la original) o la ya guardada.
+  function bindEdit(input, edit) {
+    edit.dataset.bound = '';
+    edit.addEventListener('click', () => {
+      const original = originals.get(input);
+      if (original) open(input, original); else if (input.dataset.currentPhoto) editCurrent(input);
+    });
+  }
+
   // ---- Vista previa redonda junto al campo ----
   function preview(input) {
     const form = input.form || document;
@@ -273,13 +282,13 @@
       edit.hidden = !input.dataset.currentPhoto;
       edit.innerHTML = '<i class="fa-solid fa-crop-simple me-1" aria-hidden="true"></i>';
       edit.append(gettext(input.dataset.currentPhoto ? 'Editar foto actual' : 'Editar foto'));
-      edit.addEventListener('click', () => {
-        const original = originals.get(input);
-        if (original) open(input, original); else if (input.dataset.currentPhoto) editCurrent(input);
-      });
+      bindEdit(input, edit);
       row.append(edit);
       row.append(input);
     }
+    // Con el campo ya montado en la plantilla (ficha de los formularios), solo falta dar vida a su botón de encuadre.
+    const own = input.closest('.z-crop-field').querySelector('[data-photo-edit]');
+    if (own && !('bound' in own.dataset)) bindEdit(input, own);
     if (!('original' in el.dataset)) el.dataset.original = el.hidden ? '' : el.src;
     return el;
   }

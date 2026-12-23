@@ -13,9 +13,10 @@ from django.http import JsonResponse
 from django.views.decorators.http import require_GET, require_POST
 from django.urls import reverse
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.utils import timezone
 from django.utils.translation import gettext as _, gettext_lazy, ngettext
+from match.list_extras import choice_chips
 from . import claim, copy as player_copy, snp_import, snp_login, snp_requests, snp_service
 from .scraper import SnpScrapeError
 from core import similarity
@@ -24,7 +25,7 @@ from core import similarity
 # Create your views here.
 
 
-@spaces.choose_managed_space("choose_space.html", title=gettext_lazy("Nuevo jugador"),
+@spaces.choose_managed_space("choose_space.html", title=gettext_lazy("Crear jugador"),
                             question=gettext_lazy("¿En qué equipo quieres crear el jugador?"), back="list_players")
 @club_manager_required
 @not_while_syncing
@@ -74,39 +75,88 @@ def create_player(request):
 ORDER_FIELDS = {'name', '-name', 'last_name', '-last_name', 'position', '-position', 'snp_score', '-snp_score'}
 
 
+_POSITION_FILTERS = [(value, label) for value, label in Player.POSITIONS if value != "NONE"]
+_HAND_FILTERS = [(value, label) for value, label in Player.HAND if value != "NONE"]
+
+
+def _chosen(request, param, options):
+    """Valor de ``?<param>=`` si es una de ``options`` (lista de (valor, texto)); si no, vacío (sin filtrar)."""
+    value = request.GET.get(param, '')
+    return value if value in dict(options) else ''
+
+
+def _filter_chips(request, param, options, current):
+    """Chips de un filtro del panel (``choice_chips``) con el texto ya traducido y sin espacios sobrantes."""
+    return [{**chip, "label": str(chip["label"]).strip()} for chip in choice_chips(request, param, options, current)]
+
+
+def _roster_positions(players):
+    """Jugadores del equipo por posición, ``[(texto, n)]`` sin las posiciones vacías (cifras de la portada)."""
+    counts = dict(players.filter(in_team=True).values_list('position').annotate(n=Count('pk')))
+    return [(str(label).strip(), counts[value]) for value, label in _POSITION_FILTERS if counts.get(value)]
+
+
 @spaces.management_view
 @club_required
 def list_players(request):
     """
-    Lista de jugadores del club con orden (``order_by``). Se envían todos y la búsqueda en vivo y
-    la paginación (9 por página) las hace ``static/js/player-selector.js``, igual que en las
-    convocatorias. Requiere pertenecer al club (``club_required``). Por defecto solo se listan los del equipo; los
-    capitanes pueden desmarcar «solo mi equipo» (``team=0``) para ver también a los que
-    ya no están en el equipo (al final) y el estado del botón «Completar equipo». Quien gestiona
-    también un equipo de otra competición ve «Copiar de SNP / LAPI» (``players.copy``).
+    Lista de jugadores del club con orden (``order_by``) y filtros por posición (``pos``) y mano (``hand``).
+    Se envían todos y la búsqueda en vivo y la paginación (30 por página) las hace
+    ``static/js/player-selector.js``, igual que en las convocatorias. Requiere pertenecer al club
+    (``club_required``). Por defecto solo se listan los del equipo; los capitanes pueden elegir «Incluir fuera
+    del equipo» (``team=0``) para ver también a los que ya no están en el equipo (al final) y el estado del
+    botón «Completar equipo». Quien gestiona también un equipo de otra competición ve «Copiar de SNP / LAPI»
+    (``players.copy``).
     """
     order_by = request.GET.get('order_by', 'name')
     if order_by not in ORDER_FIELDS:
         order_by = 'name'
+    position = _chosen(request, 'pos', _POSITION_FILTERS)
+    hand = _chosen(request, 'hand', _HAND_FILTERS)
 
-    # Interruptor «solo mi equipo»: marcado por defecto; el formulario envía team=0 al desmarcarlo.
+    # Interruptor «solo mi equipo»: marcado por defecto; el panel envía team=0 al elegir «Incluir fuera del equipo».
     # Solo los capitanes pueden verlo desmarcado (el resto nunca ve a los que ya no están).
     only_team = request.GET.get('team', '1') != '0'
-    players = Player.objects.filter(club=request.club)
+    everyone = Player.objects.filter(club=request.club)
+    players = everyone
     if request.membership.can_manage and not only_team:
         players = players.order_by('-in_team', order_by)
     else:
         players = players.filter(in_team=True).order_by(order_by)
+    if position:
+        players = players.filter(position=position)
+    if hand:
+        players = players.filter(skillfull_hand=hand)
+    players = list(players.select_related('copied_from__club'))
+    can_manage = request.membership.can_manage
+    position_label = str(dict(_POSITION_FILTERS).get(position, "")).strip()
 
     context = {
-        'players': players.select_related('copied_from__club'),
+        'players': players,
+        'team_players': [p for p in players if p.in_team],
+        'other_players': [p for p in players if not p.in_team],
         'order_by': order_by,
         'only_team': only_team,
+        'roster_total': everyone.filter(in_team=True).count(),
+        'roster_positions': _roster_positions(everyone),
+        'filter_scope': [label for label in (
+            position_label or _("Todas las posiciones"), str(dict(_HAND_FILTERS).get(hand, "")).strip(),
+            _("Incluye fuera del equipo") if can_manage and not only_team else "") if label],
+        'space_options': [{'label': f"{item['club'].name} · {item['name']}", 'active': item['active'],
+                           'url': choice_chips(request, 'en', [(item['code'], '')], None)[0]['url']}
+                          for item in request.space_switcher],
+        'filters_count': (order_by != 'name') + bool(position) + bool(hand) + (can_manage and not only_team),
+        'order_chips': _filter_chips(request, 'order_by', [('', _("Nombre")), ('-snp_score', "SNP")],
+                                    order_by if order_by == '-snp_score' else ''),
+        'position_chips': _filter_chips(request, 'pos', [('', _("Todas"))] + _POSITION_FILTERS, position),
+        'hand_chips': _filter_chips(request, 'hand', [('', _("Todas"))] + _HAND_FILTERS, hand),
+        'team_chips': _filter_chips(request, 'team', [('', _("Solo mi equipo")), ('0', _("Incluir fuera del equipo"))],
+                                   '' if only_team else '0'),
         # «Copiar de SNP / LAPI» y las fichas copiadas que esperan a que su jugador acepte.
         'copy_sources': player_copy.managed_pairs(request),
         'copy_offer': _copy_offer(request),
         'pending_copies': set(Invitation.objects.pending().filter(club=request.club, player__user__isnull=True)
-                              .values_list('player_id', flat=True)) if request.membership.can_manage else set(),
+                              .values_list('player_id', flat=True)) if can_manage else set(),
     }
     if request.membership.is_admin:
         context.update(_complete_team_context(request.club))

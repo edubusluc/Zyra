@@ -173,6 +173,16 @@ class CallLogPageTests(PenaltyBase):
         self.assertContains(page, "Llegó tarde: 20 min")
         self.assertContains(page, reverse("delete_penalty"))
 
+    def test_list_starts_with_the_called_players_and_shows_their_warnings(self):
+        Penalty.objects.create(player=self.ana, call=self.call, kind="late", reason="20 min")
+        self.call.players.set([self.ana])
+        page = self.client.get(reverse("view_call_log", args=[self.call.public_id]))
+        players = {p.id: p for p in page.context["players"]}
+        self.assertEqual([p.id for p in page.context["players"] if p.is_called], [self.ana.id])
+        self.assertEqual(players[self.ana.id].call_warnings, ["Llegó tarde: 20 min"])
+        self.assertContains(page, 'data-penalty-filter="called" aria-pressed="true"')
+        self.assertContains(page, "data-called>", count=1)
+
     def test_member_sees_neither_form_nor_penalty_list(self):
         Penalty.objects.create(player=self.ana, call=self.call, kind="late")
         self.client.login(username="member", password=PASSWORD)
@@ -270,6 +280,14 @@ class EditPenaltyTests(PenaltyBase):
         response = self.client.get(self.url)
         self.assertContains(response, "5 min")
         self.assertContains(response, "Ana")
+
+    def test_same_reason_buttons_with_icons_when_creating_and_editing(self):
+        edit = self.client.get(self.url)
+        create = self.client.get(reverse("view_call_log", args=[self.pen.call.public_id]))
+        for icon in ("fa-user-xmark", "fa-clock", "fa-calendar-xmark", "fa-comment-slash", "fa-pen"):
+            self.assertContains(edit, icon)
+            self.assertContains(create, icon)
+        self.assertContains(edit, 'value="late" required checked')
 
     def test_edit_updates_kind_and_detail_and_returns_to_next(self):
         response = self.client.post(self.url, {"kind": "conduct", "reason": "Gritos", "next": self.history})

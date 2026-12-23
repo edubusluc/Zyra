@@ -1,69 +1,53 @@
-{% extends 'base.html' %}
-{% load static i18n %}
+{% extends 'auth_base.html' %}
+{% load i18n socialaccount %}
 
 {% block title %}{% translate "Iniciar sesión" %} · Zyra{% endblock %}
 {% block description %}{% translate "Accede a Zyra para gestionar las convocatorias, partidos y estadísticas de tu equipo de pádel." %}{% endblock %}
 
-{% block body_attrs %} class="z-login-page{% if is_app %} z-app{% endif %}"{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'public-header.css' %}"><link rel="stylesheet" href="{% static 'login.css' %}">{% endblock %}
-{% block header %}{% if not is_app %}{% url 'home' as home_url %}{% include 'includes/public_header.html' with back_url=home_url %}{% endif %}{% endblock %}
-
-{% block content %}
-{% load socialaccount %}
-<div class="z-login">
-    <section class="z-login-form">
-        <div class="z-login-box">
-            <span class="z-login-mark"><img src="{% static 'zyra/logo.svg' %}" alt="Zyra"></span>
-            <h1>{% blocktranslate trimmed %}Te damos la bienvenida a <em>Zyra</em>{% endblocktranslate %}</h1>
-            <p class="z-login-sub">{% translate "Entra con tu usuario o email para ver tus convocatorias, parejas y estadísticas." %}</p>
-            {% if form.non_field_errors %}
-            <div class="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>
-            {% endif %}
-            <form method="post" novalidate data-loading-text="{% translate 'Entrando…' %}">
-                {% csrf_token %}
-                <input type="hidden" name="next" value="{{ next }}">
-                <p>
-                    <label for="{{ form.username.id_for_label }}">{% translate "Usuario o email" %}</label>
-                    <input type="text" name="username" id="{{ form.username.id_for_label }}" value="{{ form.username.value|default:'' }}" placeholder="{% translate 'ana@correo.com' %}" autocomplete="username" autofocus required>
-                </p>
-                <p>
-                    <label for="{{ form.password.id_for_label }}">{% translate "Contraseña" %}</label>
-                    <input type="password" name="password" id="{{ form.password.id_for_label }}" placeholder="{% translate 'Escribe tu contraseña' %}" autocomplete="current-password" required>
-                </p>
-                <div class="z-login-row">
-                    <p class="form-check">
-                        <input type="checkbox" class="form-check-input" name="remember" id="login-remember"{% if request.method != 'POST' or request.POST.remember %} checked{% endif %}>
-                        <label for="login-remember" class="form-check-label">{% translate "Mantener la sesión iniciada" %}</label>
-                    </p>
-                    <a href="{% url 'account_reset_password' %}">{% translate "¿Has olvidado tu contraseña?" %}</a>
-                </div>
-                <button type="submit" class="btn btn-primary btn-lg">{% translate "Entrar" %}</button>
-            </form>
-            {% if google_login_enabled or apple_login_enabled %}
-            <div class="z-or"><span>{% translate "O continúa con" %}</span></div>
-            <div class="z-login-social">
-                {% if google_login_enabled %}
-                <form method="post" action="{% provider_login_url 'google' %}" data-loading-text="{% translate 'Conectando con Google…' %}">
-                    {% csrf_token %}
-                    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-                    <button type="submit" class="btn btn-outline-light btn-lg z-google-btn">{% include 'includes/google_logo.html' %}<span class="visually-hidden">{% translate "Continuar con Google" %}</span><span aria-hidden="true">Google</span></button>
-                </form>
-                {% endif %}
-                {% if apple_login_enabled %}
-                <form method="post" action="{% url 'apple_login' %}" data-loading-text="{% translate 'Conectando con Apple…' %}">
-                    {% csrf_token %}
-                    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-                    <button type="submit" class="btn btn-outline-light btn-lg z-google-btn">{% include 'includes/apple_logo.html' %}<span class="visually-hidden">{% translate "Continuar con Apple" %}</span><span aria-hidden="true">Apple</span></button>
-                </form>
-                {% endif %}
-            </div>
-            {% endif %}
-{% if google_login_enabled or apple_login_enabled %}<p class="z-auth-foot z-privacy-notice">{% url 'terms' as terms_url %}{% url 'privacy' as privacy_url %}{% blocktranslate trimmed %}Si entras con Google o Apple por primera vez, se creará tu cuenta y aceptas los <a href="{{ terms_url }}" target="_blank" rel="noopener">Términos</a> y la <a href="{{ privacy_url }}" target="_blank" rel="noopener">Política de privacidad</a>.{% endblocktranslate %}</p>{% endif %}
-        {% if next %}<p class="z-auth-foot">{% url 'register_account' as account_url %}{% with next_q=next|urlencode:'' %}{% with account_url=account_url|add:'?next='|add:next_q %}{% blocktranslate trimmed %}¿Aún no tienes cuenta? <a href="{{ account_url }}">Crear mi cuenta</a>{% endblocktranslate %}{% endwith %}{% endwith %}</p>{% endif %}
-        {% if not next %}<p class="z-auth-foot">{% url 'register' as register_url %}{% blocktranslate trimmed %}¿Aún no tienes cuenta? <a href="{{ register_url }}">Crear cuenta</a>{% endblocktranslate %}</p>{% endif %}
+{% block auth %}
+    <h1>{% blocktranslate trimmed %}Te damos la bienvenida a <em>Zyra</em>{% endblocktranslate %}</h1>
+    <p class="z-login-sub">{% translate "Entra con tu usuario o email para ver tus convocatorias, parejas y estadísticas." %}</p>
+    {% include 'includes/auth_errors.html' %}
+    <form method="post" novalidate data-loading-text="{% translate 'Entrando…' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <p>
+            <label for="{{ form.username.id_for_label }}">{% translate "Usuario o email" %}</label>
+            <input type="text" name="username" id="{{ form.username.id_for_label }}" value="{{ form.username.value|default:'' }}" placeholder="{% translate 'ana@correo.com' %}" autocomplete="username" autofocus required>
+        </p>
+        <p>
+            <label for="{{ form.password.id_for_label }}">{% translate "Contraseña" %}</label>
+            <input type="password" name="password" id="{{ form.password.id_for_label }}" placeholder="{% translate 'Escribe tu contraseña' %}" autocomplete="current-password" required>
+        </p>
+        <div class="z-login-row">
+            <p class="form-check">
+                <input type="checkbox" class="form-check-input" name="remember" id="login-remember"{% if request.method != 'POST' or request.POST.remember %} checked{% endif %}>
+                <label for="login-remember" class="form-check-label">{% translate "Mantener la sesión iniciada" %}</label>
+            </p>
+            <a href="{% url 'account_reset_password' %}">{% translate "¿Has olvidado tu contraseña?" %}</a>
         </div>
-    </section>
-
-    {% include 'includes/auth_preview.html' %}
-</div>
+        <button type="submit" class="btn btn-primary btn-lg">{% translate "Entrar" %}</button>
+    </form>
+    {% if google_login_enabled or apple_login_enabled %}
+    <div class="z-or"><span>{% translate "O continúa con" %}</span></div>
+    <div class="z-login-social">
+        {% if google_login_enabled %}
+        <form method="post" action="{% provider_login_url 'google' %}" data-loading-text="{% translate 'Conectando con Google…' %}">
+            {% csrf_token %}
+            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+            <button type="submit" class="btn btn-outline-light btn-lg z-google-btn">{% include 'includes/google_logo.html' %}<span class="visually-hidden">{% translate "Continuar con Google" %}</span><span aria-hidden="true">Google</span></button>
+        </form>
+        {% endif %}
+        {% if apple_login_enabled %}
+        <form method="post" action="{% url 'apple_login' %}" data-loading-text="{% translate 'Conectando con Apple…' %}">
+            {% csrf_token %}
+            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+            <button type="submit" class="btn btn-outline-light btn-lg z-google-btn">{% include 'includes/apple_logo.html' %}<span class="visually-hidden">{% translate "Continuar con Apple" %}</span><span aria-hidden="true">Apple</span></button>
+        </form>
+        {% endif %}
+    </div>
+    {% endif %}
+{% if google_login_enabled or apple_login_enabled %}<p class="z-auth-foot z-privacy-notice">{% url 'terms' as terms_url %}{% url 'privacy' as privacy_url %}{% blocktranslate trimmed %}Si entras con Google o Apple por primera vez, se creará tu cuenta y aceptas los <a href="{{ terms_url }}" target="_blank" rel="noopener">Términos</a> y la <a href="{{ privacy_url }}" target="_blank" rel="noopener">Política de privacidad</a>.{% endblocktranslate %}</p>{% endif %}
+{% if next %}<p class="z-auth-foot">{% url 'register_account' as account_url %}{% with next_q=next|urlencode:'' %}{% with account_url=account_url|add:'?next='|add:next_q %}{% blocktranslate trimmed %}¿Aún no tienes cuenta? <a href="{{ account_url }}">Crear mi cuenta</a>{% endblocktranslate %}{% endwith %}{% endwith %}</p>{% endif %}
+{% if not next %}<p class="z-auth-foot">{% url 'register' as register_url %}{% blocktranslate trimmed %}¿Aún no tienes cuenta? <a href="{{ register_url }}">Crear cuenta</a>{% endblocktranslate %}</p>{% endif %}
 {% endblock %}

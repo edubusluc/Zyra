@@ -31,7 +31,7 @@ def onboarding_steps(club):
         "title": _("Añade a tus jugadores"),
         "help": _("Crea las fichas de los jugadores de tu equipo para poder convocarlos."),
         "url": reverse("create_player"),
-        "action": _("Añadir jugador"),
+        "action": _("Nuevo jugador"),
         "done": players_done,
     }
     return [
@@ -58,7 +58,7 @@ def onboarding_steps(club):
             "title": _("Crea tu primer enfrentamiento"),
             "help": _("Programa el próximo enfrentamiento para preparar la convocatoria y las parejas."),
             "url": reverse("create_match"),
-            "action": _("Crear enfrentamiento"),
+            "action": _("Nuevo enfrentamiento"),
             "done": Match.objects.filter(club=club).exists(),
         },
     ]

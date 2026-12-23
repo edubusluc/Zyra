@@ -1,0 +1,7 @@
+{% load i18n %}
+{# Lugar de un enfrentamiento. Recibe: form. #}
+<div class="z-fp-set" data-field data-place-row{% if form.hide_place %} hidden{% endif %}>
+    <div class="z-fp-label"><label for="{{ form.location.id_for_label }}">{% translate "Dónde" %}</label> {% translate "Escribe la dirección del club para que «Cómo llegar» funcione." as tip %}{% include 'includes/stat_tip.html' %}</div>
+    <div class="z-fp-line"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>{{ form.location }}</div>
+    {{ form.location.errors }}
+</div>

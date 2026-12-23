@@ -42,13 +42,15 @@ def month_weeks(first):
     return calendar.Calendar(firstweekday=0).monthdatescalendar(first.year, first.month)
 
 
-def month_events(clubs, weeks):
+def month_events(clubs, weeks, matches=None):
     """
     Enfrentamientos de los clubes ``clubs`` (uno o varios espacios) entre el primer y el último día de ``weeks``, agrupados por fecha:
-    ``{fecha: [enfrentamiento, ...]}`` ordenados por hora y, sin ella, al final del día.
+    ``{fecha: [enfrentamiento, ...]}`` ordenados por hora y, sin ella, al final del día. ``matches`` es la consulta ya
+    filtrada de la que salen (por defecto, todos los de ``clubs``).
     """
     first, last = weeks[0][0], weeks[-1][-1]
-    matches = (Match.objects.filter(club__in=clubs, start_date__range=(first, last))
+    matches = Match.objects.filter(club__in=clubs) if matches is None else matches
+    matches = (matches.filter(start_date__range=(first, last))
                .select_related("local", "visiting", "club")
                .order_by(*UPCOMING_ORDER))
     by_day = {}

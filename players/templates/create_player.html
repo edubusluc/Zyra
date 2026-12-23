@@ -1,60 +1,32 @@
 {% extends 'base.html' %}
 {% load static i18n %}
-{% block page_title %}{% translate "Nuevo jugador" %} · {% endblock %}
+{% block page_title %}{% translate "Crear jugador" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'form-page.css' %}">{% endblock %}
 
 {% block content %}
-    <script src="{% static 'js/player-picker.js' %}" defer></script>
-    <div class="table-container">
-        
-        <h1>{% translate "Nuevo jugador" %}</h1>
-        {% include 'includes/target_team.html' %}
-        <form method="POST" class="mt-4" enctype="multipart/form-data" data-similar-check data-loading-text="{% translate 'Creando el jugador…' %}">
-            {% csrf_token %}
+<div class="z-form-page">
+    {% url 'list_players' as back_url %}{% url 'create_player' as change_url %}
+    {% translate "Plantilla" context "equipo" as back_text %}{% translate "Crear jugador" as title %}{% translate "Crear jugador" as submit %}
+    {% if request.user_memberships|length > 1 %}{% include 'includes/form_head.html' with team_chip=True %}{% else %}{% include 'includes/form_head.html' %}{% endif %}
+
+    <form method="POST" enctype="multipart/form-data" data-similar-check data-loading-text="{% translate 'Creando el jugador…' %}">
+        {% csrf_token %}
         <input type="hidden" name="team" value="{{ request.club.public_id }}">
-            <input type="hidden" name="confirm_similar" value="">
-            {{ form.non_field_errors }}
-
-            <div class="mb-3">
-                <label for="{{ form.name.id_for_label }}" class="form-label">{% translate "Nombre" %}</label>
-                {{ form.name }}{{ form.name.errors }}  <!-- Se agregó la clase en la vista -->
+        <input type="hidden" name="confirm_similar" value="">
+        {{ form.non_field_errors }}
+        <div class="z-fp-duo">
+            {% include 'includes/player_card.html' with photo_field=form.photo %}
+            <div class="z-fp-flow">
+                {% include 'includes/player_fields.html' %}
             </div>
-
-            <div class="mb-3">
-                <label for="{{ form.last_name.id_for_label }}" class="form-label">{% translate "Apellidos" %}</label>
-                {{ form.last_name }}{{ form.last_name.errors }}  <!-- Se agregó la clase en la vista -->
-            </div>
-
-            <div class="mb-3">
-                <label for="{{ form.position.id_for_label }}" class="form-label">{% translate "Posición" %}</label>
-                {{ form.position }}{{ form.position.errors }}  <!-- Se agregó la clase en la vista -->
-            </div>
-
-            <div class="mb-3">
-                <label for="{{ form.skillfull_hand.id_for_label }}" class="form-label">{% translate "Mano hábil" %}</label>
-                {{ form.skillfull_hand }}{{ form.skillfull_hand.errors }}  <!-- Se agregó la clase en la vista -->
-            </div>
-
-            <div class="mb-3">
-                <label for="{{ form.joined_season.id_for_label }}" class="form-label">{% translate "Temporada en la que se unió al equipo" %}</label>
-                {{ form.joined_season }}{{ form.joined_season.errors }}
-                <small class="form-text">{% translate "Solo cuenta desde esa temporada en las estadísticas de convocatorias." %}</small>
-            </div>
-
-            <div class="mb-3">
-                <label for="{{ form.photo.id_for_label }}" class="form-label">{% translate "Foto" %}</label>
-                {{ form.photo }}{{ form.photo.errors }}  <!-- Se agregó la clase en la vista -->
-            </div>
-
-            {% if own_team.gender %}
-            <p class="form-text">{% blocktranslate with gender=own_team.get_gender_display %}Categoría: {{ gender }} (la del equipo del club).{% endblocktranslate %}</p>
-            {% endif %}
-
-            <div class="text-center">
-                <button type="submit" class="btn btn-primary">{% translate "Nuevo jugador" %}</button>
-            </div>
-        </form>
-    </div>
-    {% translate "Ya hay un jugador con un nombre parecido" as t_title %}
-    {% translate "En el equipo ya existe un jugador con este nombre y apellidos o unos muy parecidos:" as t_message %}
-    {% include 'includes/similar_modal.html' with title=t_title message=t_message similar=similar %}
+        </div>
+        {% include 'includes/form_actions.html' with cancel_url=back_url %}
+    </form>
+</div>
+{% translate "Ya hay un jugador con un nombre parecido" as t_title %}
+{% translate "En el equipo ya existe un jugador con este nombre y apellidos o unos muy parecidos:" as t_message %}
+{% include 'includes/similar_modal.html' with title=t_title message=t_message similar=similar %}
+<script src="{% static 'js/stats-tips.js' %}" defer></script>
+<script src="{% static 'js/crest.js' %}" defer></script>
+<script src="{% static 'js/form-page.js' %}" defer></script>
 {% endblock %}

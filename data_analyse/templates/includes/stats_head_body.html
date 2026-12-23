@@ -1,0 +1,13 @@
+{% load i18n %}
+{# Cuerpo de stats_head.html; comp_items = opciones de competición (con una sola o ninguna no se pintan). Con back_url y back_label (Advertencias), el equipo se sustituye por un enlace para volver. #}
+<header class="z-ml-head">
+  <div>
+    <span class="z-eyebrow">{% if back_url %}<a href="{{ back_url }}"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> {{ back_label }}</a> {% include 'includes/competition_badge.html' with code=current_club.competition name=current_club.rules.name %}{% elif eyebrow %}{{ eyebrow }}{% else %}{{ current_club.name }} {% include 'includes/competition_badge.html' with code=current_club.competition name=current_club.rules.name %}{% endif %}</span>
+    <h1>{% if title %}{{ title }}{% else %}{% translate "Estadísticas" %}{% endif %}</h1>
+  </div>
+  {% if comp_items|length > 1 %}
+  <nav class="st-comps" aria-label="{% translate 'Competición' %}">
+    {% for item in comp_items %}<a href="{% if item.url %}{{ item.url }}{% else %}{{ request.path }}?en={{ item.code }}{% endif %}"{% if item.active %} aria-current="page"{% endif %}>{% firstof item.label item.name %}</a>{% endfor %}
+  </nav>
+  {% endif %}
+</header>

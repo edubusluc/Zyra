@@ -1,0 +1,142 @@
+/* Listado de enfrentamientos: siguiente enfrentamiento, filas como índice y franja de pendientes.
+   La portada, la barra y el panel de filtros son comunes y están en style.css; el movimiento es solo de color y opacidad. */
+@layer screens {
+/* ---------- Siguiente enfrentamiento: la pista es el panel ---------- */
+.z-ml-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); margin: 24px 0 0; overflow: hidden; background: var(--z-surface); border: 1px solid var(--z-border); border-radius: var(--z-radius-lg); }
+.z-ml-hero::before { content: ""; position: absolute; inset: 8px; border: 1px solid rgba(var(--z-lime-rgb), .14); border-radius: 10px; pointer-events: none; }
+.z-ml-hero-main { position: relative; display: grid; gap: 10px; align-content: start; padding: 24px 32px 22px; min-width: 0; }
+.z-ml-hero-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.z-ml-hero-date { display: flex; align-items: flex-end; gap: 16px; }
+.z-ml-hero-date b { font: 400 clamp(3.2rem, 6vw, 5rem)/.82 var(--z-display); }
+.z-ml-hero-date span { display: grid; gap: 4px; padding-bottom: 3px; font-size: var(--z-fs-sm); color: var(--z-muted); text-transform: capitalize; }
+.z-ml-hero-date strong { font: 400 clamp(1.3rem, 2vw, 1.7rem)/1 var(--z-display); color: var(--z-text); text-transform: uppercase; }
+.z-ml-hero-teams { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 2px 0 0; font: 400 clamp(1.5rem, 2.6vw, 2.2rem)/1.05 var(--z-display); text-transform: uppercase; color: var(--z-muted); }
+.z-ml-hero-teams .is-own { color: var(--z-text); }
+.z-ml-hero-teams i { font: 800 .85rem var(--z-body); font-style: normal; letter-spacing: .2em; color: var(--z-lime); }
+.z-ml-hero-place { margin: 0; font-size: var(--z-fs-md); color: var(--z-muted); }
+.z-ml-hero-side { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 24px 32px 22px; background: rgba(10, 11, 9, .55); border-left: 1px solid var(--z-border); }
+.z-ml-hero-side .z-eyebrow { margin: 0 0 6px; }
+.z-ml-hero-side .z-flow4 { padding: 0; }
+.z-ml-hero-state { margin: 0; }
+.z-ml-hero-open { align-self: flex-start; }
+.z-ml-mine { margin: 0; font: 400 1.9rem/1.05 var(--z-display); text-transform: uppercase; }
+.z-ml-mine.is-ok { color: var(--z-lime); }
+.z-ml-mine.is-warn { color: var(--z-warning); }
+.z-ml-mine.is-muted { color: var(--z-muted); }
+.z-ml-group .z-ml-mine { font: 700 var(--z-fs-md) var(--z-body); text-transform: none; }
+.z-ml-hero + .z-ml-hero { margin-top: 10px; }
+@media (max-width: 991.98px) {
+    .z-ml-hero { grid-template-columns: 1fr; }
+    .z-ml-hero-side { border-left: 0; border-top: 1px solid var(--z-border); }
+    .z-ml-hero-main, .z-ml-hero-side { padding: 18px 18px; }
+}
+
+@media (max-width: 767.98px) {
+    /* Móvil: fecha a la izquierda y equipos a su lado, para que quepa entero sobre la barra inferior */
+    .z-ml-hero { margin-top: 12px; }
+    .z-ml-hero-main { grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; align-items: start; padding: 14px 18px 10px; }
+    .z-ml-hero-kicker, .z-ml-hero-place { grid-column: 1 / -1; }
+    .z-ml-hero-date { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .z-ml-hero-date b { font-size: 2.4rem; }
+    .z-ml-hero-date span { max-width: 78px; gap: 1px; padding: 0; line-height: 1.25; }
+    .z-ml-hero-date strong { font-size: 1.1rem; }
+    .z-ml-hero-teams { display: grid; align-self: center; gap: 2px; margin: 0; font-size: clamp(1.1rem, 5.5vw, 1.5rem); overflow-wrap: break-word; }
+    .z-ml-hero-teams i, .z-ml-hero-side .z-eyebrow { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .z-ml-hero-place { overflow: hidden; font-size: var(--z-fs-sm); text-overflow: ellipsis; white-space: nowrap; }
+    .z-ml-hero-side { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 12px; padding: 10px 18px 14px; }
+    .z-ml-hero-side > div:has(.z-flow4), .z-ml-hero-open { grid-column: 1 / -1; }
+    .z-ml-hero-state { grid-row: 1; grid-column: 2; }
+    .z-ml-hero-side:not(:has(.z-ml-mine)) .z-ml-hero-state { grid-column: 1 / -1; }
+    .z-ml-hero-open { align-self: auto; }
+    .z-ml-mine { font-size: 1.5rem; }
+}
+
+/* ---------- Grupos y filas ---------- */
+.z-ml-group { margin-top: 56px; }
+.z-ml-group--action .z-ml-group-title span { color: var(--z-warning); }
+.z-ml-group--upcoming .z-ml-group-title span { color: var(--z-lime); }
+.z-ml-group .z-fixtures { display: block; border-bottom: 1px solid var(--z-border); }
+.z-ml-group .z-fixtures > .z-fixture, .z-ml-group .z-fixtures > .z-fixture.z-fixture--closed { grid-column: auto; margin: 0; padding: 26px 12px; background: transparent; border: 0; border-top: 1px solid var(--z-border); border-radius: 0; box-shadow: none; overflow: visible; transition: background-color var(--z-dur-2) var(--z-ease), color var(--z-dur-2) var(--z-ease); }
+.z-ml-group .z-fixtures > .z-fixture { transition: background-color var(--z-dur-2) var(--z-ease); }
+.z-ml-group .z-fixture-team, .z-ml-group .z-closed-rival { transition: color var(--z-dur-2) var(--z-ease); }
+/* Hover suave: un velo lima y el nombre del equipo en lima; el resto de la fila no cambia de color. */
+.z-ml-group .z-fixtures > .z-fixture:hover { background-color: rgba(var(--z-lime-rgb), .07); }
+.z-ml-group .z-fixture:hover .z-fixture-team, .z-ml-group .z-fixture:hover .z-closed-rival { color: var(--z-lime); }
+.z-ml-group .z-fixture:focus-within { outline-offset: -2px; }
+/* Fecha grande, sin recuadro */
+.z-ml-group .z-fixture-date, .z-ml-group .z-closed-date { align-items: flex-start; height: auto; background: transparent; border-radius: 0; }
+.z-ml-group .z-fixture-date b { font: 400 clamp(2.6rem, 4.4vw, 3.6rem)/.9 var(--z-display); }
+.z-ml-group .z-fixture-date small, .z-ml-group .z-closed-date small { margin-top: 6px; font-size: var(--z-fs-xs); letter-spacing: .12em; text-transform: uppercase; color: var(--z-muted); }
+.z-ml-group .z-closed-date { font: 400 clamp(1.6rem, 3vw, 2.4rem)/.95 var(--z-display); }
+/* Equipos en una línea, con el nombre grande */
+.z-ml-group .z-fixture-teams { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+.z-ml-group .z-fixture-team { display: inline; font: 400 clamp(1.3rem, 2.4vw, 1.9rem)/1.1 var(--z-display); letter-spacing: .01em; }
+.z-ml-group .z-fixture-team img { display: none; }
+.z-ml-group .z-fixture-team + .z-fixture-team::before { content: "vs"; margin-right: 14px; font: 700 var(--z-fs-sm) var(--z-body); text-transform: none; color: var(--z-muted); }
+.z-ml-group .z-fixture-name { display: inline; white-space: normal; overflow: visible; }
+.z-ml-group .z-closed-rival { font: 400 clamp(1.3rem, 2.4vw, 1.9rem)/1.1 var(--z-display); text-transform: uppercase; white-space: normal; }
+.z-ml-group .z-fixture-score { font-size: clamp(2rem, 3.4vw, 2.8rem); }
+.z-ml-group .z-closed-score { font-size: clamp(1.8rem, 3vw, 2.6rem); }
+@media (min-width: 992px) {
+    .z-ml-group .z-fixtures > .z-fixture:not(.z-fixture--closed):not(.is-player) { grid-template-columns: 128px minmax(0, 1fr) 300px 200px; gap: 24px; align-items: center; }
+    .z-ml-group .z-fixtures > .z-fixture--closed { grid-template-columns: 128px minmax(0, 1fr) auto 20px; gap: 24px; }
+}
+/* Fila del jugador: misma línea que las demás, sin tarjeta de color */
+.z-ml-group .z-fixture.is-player { display: grid; grid-template-columns: 96px minmax(0, 1fr); grid-template-areas: "date head" "date teams" "date meta" "date foot"; gap: 8px 20px; align-items: start; border: 0; }
+.z-ml-group .z-fixture.is-player .z-pfx-head { grid-area: head; }
+.z-ml-group .z-fixture.is-player .z-pfx-head .z-fixture-state { margin-left: 0; }
+.z-ml-group .z-fixture.is-player .z-pfx-teams { grid-area: teams; margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+.z-ml-group .z-fixture.is-player .z-pfx-team { font-size: clamp(1.3rem, 2.4vw, 1.9rem); }
+.z-ml-group .z-fixture.is-player .z-pfx-team small { display: none; }
+.z-ml-group .z-fixture.is-player .z-pfx-vs { padding: 0; font: 700 var(--z-fs-sm) var(--z-body); color: var(--z-muted); background: none; }
+.z-ml-group .z-fixture.is-player .z-pfx-meta { grid-area: meta; }
+.z-ml-group .z-fixture.is-player .z-pfx-foot { grid-area: foot; justify-content: flex-start; gap: 16px; }
+@media (min-width: 992px) { .z-ml-group .z-fixtures:has(.is-player) { display: block; } }
+@media (max-width: 767.98px) {
+    .z-ml-group { margin-top: 32px; }
+    .z-ml-group .z-fixtures > .z-fixture, .z-ml-group .z-fixtures > .z-fixture.z-fixture--closed { padding: 20px 6px; }
+    .z-ml-group .z-fixtures > .z-fixture.z-fixture--closed { grid-template-columns: 72px minmax(0, 1fr) auto; gap: 8px 14px; }
+    .z-ml-group .z-fixture--closed .z-closed-open { grid-column: auto; }
+    .z-ml-group .z-closed-date { font-size: 1.35rem; }
+    .z-ml-group .z-closed-result .is-open { max-width: 5rem; padding-inline: 6px; text-align: center; white-space: normal; border-radius: var(--z-radius-sm); }
+    .z-ml-group .z-fixture.is-player { grid-template-columns: 72px minmax(0, 1fr); }
+}
+
+/* Lo programado más adelante: un enlace discreto en la cabecera de «Próximos» (o, sin ese grupo, bajo la portada). */
+.z-ml-group-head .z-ml-ahead-link { font-size: var(--z-fs-sm); }
+.z-ml-ahead { display: flex; justify-content: flex-end; margin: 14px 0 0; }
+.z-ml-ahead-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; color: var(--z-muted); text-decoration: none; transition: color var(--z-dur-1) var(--z-ease); }
+.z-ml-ahead-link:hover { color: var(--z-lime); }
+.z-ml-ahead-back { margin: 28px 0 0; text-align: center; }
+
+/* Pendientes de acción: franja roja bajo la barra (con uno, enlace directo; con varios, abre el panel) y su lista. */
+.z-ml-alert { display: flex; align-items: center; gap: 14px; width: 100%; margin: 14px 0 0; padding: 14px 18px; text-align: left; font: inherit; color: var(--z-text); text-decoration: none; background: rgba(255, 92, 99, .12); border: 1px solid rgba(255, 92, 99, .55); border-radius: var(--z-radius-lg); cursor: pointer; transition: background-color var(--z-dur-2) var(--z-ease); }
+.z-ml-alert:hover { background: rgba(255, 92, 99, .2); color: var(--z-text); }
+/* Nada vencido: solo enfrentamientos por preparar (capitán en un equipo y jugador en otro) */
+.z-ml-alert.is-ahead { background: rgba(255, 201, 64, .1); border-color: rgba(255, 201, 64, .5); }
+.z-ml-alert.is-ahead:hover { background: rgba(255, 201, 64, .16); }
+.is-ahead .z-ml-alert-dot, .z-ml-alert-dot.is-ahead { background: var(--z-warning); }
+.z-ml-alert:focus-visible { outline: 2px solid var(--z-lime); outline-offset: 2px; }
+.z-ml-alert-dot { flex: none; width: 10px; height: 10px; background: var(--z-danger); border-radius: 50%; }
+.z-ml-alert-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; flex: 1; min-width: 0; }
+.z-ml-alert-text b { font-weight: 800; }
+.z-ml-alert-text > span { color: var(--z-muted); font-size: var(--z-fs-sm); }
+.z-ml-alert-go { flex: none; font-weight: 700; font-size: var(--z-fs-sm); }
+.z-ml-pending { margin: 0; padding: 0 28px; list-style: none; }
+.z-ml-pending li { border-bottom: 1px solid var(--z-border); }
+.z-ml-pending a { display: grid; grid-template-columns: 44px 1fr; gap: 4px 16px; align-items: center; padding: 16px 0; color: var(--z-text); text-decoration: none; }
+.z-ml-pending a:hover .z-ml-pending-teams { color: var(--z-lime); }
+.z-ml-pending time { grid-row: span 2; font: 400 1.2rem/1 var(--z-display); text-transform: uppercase; color: var(--z-muted); text-align: center; }
+.z-ml-pending time b { display: block; font-size: 2rem; color: var(--z-text); }
+.z-ml-pending-teams { font-weight: 700; transition: color var(--z-dur-1) var(--z-ease); }
+.z-ml-pending-teams i { font-style: normal; font-size: .75rem; letter-spacing: .15em; color: var(--z-lime); }
+.z-ml-pending-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+@media (max-width: 767.98px) {
+    .z-ml-alert { min-height: 48px; margin-top: 8px; padding-block: 8px; }
+    .z-ml-alert-text > span { overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (max-width: 575.98px) { .z-ml-alert { flex-wrap: wrap; } .z-ml-alert-text { flex-basis: 10.5rem; } .z-ml-pending { padding-inline: 20px; } }
+
+/* Tras cerrar un panel con el ratón, el foco vuelve al botón pero sin marco; con el teclado sí se ve. */
+.z-ml-alert.no-ring:focus-visible { outline: none; }
+}

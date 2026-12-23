@@ -47,12 +47,12 @@ class RegisterWizardTests(TestCase):
     def test_division_has_a_help_line_with_help(self):
         self.assertContains(self.client.get(reverse("register_club")), "Nivel en el que juega el equipo")
 
-    def test_snp_is_preselected_and_the_exact_match_notice_is_folded(self):
+    def test_snp_is_preselected_and_the_exact_match_notice_is_a_tooltip(self):
         page = self.client.get(reverse("register_club"))
         self.assertEqual(page.context["snp_form"]["mode"].value(), "snp")
         html = page.content.decode()
         self.assertRegex(html, r'<input type="radio" name="snp-mode" value="snp"[^>]*checked')
-        self.assertContains(page, "<summary>Importante: debe coincidir con SNP</summary>")
+        self.assertContains(page, 'data-tip="El nombre y los apellidos deben coincidir exactamente')
 
     def test_empty_post_shows_errors_and_creates_nothing(self):
         response = self.client.post(reverse("register_club"), {"snp-mode": "manual"})
@@ -75,8 +75,10 @@ class RegisterWizardTests(TestCase):
         self.assertTrue(source.rstrip().endswith("init();\n})();"))
         self.assertNotIn("setTimeout(init", source)
         self.assertIn("is-stepping", source)
-        css = open(finders.find("style.css"), encoding="utf-8").read()
-        self.assertNotIn(".is-wizard [data-wizard-step]:not([hidden])", css)
+        css = open(finders.find("register.css"), encoding="utf-8").read()
+        for line in css.splitlines():
+            if "animation:" in line:
+                self.assertIn(".is-stepping", line)
 
     def test_player_registration_page_warns_that_a_captain_must_invite(self):
         choose = self.client.get(reverse("register"))
@@ -285,13 +287,15 @@ class ClubHubTests(TestCase):
         self.assertIn("Zona de peligro", html)
         self.assertLess(html.index("Zona de peligro"), html.index("leaveClubModal"))
 
-    def test_members_page_has_a_one_line_intro_and_folded_details(self):
+    def test_members_page_explains_invitations_and_roles_in_tooltips(self):
         html = self.client.get(reverse("club_members")).content.decode()
-        self.assertIn("Invita por email o comparte un enlace. Caduca a las 24 horas.", html)
-        self.assertIn("<summary>Más información</summary>", html)
+        self.assertIn('data-tip="Sirve para una sola persona, que podrá registrarse', html)
+        self.assertIn('data-tip="Lo pueden usar varias personas', html)
+        self.assertIn('data-tip="Capitán: gestiona todo el equipo', html)
+        self.assertNotIn("<summary>Más información</summary>", html)
 
     def test_club_legend_explains_club_team_and_group(self):
-        self.assertContains(self.client.get(reverse("club_home")), "Aquí configuras este equipo: sus miembros")
+        self.assertContains(self.client.get(reverse("club_home")), 'data-tip="Aquí configuras este equipo: sus miembros')
 
 
 class EmptyStatesTests(TestCase):
@@ -315,16 +319,17 @@ class EmptyStatesTests(TestCase):
 
     def test_create_match_has_a_single_type_selector(self):
         page = self.client.get(reverse("create_match"))
-        self.assertContains(page, "data-kind-select")
-        self.assertContains(page, '<option value="amistoso">Amistoso</option>')
+        self.assertContains(page, "data-kind-row")
+        self.assertContains(page, '<input type="radio" name="kind" value="amistoso">', html=True)
         self.assertContains(page, "Tipo de enfrentamiento")
 
-    def test_stats_without_closed_matches_are_one_card_without_tabs_or_filters(self):
+    def test_stats_without_closed_matches_keep_title_and_tabs_without_filters(self):
         for name in ("team_statistics", "player_statistics", "pair_statistics"):
             page = self.client.get(reverse(name))
             self.assertTemplateUsed(page, "stats_empty.html")
             self.assertContains(page, "Cierra tu primer enfrentamiento y verás esto")
-            self.assertNotContains(page, "st-tabs")
+            self.assertContains(page, "<h1>Estadísticas</h1>", html=True)
+            self.assertContains(page, "st-tabs")
             self.assertNotContains(page, "st-seasons")
 
     def test_stats_come_back_with_a_closed_match(self):
@@ -342,6 +347,7 @@ class EmptyStatesTests(TestCase):
         page = self.client.get(reverse("team_statistics"))
         self.assertContains(page, "Cuando tu capitán cierre el primer enfrentamiento")
         self.assertNotContains(page, reverse("create_match"))
+        self.assertContains(page, "Ver enfrentamientos")
 
     def test_players_list_empty_state_has_an_action_for_the_captain(self):
         Player.objects.filter(club=self.club).delete()

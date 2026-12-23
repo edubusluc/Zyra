@@ -1,0 +1,11 @@
+{% load i18n %}
+{# Mano hábil con una pala a cada lado. Pulsar lo ya elegido lo quita. Recibe: field. #}
+<fieldset class="z-fp-set" data-field>
+    <legend class="z-fp-label">{% translate "Mano hábil" %}</legend>
+    <input type="hidden" name="{{ field.html_name }}" value="NONE">
+    <div class="z-fp-hands">
+        <label><input type="radio" name="{{ field.html_name }}" value="Zurdo" data-optional{% if field.value == 'Zurdo' %} checked{% endif %}>{% include 'includes/racket.html' %}<span>{% translate "Zurdo" %}</span></label>
+        <label><input type="radio" name="{{ field.html_name }}" value="Diestro" data-optional{% if field.value == 'Diestro' %} checked{% endif %}><span>{% translate "Diestro" %}</span>{% include 'includes/racket.html' %}</label>
+    </div>
+    {{ field.errors }}
+</fieldset>

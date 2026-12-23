@@ -5,7 +5,7 @@ from allauth.account.forms import ChangePasswordForm, ResetPasswordForm, ResetPa
 from django import forms
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.password_validation import MinimumLengthValidator, get_default_password_validators
 from django.template.loader import render_to_string
 from django.utils.translation import gettext, gettext_lazy as _
@@ -21,6 +21,15 @@ from .services import club_of
 from .validators import plain_text, player_name
 
 User = get_user_model()
+
+
+class LoginForm(AuthenticationForm):
+    """Formulario de inicio de sesión con el error de credenciales en una frase corta."""
+
+    error_messages = {
+        **AuthenticationForm.error_messages,
+        "invalid_login": _("Usuario o contraseña incorrectos. Revisa las mayúsculas."),
+    }
 
 
 def password_min_length():
@@ -78,6 +87,8 @@ class ClubForm(forms.Form):
         self.fields["competition"].choices = [(c.code, c.name) for c in competitions]
         self.fields["competition"].initial = competitions[0].code
         plain_text(self, "name", "location")
+        self.fields["name"].widget.attrs["placeholder"] = _("Tu equipo")
+        self.fields["location"].widget.attrs["placeholder"] = _("Club o dirección")
         self.fields["default_time"] = default_time_field()
         if self.rules.divisions:
             self.fields["division"].widget.attrs["required"] = True
@@ -252,6 +263,7 @@ class InviteMemberForm(forms.Form):
     email = forms.EmailField(
         label=_("Email del jugador"),
         help_text=_("Le enviaremos un enlace para registrarse (o unirse con su cuenta) como miembro. Caduca en 24 horas."),
+        widget=forms.EmailInput(attrs={"placeholder": _("nombre@correo.com"), "autocomplete": "off"}),
     )
 
     def __init__(self, *args, club=None, **kwargs):

@@ -28,6 +28,14 @@ class CallListVisibilityTests(UxBase):
         self.club.call_list_public = value
         self.club.save()
 
+    def test_stage_toggle_follows_the_visual_order_at_both_widths(self):
+        """Escritorio: interruptor y luego volver. Móvil: volver, tipo e interruptor corto con nombre completo."""
+        html = self.ficha(self.user).content.decode()
+        wide, back, narrow = (html.index(text) for text in (
+            'z-only-wide', 'z-stage-back', '<span class="visually-hidden">Vista 3D</span>'))
+        self.assertLess(wide, back)
+        self.assertLess(back, narrow)
+
     def test_private_by_default_hides_names_open_and_closed(self):
         for closed in (False, True):
             Call.objects.all().delete()

@@ -1,0 +1,17 @@
+{% load i18n %}
+{# Campos comunes de crear y editar jugador. Recibe: form. #}
+<div class="z-fp-two">
+    <div class="z-fp-set" data-field>
+        <label for="{{ form.name.id_for_label }}" class="z-fp-label">{% translate "Nombre" %}</label>
+        <div class="z-fp-line">{{ form.name }}</div>
+        {{ form.name.errors }}
+    </div>
+    <div class="z-fp-set" data-field>
+        <label for="{{ form.last_name.id_for_label }}" class="z-fp-label">{% translate "Apellidos" %}</label>
+        <div class="z-fp-line">{{ form.last_name }}</div>
+        {{ form.last_name.errors }}
+    </div>
+</div>
+{% include 'includes/position_court.html' with field=form.position %}
+{% include 'includes/hand_choice.html' with field=form.skillfull_hand %}
+{% include 'includes/season_step.html' with field=form.joined_season %}

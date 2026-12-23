@@ -2,16 +2,16 @@
 {# El capitán enlaza una ficha libre con un miembro sin jugador. ``part``: «fields» (dentro del formulario de la ficha) o «form» (fuera, no se pueden anidar). #}
 {% if assignable %}
 {% if part == 'form' %}
-<form id="assign-player" method="post" action="{% url 'assign_player' player.public_id %}" data-confirm="{% blocktranslate with name=player.full_name %}¿Enlazar a {{ name }} con esa cuenta? Verá esta ficha y sus estadísticas como suyas.{% endblocktranslate %}" data-loading-text="{% translate 'Vinculando el jugador…' %}">{% csrf_token %}</form>
+<form id="assign-player" method="post" action="{% url 'assign_player' player.public_id %}" data-confirm-title="{% translate 'Enlazar con un miembro' %}" data-confirm-action="{% translate 'Enlazar' %}" data-confirm="{% blocktranslate with name=player.full_name %}La cuenta elegida será {{ name }} en el equipo. Verá esta ficha y sus estadísticas como suyas.{% endblocktranslate %}" data-loading-text="{% translate 'Vinculando el jugador…' %}">{% csrf_token %}</form>
 {% else %}
-<div class="mb-3">
-    <label for="assign-member">{% translate "Enlazar con un miembro" %}</label>
-    <div class="d-flex flex-wrap gap-2">
-        <select id="assign-member" name="member" form="assign-player" class="form-select w-auto" required>
+<div class="z-fp-assign" data-field>
+    <label class="form-label" for="assign-member">{% translate "Enlazar con un miembro" %}</label>
+    <div class="z-fp-assign-row">
+        <select id="assign-member" name="member" form="assign-player" class="form-select" required>
             <option value="" selected disabled>{% translate "Elige una cuenta" %}</option>
             {% for m in assignable %}<option value="{{ m.public_id }}">{{ m.user.username }}{% if m.user.email %} · {{ m.user.email }}{% endif %}</option>{% endfor %}
         </select>
-        <button type="submit" form="assign-player" class="btn btn-outline-primary">{% translate "Enlazar" %}</button>
+        <button type="submit" form="assign-player" class="btn btn-secondary">{% translate "Enlazar" %}</button>
     </div>
 </div>
 {% endif %}

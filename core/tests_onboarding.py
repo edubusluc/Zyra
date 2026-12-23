@@ -181,7 +181,9 @@ class SharedLinkTests(TestCase):
         email_inv = Invitation.objects.create(club=self.club, created_by=self.captain, email="eva@example.com")
         self.client.post(reverse("create_invitation_link"))
         self.assertTrue(self.club.invitations.pending().filter(pk=email_inv.pk).exists())
-        self.assertEqual(self.client.get(reverse("club_members")).content.decode().count("Enlace compartido"), 1)
+        page = self.client.get(reverse("club_members"))
+        self.assertEqual([inv for inv, *_ in page.context["invitations"]], [email_inv])
+        self.assertTrue(page.context["active_link"].reusable)
 
 
 class CaptainPlayerTests(TestCase):

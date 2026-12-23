@@ -163,6 +163,7 @@
   }
 
   function init() { document.querySelectorAll('select[data-picker]').forEach(enhance); }
+  window.zyraPicker = { init };  // para páginas que sustituyen contenido sin recargar (listado de enfrentamientos)
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();

@@ -1,27 +1,20 @@
 {% extends 'base.html' %}
-{% load i18n %}
+{% load static i18n %}
 {% block page_title %}{% translate "Calendario" %} · {% endblock %}
 
 {% block content %}
-<div class="z-page-head">
-    <div>
-        <span class="z-eyebrow">{% if multi_space and space_only_name %}{% blocktranslate with name=space_only_name %}Equipos de {{ name }}{% endblocktranslate %}{% elif multi_space %}{% translate "Todos tus equipos" %}{% else %}{{ current_club.name }}{% endif %}</span>
-        <h1>{% translate "Enfrentamientos" %}</h1>
-    </div>
-    <div class="z-actions">
-        {% if create_spaces %}<a href="{% url 'list_teams' %}" class="btn btn-secondary text-nowrap"><i class="fa-solid fa-shield-halved me-1" aria-hidden="true"></i> {% translate "Equipos rivales" %}</a>{% endif %}
-        {% include 'includes/create_match_button.html' %}
-    </div>
-</div>
+<script src="{% static 'js/player-picker.js' %}" defer></script>
+<script src="{% static 'js/match-filters.js' %}" defer></script>
+{% include 'includes/match_head.html' %}
+{% include 'includes/filter_bar.html' with panel='match-filters' bar_tabs='includes/match_view_tabs.html' bar_actions='includes/match_actions.html' %}
 
-{% include 'includes/match_view_tabs.html' with current='calendar' %}
-{% include 'includes/filters_row.html' %}
+{% include 'includes/match_filters_panel.html' %}
 
 <div class="z-cal-nav">
-    <a class="btn btn-secondary btn-sm" href="?month={{ month_prev }}" aria-label="{% translate 'Mes anterior' %}"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></a>
+    <a class="btn btn-secondary btn-sm" href="{{ month_prev_url }}" aria-label="{% translate 'Mes anterior' %}"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></a>
     <h2 class="z-cal-title" aria-live="polite">{{ month_first|date:"F Y" }}</h2>
-    <a class="btn btn-secondary btn-sm" href="?month={{ month_next }}" aria-label="{% translate 'Mes siguiente' %}"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
-    {% if not is_current_month %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'calendar_match' %}">{% translate "Hoy" %}</a>{% endif %}
+    <a class="btn btn-secondary btn-sm" href="{{ month_next_url }}" aria-label="{% translate 'Mes siguiente' %}"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
+    {% if not is_current_month %}<a class="btn btn-outline-secondary btn-sm" href="{{ today_url }}">{% translate "Hoy" %}</a>{% endif %}
 </div>
 
 {# Pantallas anchas: cuadrícula del mes. #}

@@ -1,0 +1,26 @@
+{% load tz i18n zyra_format %}
+{# Enlace de invitación compartido: copiar, WhatsApp, caducidad y quién se ha unido, crear otro y anular; sin enlace vigente, el botón de crearlo. Sale en el panel «Invitar» y en la pestaña Invitaciones de Miembros. Contexto: active_link y shared_link (invitación, enlace, texto de WhatsApp). #}
+<div class="z-fp-label"><span>{% translate "Enlace compartido" %}</span> {% translate "Lo pueden usar varias personas para registrarse o unirse con la cuenta que ya tengan. Caduca a las 24 horas." as tip %}{% include 'includes/stat_tip.html' %}</div>
+{% if active_link %}
+<div class="z-mb-url">
+    <input type="text" value="{{ shared_link.1 }}" readonly aria-label="{% translate 'Enlace de invitación' %}">
+    <button type="button" class="btn btn-primary" data-copy="{{ shared_link.1 }}">{% translate "Copiar" %}</button>
+    <a class="btn btn-secondary" target="_blank" rel="noopener" href="https://wa.me/?text={{ shared_link.2|urlencode }}" aria-label="{% translate 'Compartir por WhatsApp' %}"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>
+</div>
+<div class="z-mb-url-foot">
+    <span>{% blocktranslate trimmed with date=active_link.expires_at|timezone:'Europe/Madrid'|date:'d/m' time=active_link.expires_at|timezone:'Europe/Madrid'|date:'H:i' %}Caduca el {{ date }} a las {{ time }}{% endblocktranslate %} · {% blocktranslate trimmed count n=active_link.use_count %}{{ n }} persona se ha unido{% plural %}{{ n }} personas se han unido{% endblocktranslate %}</span>
+    <form method="post" action="{% url 'create_invitation_link' %}?en={{ request.club.competition }}" data-loading-text="{% translate 'Generando el enlace…' %}" data-confirm-title="{% translate 'Ya tienes un enlace activo' %}" data-confirm-action="{% translate 'Crear enlace nuevo' %}" data-confirm="{% blocktranslate trimmed with date=active_link.expires_at|timezone:'Europe/Madrid'|date_day time=active_link.expires_at|timezone:'Europe/Madrid'|date:'H:i' count n=active_link.use_count %}Tu enlace actual vale hasta el {{ date }} a las {{ time }} y se ha unido {{ n }} persona. Si creas uno nuevo, el actual dejará de funcionar.{% plural %}Tu enlace actual vale hasta el {{ date }} a las {{ time }} y se han unido {{ n }} personas. Si creas uno nuevo, el actual dejará de funcionar.{% endblocktranslate %}">
+        {% csrf_token %}
+        <button type="submit" class="z-mb-text">{% translate "Crear otro" %}</button>
+    </form>
+    <form method="post" action="{% url 'revoke_invitation' active_link.public_id %}" data-loading-text="{% translate 'Revocando la invitación…' %}">
+        {% csrf_token %}
+        <button type="submit" class="z-mb-text is-danger">{% translate "Anular" %} <span class="visually-hidden">{% translate "Enlace compartido" %}</span></button>
+    </form>
+</div>
+{% else %}
+<form method="post" action="{% url 'create_invitation_link' %}?en={{ request.club.competition }}" data-loading-text="{% translate 'Generando el enlace…' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-secondary"><i class="fa-solid fa-link me-1" aria-hidden="true"></i> {% translate "Crear enlace" %}</button>
+</form>
+{% endif %}

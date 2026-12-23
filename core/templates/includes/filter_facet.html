@@ -1,0 +1,5 @@
+{# Un apartado del panel de filtros: acordeón con sus opciones como enlaces. Parámetros: title, chips ({label, url, active}) y open=True para que salga desplegado. #}
+<details class="z-facc"{% if open %} open{% endif %}>
+    <summary><span>{{ title }}</span></summary>
+    <div class="z-fchips">{% for chip in chips %}<a class="z-fchip{% if chip.active %} is-active{% endif %}" href="{{ chip.url }}"{% if chip.active %} aria-current="page"{% endif %}>{{ chip.label }}</a>{% endfor %}</div>
+</details>

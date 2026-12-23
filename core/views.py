@@ -26,6 +26,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.text import slugify
 from django.utils.translation import gettext as _, ngettext
 
 from core.templatetags.zyra_format import date_short
@@ -42,10 +43,10 @@ from players.models import Player, SnpAccount, current_season
 from .adapters import GOOGLE_NEW_ACCOUNT_KEY
 from .blocklist import is_blocked, is_user_blocked
 from .decorators import club_admin_required, club_manager_required, club_required
-from .competition_picker import country_names, picker_entries
+from .competition_picker import picker_entries
 from .emails import send_invitation_email, send_welcome_email
 from . import guides, season_prep, spaces
-from .forms import CaptainPlayerForm, CaptainSnpForm, ClubForm, EmailChangeForm, InviteMemberForm, SignUpForm
+from .forms import CaptainPlayerForm, CaptainSnpForm, ClubForm, EmailChangeForm, InviteMemberForm, LoginForm, SignUpForm
 from .middleware import SESSION_KEY
 from backoffice import logins, privacy, signup
 from backoffice.models import LoginStat
@@ -318,6 +319,8 @@ class ThrottledLoginView(LoginView):
     contraseñas sin límite. (El login de allauth, /accounts/login/, ya tiene el suyo.)
     """
 
+    authentication_form = LoginForm
+
     def _typed(self):
         """Usuario o email escrito en el formulario."""
         return self.request.POST.get("username")
@@ -519,9 +522,6 @@ def register_club(request):
         # Selector de competición: las libres se eligen; en las que ya pertenece (capitán, gestor o
         # jugador) la tarjeta sale bloqueada con el nombre de su equipo.
         "picker": picker_entries(free, [] if anonymous else getattr(request, "user_memberships", [])),
-        "picker_countries": country_names(),
-        # Para register-wizard: divisiones de cada competición y si tiene SNP.
-        "competition_rules": {c.code: {"divisions": list(c.divisions), "snp": c.has_snp} for c in free},
         "google_next": f"{reverse('register_club')}?{FROM_GOOGLE_PARAM}=1",
     })
 
@@ -637,13 +637,17 @@ def club_home(request):
 def set_call_list_visibility(request):
     """
     El capitán decide si los jugadores ven el listado final de convocados cuando se cierra la convocatoria
-    (``public=1``) o no lo ven nunca (``public=0``, por defecto). Solo el capitán, solo POST; vuelve a «Equipo».
+    (``public=1``) o no lo ven nunca (``public=0``, por defecto). Solo el capitán, solo POST; vuelve a «Equipo» o, si lo pide
+    ``static/js/autosave.js``, responde con el mensaje en JSON.
     """
     club = request.club
     club.call_list_public = request.POST.get("public") == "1"
     club.save(update_fields=["call_list_public"])
-    messages.success(request, _("Los jugadores verán la lista de convocados al cerrar la convocatoria.")
-                     if club.call_list_public else _("Los jugadores ya no verán la lista de convocados."))
+    message = (_("Los jugadores verán la lista de convocados al cerrar la convocatoria.")
+               if club.call_list_public else _("Los jugadores ya no verán la lista de convocados."))
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return JsonResponse({"message": message})
+    messages.success(request, message)
     return redirect("club_home")
 
 
@@ -651,41 +655,63 @@ def set_call_list_visibility(request):
 @club_admin_required
 def club_members(request, invite_form=None):
     """
-    Página de miembros del club (solo capitanes, club_admin_required).
+    Página de miembros del club (solo capitanes, club_admin_required), en dos pestañas.
 
-    Muestra los miembros con su rol, el formulario de invitación y las invitaciones
-    pendientes, paginadas y filtrables por email (parámetro ``q``). create_invitation
-    la reutiliza con ``invite_form`` para mostrar los errores del formulario.
+    «Miembros» trae a todos con el jugador enlazado a su cuenta, separados en gestión y jugadores
+    (el buscador y los filtros son de ``static/js/members.js``). «Invitaciones» trae el enlace
+    compartido vigente y las pendientes, paginadas y filtrables por email (parámetro ``q``).
+    create_invitation la reutiliza con ``invite_form`` para mostrar los errores del formulario.
     """
     club = request.club
     invite_form = invite_form or InviteMemberForm(club=club)
     _style(invite_form)
-    memberships = list(club.memberships.select_related("user").order_by("user__username"))
-    players = {p.user_id: p for p in Player.objects.filter(club=club, user__isnull=False)}
-    for membership in memberships:
-        membership.player = players.get(membership.user_id)
+    management, players = _members_by_role(club)
     pending = club.invitations.pending()
-    has_invitations = pending.exists()
+    pending_total = pending.count()
+    # Enlace compartido vigente: al generar otro, este dejaría de funcionar (se avisa antes).
+    active_link = pending.filter(reusable=True).order_by("-created_at", "-id").first()
+    if active_link:
+        pending = pending.exclude(pk=active_link.pk)
     search = request.GET.get("q", "").strip()
     if search:
         pending = pending.filter(email__icontains=search)
     page = Paginator(pending.order_by("-created_at", "-id"), INVITATIONS_PER_PAGE).get_page(request.GET.get("page"))
-    # (invitación, enlace, texto para compartir por WhatsApp). El texto se monta aquí, sin HTML,
-    # y la plantilla solo lo codifica para la URL.
-    invitations = []
-    for inv in page:
-        url = request.build_absolute_uri(reverse("invitation", args=[inv.token]))
-        invitations.append((inv, url, _("Únete a %(club)s en Zyra: %(url)s") % {"club": club.name, "url": url}))
     extra = ("&" + urlencode({"q": search}) if search else "") + "#invitaciones"
-    # Enlace compartido vigente: al generar otro, este dejaría de funcionar (se avisa antes).
-    active_link = club.invitations.pending().filter(reusable=True).order_by("-created_at", "-id").first()
     return render(request, "club_members.html", {
-        "active_link": active_link,
-        "invite_form": invite_form, "memberships": memberships, "invitations": invitations,
+        "invite_form": invite_form, "management": management, "players": players,
+        "members_total": len(management) + len(players),
+        "unlinked_total": sum(not m.player for m in management + players),
         "successor_ids": set(eligible_successors(club).values_list("pk", flat=True)),
-        "managers_full": club.memberships.filter(role=Membership.MANAGER).count() >= Membership.MAX_MANAGERS,
-        "invitations_page": page, "has_invitations": has_invitations, "search": search, "extra": extra,
+        "managers_full": sum(m.is_manager for m in management) >= Membership.MAX_MANAGERS,
+        "active_link": active_link, "shared_link": _invitation_link(request, active_link) if active_link else None,
+        "invitations": [_invitation_link(request, inv) for inv in page], "invitations_page": page,
+        "pending_total": pending_total, "search": search, "extra": extra,
+        "show_invitations": bool(search or request.GET.get("page")),
     })
+
+
+def _members_by_role(club):
+    """
+    Miembros del club como (gestión, jugadores): el capitán y los gestores, y el resto. Cada
+    membresía lleva ``player`` (el jugador enlazado a su cuenta o None) y ``display_name`` (el
+    nombre del jugador o, sin él, el usuario), por el que se ordenan sin contar las tildes.
+    """
+    linked = {player.user_id: player for player in Player.objects.filter(club=club, user__isnull=False)}
+    members = list(club.memberships.select_related("user"))
+    for member in members:
+        member.player = linked.get(member.user_id)
+        member.display_name = member.player.short_name if member.player else member.user.username
+    members.sort(key=lambda m: (not m.is_admin, slugify(m.display_name), m.pk))
+    return [m for m in members if m.can_manage], [m for m in members if not m.can_manage]
+
+
+def _invitation_link(request, invitation):
+    """
+    (invitación, enlace, texto para compartir por WhatsApp). El texto se monta aquí, sin HTML,
+    y la plantilla solo lo codifica para la URL.
+    """
+    url = request.build_absolute_uri(reverse("invitation", args=[invitation.token]))
+    return invitation, url, _("Únete a %(club)s en Zyra: %(url)s") % {"club": invitation.club.name, "url": url}
 
 
 @spaces.follow_space

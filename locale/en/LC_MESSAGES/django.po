@@ -5618,10 +5618,6 @@ msgstr "Add your players"
 msgid "Crea las fichas de los jugadores de tu equipo para poder convocarlos."
 msgstr "Create your team's player profiles so you can call them up."
 
-#: core/onboarding.py:34
-msgid "Añadir jugador"
-msgstr "Add player"
-
 #: core/onboarding.py:40
 msgid "Conecta SNP o añade a tus jugadores"
 msgstr "Connect SNP or add your players"
@@ -6583,11 +6579,6 @@ msgid "Hacer capitán"
 msgstr "Make captain"
 
 #: core/templates/club_members.html:46
-#, python-format
-msgid "¿Quitar a %(username)s del club?"
-msgstr "Remove %(username)s from the club?"
-
-#: core/templates/club_members.html:46
 msgid "Quitando al miembro…"
 msgstr "Removing the member…"
 
@@ -7158,10 +7149,6 @@ msgstr "Manage the team's players and receive the call-up PDF report."
 #: core/templates/home.html:94
 msgid "Los miembros y las invitaciones los sigue gestionando el capitán."
 msgstr "Members and invitations are still managed by the captain."
-
-#: core/templates/home.html:87
-msgid "Crear un enfrentamiento"
-msgstr "Create a fixture"
 
 #: core/templates/home.html:89 core/templates/home.html:107
 msgid "Cerrando el aviso…"
@@ -10509,10 +10496,6 @@ msgstr "Player pages"
 msgid "En esta página"
 msgstr "On this page"
 
-#: data_analyse/templates/warnings_statistics.html:15
-msgid "solo lo ven el capitán y los gestores"
-msgstr "only the captain and managers see this"
-
 #: data_analyse/templates/warnings_statistics.html:24
 msgid "Sin advertencias"
 msgstr "No warnings"
@@ -12041,14 +12024,6 @@ msgid ""
 msgstr "There are no matches yet. First close the call-up and set the pairs."
 
 #: match/templates/call_for_match.html:283
-msgid ""
-"¿Reabrir el acta? Mientras esté abierta este enfrentamiento no cuenta en las"
-" estadísticas. Tendrás que volver a cerrarla."
-msgstr ""
-"Reopen the match report? While it is open this match does not count in the "
-"statistics. You will have to close it again."
-
-#: match/templates/call_for_match.html:283
 msgid "Reabriendo el acta…"
 msgstr "Reopening the match report…"
 
@@ -12341,53 +12316,9 @@ msgstr ""
 msgid "Se ha cerrado el acta del enfrentamiento contra %(rival)s."
 msgstr "The match record against %(rival)s has been closed."
 
-#: match/templates/enter_results.html:10
-msgid "Resultados del enfrentamiento"
-msgstr "Fixture results"
-
-#: match/templates/enter_results.html:14
-msgid ""
-"Rellena los partidos que ya se han jugado; los que dejes vacíos no se tocan."
-" Un set se gana 6-0 a 6-4, 7-5 o 7-6. El set 3 solo se juega si cada pareja "
-"ha ganado un set; puede ser un set normal o un super tie-break a 10 (10-8, "
-"11-9...)."
-msgstr ""
-"Fill in the matches already played; empty ones are left untouched. A set is "
-"won 6-0 to 6-4, 7-5 or 7-6. Set 3 is only played if each pair has won a set;"
-" it can be a regular set or a super tie-break to 10 with a 2-point lead."
-
 #: match/templates/enter_results.html:16
 msgid "Guardando los resultados…"
 msgstr "Saving the results…"
-
-#: match/templates/enter_results.html:25
-msgid "Guardado"
-msgstr "Saved"
-
-#: match/templates/enter_results.html:32
-#| msgid "Ya puedes alinear las parejas."
-msgid "¿Se presentaron las dos parejas?"
-msgstr "Did both pairs show up?"
-
-#: match/templates/enter_results.html:34
-#| msgid "Sí, se jugó"
-msgid "Sí, se jugó el partido"
-msgstr "Yes, the game was played"
-
-#: match/templates/enter_results.html:47 match/templates/enter_results.html:52
-#, python-format
-msgid "Partido %(n)s, set 1, %(team)s"
-msgstr "Match %(n)s, set 1, %(team)s"
-
-#: match/templates/enter_results.html:48 match/templates/enter_results.html:53
-#, python-format
-msgid "Partido %(n)s, set 2, %(team)s"
-msgstr "Match %(n)s, set 2, %(team)s"
-
-#: match/templates/enter_results.html:49 match/templates/enter_results.html:54
-#, python-format
-msgid "Partido %(n)s, set 3, %(team)s"
-msgstr "Match %(n)s, set 3, %(team)s"
 
 #: match/templates/enter_results.html:74
 #, python-format
@@ -12395,14 +12326,6 @@ msgid ""
 "%(local)s – %(visiting)s está fechado el %(date)s, que aún no ha llegado."
 msgstr ""
 "%(local)s – %(visiting)s is dated %(date)s, which has not arrived yet."
-
-#: match/templates/enter_results.html:77
-msgid "Es el enfrentamiento correcto: quiero poder cerrar su acta."
-msgstr "It is the right fixture: I want to be able to close its match sheet."
-
-#: match/templates/enter_results.html:83
-msgid "Guardar resultados"
-msgstr "Save results"
 
 #: match/templates/enter_results.html:85
 msgid "Guardar y cerrar acta"
@@ -12436,17 +12359,6 @@ msgid ""
 msgstr ""
 "Enter the games that were played: Zyra completes the match for the healthy "
 "pair (e.g. 3-2 becomes 3-6 / 0-6)."
-
-#: match/templates/includes/injury_fields.html:9
-msgid ""
-"Permite guardar un resultado incompleto (p. ej. 7-5 / 3-0): gana quien iba "
-"ganando."
-msgstr ""
-"Lets you save an incomplete score (e.g. 7-5 / 3-0): whoever was ahead wins."
-
-#: match/templates/includes/injury_fields.html:14
-msgid "¿Qué pareja se lesionó?"
-msgstr "Which pair got injured?"
 
 #: match/templates/includes/lineup_form.html:6
 msgid "Guardando las parejas…"
@@ -12638,10 +12550,6 @@ msgstr "<b data-selector-count>0</b> selected"
 #: match/templates/includes/result_form.html:19
 msgid "Guardando el resultado…"
 msgstr "Saving the result…"
-
-#: match/templates/includes/result_form.html:21
-msgid "Juegos por set"
-msgstr "Games per set"
 
 #: match/templates/includes/result_form.html:41
 msgid ""
@@ -13365,15 +13273,6 @@ msgstr "to"
 msgid "Copiar desde"
 msgstr "Copy from"
 
-#: players/templates/copy_players.html:26
-#, python-format
-msgid ""
-"Tu plantilla de %(competition)s tiene %(n)s jugadores; el máximo es %(max)s."
-" Zyra te avisa si te pasas, pero no te lo impide."
-msgstr ""
-"Your %(competition)s squad has %(n)s players; the maximum is %(max)s. Zyra "
-"warns you if you go over, but does not stop you."
-
 #: players/templates/copy_players.html:29
 #, python-format
 msgid ""
@@ -13722,17 +13621,6 @@ msgstr "Copy from %(competition)s"
 msgid "Gestionar plantilla"
 msgstr "Manage roster"
 
-#: players/templates/list_players.html:24
-#, python-format
-msgid ""
-"¿Tus jugadores de %(competition)s también juegan aquí? Cópialos en vez de "
-"crearlos a mano: solo se copian nombre, foto y posición, nunca sus "
-"estadísticas."
-msgstr ""
-"Do your %(competition)s players also play here? Copy them instead of "
-"creating them by hand: only name, photo and position are copied, never their"
-" statistics."
-
 #: players/templates/list_players.html:30
 msgid ""
 "¿Han llegado jugadores nuevos? Pide a Zyra que actualice tu equipo desde "
@@ -14032,10 +13920,6 @@ msgstr "failed"
 #: players/templates/snp_account.html:32
 msgid "todavía no se ha ejecutado"
 msgstr "hasn't run yet"
-
-#: players/templates/snp_account.html:37 players/templates/snp_account.html:92
-msgid "¿Borrar la cuenta SNP del club?"
-msgstr "Delete the club's SNP account?"
 
 #: players/templates/snp_account.html:37 players/templates/snp_account.html:92
 msgid "Borrando la cuenta SNP…"
@@ -14764,10 +14648,6 @@ msgstr "Which team do you want to create the rival in?"
 #: players/views.py
 msgid "¿En qué equipo quieres crear el jugador?"
 msgstr "Which team do you want to create the player in?"
-
-#: match/templates/list_match.html
-msgid "Pendientes de acción"
-msgstr "Pending action"
 
 #: match/templates/list_match.html
 msgid "Próximos"
@@ -16494,13 +16374,6 @@ msgstr "Release sheet"
 
 msgid "Ver mi ficha"
 msgstr "View my sheet"
-
-msgid ""
-"¿Liberar la ficha? La persona que la tuvo dejará de ver este historial en "
-"«Yo»."
-msgstr ""
-"Release the sheet? The person who had it will no longer see this history in "
-"“Me”."
 
 msgid "Liberando la ficha…"
 msgstr "Releasing the sheet…"
@@ -18798,9 +18671,6 @@ msgstr "Confirm your email to change how you sign in to Zyra."
 msgid "Desvinculando…"
 msgstr "Unlinking…"
 
-msgid "Dejarás de poder entrar con Apple. ¿Desvincular?"
-msgstr "You will no longer be able to sign in with Apple. Unlink?"
-
 msgid "Desvincular"
 msgstr "Unlink"
 
@@ -19339,6 +19209,387 @@ msgstr "How do you want to use <em>Zyra</em>?"
 msgid "¿Aún no tienes cuenta? <a href=\"%(register_url)s\">Crear cuenta</a>"
 msgstr "Don't have an account yet? <a href=\"%(register_url)s\">Create account</a>"
 
+# Listado de enfrentamientos: Filtrar y ordenar, siguiente enfrentamiento y estado personal.
+
+msgid "Balance de lo mostrado"
+msgstr "Balance of what is shown"
+
+msgid "Todas las posiciones"
+msgstr "All positions"
+
+msgid "Incluye fuera del equipo"
+msgstr "Including players off the team"
+
+msgid "Todos mis equipos"
+msgstr "All my teams"
+
+msgid "Todos los partidos"
+msgstr "All matches"
+
+msgid "Filtrar y ordenar"
+msgstr "Filter and sort"
+
+msgid "Borrar filtros"
+msgstr "Clear filters"
+
+msgid "Siguiente enfrentamiento"
+msgstr "Next match"
+
+msgid "VS"
+msgstr "VS"
+
+msgid "Por defecto"
+msgstr "Default"
+
+msgid "Más antiguos"
+msgstr "Oldest"
+
+msgid "Más recientes primero"
+msgstr "Most recent first"
+
+msgid "Más antiguos primero"
+msgstr "Oldest first"
+
+msgid "Aún sin convocatoria"
+msgstr "No call-up yet"
+
+msgid "No puedes jugar"
+msgstr "You can't play"
+
+msgid "Aún no lo sabes"
+msgstr "You don't know yet"
+
+msgid "Pendiente de tu respuesta"
+msgstr "Waiting for your answer"
+
+msgid "%(n)s filtro activo"
+msgid_plural "%(n)s filtros activos"
+msgstr[0] "%(n)s active filter"
+msgstr[1] "%(n)s active filters"
+
+msgid "Ver %(n)s enfrentamiento"
+msgid_plural "Ver %(n)s enfrentamientos"
+msgstr[0] "View %(n)s match"
+msgstr[1] "View %(n)s matches"
+
+msgid "Mismo día"
+msgstr "Same day"
+
+msgid "%(n)s más programado · Ver el calendario completo"
+msgid_plural "%(n)s más programados · Ver el calendario completo"
+msgstr[0] "%(n)s more scheduled · See the full calendar"
+msgstr[1] "%(n)s more scheduled · See the full calendar"
+
+msgid "Jugadores del equipo"
+msgstr "Team players"
+
+msgid "Solo mi equipo"
+msgstr "My team only"
+
+msgid "Incluir fuera del equipo"
+msgstr "Include players outside the team"
+
+msgid "Tú"
+msgstr "You"
+
+msgid "Vista de filas"
+msgstr "Row view"
+
+msgid "Ningún jugador coincide con los filtros."
+msgstr "No players match the filters."
+
+msgid "Ver %(n)s jugador"
+msgid_plural "Ver %(n)s jugadores"
+msgstr[0] "See %(n)s player"
+msgstr[1] "See %(n)s players"
+
+msgid "Vista"
+msgstr "View"
+
+msgid "Tarjetas"
+msgstr "Cards"
+
+msgid "Usuario o contraseña incorrectos. Revisa las mayúsculas."
+msgstr "Incorrect username or password. Check your capital letters."
+
+msgid "Resultado pendiente"
+msgstr "Result pending"
+
+msgid "Parejas decididas"
+msgstr "Pairs decided"
+
+msgid "Enfrentamientos sin cerrar"
+msgstr "Open fixtures"
+
+#, python-format
+msgid "%(n)s enfrentamiento vencido sin cerrar"
+msgid_plural "%(n)s enfrentamientos vencidos sin cerrar"
+msgstr[0] "%(n)s overdue fixture to close"
+msgstr[1] "%(n)s overdue fixtures to close"
+
+#, python-format
+msgid "%(n)s enfrentamiento por preparar"
+msgid_plural "%(n)s enfrentamientos por preparar"
+msgstr[0] "%(n)s fixture to prepare"
+msgstr[1] "%(n)s fixtures to prepare"
+
+#, python-format
+msgid "y %(n)s por preparar"
+msgid_plural "y %(n)s por preparar"
+msgstr[0] "and %(n)s to prepare"
+msgstr[1] "and %(n)s to prepare"
+
+#, python-format
+msgid "%(n)s vencido"
+msgid_plural "%(n)s vencidos"
+msgstr[0] "%(n)s overdue"
+msgstr[1] "%(n)s overdue"
+
+#: data_analyse/templates/warnings_statistics.html
+msgid "Ver advertencias"
+msgstr "View warnings"
+
+#: data_analyse/templates/rival_statistics.html
+#, python-format
+msgid "%(n)s rival encontrado"
+msgid_plural "%(n)s rivales encontrados"
+msgstr[0] "%(n)s opponent found"
+msgstr[1] "%(n)s opponents found"
+
+#: data_analyse/templates/pair_statistics.html
+#, python-format
+msgid "%(n)s pareja encontrada"
+msgid_plural "%(n)s parejas encontradas"
+msgstr[0] "%(n)s pair found"
+msgstr[1] "%(n)s pairs found"
+
+#: match/templates/list_match.html
+#, python-format
+msgid "%(n)s vencido sin cerrar"
+msgid_plural "%(n)s vencidos sin cerrar"
+msgstr[0] "%(n)s overdue, not closed"
+msgstr[1] "%(n)s overdue, not closed"
+
+#: match/templates/list_match.html
+msgid "por preparar"
+msgstr "to prepare"
+
+msgid "Jornada anterior"
+msgstr "Previous round"
+
+msgid "Jornada siguiente"
+msgstr "Next round"
+
+msgid "Jugáis en casa"
+msgstr "You play at home"
+
+msgid "Elige rival"
+msgstr "Choose opponent"
+
+msgid "Sin fecha"
+msgstr "No date"
+
+msgid "Sin lugar"
+msgstr "No venue"
+
+msgid "Buscar rival"
+msgstr "Search opponent"
+
+#, python-format
+msgid "%(local)s contra %(visiting)s"
+msgstr "%(local)s vs %(visiting)s"
+
+msgid "Obligatorio si eliges «Otro»."
+msgstr "Required if you choose “Other”."
+
+#, python-format
+msgid "%(player)s · %(local)s contra %(visiting)s · %(day)s"
+msgstr "%(player)s · %(local)s vs %(visiting)s · %(day)s"
+
+msgid "Crear jugador"
+msgstr "Create player"
+
+msgid "Contraseña guardada y oculta"
+msgstr "Password saved and hidden"
+
+msgid "Dirección del club"
+msgstr "Club address"
+
+msgid "Escudo del rival"
+msgstr "Opponent's crest"
+
+msgid "Subir escudo"
+msgstr "Upload crest"
+
+msgid "Cambiar escudo"
+msgstr "Change crest"
+
+msgid "Editar foto"
+msgstr "Edit photo"
+
+msgid "Editar foto actual"
+msgstr "Edit current photo"
+
+msgid "Está en tu grupo"
+msgstr "In your group"
+
+msgid "Media hora antes"
+msgstr "Half an hour earlier"
+
+msgid "Media hora después"
+msgstr "Half an hour later"
+
+msgid "Dónde"
+msgstr "Where"
+
+msgid "Escribe la dirección del club para que «Cómo llegar» funcione."
+msgstr "Type the club address so that “Directions” works."
+
+msgid "Foto del jugador"
+msgstr "Player's photo"
+
+msgid "Subir foto"
+msgstr "Upload photo"
+
+msgid "Nombre y apellidos"
+msgstr "First and last name"
+
+msgid "En el equipo desde"
+msgstr "In the team since"
+
+msgid "Temporada anterior"
+msgstr "Previous season"
+
+msgid "Temporada siguiente"
+msgstr "Next season"
+
+msgid "Esta ficha es de una cuenta y no se puede eliminar para no borrar sus estadísticas. Para sacarla de la plantilla, desmarca «En el equipo»."
+msgstr "This player sheet belongs to an account and cannot be deleted, so its statistics are kept. To take it out of the squad, untick “In the team”."
+
+#, python-format
+msgid "Acciones de %(name)s"
+msgstr "Actions for %(name)s"
+
+msgid "Ver ficha"
+msgstr "View player sheet"
+
+msgid "Ya hay dos gestores"
+msgstr "There are already two managers"
+
+msgid "Falta enlazar su jugador"
+msgstr "Their player is not linked yet"
+
+msgid "Quitar del equipo"
+msgstr "Remove from the team"
+
+msgid "Lo pueden usar varias personas para registrarse o unirse con la cuenta que ya tengan. Caduca a las 24 horas."
+msgstr "Several people can use it to sign up or join with an account they already have. It expires after 24 hours."
+
+#, python-format
+msgid "Caduca el %(date)s a las %(time)s"
+msgstr "Expires on %(date)s at %(time)s"
+
+msgid "Crear otro"
+msgstr "Create another"
+
+msgid "Crear enlace"
+msgstr "Create link"
+
+msgid "Buscar por nombre o email"
+msgstr "Search by name or email"
+
+msgid "Buscar miembro por nombre, usuario o email"
+msgstr "Search member by name, username or email"
+
+msgid "Mostrar"
+msgstr "Show"
+
+msgid "Buscar por email"
+msgstr "Search by email"
+
+msgid "Enviadas por email"
+msgstr "Sent by email"
+
+msgid "Capitán: gestiona todo el equipo, invita a los jugadores y puede pasar la gestión a otra persona. Gestor: lleva enfrentamientos, resultados, jugadores y rivales. Hasta dos por equipo."
+msgstr "Captain: manages the whole team, invites players and can hand it over to someone else. Manager: handles matches, results, players and opponents. Up to two per team."
+
+msgid "Solo consulta: ve la convocatoria, sus resultados y sus estadísticas. No edita nada."
+msgstr "View only: sees the call-up, their results and their statistics. Cannot edit anything."
+
+msgid "Nadie coincide con la búsqueda."
+msgstr "Nobody matches the search."
+
+msgid "Por email"
+msgstr "By email"
+
+msgid "Sirve para una sola persona, que podrá registrarse o unirse con la cuenta que ya tenga. Caduca a las 24 horas."
+msgstr "It is for one person only, who can sign up or join with an account they already have. It expires after 24 hours."
+
+msgid "nombre@correo.com"
+msgstr "name@email.com"
+
+#, python-format
+msgid "La convocatoria de %(local)s contra %(visiting)s ya está cerrada."
+msgstr "The call-up for %(local)s against %(visiting)s is already closed."
+
+#, python-format
+msgid "¿Tus jugadores de %(competition)s también juegan aquí?"
+msgstr "Do your %(competition)s players also play here?"
+
+msgid "Cópialos en vez de crearlos a mano: solo se copian nombre, foto y posición, nunca sus estadísticas."
+msgstr "Copy them instead of creating them by hand: only name, photo and position are copied, never their statistics."
+
+#, python-format
+msgid "Plantilla de %(competition)s: %(n)s de %(max)s jugadores"
+msgstr "%(competition)s squad: %(n)s of %(max)s players"
+
+msgid "Zyra te avisa si pasas del máximo, pero no te lo impide."
+msgstr "Zyra warns you if you go over the maximum, but does not stop you."
+
+msgid "Ver enfrentamientos"
+msgstr "View matches"
+
+#, python-format
+msgid "%(username)s dejará de ver el equipo y saldrá de la plantilla y de las convocatorias por jugar. Sus estadísticas se conservan."
+msgstr "%(username)s will no longer see the team and will leave the squad and the upcoming call-ups. Their statistics are kept."
+
+msgid "La persona que la tuvo dejará de ver este historial en «Yo»."
+msgstr "The person who had it will no longer see this history in “Me”."
+
+msgid "Zyra dejará de actualizar los puntos y la categoría de tus jugadores. Los datos que ya tiene se conservan."
+msgstr "Zyra will stop updating your players’ points and category. The data it already has is kept."
+
+msgid "Borrar cuenta SNP"
+msgstr "Delete SNP account"
+
+msgid "Reabrir acta"
+msgstr "Reopen match report"
+
+msgid "Mientras esté abierta este enfrentamiento no cuenta en las estadísticas. Tendrás que volver a cerrarla."
+msgstr "While it is open this fixture does not count in the statistics. You will have to close it again."
+
+msgid "Enviar recordatorio"
+msgstr "Send reminder"
+
+msgid "Eliminar advertencia"
+msgstr "Delete warning"
+
+msgid "Desvincular Apple"
+msgstr "Unlink Apple"
+
+msgid "Dejarás de poder entrar en Zyra con Apple. Tus otras formas de entrar siguen igual."
+msgstr "You will no longer be able to sign in to Zyra with Apple. Your other ways of signing in stay the same."
+
+msgid "Cerrar las demás sesiones"
+msgstr "Close the other sessions"
+
+msgid "Cerrar sesiones"
+msgstr "Close sessions"
+
+#, python-format
+msgid "%(username)s dejará de ver el equipo. Para volver necesitará otra invitación."
+msgstr "%(username)s will no longer see the team. They will need a new invitation to come back."
+
 msgid ""
 "Esa ficha no tiene tu nombre. Si eres tú, tu capitán puede enlazarla con tu "
 "cuenta."
@@ -19349,9 +19600,6 @@ msgstr ""
 #, python-format
 msgid "%(player)s está enlazado a su cuenta."
 msgstr "%(player)s is now linked to their account."
-
-msgid "Sin jugador enlazado"
-msgstr "No linked player"
 
 msgid "Esta ficha del equipo tiene tu nombre."
 msgstr "This player on the team has your name."
@@ -19364,11 +19612,11 @@ msgstr "If it's you, your captain can link it to your account"
 
 #, python-format
 msgid ""
-"¿Enlazar a %(name)s con esa cuenta? Verá esta ficha y sus estadísticas como "
-"suyas."
+"La cuenta elegida será %(name)s en el equipo. Verá esta ficha y sus "
+"estadísticas como suyas."
 msgstr ""
-"Link %(name)s to that account? They will see this player and its stats as "
-"their own."
+"The chosen account will be %(name)s in the team. They will see this player "
+"and its stats as their own."
 
 msgid "Vinculando el jugador…"
 msgstr "Linking the player…"
@@ -19381,3 +19629,29 @@ msgstr "Choose an account"
 
 msgid "Enlazar"
 msgstr "Link"
+
+msgid "¿Cerrar el acta?"
+msgstr "Close the match report?"
+
+msgid "Incidencia"
+msgstr "Incident"
+
+msgid "Ausencia"
+msgstr "No-show"
+
+msgid "Sin incidencias"
+msgstr "No incidents"
+
+msgid "Se lesionó"
+msgstr "Injured"
+
+msgid "Ninguna de las dos"
+msgstr "Neither pair"
+
+#, python-format
+msgid "Partido %(n)s, set %(set)s, %(team)s"
+msgstr "Game %(n)s, set %(set)s, %(team)s"
+
+#, python-format
+msgid "Borrar el resultado del partido %(n)s"
+msgstr "Delete the result of game %(n)s"

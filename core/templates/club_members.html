@@ -1,162 +1,111 @@
 {% extends 'base.html' %}
-{% load tz i18n zyra_format %}
+{% load tz i18n static %}
 {% block page_title %}{% translate "Miembros" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'form-page.css' %}"><link rel="stylesheet" href="{% static 'members.css' %}">{% endblock %}
 
 {% block content %}
-<div class="table-container my-4">
-    <h1>{% blocktranslate with club=current_club.name %}Miembros de {{ club }}{% endblocktranslate %}</h1>
-    {% include 'includes/space_switcher.html' %}
-
-    <h2 class="h4 z-heading-plain mt-3" id="invitar">{% translate "Invitar jugadores" %}</h2>
-    {% include 'includes/target_team.html' with invite=True %}
-    <p class="text-muted mb-2">{% translate "Invita por email o comparte un enlace. Caduca a las 24 horas." %}</p>
-    <details class="z-more-options mb-3">
-        <summary>{% translate "Más información" %}</summary>
-        <p class="text-muted small mt-2">{% translate "Podrá registrarse con usuario, email y contraseña o con Google, o unirse con la cuenta que ya tenga, y entrará como miembro. La invitación por email sirve para una sola persona; el enlace lo pueden usar varias." %}</p>
-    </details>
-    <form method="post" action="{% url 'create_invitation' %}?en={{ request.club.competition }}" class="mb-3" novalidate data-loading-text="{% translate 'Enviando la invitación…' %}">
-        {% csrf_token %}
-        {{ invite_form.as_p }}
-        <button type="submit" class="btn btn-primary"><i class="fa-regular fa-envelope" aria-hidden="true"></i> {% translate "Enviar invitación" %}</button>
-    </form>
-    <form method="post" action="{% url 'create_invitation_link' %}?en={{ request.club.competition }}" class="mb-3" data-loading-text="{% translate 'Generando el enlace…' %}"{% if active_link %} data-confirm-title="{% translate 'Ya tienes un enlace activo' %}" data-confirm-action="{% translate 'Crear enlace nuevo' %}" data-confirm="{% blocktranslate trimmed with date=active_link.expires_at|timezone:'Europe/Madrid'|date_day time=active_link.expires_at|timezone:'Europe/Madrid'|date:'H:i' count n=active_link.use_count %}Tu enlace actual vale hasta el {{ date }} a las {{ time }} y se ha unido {{ n }} persona. Si creas uno nuevo, el actual dejará de funcionar.{% plural %}Tu enlace actual vale hasta el {{ date }} a las {{ time }} y se han unido {{ n }} personas. Si creas uno nuevo, el actual dejará de funcionar.{% endblocktranslate %}"{% endif %}>
-        {% csrf_token %}
-        <button type="submit" class="btn btn-outline-primary"><i class="fa-solid fa-link" aria-hidden="true"></i> {% translate "Generar enlace de invitación" %}</button>
-    </form>
-    <details class="z-more-options mb-3">
-        <summary>{% translate "¿Qué puede hacer cada rol?" %}</summary>
-        <ul class="z-roles">
-            <li class="z-role is-captain">
-                <span class="z-badge z-badge--lime">{% translate "Capitán" %}</span>
-                <p><strong>{% translate "Gestiona todo el equipo." %}</strong> {% translate "Invita a los jugadores y puede pasar la gestión a otra persona. Solo hay uno por equipo." %}</p>
-            </li>
-            <li class="z-role is-manager">
-                <span class="z-badge">{% translate "Gestor" %}</span>
-                <p><strong>{% translate "Ayuda con el día a día." %}</strong> {% translate "Enfrentamientos, resultados, jugadores y rivales. Hasta dos por equipo." %}</p>
-            </li>
-            <li class="z-role is-player">
-                <span class="z-badge">{% translate "Jugador" %}</span>
-                <p><strong>{% translate "Solo consulta." %}</strong> {% translate "Ve la convocatoria, sus resultados y sus estadísticas; no edita nada." %}</p>
-            </li>
-        </ul>
-        <p class="text-muted small mt-2">{% translate "Los miembros son de este equipo: tus equipos de otras competiciones tienen los suyos. Para pasar la gestión a otra persona, pulsa «Hacer capitán» en su fila: tú pasarás a ser jugador (solo consulta). Para poder hacerlo, tiene que estar enlazado a un jugador de este equipo («Mi perfil»). Para eliminar el equipo, quita antes a todos los miembros y abandónalo desde Equipo." %}</p>
-    </details>
-
-    <h2 class="h4 z-heading-plain mt-4">{% translate "Miembros" %}</h2>
-    <div class="z-table-wrap"><table class="table align-middle z-table-stack">
-        <thead>
-            <tr><th>{% translate "Usuario" %}</th><th>{% translate "Email y rol" %}</th><th><span class="visually-hidden">{% translate "Acciones" %}</span></th></tr>
-        </thead>
-        <tbody>
-        {% for m in memberships %}
-            <tr>
-                <td>{{ m.user.username }}<span class="d-block small text-muted">{% if m.player %}{{ m.player.full_name }}{% else %}{% translate "Sin jugador enlazado" %}{% endif %}</span></td>
-                <td>
-                    <div class="d-flex flex-wrap gap-2 align-items-center">
-                        <span class="text-muted">{{ m.user.email|default:"—" }}</span>
-                        {% if m.is_admin %}<span class="z-badge z-badge--lime">{% translate "Capitán" %}</span>{% elif m.is_manager %}<span class="z-badge">{% translate "Gestor" %}</span>{% else %}<span class="text-muted">{% translate "Jugador (solo consulta)" %}</span>{% endif %}
-                        {# El email se cambia en «Mi perfil», que pide la contraseña actual. #}
-                        {% if m.user_id == request.user.id %}<a href="{% url 'my_profile' %}?edit=email" class="btn btn-sm btn-outline-primary">{% translate "Cambiar email" %}</a>{% endif %}
-                    </div>
-                </td>
-                <td class="text-end">
-                    {% if not m.is_admin %}
-                    {% if m.is_manager %}
-                    <form method="post" action="{% url 'set_manager' m.public_id %}" class="d-inline" data-loading-text="{% translate 'Guardando el rol…' %}">
-                        {% csrf_token %}<input type="hidden" name="enable" value="0">
-                        <button type="submit" class="btn btn-sm btn-outline-secondary">{% translate "Quitar gestor" %}</button>
-                    </form>
-                    {% elif managers_full %}
-                    <button type="button" class="btn btn-sm btn-outline-secondary" disabled title="{% translate 'Un equipo puede tener como máximo dos gestores.' %}">{% translate "Hacer gestor" %}</button>
-                    {% else %}
-                    <form method="post" action="{% url 'set_manager' m.public_id %}" class="d-inline" data-confirm="{% blocktranslate with username=m.user.username %}¿Hacer gestor a {{ username }}? Podrá crear enfrentamientos, convocatorias, alineaciones y resultados, cerrar actas, poner advertencias y gestionar jugadores y equipos. No podrá gestionar miembros, la cuenta SNP, reabrir actas ni eliminar el club.{% endblocktranslate %}" data-loading-text="{% translate 'Guardando el rol…' %}">
-                        {% csrf_token %}<input type="hidden" name="enable" value="1">
-                        <button type="submit" class="btn btn-sm btn-outline-primary">{% translate "Hacer gestor" %}</button>
-                    </form>
-                    {% endif %}
-                    {% if m.pk in successor_ids %}
-                    <form method="post" action="{% url 'transfer_captaincy' m.public_id %}" class="d-inline" data-confirm="{% blocktranslate with username=m.user.username %}¿Traspasar la capitanía a {{ username }}? Tú pasarás a ser miembro.{% endblocktranslate %}" data-loading-text="{% translate 'Traspasando la capitanía…' %}">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-sm btn-outline-primary">{% translate "Hacer capitán" %}</button>
-                    </form>
-                    {% endif %}
-                    <form method="post" action="{% url 'remove_member' m.public_id %}" data-confirm-danger data-confirm-action="{% translate 'Quitar' %}" data-confirm="{% blocktranslate with username=m.user.username %}¿Quitar a {{ username }} del club?{% endblocktranslate %}" data-loading-text="{% translate 'Quitando al miembro…' %}">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-sm btn-danger">{% translate "Quitar" %}</button>
-                    </form>
-                    {% endif %}
-                </td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table></div>
-
-    {% if has_invitations %}
-    <h2 class="h4 z-heading-plain mt-4" id="invitaciones">{% translate "Invitaciones pendientes" %}</h2>
-    <div class="z-toolbar">
-        <div class="z-toolbar-group">
-            <form method="get" action="#invitaciones" class="z-search" role="search">
-                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                <input type="search" name="q" placeholder="{% translate 'Buscar por email...' %}" value="{{ search }}" aria-label="{% translate 'Buscar invitación por email' %}">
-            </form>
-            {% if search %}
-            <span class="text-muted small">{% blocktranslate trimmed count n=invitations_page.paginator.count %}{{ n }} resultado{% plural %}{{ n }} resultados{% endblocktranslate %}</span>
-            <a href="{% url 'club_members' %}#invitaciones" class="btn btn-outline-secondary btn-sm">{% translate "Limpiar" %}</a>
-            {% endif %}
-        </div>
+<script src="{% static 'js/members.js' %}" defer></script>
+<script src="{% static 'js/live-search.js' %}" defer></script>
+<script src="{% static 'js/stats-tips.js' %}" defer></script>
+<div class="z-form-page z-mb" data-members>
+<div class="z-page-head is-section z-mb-head">
+    <div>
+        <a href="{% url 'club_home' %}" class="z-eyebrow"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> {% translate "Equipo" %}</a>
+        <h1>{% translate "Miembros" %}</h1>
     </div>
-    {% if invitations %}
-    <div class="z-table-wrap"><table class="table align-middle z-table-stack">
-        <thead><tr><th>{% translate "Enviada a" %}</th><th>{% translate "Enlace" %}</th><th>{% translate "Caduca" %}</th><th><span class="visually-hidden">{% translate "Acciones" %}</span></th></tr></thead>
-        <tbody>
-        {% for inv, url, wa_text in invitations %}
-            <tr>
-                <td>{% if inv.email %}{{ inv.email }}{% else %}<span class="text-muted">{% translate "Enlace compartido" %}</span>{% if inv.reusable %}<br><small class="text-muted">{% blocktranslate trimmed count n=inv.use_count %}{{ n }} persona se ha unido{% plural %}{{ n }} personas se han unido{% endblocktranslate %}</small>{% endif %}{% endif %}</td>
-                <td>
-                {% if inv.email %}
-                    <span class="text-muted small">{% translate "Se gestiona por correo" %}</span>
-                {% else %}
-                    <div class="input-group input-group-sm" style="min-width: 260px;">
-                        <input type="text" class="form-control" value="{{ url }}" readonly aria-label="{% translate 'Enlace de invitación' %}" id="invite-{{ inv.id }}">
-                        <button type="button" class="btn btn-outline-primary" data-copy="#invite-{{ inv.id }}"><i class="fa-regular fa-copy" aria-hidden="true"></i> {% translate "Copiar" %}</button>
-                        <a class="btn btn-outline-success" target="_blank" rel="noopener" href="https://wa.me/?text={{ wa_text|urlencode }}" aria-label="{% translate 'Compartir por WhatsApp' %}"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>
-                    </div>
-                {% endif %}
-                </td>
-                <td class="text-nowrap">{{ inv.expires_at|timezone:"Europe/Madrid"|date:"d/m H:i" }}</td>
-                <td class="text-end">
-                    <form method="post" action="{% url 'revoke_invitation' inv.public_id %}" data-loading-text="{% translate 'Revocando la invitación…' %}">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-sm btn-outline-danger">{% translate "Anular" %}</button>
-                    </form>
-                </td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table></div>
-    {% include 'includes/pagination.html' with page=invitations_page extra=extra %}
-    {% else %}
-    <p class="text-muted">{% blocktranslate %}No hay invitaciones pendientes para «{{ search }}».{% endblocktranslate %}</p>
-    {% endif %}
-    {% endif %}
+    <div class="z-mb-team">
+        {% if request.space_switcher %}{% include 'includes/competition_selector.html' with items=request.space_switcher %}
+        {% else %}<p class="z-fp-team">{% with own=request.club.own_team %}<img src="{% if own.photo %}{{ own.photo.url }}{% else %}{% static 'zyra/team.svg' %}{% endif %}" alt="">{% endwith %} <strong>{{ request.club.name }}</strong> {% include 'includes/competition_badge.html' with code=request.club.competition name=request.club.rules.name short=True %}</p>{% endif %}
+    </div>
+    <button type="button" class="btn btn-primary z-mb-invite" data-dialog-open="invitar" aria-haspopup="dialog"><i class="fa-solid fa-user-plus me-1" aria-hidden="true"></i> {% translate "Invitar" %}</button>
 </div>
-{% translate "Copiado" as t_copied %}
-<script>
-document.querySelectorAll('[data-copy]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-        var input = document.querySelector(btn.dataset.copy);
-        var done = function () {
-            var icon = document.createElement('i');
-            icon.className = 'fa-solid fa-check';
-            icon.setAttribute('aria-hidden', 'true');
-            btn.replaceChildren(icon, document.createTextNode(' ' + '{{ t_copied|escapejs }}'));
-        };
-        if (navigator.clipboard) {
-            navigator.clipboard.writeText(input.value).then(done);
-        } else {
-            input.select(); document.execCommand('copy'); done();
-        }
-    });
-});
-</script>
+
+<div class="z-mb-tabs" role="tablist" aria-label="{% translate 'Miembros e invitaciones' %}">
+    <button type="button" role="tab" id="tab-miembros" aria-controls="miembros" aria-selected="{% if show_invitations %}false{% else %}true{% endif %}"{% if show_invitations %} tabindex="-1"{% endif %}>{% translate "Miembros" %} <span>{{ members_total }}</span></button>
+    <button type="button" role="tab" id="tab-invitaciones" aria-controls="invitaciones" aria-selected="{% if show_invitations %}true{% else %}false{% endif %}"{% if not show_invitations %} tabindex="-1"{% endif %}>{% translate "Invitaciones" %} <span>{{ pending_total }}</span></button>
+</div>
+
+<section id="miembros" class="z-mb-panel" role="tabpanel" aria-labelledby="tab-miembros"{% if show_invitations %} hidden{% endif %}>
+    <div class="z-mb-tools" data-member-tools>
+        <div class="z-search" role="search" aria-label="{% translate 'Buscar por nombre o email' %}">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input type="search" data-member-search autocomplete="off" placeholder="{% translate 'Buscar por nombre o email' %}" aria-label="{% translate 'Buscar miembro por nombre, usuario o email' %}">
+        </div>
+        <fieldset class="z-fp-chips is-scroll">
+            <legend class="visually-hidden">{% translate "Mostrar" %}</legend>
+            <label class="z-fp-chip"><input type="radio" name="member-filter" value="all" checked>{% translate "Todos" %} <span>{{ members_total }}</span></label>
+            <label class="z-fp-chip"><input type="radio" name="member-filter" value="manage">{% translate "Gestión" %} <span>{{ management|length }}</span></label>
+            {% if players %}<label class="z-fp-chip"><input type="radio" name="member-filter" value="player">{% translate "Jugadores" %} <span>{{ players|length }}</span></label>{% endif %}
+            {% if unlinked_total %}<label class="z-fp-chip"><input type="radio" name="member-filter" value="unlinked">{% translate "Sin enlazar" %} <span>{{ unlinked_total }}</span></label>{% endif %}
+        </fieldset>
+    </div>
+    <output class="visually-hidden" data-member-status></output>
+    <section data-member-group>
+        <h2 class="z-mb-title">{% translate "Gestión" %} <span data-member-count>{{ management|length }}</span> {% translate "Capitán: gestiona todo el equipo, invita a los jugadores y puede pasar la gestión a otra persona. Gestor: lleva enfrentamientos, resultados, jugadores y rivales. Hasta dos por equipo." as tip %}{% include 'includes/stat_tip.html' %}</h2>
+        {% include 'includes/member_list.html' with members=management %}
+    </section>
+    {% if players %}
+    <section data-member-group>
+        <h2 class="z-mb-title">{% translate "Jugadores" %} <span data-member-count>{{ players|length }}</span> {% translate "Solo consulta: ve la convocatoria, sus resultados y sus estadísticas. No edita nada." as tip %}{% include 'includes/stat_tip.html' %}</h2>
+        {% include 'includes/member_list.html' with members=players %}
+    </section>
+    {% endif %}
+    <div class="z-mb-empty" data-member-empty hidden>
+        <p>{% translate "Nadie coincide con la búsqueda." %}</p>
+        <button type="button" class="btn btn-secondary" data-member-clear>{% translate "Limpiar" %}</button>
+    </div>
+</section>
+
+<section id="invitaciones" class="z-mb-panel" role="tabpanel" aria-labelledby="tab-invitaciones"{% if not show_invitations %} hidden{% endif %}>
+    <div class="z-mb-card">{% include 'includes/invite_link.html' %}</div>
+    {% if invitations or search %}
+    <form method="get" action="#invitaciones" class="z-search z-mb-find" role="search" aria-label="{% translate 'Buscar por email' %}" data-live-search>
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" name="q" placeholder="{% translate 'Buscar por email' %}" value="{{ search }}" aria-label="{% translate 'Buscar invitación por email' %}">
+    </form>
+    {% endif %}
+    <div id="invitations-list" data-live-part>
+    {% if invitations %}
+    <h2 class="z-mb-title">{% translate "Enviadas por email" %} <span>{{ invitations_page.paginator.count }}</span></h2>
+    <ul class="z-mb-list">
+        {% for inv, url, wa_text in invitations %}
+        <li class="z-mb-row z-mb-row--invite">
+            <span class="z-avatar z-avatar--initials z-avatar--sm" aria-hidden="true"><i class="fa-regular fa-envelope" aria-hidden="true"></i></span>
+            <strong class="z-mb-to">{{ inv.email|default:url }}</strong>
+            <span class="z-mb-when">{% blocktranslate trimmed with date=inv.expires_at|timezone:'Europe/Madrid'|date:'d/m' time=inv.expires_at|timezone:'Europe/Madrid'|date:'H:i' %}Caduca el {{ date }} a las {{ time }}{% endblocktranslate %}</span>
+            <form method="post" action="{% url 'revoke_invitation' inv.public_id %}" data-loading-text="{% translate 'Revocando la invitación…' %}">
+                {% csrf_token %}
+                <button type="submit" class="z-mb-text is-danger">{% translate "Anular" %} <span class="visually-hidden">{{ inv.email|default:url }}</span></button>
+            </form>
+        </li>
+        {% endfor %}
+    </ul>
+    {% include 'includes/pagination.html' with page=invitations_page extra=extra %}
+    {% elif search %}
+    <p class="z-mb-empty">{% blocktranslate %}No hay invitaciones pendientes para «{{ search }}».{% endblocktranslate %}</p>
+    {% endif %}
+    </div>
+</section>
+
+<dialog class="z-rival-picker z-mb-dialog" id="invitar" aria-labelledby="invitar-title" data-dialog{% if invite_form.errors %} data-dialog-autoopen{% endif %}>
+    <div class="z-rival-picker-head">
+        <h2 id="invitar-title">{% translate "Invitar jugadores" %}</h2>
+        <button type="button" class="z-fdrawer-close" data-dialog-close aria-label="{% translate 'Cerrar' %}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </div>
+    {% if request.user_memberships|length > 1 %}<div class="z-mb-section">{% include 'includes/target_team.html' with invite=True %}</div>{% endif %}
+    <div class="z-mb-section">{% include 'includes/invite_link.html' %}</div>
+    <form method="post" action="{% url 'create_invitation' %}?en={{ request.club.competition }}" class="z-mb-section" data-loading-text="{% translate 'Enviando la invitación…' %}">
+        {% csrf_token %}
+        {{ invite_form.non_field_errors }}
+        <div class="z-fp-label"><label for="{{ invite_form.email.id_for_label }}">{% translate "Por email" %}</label> {% translate "Sirve para una sola persona, que podrá registrarse o unirse con la cuenta que ya tenga. Caduca a las 24 horas." as tip %}{% include 'includes/stat_tip.html' %}</div>
+        <div class="z-mb-send">
+            <div data-field>
+                <div class="z-fp-line"><i class="fa-regular fa-envelope" aria-hidden="true"></i>{{ invite_form.email }}</div>
+                {{ invite_form.email.errors }}
+            </div>
+            <button type="submit" class="btn btn-primary">{% translate "Enviar invitación" %}</button>
+        </div>
+    </form>
+</dialog>
+</div>
 {% endblock %}

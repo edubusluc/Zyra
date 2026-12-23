@@ -99,6 +99,43 @@ class CalendarViewTests(UxBase):
         self.assertContains(self.client.get(reverse("list_match")), reverse("calendar_match"))
         self.assertContains(self.client.get(reverse("calendar_match")), reverse("list_match"))
 
+    def test_same_header_and_bar_as_the_list(self):
+        """UI-04: la portada y la barra salen de las mismas plantillas, así que nada se mueve al cambiar de vista."""
+        for name in ("list_match", "calendar_match"):
+            page = self.client.get(reverse(name))
+            for template in ("includes/match_head.html", "includes/filter_bar.html", "includes/match_filters_panel.html"):
+                self.assertTemplateUsed(page, template)
+
+    def test_switching_view_keeps_the_filters(self):
+        query = "season=all&match_type=amistoso&estado=jugados"
+        page = self.client.get(reverse("list_match") + f"?{query}&page=1")
+        self.assertEqual(page.context["view_urls"]["calendar"], f"{reverse('calendar_match')}?{query}")
+        page = self.client.get(reverse("calendar_match") + f"?{query}")
+        self.assertEqual(page.context["view_urls"]["list"], f"{reverse('list_match')}?{query}")
+
+    def test_filters_by_type_status_and_rival(self):
+        def match(day, **extra):
+            return Match.objects.create(club=self.club, local=self.own, start_date=datetime.date(2026, 5, day), **extra)
+        league = match(9, visiting=self.rival, draft_mode=False, result="Victoria Local", result_points="8/4")
+        friendly = match(16, rival_name="Amigos", match_type=Match.AMISTOSO)
+
+        def shown(**params):
+            page = self.client.get(reverse("calendar_match"), {"month": "2026-05", **params})
+            self.assertEqual(page.context["filter_total"], len([m for day in page.context["agenda"] for m in day["matches"]]))
+            return page, [m for day in page.context["agenda"] for m in day["matches"]]
+        page, matches = shown()
+        self.assertEqual((matches, page.context["filters_count"]), ([league, friendly], 0))
+        self.assertEqual(shown(match_type=Match.AMISTOSO)[1], [friendly])
+        self.assertEqual(shown(estado="jugados")[1], [league])
+        page, matches = shown(rival="Amigos", estado="proximos")
+        self.assertEqual((matches, page.context["filters_count"]), ([friendly], 2))
+        self.assertEqual(page.context["filter_scope"][-2:], ["Próximos", "Amigos"])
+        self.assertIn("rival=Amigos", page.context["month_next_url"])
+        self.assertEqual(page.context["clear_url"], reverse("calendar_match") + "?month=2026-05")
+        # El calendario no ordena ni filtra por temporada: su panel no lo ofrece.
+        self.assertNotContains(page, "Ordenar por")
+        self.assertNotContains(page, "Buscar temporada")
+
 
 class ClosedMatchBase(UxBase):
     """Enfrentamiento cerrado listo para compartir su resultado."""

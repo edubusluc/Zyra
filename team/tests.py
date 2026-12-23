@@ -190,7 +190,7 @@ class NewTeamDefaultsTests(TestCase):
 
     def test_fields_are_marked_to_hide_when_in_group(self):
         page = self.client.get(reverse("create_team"))
-        self.assertEqual(page.content.decode().count("data-group-field"), 4)  # 3 campos + el script
+        self.assertEqual(page.content.decode().count("data-group-field"), 3)
 
 
 class ManageTeamsTests(TestCase):
@@ -226,6 +226,13 @@ class ManageTeamsTests(TestCase):
         Membership.objects.create(user=member, club=self.club, role=Membership.MEMBER)
         self.client.force_login(member)
         self.assertNotEqual(self.client.get(self.url).status_code, 200)
+
+    def test_each_rival_is_a_row_with_its_values_and_one_panel_edits_them(self):
+        page = self.client.get(self.url)
+        self.assertContains(page, "data-team-row ", count=3)
+        self.assertContains(page, "data-team-panel", count=1)
+        self.assertContains(page, f'name="division_{self.c.id}" value="1000" data-field="division" data-initial="1000"')
+        self.assertNotContains(page, "<select")
 
     def test_saves_several_teams_at_once(self):
         response = self.post_form(**{f"gender_{self.c.id}": "M", f"division_{self.b.id}": "grand_slam",
@@ -358,11 +365,14 @@ class ListTeamsGroupFilterTests(TestCase):
         response = self.client.get(self.url)
         self.assertTrue(response.context["only_group"])
         self.assertNotContains(response, "Fuera FC")
+        # Todos son del grupo: la insignia no aporta nada.
+        self.assertNotContains(response, ">En tu grupo</span>")
 
     def test_captain_can_show_all_teams(self):
         response = self.client.get(self.url, {"group": "0"})
         self.assertFalse(response.context["only_group"])
         self.assertContains(response, "Fuera FC")
+        self.assertContains(response, "Fuera de grupo")
 
 
 class TeamListPaginationTests(TestCase):

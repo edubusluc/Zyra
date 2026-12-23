@@ -1,7 +1,6 @@
 /*
  * Estadísticas en móvil (UX-009): menos longitud y menos niveles antes del primer dato.
- *  - Los filtros (temporada, tipo…) se recogen en un único desplegable «Filtros · …».
- *  - Cada sección (<section class="st-section">) declara su nivel en ``data-level``: «understand»
+ * Cada sección (<section class="st-section">) declara su nivel en ``data-level``: «understand»
  *    (comprender) no se pliega nunca; «compare» y «deepen» (el nivel por defecto es «compare») se pliegan
  *    bajo su título y solo se abren al pulsarlas o si se enlaza a ellas. ``data-summary`` pone un resumen
  *    junto al título plegado.
@@ -12,28 +11,6 @@
   const page = document.querySelector('.st-page');
   if (!page) return;
   const mq = window.matchMedia('(max-width: 767.98px)');
-
-  // ---- Filtros en una sola fila ----
-  function setupFilters() {
-    const wraps = Array.from(page.querySelectorAll('.z-fsel-wrap'));
-    if (!wraps.length || page.querySelector('.st-filters-sheet')) return;
-    const sheet = document.createElement('details');
-    sheet.className = 'st-filters-sheet';
-    const summary = document.createElement('summary');
-    const label = document.createElement('span');
-    label.textContent = gettext('Filtros');
-    const current = document.createElement('small');
-    summary.append(label, current);
-    sheet.append(summary);
-    const body = document.createElement('div');
-    body.className = 'st-filters-body';
-    sheet.append(body);
-    wraps[0].before(sheet);
-    wraps.forEach((w) => body.append(w));
-    // Resumen de lo elegido: el texto de cada desplegable («2025-26 · Competitivos»)
-    const values = Array.from(body.querySelectorAll('.z-fsel > summary > span')).map((el) => el.textContent.trim()).filter(Boolean);
-    current.textContent = values.join(' · ');
-  }
 
   // ---- Secciones plegables ----
   function setupSections() {
@@ -93,12 +70,9 @@
       if (mq.matches) toggle(section, section._stOpenByDefault);
       else { section._stBody.hidden = false; section._stButton.removeAttribute('aria-expanded'); }
     });
-    const sheet = page.querySelector('.st-filters-sheet');
-    if (sheet) sheet.open = !mq.matches;
     openFromHash();
   }
 
-  setupFilters();
   setupSections();
   mq.addEventListener('change', applyMode);
   window.addEventListener('hashchange', openFromHash);

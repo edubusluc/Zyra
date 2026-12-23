@@ -110,7 +110,7 @@ class MatchesAndCallsTests(TestCase):
         self.assertNotIn(far.id, ids)
         self.assertEqual(response.context["hidden_far"], 1)
         self.assertEqual([m["n"] for m in response.context["far_months"]], [1])
-        self.assertContains(response, "1 enfrentamiento más programado")
+        self.assertContains(response, "1 más programado")
         self.assertContains(response, "Ver el calendario completo")
         full = self.client.get(reverse("list_match"), {"season": "all", "ver": "todo"})
         self.assertIn(far.id, [m.id for m in full.context["matches"]])
@@ -180,6 +180,7 @@ class MatchesAndCallsTests(TestCase):
         response = self.client.get(reverse("list_match"))
         self.assertIn(oldest, response.context["season_search"])
         self.assertEqual(len(response.context["season_chips"]), 3)
+        self.assertContains(response, f'<option value="{response.context["all_seasons"]}">Todas</option>')
         response = self.client.get(reverse("list_match"), {"season": oldest})
         self.assertEqual([c["label"] for c in response.context["season_chips"] if c["active"]], [oldest])
         self.assertEqual(len(response.context["matches"]), 1)
@@ -630,7 +631,7 @@ class CreateFriendlyMatchTests(TestCase):
 
     def test_team_cards_show_selected_team_and_photos(self):
         response = self.client.get(self.url)
-        self.assertContains(response, "data-team-card", count=1)
+        self.assertContains(response, "data-rival-open", count=1)
         self.assertContains(response, 'data-photo=""')
         self.assertEqual(response.context["form"].local_team, self.club.own_team)
         self.assertIsNone(response.context["form"].visiting_team)

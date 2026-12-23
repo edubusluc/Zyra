@@ -92,7 +92,8 @@
             {% if not access_email_verified %}<span class="z-account-note">{% translate "Confirma tu email para cambiar cómo entras en Zyra." %}</span>{% endif %}
         </div>
         <form method="post" action="{% url 'unlink_apple' %}" data-loading-text="{% translate 'Desvinculando…' %}"
-              data-confirm="{% translate 'Dejarás de poder entrar con Apple. ¿Desvincular?' %}">
+              data-confirm-title="{% translate 'Desvincular Apple' %}" data-confirm-action="{% translate 'Desvincular' %}" data-confirm-danger
+              data-confirm="{% translate 'Dejarás de poder entrar en Zyra con Apple. Tus otras formas de entrar siguen igual.' %}">
             {% csrf_token %}
             <button type="submit" class="btn btn-outline-secondary btn-sm"{% if not access_email_verified %} disabled{% endif %}>{% translate "Desvincular" %}</button>
         </form>
@@ -106,6 +107,7 @@
             <span class="z-account-note">{% translate "Si has entrado en un ordenador que no es tuyo, cierra la sesión en los demás dispositivos." %}</span>
             <div class="z-account-actions">
                 <form method="post" action="{% url 'logout_everywhere' %}" data-loading-text="{% translate 'Cerrando sesiones…' %}"
+                      data-confirm-title="{% translate 'Cerrar las demás sesiones' %}" data-confirm-action="{% translate 'Cerrar sesiones' %}"
                       data-confirm="{% translate 'Se cerrará la sesión en todos los demás dispositivos. Esta seguirá abierta.' %}">
                     {% csrf_token %}<button type="submit" class="btn btn-outline-secondary btn-sm">{% translate "Cerrar sesión en los demás dispositivos" %}</button>
                 </form>
@@ -131,7 +133,7 @@
         </span>
         <span class="btn btn-primary btn-sm"><i class="fa-solid fa-pen" aria-hidden="true"></i><span class="z-account-btn-text"> {% translate "Editar" %}</span></span>
     </a>
-    <p class="form-text mb-0 mt-2">{% translate "Pulsa sobre tu jugador para cambiar tu foto, tu posición y tu mano hábil." %} <a href="{% url 'show_player' player.public_id %}">{% translate "Ver su ficha" %}</a></p>
+    <p class="form-text mb-0 mt-2"><a href="{% url 'show_player' player.public_id %}">{% translate "Ver su ficha" %}</a> {% translate "Pulsa sobre tu jugador para cambiar tu foto, tu posición y tu mano hábil." as tip %}{% include 'includes/stat_tip.html' %}</p>
     {% else %}
     <div class="z-callout z-callout--info">
         <i class="fa-solid fa-link-slash" aria-hidden="true"></i>
@@ -152,51 +154,46 @@
         {% csrf_token %}
         {% if is_captain %}
         <fieldset class="z-report-scope">
-            <legend class="form-label">{% translate "Datos del informe PDF al crear un enfrentamiento" %}</legend>
+            <legend class="form-label">{% translate "Datos del informe PDF al crear un enfrentamiento" %} {% translate "Es la opción que aparece marcada por defecto; en cada enfrentamiento puedes cambiarla al crearlo." as tip %}{% include 'includes/stat_tip.html' %}</legend>
             {% for value, label in report_scopes %}
             <div class="form-check">
                 <input class="form-check-input" type="radio" name="report_scope" id="scope-{{ value }}" value="{{ value }}"{% if value == report_scope %} checked{% endif %}>
                 <label class="form-check-label" for="scope-{{ value }}">{{ label }}</label>
             </div>
             {% endfor %}
-            <p class="form-text">{% translate "Es la opción que aparece marcada por defecto; en cada enfrentamiento puedes cambiarla al crearlo." %}</p>
         </fieldset>
         {% endif %}
         <input type="hidden" name="stage_form" value="1">
-        <fieldset class="z-report-scope{% if is_captain %} mt-4{% endif %}">
-            <legend class="form-label">{% translate "Ficha del enfrentamiento" %}</legend>
+        <fieldset class="z-report-scope">
+            <legend class="form-label">{% translate "Ficha del enfrentamiento" %} {% translate "Si lo desactivas, ves la ficha clásica. Es un ajuste tuyo." as tip %}{% include 'includes/stat_tip.html' %}</legend>
             <div class="form-check form-switch">
                 <input class="form-check-input" type="checkbox" role="switch" name="match_stage_view" id="match-stage-view"{% if match_stage_view %} checked{% endif %}>
                 <label class="form-check-label" for="match-stage-view">{% translate "Ver la ficha con escudos en 3D y la tarjeta de convocados" %}</label>
             </div>
-            <p class="form-text">{% translate "Si lo desactivas, ves la ficha clásica. Es un ajuste tuyo." %}</p>
         </fieldset>
         <input type="hidden" name="results_form" value="1">
-        <fieldset class="z-report-scope mt-4">
-            <legend class="form-label">{% translate "Aviso del resultado por email" %}</legend>
+        <fieldset class="z-report-scope">
+            <legend class="form-label">{% translate "Aviso del resultado por email" %} {% translate "Incluye el marcador y el resultado de cada pareja. También llegan los amistosos. Es un ajuste tuyo: vale para todos tus equipos." as tip %}{% include 'includes/stat_tip.html' %}</legend>
             <div class="form-check form-switch">
                 <input class="form-check-input" type="checkbox" role="switch" name="match_result_email" id="match-result-email"{% if match_result_email %} checked{% endif %}>
                 <label class="form-check-label" for="match-result-email">{% translate "Recibir un correo cuando se cierre el acta de un enfrentamiento de mis equipos" %}</label>
             </div>
-            <p class="form-text">{% translate "Incluye el marcador y el resultado de cada pareja. También llegan los amistosos. Es un ajuste tuyo: vale para todos tus equipos." %}</p>
         </fieldset>
         <input type="hidden" name="news_form" value="1">
-        <fieldset class="z-report-scope mt-4">
-            <legend class="form-label">{% translate "Novedades y avisos de Zyra" %}</legend>
+        <fieldset class="z-report-scope">
+            <legend class="form-label">{% translate "Novedades y avisos de Zyra" %} {% translate "No afecta a los avisos de tu cuenta ni de tu club." as tip %}{% include 'includes/stat_tip.html' %}</legend>
             <div class="form-check form-switch">
                 <input class="form-check-input" type="checkbox" role="switch" name="news_email" id="news-email"{% if news_email %} checked{% endif %}>
                 <label class="form-check-label" for="news-email">{% translate "Recibir las novedades y avisos que escribe el equipo de Zyra" %}</label>
             </div>
-            <p class="form-text">{% translate "No afecta a los avisos de tu cuenta ni de tu club." %}</p>
         </fieldset>
         <input type="hidden" name="monthly_form" value="1">
-        <fieldset class="z-report-scope mt-4">
-            <legend class="form-label">{% translate "Informe mensual por email" %}</legend>
+        <fieldset class="z-report-scope">
+            <legend class="form-label">{% translate "Informe mensual por email" %} {% translate "Solo se envía si tu cuenta está enlazada a un jugador y jugaste algún partido el mes anterior." as tip %}{% include 'includes/stat_tip.html' %}</legend>
             <div class="form-check form-switch">
                 <input class="form-check-input" type="checkbox" role="switch" name="monthly_report" id="monthly-report"{% if monthly_report %} checked{% endif %}>
                 <label class="form-check-label" for="monthly-report">{% translate "Recibir cada mes un PDF con mis estadísticas" %}</label>
             </div>
-            <p class="form-text">{% translate "Solo se envía si tu cuenta está enlazada a un jugador y jugaste algún partido el mes anterior." %}</p>
             <p class="form-label mt-3 mb-1" id="monthly-scope-label">{% translate "Enfrentamientos que cuenta el informe" %}</p>
             <div role="radiogroup" aria-labelledby="monthly-scope-label">
             {% for value, label in report_scopes %}
@@ -233,8 +230,7 @@
 </div>
 {% endfor %}
 <div class="z-panel z-account">
-    <h2 class="z-section-title mt-0">{% translate "Descargar mis datos" %}</h2>
-    <p class="form-text">{% translate "Un archivo con los datos personales que Zyra guarda de tu cuenta: perfil, preferencias, equipos, fichas de jugador y dispositivos." %}</p>
+    <h2 class="z-section-title mt-0">{% translate "Descargar mis datos" %} {% translate "Un archivo con los datos personales que Zyra guarda de tu cuenta: perfil, preferencias, equipos, fichas de jugador y dispositivos." as tip %}{% include 'includes/stat_tip.html' %}</h2>
     <a href="{% url 'export_my_data' %}" class="btn btn-outline-light"><i class="fa-solid fa-download me-1" aria-hidden="true"></i> {% translate "Descargar mis datos" %}</a>
 </div>
 <div class="z-panel z-account">
@@ -244,4 +240,5 @@
 </div>
 </div>
 </div>
+<script src="{% static 'js/stats-tips.js' %}" defer></script>
 {% endblock %}

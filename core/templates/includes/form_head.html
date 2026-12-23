@@ -1,0 +1,20 @@
+{% load static i18n %}
+{# Cabecera común de los formularios de crear y editar (z-form-page): volver, título y, si procede, el equipo en el que se guarda. #}
+{# Recibe: back_url, back_text, title, subtitle y title_tip opcionales (title_tip es la explicación que abre la «i» y necesita js/stats-tips.js); team_chip=True para mostrar el equipo activo, con team_label si no es «Se creará en», y change_url para poder cambiarlo. #}
+<div class="z-page-head z-fp-head">
+    <div>
+        <a href="{{ back_url }}" class="z-eyebrow"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> {{ back_text }}</a>
+        {% if title_tip %}<div class="z-title-tip"><h1>{{ title }}</h1>{% include 'includes/stat_tip.html' with tip=title_tip %}</div>{% else %}<h1>{{ title }}</h1>{% endif %}
+        {% if subtitle %}<p class="z-fp-sub">{{ subtitle }}</p>{% endif %}
+    </div>
+    {% if team_chip and request.club %}
+    {# Con change_url la pastilla entera es el enlace para cambiar de equipo. #}
+    {% if change_url %}<a href="{{ change_url }}" class="z-fp-team" title="{% translate 'Cambiar de equipo' %}">{% else %}<p class="z-fp-team">{% endif %}
+        {% with own=request.club.own_team %}<img src="{% if own.photo %}{{ own.photo.url }}{% else %}{% static 'zyra/team.svg' %}{% endif %}" alt="">{% endwith %}
+        <span class="visually-hidden">{% if team_label %}{{ team_label }}{% else %}{% translate "Se creará en" %}{% endif %}</span>
+        <strong>{{ request.club.name }}</strong>
+        {% include 'includes/competition_badge.html' with code=request.club.competition name=request.club.rules.name short=True %}
+        {% if change_url %}<span class="visually-hidden">{% translate "Cambiar de equipo" %}</span><i class="fa-solid fa-right-left" aria-hidden="true"></i>
+    </a>{% else %}</p>{% endif %}
+    {% endif %}
+</div>

@@ -2,50 +2,42 @@
 {% load static i18n l10n %}{% load zyra_format %}
 {% block page_title %}{% if s %}{{ p1.short_name }} / {{ p2.short_name }}{% else %}{% translate "Estadísticas por parejas" %}{% endif %} · {% endblock %}
 
+
 {% block content %}
   <script src="{% static 'js/player-picker.js' %}" defer></script>
   <div class="st-page">
-    <header class="st-head">
-      <div>
-        <h1 class="st-title">{% translate "Parejas" %} <span class="z-comp-badge z-comp-badge--{{ current_club.competition }}">{{ current_club.rules.name }}</span></h1>
-        {% if s %}
-          <p class="st-subtitle">{% blocktranslate trimmed count n=s.played %}{{ n }} partido juntos{% plural %}{{ n }} partidos juntos{% endblocktranslate %} {% blocktranslate trimmed count n=s.matches %}en {{ n }} enfrentamiento{% plural %}en {{ n }} enfrentamientos{% endblocktranslate %} · <a href="{% url 'pair_statistics' %}?match_type={{ match_type_param }}{% if selected_season %}&amp;season={{ selected_season|urlencode:'' }}{% endif %}">{% translate "Ver todas las parejas" %}</a></p>
-        {% else %}
-          <p class="st-subtitle">{% translate "Busca dos jugadores para ver cómo rinden juntos." %}</p>
-        {% endif %}
-      </div>
+    {% include 'includes/stats_head.html' %}
+    {% include 'includes/stats_filters.html' %}
+    {% if s %}<p class="st-subtitle">{% blocktranslate trimmed count n=s.played %}{{ n }} partido juntos{% plural %}{{ n }} partidos juntos{% endblocktranslate %} {% blocktranslate trimmed count n=s.matches %}en {{ n }} enfrentamiento{% plural %}en {{ n }} enfrentamientos{% endblocktranslate %} · <a href="{% url 'pair_statistics' %}?match_type={{ match_type_param }}{% if selected_season %}&amp;season={{ selected_season|urlencode:'' }}{% endif %}">{% translate "Ver todas las parejas" %}</a></p>{% endif %}
 
-      <form class="st-picker" method="GET" action="{% url 'pair_statistics' %}">
-        <label class="visually-hidden" for="p1">{% translate "Jugador 1" %}</label>
-        <select class="st-select" name="p1" id="p1" data-picker data-picker-toggle data-placeholder="{% translate 'Jugador 1: buscar...' %}">
-          <option value="">{% translate "Jugador 1" %}</option>
-          {% for p in players %}
-            <option value="{{ p.public_id }}" {% if p.public_id == selected_p1 %}selected{% endif %}>{{ p.full_name }}{% if not p.in_team %} {% translate "(fuera del equipo)" %}{% endif %}</option>
-          {% endfor %}
-        </select>
-        <label class="visually-hidden" for="p2">{% translate "Jugador 2" %}</label>
-        <select class="st-select" name="p2" id="p2" data-picker data-picker-toggle data-placeholder="{% translate 'Jugador 2: buscar...' %}">
-          <option value="">{% translate "Jugador 2" %}</option>
-          {% for p in players %}
-            <option value="{{ p.public_id }}" {% if p.public_id == selected_p2 %}selected{% endif %}>{{ p.full_name }}{% if not p.in_team %} {% translate "(fuera del equipo)" %}{% endif %}</option>
-          {% endfor %}
-        </select>
-        {% if selected_season %}<input type="hidden" name="season" value="{{ selected_season }}">{% endif %}
-        <input type="hidden" name="match_type" value="{{ match_type_param }}">
-        <button class="st-btn" type="submit" id="pair-go"{% if not selected_p1 or not selected_p2 %} disabled{% endif %}>{% translate "Ver pareja" %}</button>
-      </form>
-      <script>
-        // Al elegir los dos jugadores se abre directamente su detalle
-        document.querySelectorAll('#p1, #p2').forEach(function (sel) {
-          sel.addEventListener('change', function () {
-            document.getElementById('pair-go').disabled = !(document.getElementById('p1').value && document.getElementById('p2').value);
-            if (document.getElementById('p1').value && document.getElementById('p2').value) sel.form.submit();
-          });
+    <form class="st-picker" method="GET" action="{% url 'pair_statistics' %}">
+      <label class="visually-hidden" for="p1">{% translate "Jugador 1" %}</label>
+      <select class="st-select" name="p1" id="p1" data-picker data-picker-toggle data-placeholder="{% translate 'Jugador 1: buscar...' %}">
+        <option value="">{% translate "Jugador 1" %}</option>
+        {% for p in players %}
+          <option value="{{ p.public_id }}" {% if p.public_id == selected_p1 %}selected{% endif %}>{{ p.full_name }}{% if not p.in_team %} {% translate "(fuera del equipo)" %}{% endif %}</option>
+        {% endfor %}
+      </select>
+      <label class="visually-hidden" for="p2">{% translate "Jugador 2" %}</label>
+      <select class="st-select" name="p2" id="p2" data-picker data-picker-toggle data-placeholder="{% translate 'Jugador 2: buscar...' %}">
+        <option value="">{% translate "Jugador 2" %}</option>
+        {% for p in players %}
+          <option value="{{ p.public_id }}" {% if p.public_id == selected_p2 %}selected{% endif %}>{{ p.full_name }}{% if not p.in_team %} {% translate "(fuera del equipo)" %}{% endif %}</option>
+        {% endfor %}
+      </select>
+      {% if selected_season %}<input type="hidden" name="season" value="{{ selected_season }}">{% endif %}
+      <input type="hidden" name="match_type" value="{{ match_type_param }}">
+      <button class="st-btn" type="submit" id="pair-go"{% if not selected_p1 or not selected_p2 %} disabled{% endif %}>{% translate "Ver pareja" %}</button> {% translate "Busca dos jugadores para ver cómo rinden juntos." as tip %}{% include 'includes/stat_tip.html' %}
+    </form>
+    <script>
+      // Al elegir los dos jugadores se abre directamente su detalle
+      document.querySelectorAll('#p1, #p2').forEach(function (sel) {
+        sel.addEventListener('change', function () {
+          document.getElementById('pair-go').disabled = !(document.getElementById('p1').value && document.getElementById('p2').value);
+          if (document.getElementById('p1').value && document.getElementById('p2').value) sel.form.submit();
         });
-      </script>
-    </header>
-    {% include 'includes/stats_tabs.html' %}
-    {% include 'includes/filters_row.html' with season=True type=True %}
+      });
+    </script>
 
     {% if error %}
       <div class="alert warning">{{ error }}</div>
@@ -195,13 +187,15 @@
             {% translate "Aparecerán cuando alguna pareja dispute un partido cerrado." %}
           </div>
         {% else %}
-          <form method="get" class="st-search" role="search" action="{% url 'pair_statistics' %}">
+          <form method="get" class="st-search" role="search" data-live-search action="{% url 'pair_statistics' %}">
             {% for name, value in pair_keep_fields %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
             <label class="visually-hidden" for="pair-q">{% translate "Buscar pareja por nombre" %}</label>
             <input class="st-input" type="search" id="pair-q" name="q" value="{{ pair_search }}" placeholder="{% translate 'Buscar pareja por nombre…' %}" autocomplete="off">
-            <button class="st-btn" type="submit">{% translate "Buscar" %}</button>
-            {% if pair_search %}<a class="st-chip" href="{% url 'pair_statistics' %}?match_type={{ match_type_param }}{% if selected_season %}&amp;season={{ selected_season|urlencode:'' }}{% endif %}">{% translate "Quitar búsqueda" %}</a>{% endif %}
+            <noscript><button class="st-btn" type="submit">{% translate "Buscar" %}</button></noscript>
+            <span id="pair-clear" data-live-part>{% if pair_search %}<a class="st-chip" href="{% url 'pair_statistics' %}?match_type={{ match_type_param }}{% if selected_season %}&amp;season={{ selected_season|urlencode:'' }}{% endif %}">{% translate "Quitar búsqueda" %}</a>{% endif %}</span>
           </form>
+          <output class="visually-hidden" id="pair-status" data-live-part>{% if pair_search %}{% blocktranslate trimmed count n=pair_total %}{{ n }} pareja encontrada{% plural %}{{ n }} parejas encontradas{% endblocktranslate %}{% endif %}</output>
+          <div id="pair-results" data-live-part>
           <nav class="st-sort" aria-label="{% translate 'Ordenar parejas' %}">
             <span class="st-filter-label">{% translate "Ordenar por" %}</span>
             {% for link in pair_sort_links %}<a class="st-chip" href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>{{ link.label }}</a>{% endfor %}
@@ -234,8 +228,11 @@
           </div>
           {% include 'includes/pagination.html' with page=pair_rows extra=pair_page_extra %}
           {% endif %}
+          </div>
+          <script src="{% static 'js/live-search.js' %}" defer></script>
         {% endif %}
       </section>
     {% endif %}
   </div>
+<script src="{% static 'js/stats-tips.js' %}" defer></script>
 {% endblock %}

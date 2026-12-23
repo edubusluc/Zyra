@@ -4,6 +4,14 @@
 // ni pointer-events, así que un segundo clic rápido llega siempre a su destino.
 (function () {
   const root = document.body;
+  const SEEN = 'zyraSeen';
+  // La entrada escalonada solo se ve en la primera página de la sesión (style.css, .z-first-visit).
+  try {
+    if (!sessionStorage.getItem(SEEN)) {
+      document.documentElement.classList.add('z-first-visit');
+      sessionStorage.setItem(SEEN, '1');
+    }
+  } catch { /* sin almacenamiento: entra todo a la vez */ }
   let restore = 0;
 
   function leaving() {

@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{# Base de las pantallas de acceso (iniciar sesión, elegir cómo usar Zyra, crear cuenta, invitación y contraseñas): cabecera mínima, logotipo y contenido a la izquierda y, en pantallas anchas, la vista previa de la app. Bloques: auth (título, texto y formulario), auth_header (para cambiar a dónde lleva la flecha; por defecto, a la portada), auth_box (clase extra de la columna) y auth_scripts. #}
+
+{% block body_attrs %} class="z-login-page{% if is_app %} z-app{% endif %}"{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'public-header.css' %}"><link rel="stylesheet" href="{% static 'login.css' %}">{% endblock %}
+{% block header %}{% if not is_app %}{% block auth_header %}{% url 'home' as back_url %}{% include 'includes/public_header.html' %}{% endblock %}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="z-login">
+    <section class="z-login-form">
+        <div class="z-login-box{% block auth_box %}{% endblock %}">
+            <span class="z-login-mark"><img src="{% static 'zyra/logo.svg' %}" alt="Zyra"></span>
+            {% block auth %}{% endblock %}
+        </div>
+    </section>
+    {% include 'includes/auth_preview.html' %}
+</div>
+{% block auth_scripts %}{% endblock %}
+{% endblock %}

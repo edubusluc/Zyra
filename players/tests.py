@@ -582,7 +582,7 @@ class CompleteTeamTests(TestCase):
 
         page = self.client.get(reverse("list_players"))
         self.assertContains(page, 'id="completeTeamModal"')
-        self.assertContains(page, "PEDRO RAPOSO BELLERIN")
+        self.assertContains(page, "Pedro Raposo Bellerin")
         self.assertContains(page, "solo se actualizan sus puntos SNP")
         self.assertContains(page, "llegarán sin posición")
         self.assertEqual(self.client.get(reverse("complete_team_status", args=[team_import.public_id])).json()["status"], "ready")
@@ -1123,7 +1123,10 @@ class PlayerChoicePlaceholderTests(TestCase):
 
     def assert_placeholder(self, response):
         self.assertNotContains(response, ">NONE<")
-        self.assertContains(response, '<option value="NONE" selected>Elige una opción</option>', count=2, html=True)
+        # Sin indicar: ninguna opción marcada y un campo oculto que envía «NONE»
+        for name in ("position", "skillfull_hand"):
+            self.assertContains(response, f'<input type="hidden" name="{name}" value="NONE">', html=True)
+        self.assertNotContains(response, "data-optional checked")
 
     def test_create_and_edit_forms(self):
         self.assert_placeholder(self.client.get(reverse("create_player")))
@@ -1468,13 +1471,81 @@ class ListPlayersTeamToggleTests(TestCase):
         page = self.client.get(reverse("list_players"))
         self.assertTrue(page.context["only_team"])
         self.assertEqual([p.name for p in page.context["players"]], ["Ana"])
-        self.assertContains(page, "Mostrar solo jugadores de mi equipo")
+        self.assertContains(page, "Solo mi equipo")
+        self.assertNotContains(page, "Fuera del equipo")
 
     def test_captain_sees_all_unchecked(self):
         page = self.client.get(reverse("list_players"), {"team": "0", "order_by": "-snp_score"})
         self.assertFalse(page.context["only_team"])
         self.assertEqual([p.name for p in page.context["players"]], ["Ana", "Bea"])
-        self.assertContains(page, "?order_by=name&amp;team=0")
+        self.assertEqual([p.name for p in page.context["other_players"]], ["Bea"])
+        self.assertContains(page, "Fuera del equipo")
+        # «Solo mi equipo» conserva el orden y quita solo el parámetro del equipo
+        self.assertContains(page, 'href="/players/list_players?order_by=-snp_score"')
+
+
+class ListPlayersFiltersTests(TestCase):
+    """Panel «Filtrar | Ordenar» de la plantilla: posición y mano, cifras de la portada y chips que conservan lo elegido."""
+
+    def setUp(self):
+        self.user = User.objects.create_user("capi", password="pass-12345")
+        self.club = create_club("Club A", "Sevilla", self.user)
+        for name, position, hand in [("Ana", "Derecha", "Diestro"), ("Bea", "Revés", "Zurdo"),
+                                     ("Cris", "Revés", "Diestro"), ("Dora", "Mixto", "Diestro")]:
+            Player.objects.create(club=self.club, name=name, last_name="López", in_team=True, position=position,
+                                  skillfull_hand=hand)
+        self.client.force_login(self.user)
+
+    def names(self, **params):
+        return [p.name for p in self.client.get(reverse("list_players"), params).context["players"]]
+
+    def test_filters_by_position_and_hand(self):
+        self.assertEqual(self.names(pos="Revés"), ["Bea", "Cris"])
+        self.assertEqual(self.names(hand="Zurdo"), ["Bea"])
+        self.assertEqual(self.names(pos="Revés", hand="Diestro"), ["Cris"])
+
+    def test_invalid_filters_are_ignored(self):
+        self.assertEqual(len(self.names(pos="Banda", hand="NONE")), 4)
+
+    def test_cover_numbers_ignore_filters(self):
+        page = self.client.get(reverse("list_players"), {"pos": "Derecha"})
+        self.assertEqual(page.context["roster_total"], 4)
+        self.assertEqual(page.context["roster_positions"], [("Derecha", 1), ("Revés", 2), ("Mixto", 1)])
+        self.assertEqual(page.context["filters_count"], 1)
+
+    def test_chips_keep_the_other_choices(self):
+        page = self.client.get(reverse("list_players"), {"pos": "Revés"})
+        hands = {chip["label"]: chip for chip in page.context["hand_chips"]}
+        self.assertIn("pos=Rev%C3%A9s", hands["Zurdo"]["url"])
+        self.assertTrue(hands["Todas"]["active"])
+        positions = {chip["label"]: chip for chip in page.context["position_chips"]}
+        self.assertTrue(positions["Revés"]["active"])
+        self.assertIn("Mixto", positions)
+
+    def test_action_bar_keeps_one_button_and_a_menu(self):
+        page = self.client.get(reverse("list_players"))
+        self.assertContains(page, "Nuevo jugador")
+        self.assertContains(page, 'class="dropdown-item" href="/players/roster/"')
+        self.assertNotContains(page, 'class="btn btn-secondary">Gestionar plantilla')
+        # el cambio de vista vive en el panel, no en la barra
+        self.assertContains(page, 'data-player-view-set="cards"')
+        self.assertNotContains(page, "btn-view-cards")
+
+    def test_player_sees_no_actions(self):
+        player_user = User.objects.create_user("jug2", password="pass-12345")
+        Membership.objects.create(user=player_user, club=self.club, role=Membership.MEMBER)
+        self.client.force_login(player_user)
+        page = self.client.get(reverse("list_players"))
+        self.assertNotContains(page, "Nuevo jugador")
+        self.assertNotContains(page, "Gestionar plantilla")
+        self.assertContains(page, 'Filtrar<span class="z-ml-filter-order"> | Ordenar</span>')
+
+    def test_player_cannot_use_the_team_filter_to_see_outsiders(self):
+        Player.objects.create(club=self.club, name="Eva", last_name="Gil", in_team=False)
+        player_user = User.objects.create_user("jug", password="pass-12345")
+        Membership.objects.create(user=player_user, club=self.club, role=Membership.MEMBER)
+        self.client.force_login(player_user)
+        self.assertNotIn("Eva", self.names(team="0"))
 
 
 class PlayerNameLettersTests(TestCase):

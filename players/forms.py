@@ -20,7 +20,7 @@ def with_placeholder(choices):
 
 def season_field(form, club, current=None):
     """
-    Cambia ``joined_season`` por un desplegable con búsqueda (``static/js/player-picker.js``) cuyas
+    Cambia ``joined_season`` por un desplegable con flechas a los lados (``static/js/form-page.js``) cuyas
     únicas opciones válidas son las temporadas de ``season_choices``; ``current`` (valor antiguo
     del jugador) se conserva como opción para no impedir guardar otros cambios.
     """
@@ -31,9 +31,7 @@ def season_field(form, club, current=None):
         initial=current or current_season(),
         required=False,  # vacío = temporada actual (el valor por defecto del modelo)
         error_messages={"invalid_choice": _("Elige una de las temporadas de la lista.")},
-        widget=forms.Select(attrs={
-            "data-picker": "", "data-picker-toggle": "", "data-placeholder": _("Busca o elige una temporada"),
-        }),
+        widget=forms.Select(attrs={"data-native": ""}),
     )
     form.clean_joined_season = lambda: form.cleaned_data.get('joined_season') or current_season()
 

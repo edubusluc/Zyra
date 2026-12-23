@@ -298,7 +298,10 @@ class LapiMatchTests(TestCase):
         self.assertEqual(result.sets(), [(6, 4), (3, 6), (0, 6)])
         self.assertEqual(result.result, "Victoria Visitante")
         page = self.client.get(reverse("edit_result", args=[game.public_id]))
-        self.assertContains(page, "¿Qué pareja se lesionó?")
+        self.assertContains(page, "Se lesionó")
+        self.assertContains(page, 'name="retired" value="on"')
+        self.assertContains(page, 'name="injured_side" value="local"')
+        self.assertNotContains(page, "No se presentó")  # la ausencia de una pareja es solo de la SNP
 
     def test_lapi_statistics_hide_order_based_charts(self):
         self._close(self._match(), 2, 1)

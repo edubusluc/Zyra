@@ -1,180 +1,87 @@
 {% extends 'base.html' %}
 {% load static i18n %}
 {% block page_title %}{% translate "Gestionar equipos" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'form-page.css' %}"><link rel="stylesheet" href="{% static 'teams-form.css' %}">{% endblock %}
 
 {% block content %}
-<div class="z-page-head">
-    <div>
-        <a href="{% url 'list_teams' %}" class="z-eyebrow"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> {% translate "Rivales" %}</a>
-        <h1>{% translate "Gestionar equipos" %}</h1>
-    </div>
-</div>
+{# Una fila por rival; los datos se cambian en un panel, para uno o para los marcados (static/js/teams-form.js). #}
+<div class="z-form-page z-tf">
+    {% url 'list_teams' as back_url %}
+    {% translate "Rivales" as back_text %}{% translate "Gestionar equipos" as title %}{% translate "Tu equipo:" as team_label %}
+    {% translate "Pulsa un equipo para cambiar su categoría, su división o su país, o marca varios para cambiarlos a la vez. Tu equipo no aparece aquí: sus datos se cambian desde su ficha. Los equipos fuera de tu grupo siguen en la lista: activa su interruptor y guarda para darlos de alta otra vez." as title_tip %}
+    {% if request.user_memberships|length > 1 %}{% include 'includes/form_head.html' with team_chip=True %}{% else %}{% include 'includes/form_head.html' %}{% endif %}
 
-<p class="text-muted">{% translate "Cambia la categoría, la nacionalidad, la división o el grupo de los equipos de tu grupo y guarda todos los cambios de una vez. Marca equipos para aplicarles el mismo valor a todos." %}</p>
-<p class="form-text">{% translate "Tu equipo no aparece aquí: sus datos se cambian desde su ficha y nunca puede darse de baja del grupo. Los equipos dados de baja siguen en la lista (filtro «Fuera de grupo»): activa «En tu grupo» y guarda para darlos de alta otra vez." %}</p>
-
-<form method="post" data-teams data-loading-text="{% translate 'Guardando los equipos…' %}">
-    {% csrf_token %}
-    {# El equipo al que se refiere el formulario y los rivales que muestra: un envío de otra pestaña no toca otro equipo. #}
-    <input type="hidden" name="team" value="{{ request.club.public_id }}">
-    {% for row in rows %}<input type="hidden" name="row" value="{{ row.team.id }}">{% endfor %}
-    <div class="z-selector-tools">
-        <div class="z-search">
-            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-            <input type="search" placeholder="{% translate 'Buscar equipo...' %}" data-teams-search aria-label="{% translate 'Buscar equipo' %}">
+    <form method="post" data-teams data-loading-text="{% translate 'Guardando los equipos…' %}">
+        {% csrf_token %}
+        {# El equipo al que se refiere el formulario y los rivales que muestra: un envío de otra pestaña no toca otro equipo. #}
+        <input type="hidden" name="team" value="{{ request.club.public_id }}">
+        {% for row in rows %}<input type="hidden" name="row" value="{{ row.team.id }}">{% endfor %}
+        {% if rows %}
+        <div class="z-tf-tools">
+            <div class="z-fp-find"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="{% translate 'Buscar equipo' %}" data-teams-search aria-label="{% translate 'Buscar equipo' %}"></div>
+            <fieldset class="z-fp-chips is-scroll"><legend class="visually-hidden">{% translate "Mostrar equipos" %}</legend>
+                <button type="button" class="z-fp-chip" data-teams-filter="" aria-pressed="true">{% translate "Todos" %} <span></span></button>
+                <button type="button" class="z-fp-chip" data-teams-filter="in" aria-pressed="false">{% translate "En tu grupo" %} <span></span></button>
+                <button type="button" class="z-fp-chip" data-teams-filter="out" aria-pressed="false">{% translate "Fuera de grupo" %} <span></span></button>
+                <button type="button" class="z-fp-chip" data-teams-filter="missing" aria-pressed="false">{% translate "Sin completar" %} <span></span></button>
+            </fieldset>
         </div>
-        <select class="form-select form-select-sm w-auto" data-teams-filter aria-label="{% translate 'Mostrar equipos' %}">
-            <option value="">{% translate "Todos los equipos" %}</option>
-            <option value="1">{% translate "En tu grupo" %}</option>
-            <option value="0">{% translate "Fuera de grupo" %}</option>
-        </select>
-    </div>
+        <label class="z-tf-all"><input type="checkbox" data-teams-all><span class="z-fp-check" aria-hidden="true"><i class="fa-solid fa-check" aria-hidden="true"></i></span><span data-teams-selected>{% translate "Marcar todos" %}</span></label>
+        {% endif %}
 
-    <div class="z-bulk" data-teams-bulk>
-        <label class="form-check m-0">
-            <input type="checkbox" class="form-check-input" data-teams-all aria-label="{% translate 'Marcar los equipos visibles' %}">
-            <span class="form-check-label" data-teams-selected>{% translate "Marcar visibles" %}</span>
-        </label>
-        <select class="form-select form-select-sm" data-bulk="gender" aria-label="{% translate 'Categoría' %}">
-            <option value="">{% translate "Categoría…" %}</option>
-            {% for value, label in genders %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
-        </select>
-        <select class="form-select form-select-sm" data-bulk="country" aria-label="{% translate 'Nacionalidad del equipo' %}">
-            <option value="">{% translate "Nacionalidad…" %}</option>
-            {% for value, label in countries %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
-        </select>
-        <select class="form-select form-select-sm" data-bulk="division" aria-label="{% translate 'División' %}">
-            <option value="">{% translate "División…" %}</option>
-            {% for value, label in divisions %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
-        </select>
-        <select class="form-select form-select-sm" data-bulk="in_group" aria-label="{% translate 'Grupo' %}">
-            <option value="">{% translate "Grupo…" %}</option>
-            <option value="1">{% translate "En tu grupo" %}</option>
-            <option value="0">{% translate "Fuera de grupo" %}</option>
-        </select>
-        <button type="button" class="btn btn-outline-secondary btn-sm" data-teams-apply disabled>{% translate "Aplicar a marcados" %}</button>
-    </div>
-
-    <div class="z-team-rows">
-        {% for row in rows %}{% with t=row.team %}
-        <div class="z-team-row{% if row.error %} has-error{% endif %}" data-name="{{ t.name }}" data-group="{% if t.in_group %}1{% else %}0{% endif %}">
-            <div class="z-team-row-head">
-                <input type="checkbox" class="form-check-input" data-teams-pick aria-label="{% blocktranslate with name=t.name %}Marcar {{ name }}{% endblocktranslate %}">
-                <img src="{% if t.photo %}{{ t.photo.url }}{% else %}{% static 'zyra/team.svg' %}{% endif %}" alt="" class="table-logo">
-                <span class="z-pick-body">
-                    <span class="z-pick-name">{{ t.name }}</span>
-                    <span class="z-pick-meta">{{ t.location }}{% if not t.in_group %} · {% translate "Fuera de grupo" %}{% endif %}</span>
-                </span>
-            </div>
-            <div class="z-team-row-fields">
-                <select name="gender_{{ t.id }}" class="form-select form-select-sm" data-field="gender" data-initial="{{ t.gender }}" aria-label="{% translate 'Categoría' %}">
-                    {% if not t.gender %}<option value="">{% translate "Sin categoría" %}</option>{% endif %}
-                    {% for value, label in genders %}<option value="{{ value }}" {% if row.gender == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
-                </select>
-                <select name="country_{{ t.id }}" class="form-select form-select-sm" data-field="country" data-initial="{{ t.country }}" aria-label="{% translate 'Nacionalidad del equipo' %}">
-                    {% if not t.country %}<option value="">{% translate "Sin nacionalidad" %}</option>{% endif %}
-                    {% for value, label in countries %}<option value="{{ value }}" {% if row.country == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
-                </select>
-                <select name="division_{{ t.id }}" class="form-select form-select-sm" data-field="division" data-initial="{{ t.division }}" aria-label="{% translate 'División' %}">
-                    {% if not t.division %}<option value="">{% translate "Sin división" %}</option>{% endif %}
-                    {% for value, label in divisions %}<option value="{{ value }}" {% if row.division == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
-                </select>
-                <label class="form-check form-switch m-0 z-team-row-group">
-                    <input class="form-check-input" type="checkbox" role="switch" name="in_group_{{ t.id }}" data-field="in_group" {% if row.in_group %}checked{% endif %} data-initial="{% if t.in_group %}1{% else %}0{% endif %}">
-                    <span class="form-check-label">{% translate "En tu grupo" %}</span>
+        <div class="z-tf-rows">
+            {% for row in rows %}{% with t=row.team %}
+            <div class="z-tf-row{% if row.error %} has-error{% endif %}" data-team-row data-name="{{ t.name }}">
+                <input type="hidden" name="gender_{{ t.id }}" value="{{ row.gender }}" data-field="gender" data-initial="{{ t.gender }}">
+                <input type="hidden" name="division_{{ t.id }}" value="{{ row.division }}" data-field="division" data-initial="{{ t.division }}">
+                <input type="hidden" name="country_{{ t.id }}" value="{{ row.country }}" data-field="country" data-initial="{{ t.country }}">
+                <label class="z-tf-mark"><input type="checkbox" data-teams-pick aria-label="{% blocktranslate with name=t.name %}Marcar {{ name }}{% endblocktranslate %}"><span class="z-fp-check" aria-hidden="true"><i class="fa-solid fa-check" aria-hidden="true"></i></span></label>
+                <button type="button" class="z-tf-team" data-team-edit aria-haspopup="dialog">
+                    <img src="{% if t.photo %}{{ t.photo.url }}{% else %}{% static 'zyra/team.svg' %}{% endif %}" alt="" loading="lazy">
+                    <span><strong>{{ t.name }}</strong><small data-team-data></small><small class="is-missing" data-team-missing hidden></small>{% if row.error %}<small class="is-error">{{ row.error }}</small>{% endif %}</span>
+                    <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                </button>
+                <label class="z-toggle">
+                    <span class="z-toggle-label">{% translate "En tu grupo" %}<span class="visually-hidden">: {{ t.name }}</span></span>
+                    <input type="checkbox" name="in_group_{{ t.id }}" data-field="in_group" data-initial="{% if t.in_group %}1{% else %}0{% endif %}"{% if row.in_group %} checked{% endif %}>
+                    <span class="z-toggle-track" aria-hidden="true"></span>
                 </label>
             </div>
-            {% if row.error %}<div class="text-danger small">{{ row.error }}</div>{% endif %}
+            {% endwith %}{% empty %}
+            <p class="z-empty">{% translate "Añade a tu primer rival desde «Nuevo rival»." %}</p>
+            {% endfor %}
         </div>
-        {% endwith %}{% empty %}
-        <div class="z-empty">{% translate "Añade a tu primer rival desde «Nuevo rival»." %}</div>
-        {% endfor %}
-        <p class="z-empty" data-teams-empty hidden>{% translate "Ningún equipo coincide con la búsqueda." %}</p>
-    </div>
+        <p class="z-fp-none" data-teams-empty hidden>{% translate "Ningún equipo coincide." %}</p>
 
-    <div class="z-selector-bar">
-        <div>
-            {% blocktranslate trimmed with count=in_group_count %}<b data-teams-count>{{ count }}</b> en tu grupo{% endblocktranslate %}
-            <small data-teams-changes>{% translate "Sin cambios" %}</small>
+        <div class="z-fp-actions is-sticky">
+            <button type="submit" class="btn btn-primary" data-teams-save disabled>{% translate "Sin cambios" %}</button>
+            <a href="{{ back_url }}" class="btn btn-secondary" data-teams-cancel>{% translate "Cancelar" %}</a>
+            <button type="button" class="btn btn-primary" data-teams-bulk aria-haspopup="dialog" hidden>{% translate "Cambiar equipos" %}</button>
+            <button type="button" class="btn btn-secondary" data-teams-unmark hidden>{% translate "Desmarcar" %}</button>
         </div>
-        <button type="submit" class="btn btn-primary" data-teams-save disabled>{% translate "Guardar cambios" %}</button>
-    </div>
-</form>
+    </form>
 
-{% translate "Sin cambios" as t_none %}{% translate "Marcar visibles" as t_mark %}
-{% blocktranslate with n="{n}" asvar t_change_one %}{{ n }} equipo con cambios sin guardar{% endblocktranslate %}
-{% blocktranslate with n="{n}" asvar t_change_many %}{{ n }} equipos con cambios sin guardar{% endblocktranslate %}
-{% blocktranslate with n="{n}" asvar t_marked %}{{ n }} marcados{% endblocktranslate %}
-<script>
-(function () {
-  const T = { none: '{{ t_none|escapejs }}', mark: '{{ t_mark|escapejs }}', changeOne: '{{ t_change_one|escapejs }}',
-              changeMany: '{{ t_change_many|escapejs }}', marked: '{{ t_marked|escapejs }}' };
-  const root = document.querySelector('[data-teams]');
-  if (!root) return;
-  const norm = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
-  const rows = Array.from(root.querySelectorAll('.z-team-row'));
-  const fields = (r) => Array.from(r.querySelectorAll('[data-field]'));
-  const value = (el) => el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value;
-  const pick = (r) => r.querySelector('[data-teams-pick]');
-  const group = (r) => r.querySelector('[data-field="in_group"]');
-  const search = root.querySelector('[data-teams-search]');
-  const all = root.querySelector('[data-teams-all]');
-  const filter = root.querySelector('[data-teams-filter]');
-
-  function refresh() {
-    const q = norm(search.value);
-    let visible = 0, changes = 0, count = 0, marked = 0, visibleMarked = 0;
-    rows.forEach(function (r) {
-      count += group(r).checked;
-      const changed = fields(r).some((el) => value(el) !== el.dataset.initial);
-      changes += changed;
-      r.classList.toggle('is-changed', changed);
-      r.hidden = (!!q && !norm(r.dataset.name).includes(q)) || (filter.value !== '' && r.dataset.group !== filter.value);
-      if (!r.hidden) { visible++; visibleMarked += pick(r).checked; }
-      marked += pick(r).checked;
-    });
-    root.querySelector('[data-teams-empty]').hidden = visible > 0 || !rows.length;
-    root.querySelector('[data-teams-count]').textContent = count;
-    root.querySelector('[data-teams-changes]').textContent = changes ? (changes === 1 ? T.changeOne : T.changeMany).replace('{n}', changes) : T.none;
-    root.querySelector('[data-teams-save]').disabled = !changes;
-    root.querySelector('[data-teams-selected]').textContent = marked ? T.marked.replace('{n}', marked) : T.mark;
-    all.checked = visible > 0 && visibleMarked === visible;
-    all.indeterminate = visibleMarked > 0 && visibleMarked < visible;
-    const anyBulk = Array.from(root.querySelectorAll('[data-bulk]')).some((s) => s.value);
-    root.querySelector('[data-teams-apply]').disabled = !(marked && anyBulk);
-  }
-
-  search.addEventListener('input', refresh);
-  filter.addEventListener('change', refresh);
-  all.addEventListener('change', function () {
-    rows.forEach((r) => { if (!r.hidden) pick(r).checked = all.checked; });
-    refresh();
-  });
-  root.querySelectorAll('[data-bulk]').forEach((s) => s.addEventListener('change', refresh));
-  root.querySelector('[data-teams-apply]').addEventListener('click', function () {
-    const bulk = {};
-    root.querySelectorAll('[data-bulk]').forEach((s) => { if (s.value) bulk[s.dataset.bulk] = s.value; });
-    rows.forEach(function (r) {
-      if (!pick(r).checked) return;
-      fields(r).forEach(function (el) {
-        const v = bulk[el.dataset.field];
-        if (v === undefined) return;
-        if (el.type === 'checkbox') el.checked = v === '1'; else el.value = v;
-      });
-      pick(r).checked = false;
-    });
-    root.querySelectorAll('[data-bulk]').forEach((s) => { s.value = ''; });
-    refresh();
-  });
-  rows.forEach(function (r) {
-    fields(r).forEach((el) => el.addEventListener('change', refresh));
-    pick(r).addEventListener('change', refresh);
-  });
-  window.addEventListener('beforeunload', function (e) {
-    if (!root.querySelector('[data-teams-save]').disabled && !root.dataset.submitting) { e.preventDefault(); e.returnValue = ''; }
-  });
-  root.addEventListener('submit', () => { root.dataset.submitting = '1'; });
-  refresh();
-})();
-</script>
+    <dialog class="z-rival-picker z-tf-panel" data-team-panel aria-labelledby="team-panel-title">
+        <div class="z-rival-picker-head">
+            <h2 id="team-panel-title" data-panel-title>{% translate "Equipo" %}</h2>
+            <button type="button" class="z-fp-icon" data-panel-close aria-label="{% translate 'Cerrar' %}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </div>
+        <div class="z-tf-panel-body">
+            {% translate "Categoría" as l_gender %}{% translate "División" as l_division %}{% translate "País" as l_country %}
+            {% include 'includes/team_panel_choice.html' with key='gender' label=l_gender options=genders %}
+            {% include 'includes/team_panel_choice.html' with key='division' label=l_division options=divisions %}
+            {% include 'includes/team_panel_choice.html' with key='country' label=l_country options=countries %}
+            <fieldset data-panel-group>
+                <legend class="z-fp-label">{% translate "Grupo" %}</legend>
+                <div class="z-fp-chips">
+                    <label class="z-fp-chip"><input type="radio" name="panel-in_group" value="1"><span>{% translate "En tu grupo" %}</span></label>
+                    <label class="z-fp-chip"><input type="radio" name="panel-in_group" value="0"><span>{% translate "Fuera de grupo" %}</span></label>
+                </div>
+            </fieldset>
+            <button type="button" class="btn btn-primary" data-panel-apply>{% translate "Aplicar" %}</button>
+        </div>
+    </dialog>
+</div>
+<script src="{% static 'js/stats-tips.js' %}" defer></script>
+<script src="{% static 'js/teams-form.js' %}" defer></script>
 {% endblock %}

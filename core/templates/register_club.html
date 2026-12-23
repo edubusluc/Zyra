@@ -3,219 +3,170 @@
 
 {% block title %}{% translate "Registra tu club de pádel gratis" %} · Zyra{% endblock %}
 {% block description %}{% translate "Registra gratis tu club o equipo de pádel en Zyra y gestiona jugadores, convocatorias, partidos y estadísticas desde el móvil." %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'form-page.css' %}"><link rel="stylesheet" href="{% static 'register.css' %}">{% endblock %}
 
 {% block content %}
-<div class="z-auth">
-    <div class="z-auth-card z-auth-card--wide z-auth-card--split z-auth-card--stage">
-        <header class="z-auth-side z-stage-header">
-            <img src="{% static 'zyra/logo.svg' %}" alt="Zyra" class="z-auth-logo">
-            {% if new_space %}
-            {% translate "Tu equipo en otra competición tiene su propia plantilla, sus rivales y sus enfrentamientos. Enfrentamientos, Calendario y Estadísticas te enseñan los de todas tus competiciones juntos." as intro_tip %}
-            <h1>{% translate "Añadir equipo" %}</h1>
-            {% else %}
-            {% translate "Cada equipo gestiona sus propios jugadores, rivales, enfrentamientos y estadísticas. Nadie de fuera del equipo puede ver sus datos." as intro_tip %}
-            <h1>{% translate "Registrar mi equipo" %}</h1>
-            {% endif %}
-            {% include 'includes/stat_tip.html' with tip=intro_tip %}
-        </header>
-        {% include 'includes/competition_stage.html' %}
-        <div class="z-auth-main">
+<div class="z-form-page z-rg" data-register>
+    <header class="z-rg-head z-title-tip">
+        {% if new_space %}
+        {% translate "Tu equipo en otra competición tiene su propia plantilla, sus rivales y sus enfrentamientos. Enfrentamientos, Calendario y Estadísticas te enseñan los de todas tus competiciones juntos." as intro_tip %}
+        <h1>{% translate "Añadir equipo" %}</h1>
+        {% else %}
+        {% translate "Cada equipo gestiona sus propios jugadores, rivales, enfrentamientos y estadísticas. Nadie de fuera del equipo puede ver sus datos." as intro_tip %}
+        <h1>{% translate "Registrar mi equipo" %}</h1>
+        {% endif %}
+        {% include 'includes/stat_tip.html' with tip=intro_tip %}
+    </header>
+    {% include 'includes/competition_stage.html' %}
+    <div class="z-rg-main">
         <form method="post" enctype="multipart/form-data" novalidate data-wizard data-username-check="{% url 'username_check' %}" data-snp-check-url="{% url 'snp_login_check' %}" data-snp-check-status="{% url 'snp_login_check_status' 'SLC000000000000' %}" data-loading-text="{% translate 'Creando tu equipo…' %}">
             {% csrf_token %}
-            <nav class="z-wizard-progress" data-wizard-progress aria-label="{% translate 'Progreso del registro' %}" hidden></nav>
+            <nav class="z-rg-steps" data-wizard-progress aria-label="{% translate 'Progreso del registro' %}" hidden></nav>
             <div class="z-wizard-summary" data-wizard-summary role="alert" tabindex="-1" hidden></div>
 
             <section data-wizard-step data-step-title="{% translate 'Competición' %}">
-                <h2 class="z-section-title">{% translate "Elige tu competición" %}</h2>
-                {% with field=club_form.country %}
-                <p>
-                    {{ field.label_tag }}
-                    {{ field }}
-                    <span class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text }} <span data-snp-only>{% translate "En la SNP decide dónde se buscan tus jugadores." %}</span></span>
-                    {% for error in field.errors %}<span class="errorlist d-block text-danger small">{{ error }}</span>{% endfor %}
-                </p>
-                {% endwith %}
-                <fieldset class="z-choice z-comp-list" data-competition-choice aria-describedby="{{ club_form.competition.auto_id }}_helptext">
-                    <legend class="z-choice-legend">{{ club_form.competition.label }}</legend>
+                <h2 class="visually-hidden">{% translate "Elige tu país y tu competición" %}</h2>
+                {# Primero el país: de él salen las competiciones que se pueden elegir. #}
+                {% translate "País" as l_country %}
+                {% include 'includes/choice_chips.html' with field=club_form.country legend=l_country required=True tip=club_form.country.help_text %}
+                <fieldset class="z-fp-set" data-competition-choice data-field>
+                    <legend class="z-fp-label">{{ club_form.competition.label }} {% include 'includes/stat_tip.html' with tip=club_form.competition.help_text %}</legend>
+                    <div class="z-rg-comps">
                     {% for c in picker %}
                     {% if c.free %}
-                    <label class="z-comp-card" for="{{ club_form.competition.auto_id }}_{{ c.code }}" data-comp-card="{{ c.code }}" style="--c: {{ c.color }}; --c-rgb: {{ c.rgb }}">
+                    <label class="z-comp-card" for="{{ club_form.competition.auto_id }}_{{ c.code }}" data-comp-card="{{ c.code }}">
                         <input type="radio" name="{{ club_form.competition.html_name }}" id="{{ club_form.competition.auto_id }}_{{ c.code }}" value="{{ c.code }}"{% if club_form.competition.value == c.code %} checked{% endif %}>
-                        <span class="z-comp-mini" aria-hidden="true">{{ c.monogram|slice:":1" }}</span>
-                        <span class="z-comp-text"><strong>{{ c.name }}</strong><small>{{ c.full_name }}</small></span>
-                        <span class="z-comp-go" aria-hidden="true"><i class="fa-solid fa-play" aria-hidden="true"></i></span>
+                        {% include 'includes/competition_crest.html' %}
+                        <strong>{{ c.name }}</strong>
+                        <small>{{ c.full_name }}</small>
                     </label>
                     {% else %}
                     {# Ya pertenece a un equipo de esta competición (capitán, gestor o jugador): se ve, pero bloqueada. #}
-                    <label class="z-comp-card is-locked" data-comp-card="{{ c.code }}" style="--c: {{ c.color }}; --c-rgb: {{ c.rgb }}">
+                    <label class="z-comp-card is-locked" data-comp-card="{{ c.code }}">
                         <input type="radio" disabled aria-label="{{ c.name }}">
-                        <span class="z-comp-mini" aria-hidden="true"><i class="fa-solid fa-lock" aria-hidden="true"></i></span>
-                        <span class="z-comp-text"><strong>{{ c.name }}</strong><small>{% blocktranslate with club=c.club role=c.role %}Ya perteneces al equipo «{{ club }}» ({{ role }}) en esta competición.{% endblocktranslate %}</small></span>
+                        {% include 'includes/competition_crest.html' %}
+                        <strong><i class="fa-solid fa-lock" aria-hidden="true"></i> {{ c.name }}</strong>
+                        <small>{% blocktranslate with club=c.club role=c.role %}Ya perteneces al equipo «{{ club }}» ({{ role }}) en esta competición.{% endblocktranslate %}</small>
                     </label>
                     {% endif %}
                     {% endfor %}
+                    </div>
+                    {{ club_form.competition.errors }}
                 </fieldset>
-                <p class="z-choice-help">
-                    <span class="helptext" id="{{ club_form.competition.auto_id }}_helptext">{{ club_form.competition.help_text }}</span>
-                    {% for error in club_form.competition.errors %}<span class="errorlist d-block text-danger small">{{ error }}</span>{% endfor %}
-                </p>
                 <div class="z-wizard-actions">
-                    <button type="button" class="btn btn-primary btn-lg" data-wizard-next hidden>{% translate "Siguiente" %}</button>
+                    <button type="button" class="btn btn-primary" data-wizard-next hidden>{% translate "Siguiente" %}</button>
                 </div>
             </section>
 
             <section data-wizard-step data-step-title="{% translate 'Tu equipo' %}">
-                <h2 class="z-section-title">{% translate "Registra tu equipo" %}</h2>
+                <h2 class="visually-hidden">{% translate "Registra tu equipo" %}</h2>
                 {% blocktranslate asvar captain_tip_snp trimmed %}Al crear el equipo serás su capitán y el encargado de gestionarlo: invitas a los jugadores, creas rivales, enfrentamientos y convocatorias, apuntas los resultados y puedes nombrar hasta 2 gestores. Solo tú gestionas los miembros, la cuenta SNP y la reapertura de actas, y puedes eliminar el equipo. Puedes traspasar la capitanía desde Equipo › Miembros.{% endblocktranslate %}
                 {% blocktranslate asvar captain_tip trimmed %}Al crear el equipo serás su capitán y el encargado de gestionarlo: invitas a los jugadores, creas rivales, enfrentamientos y convocatorias, apuntas los resultados y puedes nombrar hasta 2 gestores. Solo tú gestionas los miembros y la reapertura de actas, y puedes eliminar el equipo. Puedes traspasar la capitanía desde Equipo › Miembros.{% endblocktranslate %}
-                <p class="z-role-chip"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>{% translate "Serás el capitán de este equipo" %}</span><span data-snp-only>{% include 'includes/stat_tip.html' with tip=captain_tip_snp %}</span><span data-no-snp hidden>{% include 'includes/stat_tip.html' with tip=captain_tip %}</span></p>
-                {% for field in club_form %}{% if field.name != 'competition' and field.name != 'country' and field.name != 'photo' and field.name != 'default_time' %}
-                <p{% if field.name == 'division' %} data-division-field{% endif %}>
-                    {{ field.label_tag }}
-                    {{ field }}
-                    {% if field.help_text %}<span class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</span>{% endif %}
-                    {% for error in field.errors %}<span class="errorlist d-block text-danger small">{{ error }}</span>{% endfor %}
-                </p>
-                {% endif %}{% endfor %}
+                <p class="z-rg-captain"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>{% translate "Serás el capitán de este equipo" %}</span><span data-snp-only>{% include 'includes/stat_tip.html' with tip=captain_tip_snp %}</span><span data-no-snp hidden>{% include 'includes/stat_tip.html' with tip=captain_tip %}</span></p>
+                {% include 'includes/form_line.html' with field=club_form.name big=True %}
+                {% include 'includes/form_line.html' with field=club_form.location icon='fa-solid fa-location-dot' %}
+                {% include 'includes/choice_chips.html' with field=club_form.gender legend=club_form.gender.label required=True tip=club_form.gender.help_text %}
+                <div data-division-field>{% include 'includes/choice_chips.html' with field=club_form.division legend=club_form.division.label required=True tip=club_form.division.help_text %}</div>
                 {# Campos opcionales plegados: el paso se queda en lo imprescindible, pero siguen a un clic (y se abren solos si traen error). #}
-                <details class="z-more-options z-more-options--fields"{% if club_form.default_time.errors or club_form.photo.errors %} open{% endif %}>
-                    <summary>{% translate "Más opciones" %} <span class="z-more-hint">{% translate "Opcional: hora habitual de juego y escudo propio" %}</span></summary>
-                    {% with field=club_form.default_time %}
-                    <p>
-                        {{ field.label_tag }}
-                        {{ field }}
-                        {% if field.help_text %}<span class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</span>{% endif %}
-                        {% for error in field.errors %}<span class="errorlist d-block text-danger small">{{ error }}</span>{% endfor %}
-                    </p>
-                    {% endwith %}
-                <p data-crest-field>
-                    <label for="{{ club_form.photo.id_for_label }}">{{ club_form.photo.label }}{% translate "Opcional. Sustituye al escudo de la competición. Un PNG con fondo transparente queda mejor." as tip_photo %}{% include 'includes/stat_tip.html' with tip=tip_photo %}</label>
-                    <img hidden alt="{% translate 'Escudo del equipo' %}" class="z-avatar z-avatar--sm" data-photo-preview>
-                    {{ club_form.photo }}
-                    {% for error in club_form.photo.errors %}<span class="errorlist d-block text-danger small">{{ error }}</span>{% endfor %}
-                </p>
+                <details class="z-more-options z-more-options--fields z-fp-more"{% if club_form.default_time.errors or club_form.photo.errors %} open{% endif %}>
+                    <summary>{% translate "Hora habitual y escudo propio" %} <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                    <div class="z-fp-two">
+                        <div class="z-fp-set" data-field>
+                            <div class="z-fp-label"><label for="{{ club_form.default_time.id_for_label }}">{% translate "Hora habitual" %}</label> {% include 'includes/stat_tip.html' with tip=club_form.default_time.help_text %}</div>
+                            <div class="z-fp-step is-time" data-stepper>
+                                <button type="button" class="z-fp-round" data-step="-1" aria-label="{% translate 'Media hora antes' %}" hidden><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+                                {{ club_form.default_time }}
+                                <button type="button" class="z-fp-round" data-step="1" aria-label="{% translate 'Media hora después' %}" hidden><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+                            </div>
+                            <span class="visually-hidden" id="{{ club_form.default_time.auto_id }}_helptext">{{ club_form.default_time.help_text }}</span>
+                            {{ club_form.default_time.errors }}
+                        </div>
+                        <div class="z-fp-set z-rg-crest-field" data-crest-field data-field>
+                            {% translate "Opcional. Sustituye al escudo de la competición. Un PNG con fondo transparente queda mejor." as tip_photo %}
+                            <div class="z-fp-label"><span>{% translate "Escudo propio" %}</span> {% include 'includes/stat_tip.html' with tip=tip_photo %}</div>
+                            <div class="z-crop-field z-fp-upload">
+                                <img hidden alt="{% translate 'Escudo del equipo' %}" data-photo-preview>
+                                <label class="btn btn-secondary"><i class="fa-solid fa-camera me-1" aria-hidden="true"></i> {% translate "Subir escudo" %}<input type="file" name="{{ club_form.photo.html_name }}" id="{{ club_form.photo.id_for_label }}" accept="image/*"></label>
+                                <button type="button" class="btn btn-secondary" data-photo-edit hidden><i class="fa-solid fa-crop-simple me-1" aria-hidden="true"></i><span>{% translate "Editar foto" %}</span></button>
+                            </div>
+                            {{ club_form.photo.errors }}
+                        </div>
+                    </div>
                 </details>
-                {% for error in club_form.non_field_errors %}<p class="errorlist text-danger small">{{ error }}</p>{% endfor %}
+                {{ club_form.non_field_errors }}
                 <div class="z-wizard-actions">
-                    <button type="button" class="btn btn-primary btn-lg" data-wizard-next hidden>{% translate "Siguiente" %}</button>
+                    <button type="button" class="btn btn-primary" data-wizard-next hidden>{% translate "Siguiente" %}</button>
                     <button type="button" class="btn btn-secondary" data-wizard-back hidden>{% translate "Atrás" %}</button>
                 </div>
             </section>
 
             {% if user_form %}
             <section data-wizard-step data-step-title="{% translate 'Tu cuenta' %}">
-                <h2 class="z-section-title">{% translate "Tu cuenta (capitán)" %}</h2>
+                <h2 class="visually-hidden">{% translate "Tu cuenta (capitán)" %}</h2>
                 {% if google_login_enabled %}
-                {% translate "Crear mi cuenta con Google" as google_label %}
-                {# Botón de Google dentro del paso; su formulario va aparte (id google-signup) porque no se pueden anidar formularios. #}
-                <button type="submit" form="google-signup" class="btn btn-outline-light btn-lg z-google-btn">{% include 'includes/google_logo.html' %}{{ google_label }}</button>
-                <div class="z-or"><span>{% translate "o rellena tus datos" %}</span></div>
+                <div class="z-rg-google">
+                    {% translate "Crear mi cuenta con Google" as google_label %}
+                    {# Botón de Google dentro del paso; su formulario va aparte (id google-signup) porque no se pueden anidar formularios. #}
+                    <button type="submit" form="google-signup" class="btn btn-outline-light btn-lg z-google-btn">{% include 'includes/google_logo.html' %}{{ google_label }}</button>
+                    <div class="z-or"><span>{% translate "o" %}</span></div>
+                </div>
                 {% endif %}
-                {{ user_form.as_p }}
+                {% include 'includes/form_line.html' with field=user_form.username icon='fa-solid fa-at' tip=user_form.username.help_text %}
+                {% include 'includes/form_line.html' with field=user_form.email icon='fa-regular fa-envelope' tip=user_form.email.help_text %}
+                {% include 'includes/form_line.html' with field=user_form.password1 icon='fa-solid fa-key' rules=True %}
+                {% include 'includes/form_line.html' with field=user_form.password2 icon='fa-solid fa-key' %}
+                {{ user_form.non_field_errors }}
                 <div class="z-wizard-actions">
-                    <button type="button" class="btn btn-primary btn-lg" data-wizard-next hidden>{% translate "Siguiente" %}</button>
+                    <button type="button" class="btn btn-primary" data-wizard-next hidden>{% translate "Siguiente" %}</button>
                     <button type="button" class="btn btn-secondary" data-wizard-back hidden>{% translate "Atrás" %}</button>
                 </div>
             </section>
             {% endif %}
 
             <section data-wizard-step data-step-title="{% translate 'Tu jugador' %}">
-                <h2 class="z-section-title">{% translate "Tu jugador" %}</h2>
-                <p class="text-muted small" data-snp-only>{% translate "Como capitán también juegas. Puedes conectar tu cuenta de SNP para traer tu equipo con sus puntos y elegir después cuál eres tú, o escribir tu nombre." %}</p>
-                <p class="text-muted small" data-no-snp hidden>{% translate "Como capitán también juegas: escribe tu nombre y apellidos para crear tu jugador." %}</p>
-                <fieldset class="z-choice" data-captain-mode data-snp-only>
+                <h2 class="visually-hidden">{% translate "Tu jugador" %}</h2>
+                <fieldset data-captain-mode data-snp-only>
                     <legend class="visually-hidden">{{ snp_form.mode.label }}</legend>
-                    {% for radio in snp_form.mode %}
-                    <label class="z-choice-option" for="{{ radio.id_for_label }}">
-                        {{ radio.tag }}
-                        <span>{{ radio.choice_label }}</span>
-                        {% if radio.data.value == 'snp' %}<small>{% translate "Recomendado: tu equipo y tus puntos SNP listos en un minuto." %}</small>{% endif %}
-                    </label>
-                    {% endfor %}
+                    <div class="z-rg-modes">
+                        <label><input type="radio" name="{{ snp_form.mode.html_name }}" value="snp"{% if snp_form.mode.value != 'manual' %} checked{% endif %}><i class="fa-solid fa-bolt" aria-hidden="true"></i><span><strong>{% translate "Traer mi equipo de SNP" %}</strong><small>{% translate "Con tus jugadores y sus puntos" %}</small></span></label>
+                        <label><input type="radio" name="{{ snp_form.mode.html_name }}" value="manual"{% if snp_form.mode.value == 'manual' %} checked{% endif %}><i class="fa-solid fa-pen" aria-hidden="true"></i><span><strong>{% translate "Escribir mi nombre" %}</strong><small>{% translate "Añades el resto después" %}</small></span></label>
+                    </div>
                 </fieldset>
-                <div data-mode-panel="snp">
+                <div class="z-rg-panel" data-mode-panel="snp">
                     {% if snp_service_off %}<div class="alert alert-warning" role="alert">{% translate "La conexión con SNP no está disponible ahora mismo. Puedes crear el equipo y traer tus jugadores más tarde, desde Jugadores." %}</div>{% endif %}
-                    <div class="alert alert-info" role="note">{% translate "Usa el usuario y la contraseña con los que entras en SNP. Traeremos a todos los jugadores de tu equipo con sus puntos; al terminar, eliges cuál de ellos eres tú." %}</div>
-                    {% for field in snp_form %}{% if field.name != 'mode' %}
-                    <p>
-                        <label for="{{ field.id_for_label }}">{{ field.label }}:{% if field.name == 'username' %}{% translate "Es el mismo usuario o correo y la misma contraseña con los que entras en snpgalaxy.com. Se guardan cifrados y solo se usan para leer tu equipo." as snp_tip %} {% include 'includes/stat_tip.html' with tip=snp_tip %}{% endif %}</label>
-                        {{ field }}
-                        {% if field.help_text %}<span class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</span>{% endif %}
-                        {% for error in field.errors %}<span class="errorlist d-block text-danger small">{{ error }}</span>{% endfor %}
-                    </p>
-                    {% endif %}{% endfor %}
-                    <p class="small"><a href="https://snpgalaxy.com/usuario/login" target="_blank" rel="noopener noreferrer">{% translate "¿No recuerdas tu contraseña? Recupérala en SNP" %}</a></p>
+                    {% translate "Es el mismo usuario o correo y la misma contraseña con los que entras en snpgalaxy.com. Se guardan cifrados y solo se usan para leer tu equipo. Al terminar eliges cuál de los jugadores eres tú." as snp_tip %}
+                    {% include 'includes/form_line.html' with field=snp_form.username icon='fa-solid fa-user' tip=snp_tip %}
+                    {% include 'includes/form_line.html' with field=snp_form.password icon='fa-solid fa-key' tip=snp_form.password.help_text %}
+                    <p class="z-rg-link"><a href="https://snpgalaxy.com/usuario/login" target="_blank" rel="noopener noreferrer">{% translate "¿No recuerdas tu contraseña? Recupérala en SNP" %}</a></p>
                 </div>
-                <div data-mode-panel="manual">
+                <div class="z-rg-panel" data-mode-panel="manual">
                 {% if google_missing_name %}
                 <div class="alert alert-warning" role="alert">{% translate "No hemos podido leer tu nombre y apellidos de tu cuenta de Google. Escríbelos para crear tu jugador." %}</div>
                 {% endif %}
                 {% if linked_player %}
                 <div class="alert alert-info" role="note">{% blocktranslate with player=linked_player.full_name space=linked_player.club.name %}Tu cuenta ya tiene el jugador <strong>{{ player }}</strong> en {{ space }}. Crearemos tu jugador en este equipo con el mismo nombre.{% endblocktranslate %}</div>
                 {% else %}
-                {{ player_form.as_p }}
+                <div class="z-fp-two">
+                    {% include 'includes/form_line.html' with field=player_form.name %}
+                    <div class="z-fp-set" data-field>
+                        {% translate "El nombre y los apellidos deben coincidir exactamente con los que tienes registrados en SNP. Si no coinciden, no se te podrán asignar tus puntos SNP." as names_tip %}
+                        <div class="z-fp-label"><label for="{{ player_form.last_name.id_for_label }}">{{ player_form.last_name.label }}</label><span data-snp-only> {% include 'includes/stat_tip.html' with tip=names_tip %}</span></div>
+                        <div class="z-fp-line">{{ player_form.last_name }}</div>
+                        <span class="visually-hidden" id="{{ player_form.last_name.auto_id }}_helptext"><span data-snp-only>{{ player_form.last_name.help_text }}</span></span>
+                        {{ player_form.last_name.errors }}
+                    </div>
+                </div>
                 {% endif %}
-                <details class="z-more-options z-snp-match-note" {% if linked_player %}hidden{% else %}data-snp-only{% endif %}>
-                    <summary>{% translate "Importante: debe coincidir con SNP" %}</summary>
-                    <p class="small">{% translate "El nombre y los apellidos deben coincidir exactamente con los que tienes registrados en SNP. Si no coinciden, no se te podrán asignar tus puntos SNP." %}</p>
-                </details>
                 </div>
                 {# Resultado de la comprobación de la cuenta SNP: en el último paso, que es donde se envía. #}
-                <div class="alert alert-info small mb-2" data-snp-check aria-live="polite" hidden></div>
+                <div class="alert alert-info small mb-0" data-snp-check aria-live="polite" hidden></div>
                 <div class="z-wizard-actions">
-                    <button type="submit" class="btn btn-primary btn-lg">{% if new_space %}{% translate "Añadir equipo" %}{% else %}{% translate "Crear equipo" %}{% endif %}</button>
+                    <button type="submit" class="btn btn-primary">{% if new_space %}{% translate "Añadir equipo" %}{% else %}{% translate "Crear equipo" %}{% endif %}</button>
                     <button type="button" class="btn btn-secondary" data-wizard-back hidden>{% translate "Atrás" %}</button>
                     {% if user_form %}{% include 'includes/privacy_notice.html' %}{% endif %}
                 </div>
             </section>
-            {{ competition_rules|json_script:"competition-rules" }}
             {{ picker|json_script:"competition-picker" }}
-            <script>
-                // Muestra solo los campos de la opción elegida (sin JavaScript se ven las dos).
-                (function () {
-                    const radios = document.querySelectorAll('[data-captain-mode] input[type=radio]');
-                    function sync() {
-                        const mode = (Array.from(radios).find(function (r) { return r.checked; }) || {}).value || 'snp';
-                        document.querySelectorAll('[data-mode-panel]').forEach(function (panel) {
-                            panel.hidden = panel.dataset.modePanel !== mode;
-                        });
-                    }
-                    radios.forEach(function (r) { r.addEventListener('change', sync); });
-                    sync();
-
-                    // Competición: solo sus divisiones y, fuera de la SNP, sin cuenta SNP (nombre a mano).
-                    const rules = JSON.parse(document.getElementById('competition-rules').textContent);
-                    const division = document.getElementById('{{ club_form.division.auto_id }}');
-                    const allDivisions = Array.from(division.options).map(function (o) { return o.cloneNode(true); });
-                    const choices = document.querySelectorAll('[data-competition-choice] input[type=radio]');
-                    function syncCompetition() {
-                        const picked = Array.from(choices).find(function (r) { return r.checked; }) || choices[0];
-                        const rule = rules[picked ? picked.value : ''];
-                        if (!rule) return;
-                        const current = division.value;
-                        division.replaceChildren.apply(division, allDivisions.filter(function (o) {
-                            return !o.value || rule.divisions.indexOf(o.value) !== -1;
-                        }).map(function (o) { return o.cloneNode(true); }));
-                        division.value = rule.divisions.indexOf(current) !== -1 ? current : '';
-                        // Sin divisiones (competición que no las usa) el campo ni se muestra ni se pide.
-                        const hasDivisions = rule.divisions.length > 0;
-                        division.required = hasDivisions;
-                        const divisionRow = division.closest('[data-division-field]');
-                        if (divisionRow) divisionRow.hidden = !hasDivisions;
-                        document.querySelectorAll('[data-snp-only]').forEach(function (el) { el.hidden = !rule.snp; });
-                        document.querySelectorAll('[data-no-snp]').forEach(function (el) { el.hidden = rule.snp; });
-                        const lastNameHelp = document.getElementById('{{ player_form.last_name.auto_id }}_helptext');
-                        if (lastNameHelp) lastNameHelp.hidden = !rule.snp;
-                        if (!rule.snp) {
-                            const manual = Array.from(radios).find(function (r) { return r.value === 'manual'; });
-                            if (manual) manual.checked = true;
-                        }
-                        sync();
-                    }
-                    choices.forEach(function (r) { r.addEventListener('change', syncCompetition); });
-                    syncCompetition();
-                })();
-            </script>
         </form>
         {% if user_form and google_login_enabled %}
         <form id="google-signup" method="post" action="{% provider_login_url 'google' %}" data-loading-text="{% translate 'Conectando con Google…' %}" hidden>
@@ -229,10 +180,10 @@
             <span>{% url 'login' as login_url %}{% blocktranslate trimmed %}¿Ya tienes cuenta? <a href="{{ login_url }}">Inicia sesión</a>{% endblocktranslate %}</span>
         </div>
         {% endif %}
-        </div>
     </div>
 </div>
 <script src="{% static 'js/stats-tips.js' %}" defer></script>
+<script src="{% static 'js/form-page.js' %}" defer></script>
 <script src="{% static 'js/competition-stage.js' %}" defer></script>
 <script src="{% static 'js/competition-picker.js' %}" defer></script>
 <script src="{% static 'js/register-wizard.js' %}"></script>

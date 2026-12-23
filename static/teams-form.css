@@ -1,0 +1,41 @@
+/* Gestionar equipos: una fila por rival y un panel con sus datos. Se apoya en form-page.css. JS: js/teams-form.js. */
+@layer screens {
+.z-tf-tools { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; align-items: center; }
+.z-tf-tools .z-fp-chip { gap: 6px; }
+.z-tf-tools .z-fp-chip span { font-weight: 400; }
+.z-tf-all { position: relative; display: inline-flex; align-items: center; gap: 12px; min-height: 48px; margin: 8px 0 0; padding-left: 17px; font-weight: 700; color: var(--z-text); cursor: pointer; }
+.z-tf-all input, .z-tf-mark input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.z-tf :is(.z-tf-all, .z-tf-mark):has(:focus-visible) { outline: 2px solid var(--z-lime); outline-offset: -3px; }
+.z-tf-rows:has(.z-tf-row:not([hidden])) { overflow: clip; background: var(--z-surface); border: 1px solid var(--z-border); border-radius: 22px; }
+.z-tf-row { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; min-height: 68px; border-bottom: 1px solid var(--z-border); }
+.z-tf-row:last-child { border-bottom: 0; }
+.z-tf-row.is-changed { box-shadow: inset 3px 0 var(--z-lime); }
+.z-tf-row.has-error { box-shadow: inset 3px 0 var(--z-danger); }
+.z-tf-mark { position: relative; display: grid; place-items: center; align-self: stretch; margin: 0; cursor: pointer; }
+.z-tf-team { display: flex; align-items: center; gap: 14px; min-width: 0; min-height: 68px; padding: 8px 12px 8px 0; text-align: left; color: var(--z-text); background: none; border: 0; }
+.z-tf-team img { flex: none; width: 40px; height: 40px; object-fit: contain; border-radius: 8px; }
+.z-tf-team > span { min-width: 0; }
+.z-tf-team :is(strong, small) { display: block; line-height: 1.3; overflow-wrap: anywhere; }
+.z-tf-team small { font-size: var(--z-fs-sm); color: var(--z-muted); }
+.z-tf-team .is-missing { color: var(--z-warning); }
+.z-tf-team .is-error { font-weight: 700; color: var(--z-danger); }
+.z-tf-team > i { margin-left: 4px; font-size: var(--z-fs-xs); color: var(--z-muted); }
+.z-tf-team:hover strong { color: var(--z-lime); }
+.z-tf-team:focus-visible { outline: 2px solid var(--z-lime); outline-offset: -3px; }
+.z-tf-row .z-toggle { min-height: 68px; padding: 0 18px 0 8px; }
+.z-tf-row .z-toggle-label { font-size: var(--z-fs-sm); color: var(--z-muted); }
+.z-tf-panel-body { display: grid; gap: 26px; padding: 8px 22px 24px; }
+.z-tf-panel h2 { overflow-wrap: anywhere; }
+.z-tf-panel-body > .btn { min-height: 52px; }
+
+@media (max-width: 859.98px) {
+    .z-tf-tools { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .z-tf-all { padding-left: 13px; }
+    .z-tf-row { grid-template-columns: 48px minmax(0, 1fr) auto; }
+    .z-tf-team { gap: 10px; padding-right: 4px; }
+    .z-tf-team > i { display: none; }
+    .z-tf-row .z-toggle { gap: 0; padding: 0 12px 0 4px; }
+    .z-tf-row .z-toggle-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .z-tf-panel-body { gap: 22px; padding-inline: 16px; }
+}
+}

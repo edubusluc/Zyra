@@ -1,53 +1,84 @@
 {% extends 'base.html' %}
-{% load static i18n %}
+{% load static i18n match_strip %}
 {% block page_title %}{% translate "Advertencias de la convocatoria" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'form-page.css' %}"><link rel="stylesheet" href="{% static 'penalty-form.css' %}">{% endblock %}
 
 {% block content %}
-<div class="table-container">
-    <h1>{% translate "Advertencias de la convocatoria" %}</h1>
-    <p class="text-muted small">{% blocktranslate with team=request.club.name %}Solo de {{ team }}: cada equipo tiene sus propias advertencias.{% endblocktranslate %}</p>
+{# Motivo, a quién y, al lado, las advertencias que ya tiene la convocatoria (static/js/penalty-form.js). #}
+{% match_strip match %}
+<div class="z-form-page z-pn">
+    <div class="z-page-head z-fp-head">
+        {% blocktranslate with team=request.club.name asvar team_tip %}Solo de {{ team }}: cada equipo tiene sus propias advertencias.{% endblocktranslate %}
+        <div class="z-title-tip"><h1>{% translate "Advertencias" %}</h1>{% include 'includes/stat_tip.html' with tip=team_tip %}</div>
+    </div>
 
     {% if can_manage %}
-    <div class="mt-4">
-        <h2 class="z-section-title">{% translate "Poner advertencia" %}</h2>
-        <form method="POST" action="{% url 'create_penalty' call_id %}" data-loading-text="{% translate 'Guardando la advertencia…' %}">
+    {% url 'call_for_match' match.public_id as back_url %}
+    <div class="z-pn-layout">
+        <form method="POST" action="{% url 'create_penalty' call_id %}" data-penalty-form data-need-player="{% translate 'Marca al menos un jugador.' %}" data-loading-text="{% translate 'Guardando la advertencia…' %}">
             {% csrf_token %}
-            <p class="text-muted small">{% translate "Marca a los jugadores que quieres advertir (solo jugadores actuales del equipo) y elige el motivo." %}</p>
-            <div class="z-penalty-fields">
-                <div>
-                    <label for="penalty-kind" class="form-label">{% translate "Motivo" %}</label>
-                    <select name="kind" id="penalty-kind" class="form-select" required>
-                        <option value="">{% translate "Elige el motivo" %}</option>
-                        {% for value, label in penalty_kinds %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
-                    </select>
+            <div class="z-fp-flow">
+                {% include 'includes/penalty_kinds.html' %}
+                <div class="z-fp-set" data-field data-penalty-detail>
+                    <div class="z-fp-label"><label for="penalty-reason">{% translate "Detalle" %}</label><small data-penalty-optional>{% translate "Opcional" %}</small></div>
+                    <div class="z-fp-line"><input type="text" name="reason" id="penalty-reason" maxlength="100" autocomplete="off" data-late-example="{% translate '20 min' %}"></div>
                 </div>
-                <div>
-                    <label for="penalty-reason" class="form-label">{% translate "Detalle" %} <small class="text-muted">({% translate "obligatorio si eliges «Otro»" %})</small></label>
-                    <input type="text" name="reason" id="penalty-reason" class="form-control" maxlength="100" autocomplete="off">
-                </div>
+                <fieldset class="z-fp-set" data-field>
+                    <legend class="z-fp-label">{% translate "Jugadores" %}</legend>
+                    <div class="z-fp-find"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="{% translate 'Buscar jugador' %}" aria-label="{% translate 'Buscar jugador' %}" data-penalty-search></div>
+                    <fieldset class="z-fp-chips is-scroll z-pn-filter"><legend class="visually-hidden">{% translate "Mostrar jugadores" %}</legend>
+                        {% if has_called %}<button type="button" class="z-fp-chip" data-penalty-filter="called" aria-pressed="true">{% translate "Convocados" %}</button>{% endif %}
+                        <button type="button" class="z-fp-chip" data-penalty-filter="" aria-pressed="{% if has_called %}false{% else %}true{% endif %}">{% translate "Todos" %}</button>
+                        <button type="button" class="z-fp-chip" data-penalty-filter="Derecha" aria-pressed="false">{% translate "Derecha" %}</button>
+                        <button type="button" class="z-fp-chip" data-penalty-filter="Revés" aria-pressed="false">{% translate "Revés" %}</button>
+                        <button type="button" class="z-fp-chip" data-penalty-filter="Mixto" aria-pressed="false">{% translate "Mixto" %}</button>
+                    </fieldset>
+                    <div class="z-pn-picks">
+                        {% for player in players %}
+                        <label class="z-pn-pick" data-name="{{ player.full_name }}" data-position="{{ player.position }}"{% if player.is_called %} data-called{% endif %}>
+                            <input type="checkbox" name="players" value="{{ player.id }}">
+                            <span class="z-fp-check is-round" aria-hidden="true"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
+                            <span>
+                                <strong title="{{ player.full_name }}">{{ player.short_name }}</strong>
+                                <small>{{ player.get_position_display|default:"—" }}{% if not player.is_called %} · {% translate "No convocado" %}{% endif %}</small>
+                                {% for reason in player.call_warnings %}<small class="is-warned"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{ reason }}</small>{% endfor %}
+                            </span>
+                        </label>
+                        {% empty %}
+                        <p class="z-fp-none">{% translate "No hay jugadores en el equipo." %}</p>
+                        {% endfor %}
+                    </div>
+                    <p class="z-fp-none" data-penalty-empty hidden>{% translate "Ningún jugador coincide con la búsqueda." %}</p>
+                </fieldset>
             </div>
-            {% translate "Poner advertencia" as penalty_label %}
-            {% include 'includes/player_selector.html' with selected=None submit_label=penalty_label %}
+            <div class="z-fp-actions is-sticky">
+                <button type="submit" class="btn btn-primary" data-penalty-submit>{% translate "Advertir" %}</button>
+                <a href="{{ back_url }}" class="btn btn-secondary">{% translate "Cancelar" %}</a>
+            </div>
         </form>
-    </div>
 
-    <div class="mt-4">
-        <h2 class="z-section-title">{% translate "Advertencias de esta convocatoria" %}</h2>
-        {% if penalties %}
-        <ul class="z-penalty-list">
-            {% for pen in penalties %}
-            <li>
-                <span><strong>{{ pen.player.short_name }}</strong> · {{ pen.display_reason }}</span>
-                <form method="post" action="{% url 'delete_penalty' %}?ids={{ pen.public_id }}" data-confirm="{% blocktranslate with name=pen.player.short_name %}Se retirará la advertencia a {{ name }}.{% endblocktranslate %}" data-confirm-title="{% translate 'Quitar advertencia' %}" data-confirm-action="{% translate 'Quitar' %}" data-confirm-danger data-loading-text="{% translate 'Quitando…' %}">
-                    {% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger z-penalty-remove">{% translate "Quitar" %}</button>
-                </form>
-            </li>
-            {% endfor %}
-        </ul>
-        {% else %}
-        <p class="text-muted small">{% translate "Todavía no hay advertencias en esta convocatoria." %}</p>
-        {% endif %}
+        <aside class="z-pn-given" aria-labelledby="penalty-given">
+            <h2 class="z-fp-label" id="penalty-given">{% translate "En esta convocatoria" %}{% if penalties %} <span class="z-fp-count">{{ penalties|length }}</span>{% endif %}</h2>
+            <ul>
+                {% for pen in penalties %}
+                <li>
+                    {% include 'includes/player_avatar.html' with player=pen.player size='z-avatar--sm' %}
+                    <span><strong>{{ pen.player.short_name }}</strong><small>{{ pen.display_reason }}</small></span>
+                    {% blocktranslate with name=pen.player.short_name asvar remove_label %}Quitar la advertencia a {{ name }}{% endblocktranslate %}
+                    <form method="post" action="{% url 'delete_penalty' %}?ids={{ pen.public_id }}" data-confirm="{% blocktranslate with name=pen.player.short_name %}Se retirará la advertencia a {{ name }}.{% endblocktranslate %}" data-confirm-title="{% translate 'Quitar advertencia' %}" data-confirm-action="{% translate 'Quitar' %}" data-confirm-danger data-loading-text="{% translate 'Quitando…' %}">
+                        {% csrf_token %}<button type="submit" class="z-fp-icon" aria-label="{{ remove_label }}" title="{% translate 'Quitar' %}"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
+                    </form>
+                </li>
+                {% empty %}
+                <li class="z-fp-none">{% translate "Sin advertencias" %}</li>
+                {% endfor %}
+            </ul>
+        </aside>
     </div>
+    <script src="{% static 'js/penalty-form.js' %}" defer></script>
+    {% else %}
+    <p class="z-empty">{% translate "Las advertencias solo las ven el capitán y los gestores." %}</p>
     {% endif %}
 </div>
+<script src="{% static 'js/stats-tips.js' %}" defer></script>
 {% endblock %}

@@ -1,9 +1,9 @@
-{# Interruptor de la ficha: 3D o clásica. Guarda el ajuste del usuario (el mismo de «Mi perfil»). Recibe: match, stage_view #}
+{# Interruptor de la ficha: 3D o clásica. Guarda el ajuste del usuario (el mismo de «Mi perfil»). Recibe: match, stage_view; short=True para el texto corto («3D») del móvil #}
 {% load i18n %}
 <form method="post" action="{% if history_view %}{% url 'set_stage_view_history' match.public_id %}{% else %}{% url 'set_stage_view' match.public_id %}{% endif %}" class="z-stage-toggle" data-loading-text="{% translate 'Cambiando la vista…' %}">
     {% csrf_token %}
     <input type="hidden" name="stage" value="{% if stage_view %}off{% else %}on{% endif %}">
     <button type="submit" class="z-stage-toggle-btn" role="switch" aria-checked="{% if stage_view %}true{% else %}false{% endif %}">
-        <i class="fa-solid fa-cube" aria-hidden="true"></i> {% translate "Vista 3D" %} <span class="z-stage-toggle-track" aria-hidden="true"></span>
+        {% if short %}<span class="visually-hidden">{% translate "Vista 3D" %}</span><span aria-hidden="true">3D</span>{% else %}<i class="fa-solid fa-cube" aria-hidden="true"></i> {% translate "Vista 3D" %}{% endif %} <span class="z-stage-toggle-track" aria-hidden="true"></span>
     </button>
 </form>
