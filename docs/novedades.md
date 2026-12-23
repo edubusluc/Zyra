@@ -3,6 +3,11 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 23/12/2026 · Partidos pasados y futuros
+
+- **Capitán y gestores:** con las parejas alineadas, Zyra ya no pide los resultados antes del día del enfrentamiento. Hasta entonces dice «Parejas listas» y no sale en «Pendiente» ni como siguiente paso. Si se adelanta, los resultados se pueden apuntar igual (`match/phase.py`, `waiting`).
+- **App, jugador:** un enfrentamiento ya jugado con el acta sin cerrar deja de salir en «Próximos». Va en «Jugados» con «Resultado pendiente», como en la web (`api/views_matches_list.py`).
+
 ## 23/12/2026 · Los últimos formularios, con el diseño nuevo
 
 - **Registrar o añadir equipo:** primero se elige el país y de él salen las competiciones disponibles, que se eligen por su escudo. La categoría y la división son opciones a la vista. Una ficha enseña el equipo según se escribe: con el escudo en 3D en escritorio y en una tira compacta en móvil, donde ya no se descarga el 3D. Se puede volver a un paso ya hecho pulsándolo (`static/register.css`).

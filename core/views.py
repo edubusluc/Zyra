@@ -151,7 +151,7 @@ def home(request):
     next_match = next((m for m in open_matches if m.start_date >= today), None)
     managed = spaces.managed_clubs(request, clubs)
     pending = [{"match": m, "phase": phases[m.id], "overdue": m.start_date < today}
-               for m in open_matches if m.club in managed]
+               for m in open_matches if m.club in managed and not phases[m.id].waiting]
     my_player = Player.objects.filter(club=club, user=request.user).first()
     # «Pendiente»: los vencidos siempre y lo de los próximos 14 días, en páginas; lo más lejano queda fuera.
     pending_pages, pending_far = _home_pending_pages(pending, today)

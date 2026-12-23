@@ -7,6 +7,7 @@
                 {% elif report_emails %}{% blocktranslate with emails=report_emails %}Se enviará el informe PDF a: {{ emails }}{% endblocktranslate %}
                 {% else %}{% translate "Ningún capitán tiene email: no se enviará el informe. Añádelo en «Mi perfil»." %}{% endif %}
             {% elif phase.action == 'create_games' %}{% translate "Ya puedes alinear las parejas." %}
+            {% elif phase.waiting %}{% translate "Las parejas están listas. El día del enfrentamiento, apunta aquí los resultados." %}
             {% elif phase.action == 'enter_results' %}{% translate "Apunta los resultados de los partidos jugados." %}
             {% elif phase.action == 'close_match' %}{% blocktranslate with n=phase.total_games %}Están los {{ n }} resultados: cierra el acta.{% endblocktranslate %}{% endif %}
         </p>

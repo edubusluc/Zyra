@@ -534,6 +534,40 @@ class MatchesListApiTests(TestCase):
         self.assertFalse(data["can_create"])
         self.assertFalse(data["matches"][0]["can_manage"])
 
+    def test_player_reads_past_open_matches_as_played(self):
+        """Para un jugador, lo pasado con el acta abierta va con lo jugado (lo más reciente primero) y falta el resultado."""
+        self.closed(1)
+        past = Match.objects.create(club=self.club, local=self.club.own_team, visiting=self.rival,
+                                    start_date=datetime.date.today() - datetime.timedelta(days=3))
+        self.closed(9)
+        rows = self.list(self.user_token).json()["matches"]
+        self.assertEqual([m["group"] for m in rows], ["upcoming", "played", "played", "played"])
+        self.assertEqual((rows[2]["id"], rows[2]["status_label"], rows[2]["outcome"], rows[2]["pending_close"]),
+                         (str(past.public_id), "Resultado pendiente", None, False))
+        ficha = self.client.get(reverse("api_match", args=[past.public_id]), **self.auth(self.user_token)).json()
+        self.assertEqual(ficha["match"]["status_label"], "Resultado pendiente")
+
+    def test_lined_up_match_is_no_task_until_its_day(self):
+        """Con las parejas alineadas no se piden resultados hasta el día del enfrentamiento: ni ficha ni «Pendiente»."""
+        for n in range(1, 6):
+            Game.objects.create(match=self.match, n_game=n)
+
+        def read():
+            """Estado en la lista, ficha y «Pendiente» del Inicio, para el capitán."""
+            auth = self.auth(self.captain_token)
+            ficha = self.client.get(reverse("api_match", args=[self.match.public_id]), **auth).json()
+            home = self.client.get(reverse("api_home"), **auth).json()
+            return self.list().json()["matches"][0]["status_label"], ficha, home["pending"]
+
+        label, ficha, pending = read()
+        self.assertEqual((label, ficha["match"]["status_label"], ficha["primary"], pending["rows"], pending["far"]),
+                         ("Parejas listas", "Parejas listas", None, [], 0))
+        self.assertIn("enter_results", [a["key"] for a in ficha["actions"]])
+        Match.objects.filter(pk=self.match.pk).update(start_date=datetime.date.today())
+        label, ficha, pending = read()
+        self.assertEqual((label, ficha["primary"]["key"], [p["action"] for p in pending["rows"]]),
+                         ("Faltan 5 resultados", "enter_results", ["enter_results"]))
+
     def test_stranger_sees_nothing_and_foreign_team_is_404(self):
         """Una cuenta sin equipos recibe la lista vacía; pedir un equipo ajeno, 404."""
         self.assertEqual(self.list(self.stranger_token).json()["matches"], [])

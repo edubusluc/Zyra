@@ -10,6 +10,7 @@ from call.models import Call
 from core.season_choice import ALL_SEASONS
 from data_analyse.pairs import COMPETITIVE, FILTER_VALUES, match_type_lookup
 from match import month_view, phase as match_phase
+from match.list_extras import played_key
 from match.models import Game, Match
 from match.ordering import PLAYED_ORDER, UPCOMING_ORDER
 from match.views import (LIST_HORIZON_DAYS, MATCHES_PER_PAGE, club_score, filter_by_rival, match_outcome, rival_names,
@@ -28,13 +29,23 @@ def _match_types():
     return options
 
 
+def _group(match, *, today, managed, dual_role, waiting):
+    """
+    Grupo de ``match``, como ``match.views._list_group``: ``played`` (acta cerrada o, para un jugador, fecha pasada: falta el
+    resultado), ``action`` (lo que le toca a quien gestiona) o ``upcoming``. ``waiting``: parejas listas y por jugar.
+    """
+    overdue = match.start_date < today
+    can_manage = match.club_id in managed
+    if not match.draft_mode or (overdue and not can_manage):
+        return "played"
+    return "action" if can_manage and (overdue or (dual_role and not waiting)) else "upcoming"
+
+
 def _row(match, *, today, managed, dual_role, called, pending_close, has_lineup, phase):
     """Una fila de la lista: lados, fecha, estado, marcador propio/rival y el grupo en el que va."""
     outcome = match_outcome(match)
     own, rival = club_score(match) if outcome else (None, None)
     can_manage = match.club_id in managed
-    group = ("played" if not match.draft_mode else
-             "action" if can_manage and (dual_role or match.start_date < today) else "upcoming")
     return {
         "id": str(match.public_id),
         "team_id": str(match.club.public_id),
@@ -52,11 +63,12 @@ def _row(match, *, today, managed, dual_role, called, pending_close, has_lineup,
         "own_points": own,
         "rival_points": rival,
         "called": called,
-        "status_label": str(phase.label) if match.draft_mode else None,
-        "pending_close": pending_close,
+        "status_label": (str(phase.label_for(can_manage, match.start_date < today))
+                         if match.draft_mode else None),
+        "pending_close": pending_close and can_manage,
         "has_lineup": has_lineup,
         "can_manage": can_manage,
-        "group": group,
+        "group": _group(match, today=today, managed=managed, dual_role=dual_role, waiting=phase.waiting),
     }
 
 
@@ -117,7 +129,8 @@ def calendar_matches(request):
 def list_matches(request):
     """
     ``GET /api/v1/matches``: enfrentamientos de los equipos de la cuenta (o de ``team``), ordenados como la web: primero lo
-    que requiere acción, luego lo próximo y al final lo jugado. Parámetros: ``team`` (id; 404 si no es de la cuenta),
+    que requiere acción, luego lo próximo y al final lo jugado (para un jugador, también lo pasado con el acta abierta).
+    Parámetros: ``team`` (id; 404 si no es de la cuenta),
     ``season`` (``AAAA-AAAA`` o ``all``; por defecto la actual, ``all`` si se busca o se filtra por rival), ``match_type``
     (``competitivo`` o un tipo), ``rival`` (nombre exacto), ``q`` (equipo o lugar), ``all=1`` (también los abiertos a más de
     14 días; al buscar o filtrar por rival se ven siempre) y ``page`` (de 12 en 12).
@@ -174,11 +187,12 @@ def list_matches(request):
                *upcoming_open.order_by(*UPCOMING_ORDER),
                *matches.filter(draft_mode=False).order_by(*PLAYED_ORDER)]
 
-    def rank(m):
-        """0 acción, 1 próximos, 2 jugados (orden estable)."""
-        return 2 if not m.draft_mode else 0 if m.club_id in managed and (dual_role or m.start_date < today) else 1
-
-    ordered.sort(key=rank)
+    waiting = match_phase.waiting_ids(m for m in ordered if m.club_id in managed) if dual_role else set()
+    by_group = {"action": [], "upcoming": [], "played": []}
+    for m in ordered:
+        by_group[_group(m, today=today, managed=managed, dual_role=dual_role, waiting=m.id in waiting)].append(m)
+    by_group["played"].sort(key=played_key, reverse=True)
+    ordered = [m for group in by_group.values() for m in group]
     paginator = Paginator(ordered, MATCHES_PER_PAGE)
     try:
         page = paginator.page(request.GET.get("page") or 1)

@@ -211,7 +211,7 @@ def _common_filters(request, space, club_matches, managed, today):
 def _list_group(match, order, dual_role, today):
     """
     Grupo de ``match`` en el listado: ``all`` (orden pedido), ``played``, ``action`` (lo que gestiona quien lo ve) o
-    ``upcoming``. Para un jugador, lo pasado con el acta abierta (``match.awaiting``) ya está jugado: falta el resultado.
+    ``upcoming``. ``dual_role``: quien gestiona unos equipos y juega en otros ve en ``action`` también lo futuro. Para un jugador, lo pasado con el acta abierta (``match.awaiting``) ya está jugado: falta el resultado.
     """
     if order:
         return 'all'
@@ -305,11 +305,12 @@ def list_match(request):
     all_clubs = spaces.user_clubs(request)
     n_managed = len(spaces.managed_clubs(request, all_clubs))
     dual_role = 0 < n_managed < len(all_clubs)
+    waiting = match_phase.waiting_ids(m for m in matches if m.club in managed) if dual_role else set()
     for m in matches:
         m.can_manage = m.club in managed
         m.overdue = m.draft_mode and m.start_date < today
         m.awaiting = m.overdue and not m.can_manage
-        m.group = _list_group(m, order, dual_role, today)
+        m.group = _list_group(m, order, dual_role and m.id not in waiting, today)
     if order:
         # Orden pedido por fecha: sin grupos (``group`` = ``all``).
         matches.sort(key=list_extras.sort_key, reverse=order == list_extras.ORDER_NEW)

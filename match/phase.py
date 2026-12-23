@@ -5,11 +5,13 @@ el inicio («Pendiente») y el listado, para que todas digan lo mismo.
 
 Estado visible (``MatchPhase.label``): dice lo que falta y es el mismo en la ficha, el listado, el
 calendario y el inicio: «Por convocar», «Convocatoria abierta», «Por alinear», «Faltan 2 resultados»,
-«Acta por cerrar» y «Acta cerrada». Quien no gestiona el equipo lee otro, sin tareas del capitán (``MatchPhase.label_for``).
+«Acta por cerrar» y «Acta cerrada». Con las parejas alineadas y hasta el día del enfrentamiento es «Parejas listas»: no hay nada
+que hacer (``MatchPhase.waiting``) y no cuenta como tarea. Quien no gestiona el equipo lee otro, sin tareas del capitán (``MatchPhase.label_for``).
 """
 from dataclasses import dataclass
 
 from django.db.models import Count, Q
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _, ngettext
 
 from call.models import Availability, Call
@@ -64,10 +66,14 @@ class MatchPhase:
     min_call: int
     total_games: int
     pair_no_show: bool = False
+    # Parejas alineadas, sin ningún resultado y con el enfrentamiento por jugar (de mañana en adelante): no hay tarea.
+    waiting: bool = False
 
     @property
     def label(self):
         """Estado para mostrar, según lo que falta: «Por convocar», «Convocatoria abierta», «Faltan 2 resultados»..."""
+        if self.waiting:
+            return _("Parejas listas")
         if self.action == ENTER_RESULTS:
             missing = max(self.total_games - self.results, 0)
             return ngettext("Falta %(n)s resultado", "Faltan %(n)s resultados", missing) % {"n": missing}
@@ -104,7 +110,10 @@ class MatchPhase:
         """
         Siguiente acción con su progreso, con cada número explicado: «Cerrar convocatoria · 8 apuntados
         (mín. 6)», «Faltan 2 para cerrar la convocatoria (4 de 6)», «Poner resultados · faltan 2»...
+        Con las parejas listas y el enfrentamiento por jugar no hay siguiente acción: vacío.
         """
+        if self.waiting:
+            return ""
         if self.action == CREATE_CALL:
             return _("Convocar")
         if self.action == CLOSE_CALL:
@@ -145,7 +154,9 @@ def phase_of(match, *, has_call, call_closed, called, games, results, competitio
     if games >= competition.games and results >= competition.games:
         return MatchPhase(PLAYED, 3, CLOSE_MATCH, *counts)
     if games:
-        return MatchPhase(LINED_UP, 2, ENTER_RESULTS, *counts)
+        # Un enfrentamiento adelantado se puede apuntar antes de su fecha: con el primer resultado vuelve a ser una tarea.
+        waiting = not results and match.start_date > timezone.localdate()
+        return MatchPhase(LINED_UP, 2, ENTER_RESULTS, *counts, waiting=waiting)
     if has_call and call_closed:
         return MatchPhase(CALLED, 1, CREATE_GAMES, *counts)
     if has_call:
@@ -177,6 +188,13 @@ def phases_for(matches):
             competition=club_rules.get(m.club_id),
         )
     return phases
+
+
+def waiting_ids(matches):
+    """Ids de los enfrentamientos de ``matches`` por jugar con las parejas ya listas (``MatchPhase.waiting``)."""
+    today = timezone.localdate()
+    phases = phases_for(m for m in matches if m.draft_mode and m.start_date > today)
+    return {pk for pk, phase in phases.items() if phase.waiting}
 
 
 def phase_for(match):
