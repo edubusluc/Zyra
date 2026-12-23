@@ -33,13 +33,13 @@
                 <fieldset class="z-fp-set" data-field>
                     <legend class="z-fp-label">{% translate "Jugadores" %}</legend>
                     <div class="z-fp-find"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="{% translate 'Buscar jugador' %}" aria-label="{% translate 'Buscar jugador' %}" data-penalty-search></div>
-                    <div class="z-fp-chips is-scroll z-pn-filter" role="group" aria-label="{% translate 'Mostrar jugadores' %}">
+                    <fieldset class="z-fp-chips is-scroll z-pn-filter"><legend class="visually-hidden">{% translate "Mostrar jugadores" %}</legend>
                         {% if has_called %}<button type="button" class="z-fp-chip" data-penalty-filter="called" aria-pressed="true">{% translate "Convocados" %}</button>{% endif %}
                         <button type="button" class="z-fp-chip" data-penalty-filter="" aria-pressed="{% if has_called %}false{% else %}true{% endif %}">{% translate "Todos" %}</button>
                         <button type="button" class="z-fp-chip" data-penalty-filter="Derecha" aria-pressed="false">{% translate "Derecha" %}</button>
                         <button type="button" class="z-fp-chip" data-penalty-filter="Revés" aria-pressed="false">{% translate "Revés" %}</button>
                         <button type="button" class="z-fp-chip" data-penalty-filter="Mixto" aria-pressed="false">{% translate "Mixto" %}</button>
-                    </div>
+                    </fieldset>
                     <div class="z-pn-picks">
                         {% for player in players %}
                         <label class="z-pn-pick" data-name="{{ player.full_name }}" data-position="{{ player.position }}"{% if player.is_called %} data-called{% endif %}>

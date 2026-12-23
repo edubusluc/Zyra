@@ -432,13 +432,13 @@
     }
     form.addEventListener('input', (e) => {
       const el = nativeOf(e.target);
-      if (el && el.getAttribute('aria-invalid') === 'true') check(el);
+      if (el?.getAttribute('aria-invalid') === 'true') check(el);
       clearSummary();
       saveDraft();
     });
     form.addEventListener('change', (e) => {
       const el = nativeOf(e.target);
-      if (el && el.type === 'radio' && el.required) check(radiosOf(el.name)[0]);
+      if (el?.type === 'radio' && el.required) check(radiosOf(el.name)[0]);
       clearSummary();
       saveDraft();
     });

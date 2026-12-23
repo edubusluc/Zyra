@@ -55,8 +55,6 @@
   }
   function paintStage(entry) {
     stage.style.setProperty('--stage-rgb', entry.rgb);
-    const view = q('[data-stage-label]');
-    view.setAttribute('aria-label', view.dataset.stageLabel.replace('{name}', entry.name));
     stage.querySelectorAll('[data-crest-for]').forEach((el) => { el.hidden = el.dataset.crestFor !== entry.code; });
     stage.querySelectorAll('[data-facts-for]').forEach((el) => { el.hidden = el.dataset.factsFor !== entry.code; });
     // Con escudo en imagen (lo sube el personal desde el back-office) no hay 3D genérico.

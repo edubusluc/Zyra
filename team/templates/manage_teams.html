@@ -19,12 +19,12 @@
         {% if rows %}
         <div class="z-tf-tools">
             <div class="z-fp-find"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="{% translate 'Buscar equipo' %}" data-teams-search aria-label="{% translate 'Buscar equipo' %}"></div>
-            <div class="z-fp-chips is-scroll" role="group" aria-label="{% translate 'Mostrar equipos' %}">
+            <fieldset class="z-fp-chips is-scroll"><legend class="visually-hidden">{% translate "Mostrar equipos" %}</legend>
                 <button type="button" class="z-fp-chip" data-teams-filter="" aria-pressed="true">{% translate "Todos" %} <span></span></button>
                 <button type="button" class="z-fp-chip" data-teams-filter="in" aria-pressed="false">{% translate "En tu grupo" %} <span></span></button>
                 <button type="button" class="z-fp-chip" data-teams-filter="out" aria-pressed="false">{% translate "Fuera de grupo" %} <span></span></button>
                 <button type="button" class="z-fp-chip" data-teams-filter="missing" aria-pressed="false">{% translate "Sin completar" %} <span></span></button>
-            </div>
+            </fieldset>
         </div>
         <label class="z-tf-all"><input type="checkbox" data-teams-all><span class="z-fp-check" aria-hidden="true"><i class="fa-solid fa-check" aria-hidden="true"></i></span><span data-teams-selected>{% translate "Marcar todos" %}</span></label>
         {% endif %}
@@ -43,7 +43,7 @@
                 </button>
                 <label class="z-toggle">
                     <span class="z-toggle-label">{% translate "En tu grupo" %}<span class="visually-hidden">: {{ t.name }}</span></span>
-                    <input type="checkbox" role="switch" name="in_group_{{ t.id }}" data-field="in_group" data-initial="{% if t.in_group %}1{% else %}0{% endif %}"{% if row.in_group %} checked{% endif %}>
+                    <input type="checkbox" name="in_group_{{ t.id }}" data-field="in_group" data-initial="{% if t.in_group %}1{% else %}0{% endif %}"{% if row.in_group %} checked{% endif %}>
                     <span class="z-toggle-track" aria-hidden="true"></span>
                 </label>
             </div>
@@ -63,7 +63,7 @@
 
     <dialog class="z-rival-picker z-tf-panel" data-team-panel aria-labelledby="team-panel-title">
         <div class="z-rival-picker-head">
-            <h2 id="team-panel-title" data-panel-title></h2>
+            <h2 id="team-panel-title" data-panel-title>{% translate "Equipo" %}</h2>
             <button type="button" class="z-fp-icon" data-panel-close aria-label="{% translate 'Cerrar' %}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
         </div>
         <div class="z-tf-panel-body">

@@ -1,9 +1,9 @@
 {% load i18n static %}{# Ficha del alta de equipo: escudo de la competición, que en escritorio es 3D (canvas) y en móvil o sin WebGL el dibujado, nombre del equipo y datos. Lo pintan competition-picker.js y competition-stage.js; recibe picker (core.competition_picker). #}
 <section class="z-rg-stage" data-competition-stage data-three-src="{% static 'vendor/three/three.min.js' %}" aria-labelledby="stage-name">
-    <div class="z-rg-view" role="img" aria-label="{% translate 'Escudo de la competición elegida' %}" data-stage-label="{% translate 'Escudo de {name}' %}">
-        <canvas data-stage-canvas aria-hidden="true"></canvas>
+    {# Decorativo: la competición, el equipo y los datos van escritos debajo. #}
+    <div class="z-rg-view" aria-hidden="true" data-stage-view>
         {% for c in picker %}<span data-crest-for="{{ c.code }}" hidden>{% include 'includes/competition_crest.html' %}</span>{% endfor %}
-        <img class="z-rg-photo" data-stage-photo alt="" aria-hidden="true">
+        <img class="z-rg-photo" data-stage-photo alt="">
     </div>
     <div class="z-rg-who">
         <p class="z-rg-name" id="stage-name" data-stage-name data-empty="{% translate 'Tu equipo' %}"></p>

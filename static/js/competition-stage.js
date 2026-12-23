@@ -2,11 +2,12 @@
 // las siglas de la competición. Solo en escritorio: en móvil ni se descarga three.js (static/vendor/three/) y se ve el
 // escudo dibujado (includes/competition_crest.html), igual que sin WebGL o mientras llega el 3D (la clase is-3d avisa de
 // que ya está). El dibujo se pausa si la pestaña está oculta o el escenario fuera de pantalla, y con «reducir
-// movimiento» se pinta un único fotograma. El canvas es decorativo; su contenedor lleva el role="img" y el texto.
+// movimiento» se pinta un único fotograma. El canvas es decorativo (lo oculta su contenedor).
 (function () {
   const root = document.querySelector('[data-competition-stage]');
   if (!root) return;
-  const canvas = root.querySelector('[data-stage-canvas]');
+  const canvas = document.createElement('canvas');
+  root.querySelector('[data-stage-view]').prepend(canvas);
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const desktop = window.matchMedia('(min-width: 992px)');
   // La plantilla da la URL real: en producción los estáticos llevan huella en el nombre (three.min.<huella>.js).
