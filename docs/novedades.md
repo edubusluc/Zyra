@@ -3,6 +3,15 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 23/12/2026 · Poner resultados, como un marcador
+
+- Cada partido es una fila con las dos parejas y sus sets. En escritorio los cinco se ven casi sin bajar y en móvil la página ocupa la mitad. El resultado de un solo partido usa la misma fila (`match/templates/includes/result_row.html`, `static/result-form.css`).
+- El set 3 solo aparece con un set para cada pareja, o si hubo lesión. Con un set no válido el cursor se queda en él, y borrar en una casilla vacía vuelve a la anterior.
+- La lesión y la pareja no presentada se marcan con el botón «Incidencia» de cada partido. La papelera solo sale si hay algo que borrar.
+- El marcador queda siempre a la vista, con una barra por partido: lima ganado, rojo perdido y ámbar ausencia. Si falta una pareja enseña el reparto de puntos previsto, con la regla en la «i».
+- «Guardar y cerrar acta» dice cuántos resultados faltan y pasa a ser el botón principal cuando están todos. También se puede cerrar con un partido acabado por lesión en el primer set.
+- La fecha futura se pregunta al cerrar el acta, no antes. Al rechazar el resultado de un solo partido se conserva la lesión que se había marcado.
+
 ## 22/12/2026 · Una cuenta es la misma persona en todos sus equipos
 
 - Al unirse a otro equipo ya no se puede elegir la ficha de otra persona: solo las que tienen tu nombre o uno parecido (con una sola, se pregunta «¿Eres tú?») o crear la tuya con tu nombre, foto, posición y mano. Vale en la web, en la app y en el enlace de disponibilidad (`players/claim.py`).

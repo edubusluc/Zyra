@@ -214,9 +214,7 @@ class EnterResultsTests(UxBase):
 
     def test_action_screens_share_the_compact_stage_header(self):
         call = Call.objects.get(match=self.m)
-        game = Game.objects.filter(match=self.m).first()
-        for url in (self.url, reverse("edit_games_match", args=[self.m.public_id]),
-                    reverse("edit_call", args=[call.public_id]), reverse("create_result", args=[game.public_id])):
+        for url in (reverse("edit_games_match", args=[self.m.public_id]), reverse("edit_call", args=[call.public_id])):
             page = self.client.get(url)
             self.assertContains(page, 'class="z-strip"', msg_prefix=url)
             self.assertContains(page, "z-mini-crest", count=2, msg_prefix=url)
@@ -227,25 +225,39 @@ class EnterResultsTests(UxBase):
         self.assertNotContains(page, "z-preview")
         self.assertNotContains(page, "z-f2f")
 
-    def test_no_show_select_is_visible_from_the_start_and_order_panel_collapses_on_mobile(self):
+    def test_injury_and_no_show_are_options_of_one_incident_button(self):
         page = self.client.get(self.url)
-        self.assertContains(page, "data-pair-no-show")
-        self.assertNotContains(page, "data-noshow-toggle")
+        self.assertContains(page, "data-incident-open", count=5)
+        for option in ('data-injured="local"', 'data-injured="visiting"', 'data-absent="own"', 'data-absent="rival"', 'data-absent="both"'):
+            self.assertContains(page, option, count=5)
+        # El resultado de un solo partido admite la lesión, pero no la pareja no presentada.
+        single = self.client.get(reverse("create_result", args=[self.games[0].public_id]))
+        self.assertContains(single, 'name="injured_side"', count=1)
+        self.assertNotContains(single, 'data-absent="own"')
+
+    def test_a_rejected_single_result_keeps_what_was_written(self):
+        page = self.client.post(reverse("create_result", args=[self.games[0].public_id]), {
+            "set1_local": "6", "set1_visiting": "9", "set2_local": "1", "set2_visiting": "0", "retired": "on", "injured_side": "visiting"})
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, 'name="set1_visiting" value="9"')
+        self.assertContains(page, 'name="retired" value="on"')
+        self.assertContains(page, 'name="injured_side" value="visiting"')
+
+    def test_order_panel_collapses_on_mobile(self):
         lineup = self.client.get(reverse("edit_games_match", args=[self.m.public_id]))
         self.assertContains(lineup, "data-order-toggle")
 
     def test_own_team_is_marked_the_same_way_everywhere_and_cards_know_the_side(self):
         page = self.client.get(self.url)
-        self.assertContains(page, "data-own-side=")
-        self.assertContains(page, "z-own-tag")
-        game = Game.objects.filter(match=self.m).first()
-        single = self.client.get(reverse("create_result", args=[game.public_id]))
-        self.assertContains(single, "z-own-tag")
-        self.assertNotContains(single, "fa-star")
+        self.assertContains(page, 'data-own-side="0"', count=6)  # los 5 partidos y el marcador
+        self.assertContains(page, 'class="z-rs-team is-own"', count=5)
+        single = self.client.get(reverse("create_result", args=[self.games[0].public_id]))
+        self.assertContains(single, 'class="z-rs-team is-own"', count=1)
 
-    def test_team_names_are_wrapped_so_the_winner_line_has_no_tag_or_pair(self):
-        page = self.client.get(self.url)
-        self.assertContains(page, "<span data-name>", count=10)  # dos equipos por cada uno de los 5 partidos
+    def test_player_names_are_shortened_for_mobile(self):
+        from match.templatetags.result_row import short_name
+        self.assertEqual(short_name("Carlos Vega Molina"), "C. Vega Molina")
+        self.assertEqual(short_name("Carlos"), "Carlos")
 
     def test_rules_are_a_tooltip_not_a_visible_note(self):
         page = self.client.get(self.url)

@@ -1,7 +1,8 @@
 {% extends 'base.html' %}
-{% load i18n %}
+{% load static i18n %}
 {% block page_title %}{% translate "Resultado" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'form-page.css' %}"><link rel="stylesheet" href="{% static 'result-form.css' %}">{% endblock %}
 
 {% block content %}
-{% include 'includes/result_form.html' with title=_("Resultado") submit=_("Guardar resultado") %}
+{% include 'includes/result_form.html' with submit=_("Guardar resultado") %}
 {% endblock %}

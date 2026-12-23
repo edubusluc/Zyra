@@ -1,107 +1,44 @@
 {% extends 'base.html' %}
-{% load static i18n %}{% load zyra_format match_strip %}
+{% load static i18n %}{% load zyra_format result_row %}
 {% block page_title %}{% translate "Poner resultados" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'form-page.css' %}"><link rel="stylesheet" href="{% static 'result-form.css' %}">{% endblock %}
 
 {% block content %}
-{# Los 5 partidos del enfrentamiento en una pantalla: validación en vivo (static/js/result-form.js) y un solo guardado. #}
-{% match_strip match %}
-<div class="z-page-head">
-    <div>
-        <div class="z-title-tip"><h1>{% translate "Resultados del enfrentamiento" %}</h1>{% translate "Rellena los partidos que ya se han jugado; los que dejes vacíos no se tocan. Un set se gana 6-0 a 6-4, 7-5 o 7-6. El set 3 solo se juega si cada pareja ha ganado un set; puede ser un set normal o un super tie-break a 10 (10-8, 11-9...)." as rules_tip %}{% include 'includes/stat_tip.html' with tip=rules_tip %}</div>
-    </div>
-</div>
-
-<form method="POST" novalidate data-loading-text="{% translate 'Guardando los resultados…' %}">
+{# Todos los partidos del enfrentamiento en una pantalla: validación en vivo (static/js/result-form.js) y un solo guardado. #}
+<div class="z-form-page z-rs">
+{% translate "Resultados" as title %}{% include 'includes/result_head.html' %}
+<form method="POST" novalidate data-results-form data-local="{{ match.local_name }}" data-visiting="{{ match.visiting_name }}" data-loading-text="{% translate 'Guardando los resultados…' %}">
     {% csrf_token %}
-    <div class="z-results-layout">
-    <div class="z-results-main">
-    <div class="z-results-all">
-    {% for row in rows %}
-    {% with game=row.game values=row.values %}
-    <fieldset class="z-card z-result-card" data-result{% if match.local.is_own %} data-own-side="0"{% elif match.visiting.is_own %} data-own-side="1"{% endif %} data-score="{{ game.score|snp_points:"" }}" id="partido-{{ game.n_game }}">
-        <legend class="z-result-legend">
-            {% blocktranslate with n=game.n_game %}Partido {{ n }}{% endblocktranslate %}
-            <span class="text-muted fw-semibold">· {% blocktranslate with score=game.score|snp_points:"" %}{{ score }} pts{% endblocktranslate %}</span>
-            {% if row.has_result %}<span class="z-badge z-badge--lime">{% translate "Guardado" %}</span>{% endif %}
-            <button type="button" class="btn btn-link btn-sm text-danger z-delete-result" data-clear-result{% if row.has_saved_result %} data-delete-form="delete-result-{{ game.n_game }}"{% endif %}><i class="fa-solid fa-trash me-1" aria-hidden="true"></i>{% translate "Borrar resultado" %}</button>
-        </legend>
-        {% if row.errors %}
-        <div class="alert-message warning">{% for e in row.errors %}<p>{{ e }}</p>{% endfor %}</div>
-        {% endif %}
-        {% if match.club.rules.pair_no_show %}
-        <div class="z-result-noshow mb-2">
-            <label class="form-label small" for="id_{{ row.prefix }}no_show">{% translate "¿Se presentaron las dos parejas?" %}</label>
-            <select class="form-select form-select-sm" name="{{ row.prefix }}no_show" id="id_{{ row.prefix }}no_show" data-pair-no-show>
-                <option value="">{% translate "Sí, se jugó el partido" %}</option>
-                {% for value, label in no_show_choices %}<option value="{{ value }}"{% if values.no_show == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
-            </select>
-        </div>
-        {% endif %}
-        <div data-played>
-        <div class="z-result-grid">
-            <span></span>
-            <span class="z-result-head">Set 1</span>
-            <span class="z-result-head">Set 2</span>
-            <span class="z-result-head">Set 3</span>
-
-            <span class="z-result-team"{% if match.local.is_own %} data-own{% endif %}><span data-name>{{ match.local_name }}</span>{% if match.local.is_own %} <em class="z-own-tag">{% translate "Tu equipo" %}</em>{% endif %}{% if game.local_pair_label %}<small>{{ game.local_pair_label }}</small>{% endif %}</span>
-            <input type="text" inputmode="numeric" maxlength="2" name="g{{ game.n_game }}_set1_local" value="{{ values.set1_local }}" aria-label="{% blocktranslate with n=game.n_game team=match.local_name %}Partido {{ n }}, set 1, {{ team }}{% endblocktranslate %}" data-set="1" data-side="l">
-            <input type="text" inputmode="numeric" maxlength="2" name="g{{ game.n_game }}_set2_local" value="{{ values.set2_local }}" aria-label="{% blocktranslate with n=game.n_game team=match.local_name %}Partido {{ n }}, set 2, {{ team }}{% endblocktranslate %}" data-set="2" data-side="l">
-            <input type="text" inputmode="numeric" maxlength="2" name="g{{ game.n_game }}_set3_local" value="{{ values.set3_local }}" aria-label="{% blocktranslate with n=game.n_game team=match.local_name %}Partido {{ n }}, set 3, {{ team }}{% endblocktranslate %}" data-set="3" data-side="l">
-
-            <span class="z-result-team"{% if match.visiting.is_own %} data-own{% endif %}><span data-name>{{ match.visiting_name }}</span>{% if match.visiting.is_own %} <em class="z-own-tag">{% translate "Tu equipo" %}</em>{% endif %}{% if game.visiting_pair_label %}<small>{{ game.visiting_pair_label }}</small>{% endif %}</span>
-            <input type="text" inputmode="numeric" maxlength="2" name="g{{ game.n_game }}_set1_visiting" value="{{ values.set1_visiting }}" aria-label="{% blocktranslate with n=game.n_game team=match.visiting_name %}Partido {{ n }}, set 1, {{ team }}{% endblocktranslate %}" data-set="1" data-side="v">
-            <input type="text" inputmode="numeric" maxlength="2" name="g{{ game.n_game }}_set2_visiting" value="{{ values.set2_visiting }}" aria-label="{% blocktranslate with n=game.n_game team=match.visiting_name %}Partido {{ n }}, set 2, {{ team }}{% endblocktranslate %}" data-set="2" data-side="v">
-            <input type="text" inputmode="numeric" maxlength="2" name="g{{ game.n_game }}_set3_visiting" value="{{ values.set3_visiting }}" aria-label="{% blocktranslate with n=game.n_game team=match.visiting_name %}Partido {{ n }}, set 3, {{ team }}{% endblocktranslate %}" data-set="3" data-side="v">
-        </div>
-        <div class="z-result-injury">
-        {% include 'includes/injury_fields.html' with prefix=row.prefix retired=values.retired injured=values.injured_side %}
-        </div>
-        </div>
-        <ul class="z-result-checks" aria-live="polite" data-result-checks></ul>
-    </fieldset>
-    {% endwith %}
-    {% endfor %}
+    <div class="z-rs-layout">
+    <div class="z-rs-games">
+        <div class="z-rs-sets z-rs-sets--head" aria-hidden="true"><span>Set 1</span><span>Set 2</span><span data-third-head>Set 3</span></div>
+        {% for row in rows %}{% result_row row.game row.values row.errors row.prefix row.has_result row.has_saved_result %}{% endfor %}
     </div>
-
-    {% if match.club.rules.pair_no_show %}
-    <div class="alert-message z-noshow-preview" role="status" aria-live="polite" hidden data-noshow-preview
-         data-points="{{ no_show_points|join:',' }}" data-own-local="{% if own_is_local %}1{% else %}0{% endif %}"
-         data-local="{{ match.local_name }}" data-visiting="{{ match.visiting_name }}"></div>
-    {% endif %}
-
-    {% if is_future %}
-    <div class="alert-message warning" role="note">
-        <p><strong>{% blocktranslate with date=match.start_date|date_long local=match.local_name visiting=match.visiting_name %}{{ local }} – {{ visiting }} está fechado el {{ date }}, que aún no ha llegado.{% endblocktranslate %}</strong></p>
-        <div class="form-check">
-            <input class="form-check-input" type="checkbox" name="confirm_future" id="confirm-future" value="1">
-            <label class="form-check-label" for="confirm-future">{% translate "Es el enfrentamiento correcto: quiero poder cerrar su acta." %}</label>
+    <aside class="z-rs-side" aria-label="{% translate 'Marcador del enfrentamiento' %}">
+        <section class="z-rs-board" data-live-score data-own-side="{% if own_is_local %}0{% else %}1{% endif %}" data-points="{{ no_show_points|join:',' }}">
+            <div class="z-rs-score">
+                <div><span class="z-rs-crest" aria-hidden="true">{% include 'includes/crest_art.html' with team=match.local name=match.local_name %}</span><span class="z-rs-name">{{ match.local_name }}</span></div>
+                <p class="z-rs-points"><b data-live-local>0</b><i aria-hidden="true"></i><b data-live-visiting>0</b></p>
+                <div><span class="z-rs-crest" aria-hidden="true">{% include 'includes/crest_art.html' with team=match.visiting name=match.visiting_name %}</span><span class="z-rs-name">{{ match.visiting_name }}</span></div>
+            </div>
+            <div class="z-rs-pips" aria-hidden="true">{% for row in rows %}<span data-pip></span>{% endfor %}</div>
+            <div class="z-rs-note"><output data-live-note></output>{% if match.club.rules.pair_no_show %}<span data-noshow-preview hidden>{% include 'includes/stat_tip.html' with tip="" %}</span>{% endif %}</div>
+        </section>
+        <div class="z-fp-actions z-rs-actions">
+            <button type="submit" class="btn btn-primary" name="action" value="save" data-save-results>{% translate "Guardar" %}</button>
+            {% if min_close %}
+            {% if is_future %}<input type="hidden" name="confirm_future" value="1" disabled data-confirm-future>{% endif %}
+            <button type="submit" class="btn btn-secondary" name="action" value="close" data-close-match{% if is_future %} data-future-text="{% blocktranslate with date=match.start_date|date_long local=match.local_name visiting=match.visiting_name %}{{ local }} – {{ visiting }} está fechado el {{ date }}, que aún no ha llegado.{% endblocktranslate %}" data-future-title="{% translate '¿Cerrar el acta?' %}" data-future-action="{% translate 'Guardar y cerrar acta' %}"{% endif %}><span>{% translate "Guardar y cerrar acta" %}</span><small data-close-hint></small></button>
+            {% endif %}
+            <a href="{% url 'call_for_match' match.public_id %}" class="btn btn-secondary z-rs-cancel">{% translate "Cancelar" %}</a>
         </div>
-    </div>
-    {% endif %}
-
-    </div>
-    <aside class="z-results-side" aria-label="{% translate 'Marcador del enfrentamiento' %}">
-        <div class="z-live-score" data-live-score data-local="{{ match.local_name }}" data-visiting="{{ match.visiting_name }}" data-own-local="{% if own_is_local %}1{% else %}0{% endif %}">
-            <p class="z-live-score-title">{% translate "Marcador" %}</p>
-            <p class="z-live-score-teams"><span>{{ match.local_name }}</span><span>{{ match.visiting_name }}</span></p>
-            <p class="z-live-score-points" aria-live="polite"><b data-live-local>0</b><i>–</i><b data-live-visiting>0</b></p>
-            <p class="z-live-score-note" data-live-note></p>
-        </div>
-    <div class="z-results-actions">
-        <button type="submit" class="btn btn-primary" name="action" value="save">{% translate "Guardar resultados" %}</button>
-        {% if min_close %}
-        <button type="submit" class="btn btn-secondary" name="action" value="close" data-close-match>{% translate "Guardar y cerrar acta" %}</button>
-        <span class="z-close-hint align-self-center small text-muted" data-close-hint role="status"></span>
-        {% endif %}
-        <a href="{% url 'call_for_match' match.public_id %}" class="btn btn-outline-secondary">{% translate "Cancelar" %}</a>
-    </div>
     </aside>
     </div>
 </form>
 {% for row in rows %}{% if row.has_saved_result %}
 <form id="delete-result-{{ row.game.n_game }}" method="post" action="{% url 'delete_result' row.game.public_id %}" data-no-submit-lock data-delete-result="{{ row.game.n_game }}">{% csrf_token %}<input type="hidden" name="next" value="results"></form>
 {% endif %}{% endfor %}
+</div>
 <script src="{% static 'js/result-form.js' %}" defer></script>
 <script src="{% static 'js/delete-result.js' %}" defer></script>
 <script src="{% static 'js/stats-tips.js' %}" defer></script>

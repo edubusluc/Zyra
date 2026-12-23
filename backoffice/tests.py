@@ -473,7 +473,8 @@ class SchedulerTests(TestCase):
 
     def test_claim_moves_next_run_so_an_interrupted_run_is_not_relaunched_at_once(self):
         from .scheduler import claim_job, run_due_jobs, sync_jobs
-        now = timezone.now()
+        # A mediodía: ok_job se ejecuta a las 3:00 y la media hora de más no puede cruzarla.
+        now = timezone.localtime().replace(hour=12, minute=0, second=0, microsecond=0)
         sync_jobs(now)
         ScheduledJob.objects.update(enabled=False)
         ScheduledJob.objects.filter(name="ok_job").update(enabled=True, next_run_at=now - datetime.timedelta(minutes=1))
