@@ -281,6 +281,14 @@ class EditPenaltyTests(PenaltyBase):
         self.assertContains(response, "5 min")
         self.assertContains(response, "Ana")
 
+    def test_same_reason_buttons_with_icons_when_creating_and_editing(self):
+        edit = self.client.get(self.url)
+        create = self.client.get(reverse("view_call_log", args=[self.pen.call.public_id]))
+        for icon in ("fa-user-xmark", "fa-clock", "fa-calendar-xmark", "fa-comment-slash", "fa-pen"):
+            self.assertContains(edit, icon)
+            self.assertContains(create, icon)
+        self.assertContains(edit, 'value="late" required checked')
+
     def test_edit_updates_kind_and_detail_and_returns_to_next(self):
         response = self.client.post(self.url, {"kind": "conduct", "reason": "Gritos", "next": self.history})
         self.assertRedirects(response, self.history)

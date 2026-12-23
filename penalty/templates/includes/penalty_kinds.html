@@ -1,0 +1,12 @@
+{# Motivo de una advertencia, con un icono por motivo: al ponerla y al editarla (static/penalty-form.css). #}
+{# Recibe: penalty_kinds y, al editar, kind (el motivo guardado) y errors. #}
+{% load i18n %}
+<fieldset class="z-fp-set" data-field>
+    <legend class="z-fp-label">{% translate "Motivo" %}</legend>
+    <div class="z-pn-kinds">
+        {% for value, label in penalty_kinds %}
+        <label><input type="radio" name="kind" value="{{ value }}" required{% if kind == value %} checked{% endif %}><i class="fa-solid {% if value == 'no_show' %}fa-user-xmark{% elif value == 'late' %}fa-clock{% elif value == 'late_drop' %}fa-calendar-xmark{% elif value == 'conduct' %}fa-comment-slash{% else %}fa-pen{% endif %}" aria-hidden="true"></i><span>{{ label }}</span></label>
+        {% endfor %}
+    </div>
+    {% if errors.kind %}<ul class="errorlist"><li>{{ errors.kind }}</li></ul>{% endif %}
+</fieldset>

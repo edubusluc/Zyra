@@ -1,10 +1,10 @@
-/* Poner advertencia: motivos como fichas, jugadores en cuadrícula y lo ya puesto a un lado.
+/* Poner y editar advertencia: motivos como fichas, jugadores en cuadrícula y lo ya puesto a un lado.
    Se apoya en form-page.css. JS: js/penalty-form.js. */
 @layer screens {
 .z-pn-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 32px 56px; align-items: start; }
 .z-pn .z-fp-flow { max-width: none; }
 .z-pn-kinds { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-.z-pn-kinds label { position: relative; display: grid; justify-items: center; align-content: center; gap: 10px; min-height: 104px; margin: 0; padding: 10px 6px; font-size: var(--z-fs-md); font-weight: 700; line-height: 1.2; text-align: center; color: var(--z-text); border: 1px solid var(--z-border-control); border-radius: 20px; cursor: pointer; transition: background-color var(--z-dur-1) var(--z-ease), border-color var(--z-dur-1) var(--z-ease); }
+.z-pn-kinds label { position: relative; display: grid; justify-items: center; align-content: center; gap: 10px; min-height: 104px; margin: 0; padding: 10px 4px; font-size: var(--z-fs-md); font-weight: 700; line-height: 1.2; text-align: center; color: var(--z-text); border: 1px solid var(--z-border-control); border-radius: 20px; cursor: pointer; transition: background-color var(--z-dur-1) var(--z-ease), border-color var(--z-dur-1) var(--z-ease); }
 .z-pn-kinds i { font-size: 1.35rem; color: var(--z-muted); }
 .z-pn-kinds input, .z-pn-pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .z-pn-kinds label:hover { border-color: var(--z-text); }
@@ -32,7 +32,7 @@
 
 @media (max-width: 1199.98px) {
     .z-pn-layout { grid-template-columns: minmax(0, 1fr) 280px; gap: 28px; }
-    .z-pn-kinds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .z-pn-layout .z-pn-kinds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 991.98px) {
     .z-pn-layout { grid-template-columns: minmax(0, 1fr); }
@@ -40,7 +40,7 @@
 }
 @media (max-width: 859.98px) {
     /* Tres motivos arriba y dos abajo, más bajos: los cinco caben sin tapar a los jugadores */
-    .z-pn-kinds { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .z-form-page .z-pn-kinds { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .z-pn-kinds label { grid-column: span 2; gap: 6px; min-height: 78px; font-size: var(--z-fs-sm); border-radius: 16px; }
     .z-pn-kinds label:nth-child(n+4) { grid-column: span 3; grid-auto-flow: column; align-items: center; justify-content: center; min-height: 52px; }
     .z-pn-kinds i { font-size: 1.1rem; }

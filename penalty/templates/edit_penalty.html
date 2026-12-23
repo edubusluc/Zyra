@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 {% load i18n static %}{% load zyra_format %}
 {% block page_title %}{% translate "Editar advertencia" %} · {% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'form-page.css' %}">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'form-page.css' %}"><link rel="stylesheet" href="{% static 'penalty-form.css' %}">{% endblock %}
 
 {% block content %}
-<div class="z-form-page is-narrow">
+<div class="z-form-page is-narrow z-pn">
     {% translate "Volver" as back_text %}{% translate "Editar advertencia" as title %}{% translate "Guardar cambios" as submit %}
     {% with day=penalty.call.match.start_date|date_day %}{% blocktranslate trimmed asvar subtitle with player=penalty.player.full_name local=penalty.call.match.local_name visiting=penalty.call.match.visiting_name %}{{ player }} · {{ local }} contra {{ visiting }} · {{ day }}{% endblocktranslate %}
     {% include 'includes/form_head.html' with back_url=back %}{% endwith %}
@@ -13,14 +13,7 @@
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ next }}">
         <div class="z-fp-flow">
-            <fieldset class="z-fp-set" data-field>
-                <legend class="z-fp-label">{% translate "Motivo" %}</legend>
-                <div class="z-fp-chips">
-                    {% for value, label in penalty_kinds %}<label class="z-fp-chip"><input type="radio" name="kind" value="{{ value }}" required{% if kind == value %} checked{% endif %}><span>{{ label }}</span></label>
-                    {% endfor %}
-                </div>
-                {% if errors.kind %}<ul class="errorlist"><li>{{ errors.kind }}</li></ul>{% endif %}
-            </fieldset>
+            {% include 'includes/penalty_kinds.html' %}
             <div class="z-fp-set" data-field>
                 <div class="z-fp-label"><label for="penalty-reason">{% translate "Detalle" %}</label> {% translate "Obligatorio si eliges «Otro»." as tip %}{% include 'includes/stat_tip.html' %}</div>
                 <div class="z-fp-line"><input type="text" name="reason" id="penalty-reason" maxlength="100" autocomplete="off" value="{{ detail }}"></div>
