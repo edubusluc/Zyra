@@ -4516,19 +4516,25 @@ html:has(body.z-app) { scroll-padding-top: 12px; scroll-padding-bottom: 24px; }
    Comunes a Enfrentamientos, Calendario, Plantilla, Estadísticas y Equipo. Cada hoja de página solo añade lo suyo. */
 @layer components {
 /* ---------- Portada ---------- */
-.z-ml-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 32px; margin: 4px 0 26px; }
+.z-ml-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 32px; margin: 0 0 16px; }
 /* El margen deja sitio a la tilde de las mayúsculas (la Í de Estadísticas) */
-.z-ml-head h1 { margin: max(6px, .16em) 0 0; font: 400 clamp(2.6rem, 9.4vw, 8rem)/1 var(--z-display); letter-spacing: .005em; text-transform: uppercase; overflow-wrap: anywhere; }
+.z-ml-head h1 { margin: max(6px, .25em - 4px) 0 0; font: 400 clamp(2.6rem, 9.4vw, 5rem)/1 var(--z-display); letter-spacing: .005em; text-transform: uppercase; overflow-wrap: anywhere; }
+@media (min-width: 768px) { .z-ml-head .z-title-tip { margin-top: 12px; } }
+/* Miembros y Equipos rivales: el mismo tamaño que las secciones, salvo en móvil, donde conservan el suyo */
+@media (min-width: 768px) {
+    .z-page-head.is-section { align-items: flex-end; }
+    .z-page-head.is-section h1 { margin-top: 5px; font-size: clamp(2.6rem, 9.4vw, 5rem); line-height: 1; }
+}
 .z-ml-balance { display: flex; gap: 12px 32px; margin: 0; }
 .z-ml-balance > div { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 2px; }
-.z-ml-balance dd { margin: 0; font: 400 clamp(2.4rem, 5vw, 3.8rem)/1 var(--z-display); }
+.z-ml-balance dd { margin: 0; font: 400 clamp(2.4rem, 5vw, 3rem)/1 var(--z-display); }
 .z-ml-balance dt { font-size: var(--z-fs-sm); color: var(--z-muted); }
 .z-ml-balance .is-win dd { color: var(--z-lime); }
 .z-ml-balance .is-loss dd { color: var(--z-danger); }
 
 @media (max-width: 991.98px) {
     /* El balance, en una línea bajo el título; en Enfrentamientos su hueco se reserva siempre para que la barra no salte de Lista a Calendario */
-    .z-ml-head { gap: 8px 24px; margin-bottom: 16px; }
+    .z-ml-head { gap: 8px 24px; margin-top: 4px; }
     .z-ml-balance { flex-wrap: wrap; gap: 4px 16px; }
     .z-ml-balance > div { flex-direction: row; align-items: baseline; gap: 6px; }
     .z-ml-balance dd { font-size: 1.5rem; }

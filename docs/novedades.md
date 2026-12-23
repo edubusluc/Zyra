@@ -10,6 +10,7 @@ añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la docume
 - **Gestionar equipos:** lista con buscador y filtros (en tu grupo, fuera de grupo y sin completar). La categoría, la división y el país se cambian en un panel, de un equipo o de varios a la vez (`static/js/teams-form.js`).
 - **Poner advertencia:** el motivo se elige con botones con icono (los mismos al editarla, `includes/penalty_kinds.html`) y los jugadores en una lista con buscador, que empieza por los convocados (`static/js/penalty-form.js`).
 - **Mi jugador:** la misma ficha y la misma pista que al crear un jugador.
+- **Cabeceras de sección:** en escritorio el título de Enfrentamientos, Plantilla, Estadísticas, Advertencias, Equipo, Miembros y Equipos rivales mide lo mismo (80 px) y el contenido empieza más arriba. En móvil no cambia.
 - **Arreglos:** en «Mi perfil» los botones de cambiar el correo ya no quedan pegados a «Sesiones». En «Editar jugador», «Desenlazar» y «Bloquear correos del club» tienen un tamaño cómodo para el dedo. En la convocatoria en móvil, la barra de guardar ocupa menos y no tapa jugadores.
 
 ## 23/12/2026 · Poner resultados, como un marcador
