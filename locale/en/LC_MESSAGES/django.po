@@ -19655,3 +19655,9 @@ msgstr "Game %(n)s, set %(set)s, %(team)s"
 #, python-format
 msgid "Borrar el resultado del partido %(n)s"
 msgstr "Delete the result of game %(n)s"
+
+msgid "Parejas listas"
+msgstr "Pairs ready"
+
+msgid "Las parejas están listas. El día del enfrentamiento, apunta aquí los resultados."
+msgstr "The pairs are ready. On match day, enter the results here."

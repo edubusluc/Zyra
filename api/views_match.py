@@ -107,6 +107,8 @@ def _primary(match, phase, can_manage, call=None):
     if phase.action == CREATE_GAMES:
         return {"key": "create_games", "label": _("Alinear parejas"), "web_path": reverse("create_game", args=[match.public_id]),
                 "enabled": True, "reason": None}
+    if phase.waiting:  # parejas listas y por jugar: nada que hacer; «Poner resultados» sigue en «Acciones»
+        return None
     if phase.action == ENTER_RESULTS:
         return {"key": "enter_results", "label": _("Poner resultados"),
                 "web_path": reverse("enter_results", args=[match.public_id]), "enabled": True, "reason": None}
@@ -310,7 +312,8 @@ class MatchView(ApiView):
                 "neutral_venue": bool(match.neutral_venue), "local": _side(match.local, match.local_name),
                 "visiting": _side(match.visiting, match.visiting_name),
                 "open": bool(match.draft_mode), "no_show": bool(match.no_show),
-                "status_label": str(phase.label), "countdown": stage_countdown(match, today),
+                "status_label": str(phase.label_for(can_manage, match.draft_mode and match.start_date < today)),
+                "countdown": stage_countdown(match, today),
                 "web_path": reverse("call_for_match", args=[match.public_id]),
             },
             "outcome": None if code is None else {

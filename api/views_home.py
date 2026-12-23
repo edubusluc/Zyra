@@ -194,7 +194,7 @@ def _pending_path(match, phase, can_manage):
 def _pending(memberships, today):
     """
     «Pendiente» de quien gestiona: enfrentamientos abiertos de los equipos que gestiona (vencidos primero, como
-    ordena la fecha) y los de los próximos 14 días. Devuelve ``(filas, lejanos)``; ``lejanos`` cuenta los que caen
+    ordena la fecha) y los de los próximos 14 días, salvo los que ya tienen las parejas listas y están por jugar. Devuelve ``(filas, lejanos)``; ``lejanos`` cuenta los que caen
     más adelante y no se muestran.
     """
     managed = {m.club_id: m for m in memberships if m.can_manage}
@@ -203,6 +203,7 @@ def _pending(memberships, today):
     matches = list(Match.objects.filter(club__in=list(managed), draft_mode=True)
                    .select_related("local", "visiting", "club").order_by(*UPCOMING_ORDER)[:200])
     phases = phases_for(matches)
+    matches = [m for m in matches if not phases[m.id].waiting]
     limit = today + datetime.timedelta(days=PENDING_DAYS)
     rows = []
     for m in matches:

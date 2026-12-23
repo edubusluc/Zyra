@@ -92,6 +92,24 @@ class PhaseTests(UxBase):
         match.refresh_from_db()
         self.assertEqual(phase.phase_for(match).state, phase.CLOSED)
 
+    def test_lined_up_match_waits_until_its_day_unless_it_has_results(self):
+        """Parejas alineadas y enfrentamiento por jugar: «Parejas listas» y fuera de «Pendiente»; al apuntar un resultado, tarea."""
+        match = self.match(timezone.localdate() + datetime.timedelta(days=2))
+        self.closed_call(match)
+        games = self.lineup(match)
+        p = phase.phase_for(match)
+        self.assertEqual((p.waiting, str(p.label), str(p.pending_label)), (True, "Parejas listas", ""))
+        self.assertEqual(self.client.get(reverse("home")).context["pending"], [])
+        page = self.client.get(reverse("call_for_match", args=[match.public_id]))
+        self.assertNotContains(page, "Siguiente: Poner resultados")
+        data = {k: v for k, v in self.results_post(games).items() if not k.startswith("g") or k.startswith("g1_")}
+        self.client.post(reverse("enter_results", args=[match.public_id]), data)
+        p = phase.phase_for(match)
+        self.assertEqual((p.waiting, str(p.label)), (False, "Faltan 4 resultados"))
+        Match.objects.filter(pk=match.pk).update(start_date=timezone.localdate())
+        match.refresh_from_db()
+        self.assertFalse(phase.phase_for(match).waiting)
+
 
 class CallMinimumTests(UxBase):
     def test_call_can_be_created_below_the_minimum_but_not_empty(self):

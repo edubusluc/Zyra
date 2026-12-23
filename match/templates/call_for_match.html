@@ -118,7 +118,7 @@
         {% include 'includes/ficha_close_call.html' %}
         {% elif phase.action == 'create_games' %}
         <a href="{% url 'create_game' match_id %}" class="btn btn-primary z-next-get"><i class="fa-solid fa-shuffle me-1" aria-hidden="true"></i> {% translate "Siguiente: Alinear parejas" %}</a>
-        {% elif phase.action == 'enter_results' %}
+        {% elif phase.action == 'enter_results' and not phase.waiting %}
         <a href="{% url 'enter_results' match.public_id %}" class="btn btn-primary z-next-get"><i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i> {% translate "Siguiente:" %} {{ phase.pending_label }}</a>
         {% elif phase.action == 'close_match' %}
         {% include 'includes/ficha_close_match.html' %}
