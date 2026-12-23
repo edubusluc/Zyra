@@ -1,5 +1,6 @@
 """Tests del cara a cara por rival: balance, ficha, «Previa» y aislamiento entre clubes."""
 import datetime
+from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
@@ -290,7 +291,9 @@ class RivalViewsTests(RivalsBase):
         cache.clear()
 
         def queries():
-            with CaptureQueriesContext(connection) as ctx:
+            # Tampoco cuenta el volcado de métricas, que toca cada pocos segundos o al cambiar de minuto.
+            with mock.patch("backoffice.middleware._buffer"), mock.patch("backoffice.middleware.route_buffer"), \
+                    CaptureQueriesContext(connection) as ctx:
                 self.client.get(reverse("rival_statistics"))
             return len(ctx)
         queries()  # la primera petición calienta cachés
