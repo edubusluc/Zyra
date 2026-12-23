@@ -1,84 +1,109 @@
-// Selector de competición del alta de equipo: filtra las competiciones por el país elegido, bloquea las que
-// no se juegan allí y pinta el escenario (color, nombre, datos y escudo 3D) de la competición marcada.
+// Alta de equipo: del país salen las competiciones que se pueden elegir, y la elegida decide las divisiones y si se
+// pide la cuenta de SNP. La ficha (escudo, nombre del equipo, «SNP · España · Masculino · 500» y datos) se va
+// completando con lo escrito.
 // Las competiciones en las que la cuenta ya tiene equipo llegan bloqueadas desde el servidor (is-locked).
 // Los datos salen de core/competition_picker.py (json_script «competition-picker»).
 (function () {
   const dataEl = document.getElementById('competition-picker');
+  const root = document.querySelector('[data-register]');
   const stage = document.querySelector('[data-competition-stage]');
-  const fieldset = document.querySelector('[data-competition-choice]');
-  const country = document.querySelector('select[name=country]');
-  if (!dataEl || !stage || !fieldset || !country) return;
+  const form = document.querySelector('form[data-wizard]');
+  if (!dataEl || !root || !stage || !form) return;
 
   const entries = {};
   JSON.parse(dataEl.textContent).forEach((e) => { entries[e.code] = e; });
-  const radios = Array.from(fieldset.querySelectorAll('.z-comp-card:not(.is-locked) input[type=radio]'));
-  const team = document.querySelector('form input[name=name]');
   const q = (sel) => stage.querySelector(sel);
+  const radios = (name) => Array.from(form.querySelectorAll(`input[type=radio][name="${name}"]`));
+  const picked = (name) => radios(name).find((r) => r.checked);
+  const labelOf = (name) => picked(name)?.closest('label').textContent.trim() || '';
+  let shown = null;
+  let mode = picked('snp-mode')?.value || 'snp'; // lo último que eligió la persona, por si vuelve a la SNP
 
-  function countryName() {
-    const option = country.options[country.selectedIndex];
-    return option ? option.textContent.trim() : '';
-  }
-
-  function paint(entry) {
-    stage.style.setProperty('--stage', entry.color);
-    stage.style.setProperty('--stage-rgb', entry.rgb);
-    q('[data-stage-pill]').textContent = countryName();
-    q('[data-stage-name]').textContent = entry.name;
-    q('[data-stage-full]').textContent = entry.full_name;
-    const view = q('.z-stage-view');
-    view.setAttribute('aria-label', (view.dataset.stageLabel || '{name}').replace('{name}', entry.name));
-    // Con escudo en imagen (lo sube el personal desde el back-office) sustituye al 3D genérico.
-    const compCrest = q('[data-stage-crest]');
-    if (entry.crest) compCrest.setAttribute('src', entry.crest); else compCrest.removeAttribute('src');
-    stage.classList.toggle('has-crest', Boolean(entry.crest));
-    stage.querySelectorAll('[data-facts-for]').forEach((dl) => { dl.hidden = dl.dataset.factsFor !== entry.code; });
-    if (window.ZyraStage && window.ZyraStage.last !== entry.code) window.ZyraStage.show(entry);
-    if (window.ZyraStage) window.ZyraStage.last = entry.code;
-  }
-
-  function syncTeam() {
-    q('[data-stage-team]').textContent = team ? team.value.trim() : '';
-  }
-
-  function sync() {
-    const place = country.value;
-    document.querySelectorAll('[data-comp-card]').forEach((card) => {
-      const entry = entries[card.dataset.compCard];
-      const allowed = !entry || !entry.countries.length || entry.countries.indexOf(place) !== -1;
-      card.hidden = !allowed;
-      const radio = card.querySelector('input[value]');
-      if (radio) radio.disabled = !allowed;
+  // Deja solo las opciones de ``allowed`` y quita la marca de la que ya no vale
+  function limit(name, allowed) {
+    radios(name).forEach((radio) => {
+      const fits = allowed.includes(radio.value);
+      radio.closest('label').hidden = !fits;
+      radio.disabled = !fits;
+      if (!fits) radio.checked = false;
     });
-    let picked = radios.find((r) => r.checked && !r.disabled);
-    if (!picked) {
-      picked = radios.find((r) => !r.disabled);
-      if (picked) {
-        picked.checked = true;
-        picked.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-    }
-    if (picked) paint(entries[picked.value]);
-    syncTeam();
+  }
+  function syncMode() {
+    const current = picked('snp-mode')?.value || 'snp';
+    form.querySelectorAll('[data-mode-panel]').forEach((panel) => { panel.hidden = panel.dataset.modePanel !== current; });
+  }
+  function syncCompetition(entry) {
+    limit('division', entry.divisions);
+    // Sin divisiones (competición que no las usa) el campo ni se muestra ni se pide.
+    form.querySelector('[data-division-field]').hidden = !entry.divisions.length;
+    form.querySelectorAll('[data-snp-only]').forEach((el) => { el.hidden = !entry.snp; });
+    form.querySelectorAll('[data-no-snp]').forEach((el) => { el.hidden = entry.snp; });
+    // Fuera de la SNP no hay cuenta que conectar: el nombre se escribe a mano.
+    radios('snp-mode').forEach((r) => { r.checked = r.value === (entry.snp ? mode : 'manual'); });
+    syncMode();
   }
 
-  // Escudo propio del equipo: si lo sube, sustituye al de la competición en el escenario.
-  const crest = document.querySelector('[data-photo-preview]');
-  const crestImg = q('[data-stage-photo]');
+  // Lo que cambia con cada tecla o cada paso: el nombre del equipo y su línea de datos
+  function paintTeam(entry) {
+    const first = root.dataset.step === '0';
+    const name = form.elements.name.value.trim();
+    const title = q('[data-stage-name]');
+    title.textContent = name || (first ? entry.full_name : title.dataset.empty);
+    q('[data-stage-line]').textContent = [entry.name, labelOf('country'), first ? '' : labelOf('gender'), labelOf('division')]
+      .filter(Boolean).join(' · ');
+  }
+  function paintStage(entry) {
+    stage.style.setProperty('--stage-rgb', entry.rgb);
+    stage.querySelectorAll('[data-crest-for]').forEach((el) => { el.hidden = el.dataset.crestFor !== entry.code; });
+    stage.querySelectorAll('[data-facts-for]').forEach((el) => { el.hidden = el.dataset.factsFor !== entry.code; });
+    // Con escudo en imagen (lo sube el personal desde el back-office) no hay 3D genérico.
+    stage.classList.toggle('has-crest', Boolean(entry.crest));
+    if (window.ZyraStage && !entry.crest) window.ZyraStage.show(entry);
+  }
+  const playedIn = (entry, country) => !entry.countries.length || entry.countries.includes(country);
+  function syncCountry() {
+    const country = picked('country')?.value;
+    form.querySelectorAll('[data-comp-card]').forEach((card) => {
+      const fits = playedIn(entries[card.dataset.compCard], country);
+      card.hidden = !fits;
+      const radio = card.querySelector('[name="competition"]');
+      if (radio) radio.disabled = !fits;
+    });
+  }
+  // Solo los países en los que se juega alguna competición que la cuenta pueda elegir
+  function setupCountries() {
+    const free = radios('competition').map((r) => entries[r.value]);
+    limit('country', radios('country').map((r) => r.value).filter((code) => free.some((entry) => playedIn(entry, code))));
+    if (!picked('country')) radios('country').filter((r) => !r.disabled).slice(0, 1).forEach((r) => { r.checked = true; });
+  }
+  function sync() {
+    syncCountry();
+    const free = radios('competition').filter((r) => !r.disabled);
+    const radio = free.find((r) => r.checked) || free[0];
+    if (!radio) return;
+    radio.checked = true;
+    const entry = entries[radio.value];
+    if (shown !== entry.code) {
+      shown = entry.code;
+      syncCompetition(entry);
+      paintStage(entry);
+    }
+    paintTeam(entry);
+  }
+
+  // Escudo propio del equipo: si lo sube, sustituye al de la competición.
+  const crest = form.querySelector('[data-photo-preview]');
   function syncCrest() {
-    const src = crest && !crest.hidden ? crest.getAttribute('src') : '';
-    if (src) crestImg.setAttribute('src', src); else crestImg.removeAttribute('src');
+    const src = crest.hidden ? '' : crest.getAttribute('src');
+    if (src) q('[data-stage-photo]').setAttribute('src', src); else q('[data-stage-photo]').removeAttribute('src');
     stage.classList.toggle('has-photo', Boolean(src));
   }
-  if (crest) {
-    new MutationObserver(syncCrest).observe(crest, { attributes: true, attributeFilter: ['src', 'hidden'] });
-    syncCrest();
-  }
+  new MutationObserver(syncCrest).observe(crest, { attributes: true, attributeFilter: ['src', 'hidden'] });
+  syncCrest();
 
-  radios.forEach((r) => r.addEventListener('change', () => paint(entries[r.value])));
-  country.addEventListener('change', sync);
-  if (team) team.addEventListener('input', syncTeam);
+  form.addEventListener('change', (e) => { if (e.target.name === 'snp-mode') { mode = e.target.value; syncMode(); } sync(); });
+  form.addEventListener('input', sync);
+  form.addEventListener('wizard:step', sync);
+  setupCountries();
   sync();
-  // El borrador guardado (register-wizard) rellena el formulario un instante después de cargar
-  setTimeout(() => { sync(); }, 150);
 })();

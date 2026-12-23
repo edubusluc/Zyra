@@ -406,6 +406,11 @@ class Result(PublicIdModel):
             (self.set3_local, self.set3_visiting),
         ]
 
+    @property
+    def score_text(self):
+        """Los sets jugados en una línea: «6-3 6-4»."""
+        return " ".join(f"{local}-{visiting}" for local, visiting in self.sets() if None not in (local, visiting))
+
     def clean(self):
         """Valida el resultado con las reglas del pádel y normaliza el set 3 no jugado.
 

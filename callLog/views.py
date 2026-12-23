@@ -17,15 +17,23 @@ def view_call_log(request, call_id):
     en el equipo (el capitán puede quitarlas).
     Requiere pertenecer al club. Si la convocatoria no existe o es de otro club, responde 404.
     """
-    # Solo los jugadores que siguen en el equipo, por orden alfabético
-    players = Player.objects.filter(club=request.club, in_team=True).order_by('name', 'last_name')
-    get_object_or_404(Call, public_id=call_id, match__club=request.club)
-    penalties = Penalty.objects.filter(
-        call__public_id=call_id, call__match__club=request.club,
-    ).select_related("player").order_by("-id")
+    call = get_object_or_404(Call.objects.select_related("match__local", "match__visiting"),
+                             public_id=call_id, match__club=request.club)
+    penalties = Penalty.objects.filter(call=call).select_related("player").order_by("-id")
+    warnings = {}
+    for penalty in penalties:
+        warnings.setdefault(penalty.player_id, []).append(penalty.display_reason)
+    called = set(call.players.values_list("id", flat=True))
+    # Solo los jugadores que siguen en el equipo, por orden alfabético; se señala a los convocados y lo que ya tienen
+    players = list(Player.objects.filter(club=request.club, in_team=True).order_by('name', 'last_name'))
+    for player in players:
+        player.is_called = player.id in called
+        player.call_warnings = warnings.get(player.id, [])
 
     return render(request, "view_call_log.html", {
+        "match": call.match,
         "players": players,
+        "has_called": any(player.is_called for player in players),
         "call_id": call_id,
         "penalties": penalties,
         "penalty_kinds": KINDS,

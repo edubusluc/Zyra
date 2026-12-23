@@ -1,37 +1,31 @@
 {% extends 'base.html' %}
 {% load static i18n %}
 {% block page_title %}{% translate "Editar mi jugador" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'form-page.css' %}">{% endblock %}
 
 {% block content %}
-<div class="z-page-head">
-    <div>
-        <a href="{% url 'my_profile' %}" class="z-eyebrow"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> {% translate "Mi perfil" %}</a>
-        <h1>{% translate "Editar mi jugador" %}</h1>
-    </div>
-</div>
-
-<div class="z-panel">
-    <div class="z-profile">
-        {% blocktranslate asvar photo_alt with name=player.full_name %}Foto de {{ name }}{% endblocktranslate %}{% include 'includes/player_avatar.html' with player=player size="z-avatar--xl" alt=photo_alt %}
-        <div>
-            <span class="z-eyebrow">{% blocktranslate with season=player.joined_season %}Desde {{ season }}{% endblocktranslate %}</span>
-            <div class="z-title-tip"><h2 class="z-profile-name">{{ player.full_name }}</h2> {% translate "El nombre, los apellidos y la temporada los cambia el capitán." as tip %}{% include 'includes/stat_tip.html' %}</div>
-        </div>
-    </div>
+{# La misma ficha, pista y palas con las que el capitán edita a un jugador; el nombre y la temporada solo se leen. #}
+<div class="z-form-page">
+    {% url 'my_profile' as back_url %}
+    {% translate "Mi perfil" as back_text %}{% translate "Mi jugador" as title %}{% translate "Guardar" as submit %}{% translate "Tu equipo:" as team_label %}
+    {% include 'includes/form_head.html' with team_chip=True %}
 
     <form method="post" enctype="multipart/form-data" data-loading-text="{% translate 'Guardando tus datos…' %}">
         {% csrf_token %}
         <input type="hidden" name="team" value="{{ request.club.public_id }}">
         {{ form.non_field_errors }}
-        <div class="row g-3">
-            <div class="col-sm-6"><label class="form-label" for="{{ form.position.id_for_label }}">{% translate "Posición" %}</label>{{ form.position }}{{ form.position.errors }}</div>
-            <div class="col-sm-6"><label class="form-label" for="{{ form.skillfull_hand.id_for_label }}">{% translate "Mano hábil" %}</label>{{ form.skillfull_hand }}{{ form.skillfull_hand.errors }}</div>
-            <div class="col-12"><label class="form-label" for="{{ form.photo.id_for_label }}">{% translate "Nueva foto" %}</label>{{ form.photo }}{{ form.photo.errors }}</div>
+        <div class="z-fp-duo">
+            {% translate "El nombre, los apellidos y la temporada los cambia el capitán." as fixed_tip %}
+            {% include 'includes/player_card.html' with photo_field=form.photo fixed=True %}
+            <div class="z-fp-flow">
+                {% include 'includes/position_court.html' with field=form.position %}
+                {% include 'includes/hand_choice.html' with field=form.skillfull_hand %}
+            </div>
         </div>
-        <div class="text-center mt-3">
-            <button type="submit" class="btn btn-primary">{% translate "Guardar" %}</button>
-        </div>
+        {% include 'includes/form_actions.html' with cancel_url=back_url %}
     </form>
 </div>
 <script src="{% static 'js/stats-tips.js' %}" defer></script>
+<script src="{% static 'js/crest.js' %}" defer></script>
+<script src="{% static 'js/form-page.js' %}" defer></script>
 {% endblock %}

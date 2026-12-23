@@ -243,9 +243,13 @@ class EnterResultsTests(UxBase):
         self.assertContains(page, 'name="retired" value="on"')
         self.assertContains(page, 'name="injured_side" value="visiting"')
 
-    def test_order_panel_collapses_on_mobile(self):
-        lineup = self.client.get(reverse("edit_games_match", args=[self.m.public_id]))
-        self.assertContains(lineup, "data-order-toggle")
+    def test_pairs_carry_their_game_points_and_lock_with_a_result(self):
+        url = reverse("edit_games_match", args=[self.m.public_id])
+        page = self.client.get(url)
+        self.assertContains(page, 'data-points="3,3,2,2,2"')
+        self.assertNotContains(page, "data-result=")
+        self.client.post(self.url, self.results_post(self.games, only={1}))
+        self.assertContains(self.client.get(url), 'data-result="', count=1)
 
     def test_own_team_is_marked_the_same_way_everywhere_and_cards_know_the_side(self):
         page = self.client.get(self.url)
@@ -266,7 +270,7 @@ class EnterResultsTests(UxBase):
 
     def test_lineup_page_explains_through_tooltips_only(self):
         page = self.client.get(reverse("edit_games_match", args=[self.m.public_id]))
-        self.assertContains(page, "z-title-tip", count=2)  # buscador y orden de juego
+        self.assertContains(page, "z-title-tip", count=1)  # cómo se elige y cómo se ordenan
         self.assertNotContains(page, '<p class="text-muted small')
 
     def test_saves_filled_games_and_leaves_empty_ones(self):

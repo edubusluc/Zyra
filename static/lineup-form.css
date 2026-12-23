@@ -1,0 +1,79 @@
+/* Alinear y editar parejas: las parejas a un lado y los convocados al otro; en móvil, los convocados van en una tira
+   fija sobre la barra de guardar. Se apoya en form-page.css. JS: js/lineup.js. */
+@layer screens {
+.z-ln-suggest { display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding-inline: 20px; }
+.z-form-page .z-ln-info { margin: -6px 0 18px; font-size: var(--z-fs-md); color: var(--z-muted); }
+.z-form-page .z-ln-info:empty { display: none; }
+.z-lineup { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 40px; align-items: start; }
+.z-lineup .z-fp-actions { grid-column: 1 / -1; }
+.z-ln-pairs { display: grid; gap: 10px; }
+.z-form-page .z-ln-pairs > fieldset { position: relative; padding: 10px 12px 12px; background: var(--z-surface); border: 1px solid var(--z-border); border-radius: 20px; }
+.z-form-page .z-ln-pairs > .is-full { border-color: rgba(var(--z-lime-rgb), .35); }
+.z-form-page .z-ln-top { display: flex; align-items: center; gap: 12px; min-height: 24px; margin: 0 2px 8px; font-size: var(--z-fs-sm); color: var(--z-muted); }
+.z-ln-top b { font: 400 1rem var(--z-display); text-transform: uppercase; color: var(--z-text); }
+.z-ln-top .is-high { font-weight: 800; color: var(--z-lime); }
+/* Los puntos SNP, en la letra de los marcadores: es el dato con el que se decide */
+.z-form-page .z-ln-points { font: 400 1.15rem/1.15 var(--z-display); letter-spacing: .02em; color: var(--z-text); }
+.z-ln-sum { margin-left: auto; }
+.z-form-page .z-ln-sum .z-ln-points { font-size: 1.5rem; }
+.z-ln-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.z-ln-slot { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 52px; padding: 5px 12px 5px 7px; text-align: left; color: var(--z-text); background: var(--z-surface-3); border: 1px solid transparent; border-radius: 16px; }
+.z-ln-slot > span:not(.z-avatar) { flex: 1; min-width: 0; }
+.z-ln-slot.is-free > span { flex: none; }
+.z-ln-slot :is(strong, b) { display: block; }
+.z-ln-slot strong { font-size: var(--z-fs-md); line-height: 1.2; overflow-wrap: anywhere; }
+.z-ln-slot > .fa-xmark { color: var(--z-muted); }
+button.z-ln-slot:hover { border-color: var(--z-border-control); }
+.z-ln-slot.is-free { justify-content: center; font-size: var(--z-fs-md); font-weight: 700; color: var(--z-muted); background: none; border: 2px dashed var(--z-border-strong); }
+.z-ln-slot.is-free:hover { border-color: var(--z-muted); }
+.z-ln-slot.is-target, .z-ln-slot.is-target:hover { color: var(--z-lime); background: rgba(var(--z-lime-rgb), .1); border: 2px solid var(--z-lime); }
+.z-ln-slot:focus-visible, .z-ln-players button:focus-visible { outline: 2px solid var(--z-lime); outline-offset: 2px; }
+.is-locked .z-ln-slot { opacity: .75; }
+
+.z-ln-pool { position: sticky; top: calc(var(--z-header-h) + 20px); min-width: 0; }
+.z-ln-pool-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; margin-bottom: 12px; }
+.z-ln-pool-head .z-fp-label { margin: 0; }
+.z-ln-players { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.z-ln-players button { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 56px; padding: 7px 12px 7px 8px; text-align: left; color: var(--z-text); background: var(--z-surface); border: 1px solid var(--z-border-strong); border-radius: 18px; }
+/* Sin lima: al reordenarse, el convocado que queda bajo el ratón parecería elegido */
+@media (hover: hover) { .z-ln-players button:hover:enabled { border-color: var(--z-text); } }
+.z-ln-players button > span:last-child { min-width: 0; }
+.z-ln-players :is(strong, small) { display: block; line-height: 1.25; }
+.z-ln-players strong { font-size: var(--z-fs-md); overflow-wrap: anywhere; }
+.z-ln-players small { font-size: var(--z-fs-sm); color: var(--z-muted); }
+.z-ln-players .z-ln-points { margin-right: 5px; }
+
+@media (max-width: 991.98px) {
+    .z-lineup { grid-template-columns: minmax(0, 1fr); padding-bottom: 190px; }
+    .z-lineup.is-complete { padding-bottom: 0; }
+    .z-lineup.is-complete .z-ln-pool { display: none; }
+    .z-ln-pairs { gap: 8px; }
+    .z-form-page .z-ln-pairs > fieldset { padding: 7px 9px 9px; border-radius: 18px; }
+    .z-form-page .z-ln-top { margin-bottom: 5px; }
+    .z-ln-slot { gap: 8px; min-height: 46px; padding: 3px 10px 3px 5px; border-radius: 14px; }
+    .z-ln-slot strong { font-size: var(--z-fs-sm); }
+    .z-ln-slot .z-avatar, .z-ln-players .z-avatar { width: 34px; height: 34px; font-size: var(--z-fs-sm); }
+    .z-ln-pool { position: fixed; z-index: 1029; top: auto; right: 0; bottom: calc(78px + env(safe-area-inset-bottom)); left: 0; padding: 8px 0 6px; background: var(--z-surface); border-top: 1px solid var(--z-border-strong); }
+    .z-ln-pool-head { gap: 16px; margin: 0; padding: 0 16px; }
+    .z-ln-pool-head .z-fp-label { font-size: 1.05rem; }
+    .z-ln-pool-head .z-fp-find { border-width: 1px; }
+    .z-form-page .z-ln-pool-head .z-fp-find input { height: 44px; }
+    .z-ln-players { grid-template-rows: auto auto; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 172px; gap: 6px; padding: 8px 16px 4px; overflow-x: auto; scrollbar-width: none; }
+    .z-ln-players button { gap: 8px; min-height: 52px; padding: 5px 8px 5px 6px; }
+    .z-ln-players strong { font-size: var(--z-fs-sm); }
+    .z-ln-players small { font-size: var(--z-fs-xs); white-space: nowrap; }
+    .z-form-page .z-ln-pool .z-fp-none { padding-inline: 16px; }
+}
+@media (max-width: 359.98px) {
+    .z-ln-slot { padding-left: 10px; }
+    .z-ln-slot .z-avatar { display: none; }
+}
+@media (max-width: 575.98px) {
+    .z-ln-suggest { min-height: 44px; padding-inline: 16px; font-size: var(--z-fs-sm); }
+}
+@media (max-width: 991.98px) and (max-height: 740px) {
+    .z-lineup { padding-bottom: 135px; }
+    .z-lineup.is-complete { padding-bottom: 0; }
+    .z-ln-players { grid-template-rows: auto; }
+}
+}

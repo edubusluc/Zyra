@@ -63,7 +63,7 @@ class RegisterClubLayoutTests(TestCase):
 
     def test_optional_fields_are_folded_but_still_there(self):
         step = _steps(self.page())[1]
-        details = re.search(r"<details class=\"z-more-options z-more-options--fields\".*?</details>", step, re.S).group(0)
+        details = re.search(r"<details class=\"z-more-options z-more-options--fields.*?</details>", step, re.S).group(0)
         self.assertNotIn(" open", details.split(">")[0])
         self.assertIn('name="default_time"', details)
         self.assertIn('name="photo"', details)
@@ -73,7 +73,7 @@ class RegisterClubLayoutTests(TestCase):
 
     def test_folded_options_open_themselves_when_they_carry_an_error(self):
         response = self.client.post(reverse("register_club"), {"snp-mode": "manual", "default_time": "99:99"})
-        details = re.search(r"<details class=\"z-more-options z-more-options--fields\"[^>]*>", response.content.decode()).group(0)
+        details = re.search(r"<details class=\"z-more-options z-more-options--fields[^>]*>", response.content.decode()).group(0)
         self.assertIn(" open", details)
 
     def test_footer_links_share_one_row(self):
@@ -108,12 +108,26 @@ class RegisterClubLayoutTests(TestCase):
         free = self.client.get(reverse("username_check"), {"username": "nuevo", "email": "libre@example.com"}).json()
         self.assertFalse(free["email_taken"])
 
-    def test_stage_facts_align_their_values(self):
-        css = _static("style.css")
-        self.assertIn(".z-auth-card--stage .z-stage-facts dt, .z-auth-card--stage .z-stage-facts .z-stage-types { white-space: nowrap; }", css)
+    def test_country_category_and_division_are_visible_options(self):
+        steps = _steps(self.page())
+        self.assertNotIn("<select", "".join(steps))
+        self.assertIn('type="radio" name="country" value="ES" checked required', steps[0])
+        # Primero el país: de él salen las competiciones disponibles.
+        self.assertLess(steps[0].index('name="country"'), steps[0].index('name="competition"'))
+        for name in ("gender", "division"):
+            self.assertIn(f'type="radio" name="{name}"', steps[1])
+
+    def test_stage_draws_each_crest_and_loads_the_3d_only_on_desktop(self):
+        html = self.page()
+        for code in ("snp", "lapi"):
+            self.assertIn(f'data-crest-for="{code}" hidden', html)
+            self.assertIn(f'data-facts-for="{code}" hidden', html)
+        source = _static("js/competition-stage.js")
+        self.assertIn("matchMedia('(min-width: 992px)')", source)
+        self.assertIn("!desktop.matches", source)
 
     def test_stylesheet_keeps_the_action_bar_in_view_with_safe_fallbacks(self):
-        css = _static("style.css")
+        css = _static("register.css")
         bar = re.search(r"\.is-wizard \.z-wizard-actions \{[^}]*\}", css).group(0)
         self.assertIn("position: sticky", bar)  # sticky, no fixed: en Safari iOS fixed se descoloca con el teclado
         self.assertNotIn("position: fixed", bar)

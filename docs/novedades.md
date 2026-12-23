@@ -3,6 +3,16 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 23/12/2026 · Los últimos formularios, con el diseño nuevo
+
+- **Registrar o añadir equipo:** primero se elige el país y de él salen las competiciones disponibles, que se eligen por su escudo. La categoría y la división son opciones a la vista. Una ficha enseña el equipo según se escribe: con el escudo en 3D en escritorio y en una tira compacta en móvil, donde ya no se descarga el 3D. Se puede volver a un paso ya hecho pulsándolo (`static/register.css`).
+- **Alinear y editar parejas:** se toca a un convocado y ocupa el hueco marcado; tocar un puesto ocupado lo vacía. Cada pareja dice qué partido juega y cuántos puntos vale, y al completarse su tarjeta se desliza hasta su puesto. Los puntos SNP de cada jugador y de la pareja se ven en grande. Al editar, las parejas con resultado se ven bloqueadas, y la alineación sugerida las respeta (`static/js/lineup.js`, `static/lineup-form.css`).
+- **Gestionar equipos:** lista con buscador y filtros (en tu grupo, fuera de grupo y sin completar). La categoría, la división y el país se cambian en un panel, de un equipo o de varios a la vez (`static/js/teams-form.js`).
+- **Poner advertencia:** el motivo se elige con botones con icono (los mismos al editarla, `includes/penalty_kinds.html`) y los jugadores en una lista con buscador, que empieza por los convocados (`static/js/penalty-form.js`).
+- **Mi jugador:** la misma ficha y la misma pista que al crear un jugador.
+- **Cabeceras de sección:** en escritorio el título de Enfrentamientos, Plantilla, Estadísticas, Advertencias, Equipo, Miembros y Equipos rivales mide lo mismo (80 px) y el contenido empieza más arriba. En móvil no cambia.
+- **Arreglos:** en «Mi perfil» los botones de cambiar el correo ya no quedan pegados a «Sesiones». En «Editar jugador», «Desenlazar» y «Bloquear correos del club» tienen un tamaño cómodo para el dedo. En la convocatoria en móvil, la barra de guardar ocupa menos y no tapa jugadores.
+
 ## 23/12/2026 · Poner resultados, como un marcador
 
 - Cada partido es una fila con las dos parejas y sus sets. En escritorio los cinco se ven casi sin bajar y en móvil la página ocupa la mitad. El resultado de un solo partido usa la misma fila (`match/templates/includes/result_row.html`, `static/result-form.css`).

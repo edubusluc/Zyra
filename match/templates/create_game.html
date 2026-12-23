@@ -1,14 +1,8 @@
 {% extends 'base.html' %}
-{% load i18n match_strip %}
+{% load static i18n %}
 {% block page_title %}{% translate "Alinear parejas" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'form-page.css' %}"><link rel="stylesheet" href="{% static 'lineup-form.css' %}">{% endblock %}
 
 {% block content %}
-{% match_strip match %}
-<div class="z-page-head">
-    <div>
-        <div class="z-title-tip"><h1>{% translate "Alinear parejas" %}</h1>{% translate "Escribe para buscar un jugador o abre la lista con la flecha. Solo aparecen los convocados que aún no están en otra pareja." as search_tip %}{% include 'includes/stat_tip.html' with tip=search_tip %}</div>
-    </div>
-</div>
-
-{% include 'includes/lineup_form.html' with slots=lineup_slots submit_label=_("Guardar parejas") %}
+{% include 'includes/lineup_form.html' with title=_("Alinear parejas") slots=lineup_slots submit_label=_("Guardar parejas") %}
 {% endblock %}
