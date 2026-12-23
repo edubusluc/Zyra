@@ -3,7 +3,9 @@ import datetime
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache, caches
+from django.db import connection
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
 from api.tokens import issue_token
@@ -546,6 +548,53 @@ class MatchesListApiTests(TestCase):
                          (str(past.public_id), "Resultado pendiente", None, False))
         ficha = self.client.get(reverse("api_match", args=[past.public_id]), **self.auth(self.user_token)).json()
         self.assertEqual(ficha["match"]["status_label"], "Resultado pendiente")
+
+    def test_rows_say_what_is_mine(self):
+        """Cada fila abierta lleva el estado y la respuesta de quien mira, iguales que en su ficha; las cerradas, no."""
+        self.closed(5)
+        auth = self.auth(self.user_token)
+
+        def mine():
+            """Lo propio en la lista, tras comprobar que el calendario y la ficha dicen lo mismo."""
+            row = self.list(self.user_token).json()["matches"][0]
+            month = self.client.get(reverse("api_matches_calendar"), {"month": row["date"][:7]}, **auth).json()
+            same = next(m for day in month["days"] for m in day["matches"] if m["id"] == row["id"])
+            ficha = self.client.get(reverse("api_match", args=[row["id"]]), **auth).json()
+            self.assertEqual((same["me"], same["answer"]), (row["me"], row["answer"]))
+            self.assertEqual(ficha["me"], row["me"])
+            self.assertEqual({k: ficha["answer"][k] for k in ("can_answer", "value")}, row["answer"])
+            return row["me"], row["answer"]
+
+        self.assertEqual(mine(), ({"state": "no_call"}, {"can_answer": True, "value": None}))
+        self.client.post(reverse("api_match_availability", args=[self.match.public_id]), {"answer": "yes"},
+                         content_type="application/json", **auth)
+        self.assertEqual(mine(), ({"state": "no_call"}, {"can_answer": True, "value": "yes"}))
+        call = Call.objects.create(match=self.match)
+        self.assertEqual(mine()[0], {"state": "not_called_open", "answer": "yes"})
+        call.players.add(self.me)
+        self.assertEqual(mine()[0], {"state": "applied_open", "answer": "yes"})
+        Call.objects.filter(pk=call.pk).update(draft_mode=False)
+        self.assertEqual(mine(), ({"state": "called_no_pair"}, {"can_answer": False, "value": "yes"}))
+        mate = Player.objects.create(club=self.club, name="Eva", last_name="Mar", in_team=True)
+        Game.objects.create(match=self.match, n_game=1, player_1_local=self.me, player_2_local=mate)
+        state = mine()[0]
+        self.assertEqual((state["state"], state["game"], state["partner"]), ("called", 1, mate.full_name))
+        closed = self.list(self.user_token).json()["matches"][-1]
+        self.assertEqual((closed["me"], closed["answer"]), (None, None))
+        self.assertEqual(self.list(self.captain_token).json()["matches"][0]["me"]["state"], "not_called")
+
+    def test_own_status_does_not_add_queries_per_row(self):
+        """Con más enfrentamientos, las mismas consultas."""
+        self.list(self.user_token)
+        with CaptureQueriesContext(connection) as one:
+            self.list(self.user_token)
+        for days in range(4, 9):
+            match = Match.objects.create(club=self.club, local=self.club.own_team, visiting=self.rival,
+                                         start_date=datetime.date.today() + datetime.timedelta(days=days))
+            Call.objects.create(match=match).players.add(self.me)
+        with CaptureQueriesContext(connection) as many:
+            self.assertEqual(len(self.list(self.user_token).json()["matches"]), 6)
+        self.assertLessEqual(len(many), len(one) + 1)
 
     def test_lined_up_match_is_no_task_until_its_day(self):
         """Con las parejas alineadas no se piden resultados hasta el día del enfrentamiento: ni ficha ni «Pendiente»."""

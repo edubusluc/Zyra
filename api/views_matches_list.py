@@ -15,11 +15,11 @@ from match.models import Game, Match
 from match.ordering import PLAYED_ORDER, UPCOMING_ORDER
 from match.views import (LIST_HORIZON_DAYS, MATCHES_PER_PAGE, club_score, filter_by_rival, match_outcome, rival_names,
                          search_matches)
-from players.models import current_season
+from players.models import Player, current_season
 
 from .responses import json_ok
 from .teams import active_memberships, membership_for_team
-from .views_home import _kind_label, _side, _team
+from .views_home import _kind_label, _me, _side, _team
 
 
 def _match_types():
@@ -41,11 +41,22 @@ def _group(match, *, today, managed, dual_role, waiting):
     return "action" if can_manage and (overdue or (dual_role and not waiting)) else "upcoming"
 
 
-def _row(match, *, today, managed, dual_role, called, pending_close, has_lineup, phase):
-    """Una fila de la lista: lados, fecha, estado, marcador propio/rival y el grupo en el que va."""
+def _mine(status, linked, can_manage):
+    """
+    Lo que le toca en un enfrentamiento abierto a quien mira: ``(me, answer)``, con las formas de la ficha (``me`` y ``answer``
+    sin comentario). ``answer`` es ``None`` sin ficha enlazada; ``can_answer``, mientras la convocatoria no se haya cerrado.
+    """
+    me = _me(status, linked, can_manage, bool(status and status["has_games"]))
+    answer = {"can_answer": not status["closed"], "value": status["answer"] or None} if status else None
+    return me, answer
+
+
+def _row(match, *, today, managed, dual_role, called, pending_close, has_lineup, phase, status, linked):
+    """Una fila de la lista: lados, fecha, estado, marcador propio/rival, el grupo en el que va y lo de quien mira."""
     outcome = match_outcome(match)
     own, rival = club_score(match) if outcome else (None, None)
     can_manage = match.club_id in managed
+    me, answer = _mine(status, linked, can_manage) if match.draft_mode else (None, None)
     return {
         "id": str(match.public_id),
         "team_id": str(match.club.public_id),
@@ -69,10 +80,12 @@ def _row(match, *, today, managed, dual_role, called, pending_close, has_lineup,
         "has_lineup": has_lineup,
         "can_manage": can_manage,
         "group": _group(match, today=today, managed=managed, dual_role=dual_role, waiting=phase.waiting),
+        "me": me,
+        "answer": answer,
     }
 
 
-def _rows(matches, *, today, managed, dual_role):
+def _rows(matches, *, user, today, managed, dual_role):
     """Las filas de ``matches`` (con convocados, acta por cerrar y fase de cada una: unas pocas consultas en total)."""
     called = dict(Call.objects.filter(match__in=matches).annotate(n=Count("players")).values_list("match_id", "n"))
     open_ids = [m.id for m in matches if m.draft_mode]
@@ -81,12 +94,16 @@ def _rows(matches, *, today, managed, dual_role):
     with_result = dict(Game.objects.filter(match_id__in=open_ids).filter(Q(results__isnull=False) | ~Q(no_show="")).values("match_id")
                        .annotate(n=Count("id", distinct=True)).values_list("match_id", "n"))
     phases = match_phase.phases_for(matches)
+    open_matches = [m for m in matches if m.draft_mode]
+    players = {p.club_id: p for p in Player.objects.filter(user=user, club__in={m.club_id for m in open_matches})}
+    statuses = match_phase.player_statuses(players, open_matches)
     rows = []
     for m in matches:
         n = games_count.get(m.id, 0)
         pending_close = bool(m.draft_mode and n >= m.club.rules.games and with_result.get(m.id, 0) == n)
         rows.append(_row(m, today=today, managed=managed, dual_role=dual_role, called=called.get(m.id),
-                         pending_close=pending_close, has_lineup=bool(m.draft_mode and n), phase=phases[m.id]))
+                         pending_close=pending_close, has_lineup=bool(m.draft_mode and n), phase=phases[m.id],
+                         status=statuses.get(m.id), linked=m.club_id in players))
     return rows
 
 
@@ -112,7 +129,7 @@ def calendar_matches(request):
     all_active, active, managed, dual_role = _scope(request)
     by_day = month_view.month_events([m.club for m in active], month_view.month_weeks(first))
     flat = [m for d in sorted(by_day) if d.month == first.month for m in by_day[d]]
-    rows = iter(_rows(flat, today=today, managed=managed, dual_role=dual_role))
+    rows = iter(_rows(flat, user=request.user, today=today, managed=managed, dual_role=dual_role))
     days = [{"date": d.isoformat(), "matches": [next(rows) for _ in by_day[d]]}
             for d in sorted(by_day) if d.month == first.month]
     return json_ok({
@@ -200,7 +217,7 @@ def list_matches(request):
         page = paginator.page(paginator.num_pages if request.GET.get("page", "").isdigit() else 1)
     page_matches = list(page)
 
-    rows = _rows(page_matches, today=today, managed=managed, dual_role=dual_role)
+    rows = _rows(page_matches, user=request.user, today=today, managed=managed, dual_role=dual_role)
     return json_ok({
         "teams": [_team(m) for m in all_active],
         "seasons": seasons,

@@ -3,6 +3,10 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 23/12/2026 · Lo tuyo en la lista de la app
+
+- **App, Partidos:** la lista y el calendario dicen a cada jugador si está convocado, con quién juega y si le falta responder. `GET /matches` y `/matches/calendar` añaden `me` y `answer` a cada enfrentamiento abierto (`match/phase.py`, `player_statuses`).
+
 ## 23/12/2026 · Partidos pasados y futuros
 
 - **Capitán y gestores:** con las parejas alineadas, Zyra ya no pide los resultados antes del día del enfrentamiento. Hasta entonces dice «Parejas listas» y no sale en «Pendiente» ni como siguiente paso. Si se adelanta, los resultados se pueden apuntar igual (`match/phase.py`, `waiting`).

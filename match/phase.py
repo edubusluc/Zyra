@@ -202,6 +202,17 @@ def phase_for(match):
     return phases_for([match])[match.id]
 
 
+def _own_game(player, games):
+    """Partido de ``games`` en el que juega ``player`` y su pareja: ``(partido, pareja)`` o ``(None, None)``."""
+    game = next((g for g in games if player.id in (
+        g.player_1_local_id, g.player_2_local_id, g.player_1_visiting_id, g.player_2_visiting_id)), None)
+    partner = None
+    if game:
+        partner = next((p for p in (game.player_1_local, game.player_2_local, game.player_1_visiting,
+                                    game.player_2_visiting) if p and p.id != player.id), None)
+    return game, partner
+
+
 def player_status(player, call, games):
     """
     Qué le toca a un jugador en un enfrentamiento: ``{"has_call", "answer", "called", "closed",
@@ -209,12 +220,7 @@ def player_status(player, call, games):
     convocatoria está abierta, o vacío: que el capitán lo apuntara no es una respuesta suya. (La pareja y el partido solo existen cuando ya están alineadas). ``games`` son
     los partidos del enfrentamiento con sus jugadores cargados.
     """
-    game = next((g for g in games if player.id in (
-        g.player_1_local_id, g.player_2_local_id, g.player_1_visiting_id, g.player_2_visiting_id)), None)
-    partner = None
-    if game:
-        partner = next((p for p in (game.player_1_local, game.player_2_local, game.player_1_visiting,
-                                    game.player_2_visiting) if p and p.id != player.id), None)
+    game, partner = _own_game(player, games)
     answer = ""
     if call and call.draft_mode:  # convocatoria abierta: lo que dijo el propio jugador, no lo que apuntó el capitán
         answer = Availability.objects.filter(match_id=call.match_id, player=player).values_list("answer", flat=True).first() or ""
@@ -226,3 +232,31 @@ def player_status(player, call, games):
         "game": game,
         "partner": partner,
     }
+
+
+def player_statuses(players, matches):
+    """
+    ``player_status`` de cada enfrentamiento de ``matches`` cuyo club tenga ficha en ``players`` (``{club_id: jugador}``):
+    ``{match.id: estado}``. Para listados: cuatro consultas en total, sea cual sea el número de enfrentamientos. ``answer`` es
+    siempre lo que respondió el jugador, también sin convocatoria, y ``has_games`` dice si ya hay parejas alineadas.
+    """
+    matches = [m for m in matches if m.club_id in players]
+    if not matches:
+        return {}
+    ids, own = [m.id for m in matches], [p.id for p in players.values()]
+    calls = {c.match_id: c for c in Call.objects.filter(match_id__in=ids)}
+    called = set(Call.players.through.objects.filter(call__match_id__in=ids, player_id__in=own)
+                 .values_list("call__match_id", flat=True))
+    answers = dict(Availability.objects.filter(match_id__in=ids, player_id__in=own).values_list("match_id", "answer"))
+    games = {}
+    for game in Game.objects.filter(match_id__in=ids).select_related(
+            "player_1_local", "player_2_local", "player_1_visiting", "player_2_visiting"):
+        games.setdefault(game.match_id, []).append(game)
+    out = {}
+    for m in matches:
+        call = calls.get(m.id)
+        game, partner = _own_game(players[m.club_id], games.get(m.id, []))
+        out[m.id] = {"has_call": bool(call), "answer": answers.get(m.id, ""), "called": m.id in called,
+                     "closed": bool(call and not call.draft_mode), "game": game, "partner": partner,
+                     "has_games": m.id in games}
+    return out
