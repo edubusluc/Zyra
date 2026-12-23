@@ -25,7 +25,10 @@
             <div class="z-wizard-summary" data-wizard-summary role="alert" tabindex="-1" hidden></div>
 
             <section data-wizard-step data-step-title="{% translate 'Competición' %}">
-                <h2 class="visually-hidden">{% translate "Elige tu competición" %}</h2>
+                <h2 class="visually-hidden">{% translate "Elige tu país y tu competición" %}</h2>
+                {# Primero el país: de él salen las competiciones que se pueden elegir. #}
+                {% translate "País" as l_country %}
+                {% include 'includes/choice_chips.html' with field=club_form.country legend=l_country required=True tip=club_form.country.help_text %}
                 <fieldset class="z-fp-set" data-competition-choice data-field>
                     <legend class="z-fp-label">{{ club_form.competition.label }} {% include 'includes/stat_tip.html' with tip=club_form.competition.help_text %}</legend>
                     <div class="z-rg-comps">
@@ -50,8 +53,6 @@
                     </div>
                     {{ club_form.competition.errors }}
                 </fieldset>
-                {% translate "País" as l_country %}
-                {% include 'includes/choice_chips.html' with field=club_form.country legend=l_country required=True tip=club_form.country.help_text %}
                 <div class="z-wizard-actions">
                     <button type="button" class="btn btn-primary" data-wizard-next hidden>{% translate "Siguiente" %}</button>
                 </div>

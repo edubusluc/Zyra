@@ -5,7 +5,7 @@ añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la docume
 
 ## 23/12/2026 · Los últimos formularios, con el diseño nuevo
 
-- **Registrar o añadir equipo:** la competición se elige por su escudo, y el país, la categoría y la división son opciones a la vista. Una ficha enseña el equipo según se escribe: con el escudo en 3D en escritorio y en una tira compacta en móvil, donde ya no se descarga el 3D. Se puede volver a un paso ya hecho pulsándolo (`static/register.css`).
+- **Registrar o añadir equipo:** primero se elige el país y de él salen las competiciones disponibles, que se eligen por su escudo. La categoría y la división son opciones a la vista. Una ficha enseña el equipo según se escribe: con el escudo en 3D en escritorio y en una tira compacta en móvil, donde ya no se descarga el 3D. Se puede volver a un paso ya hecho pulsándolo (`static/register.css`).
 - **Alinear y editar parejas:** se toca a un convocado y ocupa el hueco marcado; tocar un puesto ocupado lo vacía. Cada pareja dice qué partido juega y cuántos puntos vale. Al editar, las parejas con resultado se ven bloqueadas, y la alineación sugerida las respeta (`static/js/lineup.js`, `static/lineup-form.css`).
 - **Gestionar equipos:** lista con buscador y filtros (en tu grupo, fuera de grupo y sin completar). La categoría, la división y el país se cambian en un panel, de un equipo o de varios a la vez (`static/js/teams-form.js`).
 - **Poner advertencia:** el motivo se elige con botones y los jugadores en una lista con buscador, que empieza por los convocados (`static/js/penalty-form.js`).

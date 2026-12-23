@@ -1,5 +1,6 @@
-// Alta de equipo: la competición elegida decide los países, las divisiones y si se pide la cuenta de SNP, y su
-// ficha (escudo, nombre del equipo, «SNP · España · Masculino · 500» y datos) se va completando con lo escrito.
+// Alta de equipo: del país salen las competiciones que se pueden elegir, y la elegida decide las divisiones y si se
+// pide la cuenta de SNP. La ficha (escudo, nombre del equipo, «SNP · España · Masculino · 500» y datos) se va
+// completando con lo escrito.
 // Las competiciones en las que la cuenta ya tiene equipo llegan bloqueadas desde el servidor (is-locked).
 // Los datos salen de core/competition_picker.py (json_script «competition-picker»).
 (function () {
@@ -32,8 +33,6 @@
     form.querySelectorAll('[data-mode-panel]').forEach((panel) => { panel.hidden = panel.dataset.modePanel !== current; });
   }
   function syncCompetition(entry) {
-    if (entry.countries.length) limit('country', entry.countries);
-    if (!picked('country')) radios('country').filter((r) => !r.disabled).slice(0, 1).forEach((r) => { r.checked = true; });
     limit('division', entry.divisions);
     // Sin divisiones (competición que no las usa) el campo ni se muestra ni se pide.
     form.querySelector('[data-division-field]').hidden = !entry.divisions.length;
@@ -61,7 +60,24 @@
     stage.classList.toggle('has-crest', Boolean(entry.crest));
     if (window.ZyraStage && !entry.crest) window.ZyraStage.show(entry);
   }
+  const playedIn = (entry, country) => !entry.countries.length || entry.countries.includes(country);
+  function syncCountry() {
+    const country = picked('country')?.value;
+    form.querySelectorAll('[data-comp-card]').forEach((card) => {
+      const fits = playedIn(entries[card.dataset.compCard], country);
+      card.hidden = !fits;
+      const radio = card.querySelector('[name="competition"]');
+      if (radio) radio.disabled = !fits;
+    });
+  }
+  // Solo los países en los que se juega alguna competición que la cuenta pueda elegir
+  function setupCountries() {
+    const free = radios('competition').map((r) => entries[r.value]);
+    limit('country', radios('country').map((r) => r.value).filter((code) => free.some((entry) => playedIn(entry, code))));
+    if (!picked('country')) radios('country').filter((r) => !r.disabled).slice(0, 1).forEach((r) => { r.checked = true; });
+  }
   function sync() {
+    syncCountry();
     const free = radios('competition').filter((r) => !r.disabled);
     const radio = free.find((r) => r.checked) || free[0];
     if (!radio) return;
@@ -88,5 +104,6 @@
   form.addEventListener('change', (e) => { if (e.target.name === 'snp-mode') { mode = e.target.value; syncMode(); } sync(); });
   form.addEventListener('input', sync);
   form.addEventListener('wizard:step', sync);
+  setupCountries();
   sync();
 })();

@@ -112,6 +112,8 @@ class RegisterClubLayoutTests(TestCase):
         steps = _steps(self.page())
         self.assertNotIn("<select", "".join(steps))
         self.assertIn('type="radio" name="country" value="ES" checked required', steps[0])
+        # Primero el país: de él salen las competiciones disponibles.
+        self.assertLess(steps[0].index('name="country"'), steps[0].index('name="competition"'))
         for name in ("gender", "division"):
             self.assertIn(f'type="radio" name="{name}"', steps[1])
 
