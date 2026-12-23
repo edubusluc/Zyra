@@ -1,7 +1,7 @@
 /*
  * Alineación de parejas ([data-lineup]): se toca a un convocado y ocupa el hueco marcado; tocar un puesto ocupado lo
  * vacía. Con data-lineup-ordered (SNP) cada pareja completa dice qué partido juega y cuánto vale, por la suma de
- * puntos. Una pareja con resultado (data-result) no se toca y conserva su número de partido. Solo se puede guardar con
+ * puntos, y al completarse su tarjeta se desliza hasta su puesto. Una pareja con resultado (data-result) no se toca y conserva su número de partido. Solo se puede guardar con
  * todas las parejas completas. En las competiciones sin puntos (LAPI) se guardan en el orden de la pantalla.
  */
 (function () {
@@ -43,9 +43,12 @@
   const total = (pair) => pair.ids.reduce((sum, id) => sum + Number(players.get(id).dataset.points), 0);
   // Hueco marcado: { pair, side } o null con todo completo
   function firstFree() {
-    const pair = pairs.find((item) => !item.result && !isFull(item));
+    const pair = shown.find((item) => !item.result && !isFull(item));
     return pair ? { pair, side: pair.ids[0] ? 1 : 0 } : null;
   }
+  // Orden de las tarjetas en pantalla: cambia al completar una pareja, no al vaciar un puesto (se rellena donde estaba).
+  let shown = [...pairs];
+  const numberOf = (pair) => shown.indexOf(pair) + 1;
   let target = firstFree();
 
   // Número de partido (desde 0) de cada pareja completa: las que tienen resultado conservan el suyo.
@@ -75,10 +78,15 @@
     const id = pair.ids[side];
     const player = id && players.get(id);
     const slot = element(pair.result ? 'span' : 'button', 'z-ln-slot');
-    if (player) slot.append(player.querySelector('.z-avatar').cloneNode(true), element('strong', '', player.dataset.short));
+    if (player) {
+      const text = element('span');
+      text.append(element('strong', '', player.dataset.short));
+      if (ordered) text.append(element('b', 'z-ln-points', thousands(player.dataset.points)));
+      slot.append(player.querySelector('.z-avatar').cloneNode(true), text);
+    }
     if (pair.result) return slot;
     slot.type = 'button';
-    const vars = { pair: pair.index + 1, player: player ? player.dataset.short : side + 1 };
+    const vars = { pair: numberOf(pair), player: player ? player.dataset.short : side + 1 };
     if (player) {
       slot.append(icon('fa-xmark'));
       slot.setAttribute('aria-label', interpolate(gettext('Quitar a %(player)s de la pareja %(pair)s'), vars, true));
@@ -96,17 +104,19 @@
   }
   function paintPair(pair, place) {
     const top = element('p', 'z-ln-top');
-    const shown = ordered && place.has(pair);
-    const label = shown ? gettext('Partido %s') : gettext('Pareja %s');
-    top.append(element('b', '', interpolate(label, [shown ? place.get(pair) + 1 : pair.index + 1])));
+    const placed = ordered && place.has(pair);
+    const label = placed ? gettext('Partido %s') : gettext('Pareja %s');
+    top.append(element('b', '', interpolate(label, [placed ? place.get(pair) + 1 : numberOf(pair)])));
     if (pair.result) {
       const note = element('span', '', interpolate(gettext('Con resultado %s'), [pair.result]));
       note.prepend(icon('fa-lock'), ' ');
       top.append(note);
-    } else if (shown) {
+    } else if (placed) {
       const points = values[place.get(pair)];
       top.append(element('span', points === Math.max(...values) ? 'is-high' : '', interpolate(ngettext('%s punto', '%s puntos', points), [points])));
-      top.append(element('span', 'z-ln-sum', thousands(total(pair)) + ' SNP'));
+      const sum = element('span', 'z-ln-sum', ' SNP');
+      sum.prepend(element('b', 'z-ln-points', thousands(total(pair))));
+      top.append(sum);
     }
     const slots = element('div', 'z-ln-slots');
     slots.append(paintSlot(pair, 0), paintSlot(pair, 1));
@@ -131,9 +141,6 @@
     const full = pairs.filter(isFull);
     const complete = full.length === pairs.length;
     pairs.forEach((pair) => paintPair(pair, place));
-    // Con todas completas se ven en el orden en que se juegan; mientras se eligen no se mueven de sitio.
-    const shown = complete ? [...pairs].sort((a, b) => place.get(a) - place.get(b)) : pairs;
-    pairsBox.prepend(...shown.map((pair) => pair.box));
     paintPool();
     form.classList.toggle('is-complete', complete);
     save.disabled = !complete;
@@ -141,6 +148,30 @@
     form.querySelector('[data-lineup-output]').value = JSON.stringify(
       [...full].sort((a, b) => place.get(a) - place.get(b)).map((pair) => ({ gameId: pair.game, player1Id: pair.ids[0], player2Id: pair.ids[1] })),
     );
+  }
+
+  // Las completas, en el orden en que se juegan; detrás, las que faltan. Las tarjetas que cambian de sitio se deslizan
+  // desde donde estaban. ``settled`` se llama con todo ya colocado, antes de empezar a moverlas.
+  function arrange(settled) {
+    const tops = new Map(pairs.map((pair) => [pair, pair.box.getBoundingClientRect().top]));
+    pairs.forEach((pair) => pair.box.getAnimations().forEach((animation) => animation.cancel()));
+    const place = positions();
+    const rank = (pair) => (place.has(pair) ? place.get(pair) : pairs.length);
+    shown = [...shown].sort((a, b) => rank(a) - rank(b));
+    target = firstFree();
+    pairsBox.prepend(...shown.map((pair) => pair.box));
+    render();
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const moves = pairs.map((pair) => [pair.box, tops.get(pair) - pair.box.getBoundingClientRect().top]);
+    if (settled) settled();
+    if (calm) return;
+    moves.filter(([, distance]) => distance).forEach(([box, distance]) => {
+      // La que sube pasa por encima de las que bajan
+      box.animate([
+        { transform: `translateY(${distance}px)`, zIndex: distance > 0 ? 2 : 1 },
+        { transform: 'none', zIndex: distance > 0 ? 2 : 1 },
+      ], { duration: 550, easing: 'cubic-bezier(.3, .7, .2, 1)' });
+    });
   }
 
   // --- Elegir y quitar -------------------------------------------------------------------
@@ -171,12 +202,12 @@
     const next = visible[visible.indexOf(button) + 1] || visible[visible.indexOf(button) - 1];
     const { pair, side } = target;
     pair.ids[side] = button.dataset.player;
-    target = pair.ids[1 - side] ? firstFree() : { pair, side: 1 - side };
+    target = isFull(pair) ? firstFree() : { pair, side: 1 - side };
     search.value = '';
-    render();
-    say(gettext('%(player)s, pareja %(pair)s'), { player: button.dataset.short, pair: pair.index + 1 });
+    if (isFull(pair) && ordered) arrange(showTarget);
+    else { render(); showTarget(); }
+    say(gettext('%(player)s, pareja %(pair)s'), { player: button.dataset.short, pair: numberOf(pair) });
     window.ZyraForms.returnFocus(target && next ? next : save, event);
-    showTarget();
   }
   buttons.forEach((button) => button.addEventListener('click', (event) => choose(button, event)));
   search.addEventListener('input', paintPool);
@@ -221,7 +252,7 @@
   function applyNext() {
     shownLineup = (shownLineup + 1) % lineups.length;
     fill(lineups[shownLineup].pairs.map((ids) => ids.map(String)));
-    render();
+    arrange();
     explain(lineups[shownLineup]);
     suggestLabel.textContent = lineups.length > 1 && shownLineup === 0 ? suggest.dataset.alternative : firstLabel;
   }
@@ -246,5 +277,5 @@
     }
   });
 
-  render();
+  arrange();
 })();

@@ -33,7 +33,7 @@
             {% for p in players %}
             <button type="button" data-player="{{ p.id }}" data-name="{{ p.full_name }}" data-short="{{ p.short_name }}" data-points="{{ p.snp_score|default:0|unlocalize }}" title="{{ p.full_name }}">
                 {% include 'includes/player_avatar.html' with player=p size='z-avatar--sm' %}
-                <span><strong>{{ p.short_name }}</strong><small>{{ p.get_position_display|default:"—" }}{% if ordered %} · {{ p.snp_score|snp_points:"0" }}{% endif %}</small></span>
+                <span><strong>{{ p.short_name }}</strong><small>{% if ordered %}<b class="z-ln-points">{{ p.snp_score|snp_points:"0" }}</b> {% endif %}{{ p.get_position_display|default:"—" }}</small></span>
             </button>
             {% endfor %}
         </div>
