@@ -18,7 +18,7 @@
         {% endfor %}
     </div>
     <div class="z-rs-foot">
-        <p class="z-rs-status" role="status" data-result-status>{% for e in errors %}{{ e }} {% endfor %}</p>
+        <output class="z-rs-status" data-result-status>{% for e in errors %}{{ e }} {% endfor %}</output>
         <div class="z-rs-tools">
             <button type="button" data-incident-open aria-haspopup="dialog"><i class="fa-solid fa-flag" aria-hidden="true"></i><span data-incident-label data-none="{% translate 'Incidencia' %}" data-injury="{% translate 'Lesión' %}" data-absent="{% translate 'Ausencia' %}">{% translate "Incidencia" %}</span><span class="visually-hidden"> · {% blocktranslate with n=game.n_game %}Partido {{ n }}{% endblocktranslate %}</span></button>
             {% if prefix %}<button type="button" data-clear-result{% if has_saved_result %} data-delete-form="delete-result-{{ game.n_game }}"{% endif %}{% if not has_result %} hidden{% endif %} aria-label="{% blocktranslate with n=game.n_game %}Borrar el resultado del partido {{ n }}{% endblocktranslate %}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>{% endif %}
@@ -31,19 +31,19 @@
         <div class="z-rs-dialog-head"><h2 id="incidencia-{{ game.n_game }}">{% blocktranslate with n=game.n_game %}Partido {{ n }}{% endblocktranslate %}</h2><button type="button" class="z-rs-close" data-incident-close aria-label="{% translate 'Cerrar' %}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
         <button type="button" data-incident><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>{% translate "Sin incidencias" %}</span></button>
         {% if rules.injury_completes %}
-        <div role="group" aria-labelledby="lesion-{{ game.n_game }}">
-            <div class="z-rs-dialog-label"><span id="lesion-{{ game.n_game }}">{% translate "Se lesionó" %}</span>{% translate "Pon los juegos que se llegaron a jugar: Zyra completa el partido para la pareja sana (p. ej. 3-2 queda 3-6 / 0-6)." as injury_tip %}{% include 'includes/stat_tip.html' with tip=injury_tip %}</div>
+        <fieldset>
+            <legend class="z-rs-dialog-label"><span>{% translate "Se lesionó" %}</span>{% translate "Pon los juegos que se llegaron a jugar: Zyra completa el partido para la pareja sana (p. ej. 3-2 queda 3-6 / 0-6)." as injury_tip %}{% include 'includes/stat_tip.html' with tip=injury_tip %}</legend>
             {% for side in sides %}<button type="button" data-incident data-injured="{{ side.key }}"><span class="z-rs-crest" aria-hidden="true">{% include 'includes/crest_art.html' with team=side.team name=side.name %}</span><span>{{ side.name }}{% if side.pair %}<small>{{ side.pair }}</small>{% endif %}</span></button>{% endfor %}
-        </div>
+        </fieldset>
         {% else %}
         <button type="button" data-incident data-retired><i class="fa-solid fa-user-injured" aria-hidden="true"></i><span>{% translate "Partido finalizado por lesión" %}</span></button>
         {% endif %}
         {% if with_no_show %}
-        <div role="group" aria-labelledby="ausencia-{{ game.n_game }}">
-            <div class="z-rs-dialog-label"><span id="ausencia-{{ game.n_game }}">{% translate "No se presentó" %}</span></div>
+        <fieldset>
+            <legend class="z-rs-dialog-label"><span>{% translate "No se presentó" %}</span></legend>
             {% for side in sides %}<button type="button" data-incident data-absent="{{ side.no_show }}"><span class="z-rs-crest" aria-hidden="true">{% include 'includes/crest_art.html' with team=side.team name=side.name %}</span><span>{{ side.name }}{% if side.pair %}<small>{{ side.pair }}</small>{% endif %}</span></button>{% endfor %}
             <button type="button" data-incident data-absent="both"><i class="fa-solid fa-users-slash" aria-hidden="true"></i><span>{% translate "Ninguna de las dos" %}</span></button>
-        </div>
+        </fieldset>
         {% endif %}
     </dialog>
 </fieldset>

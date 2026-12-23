@@ -22,7 +22,7 @@
                 <div><span class="z-rs-crest" aria-hidden="true">{% include 'includes/crest_art.html' with team=match.visiting name=match.visiting_name %}</span><span class="z-rs-name">{{ match.visiting_name }}</span></div>
             </div>
             <div class="z-rs-pips" aria-hidden="true">{% for row in rows %}<span data-pip></span>{% endfor %}</div>
-            <div class="z-rs-note"><span role="status" data-live-note></span>{% if match.club.rules.pair_no_show %}<span data-noshow-preview hidden>{% include 'includes/stat_tip.html' with tip="" %}</span>{% endif %}</div>
+            <div class="z-rs-note"><output data-live-note></output>{% if match.club.rules.pair_no_show %}<span data-noshow-preview hidden>{% include 'includes/stat_tip.html' with tip="" %}</span>{% endif %}</div>
         </section>
         <div class="z-fp-actions z-rs-actions">
             <button type="submit" class="btn btn-primary" name="action" value="save" data-save-results>{% translate "Guardar" %}</button>

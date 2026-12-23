@@ -128,9 +128,8 @@
     if (!row.retired.value) return judgePlayed(sets, names);
     const last = sets.findLastIndex((s) => !isEmpty(s));
     if ('needsSide' in row.card.dataset && !row.injured.value) return { pending: true, third: true, text: gettext('Indica qué pareja se lesionó.') };
-    const result = !row.injured.value || last < 0 ? judgeRetired(sets, last, names)
-      : judgeInjured(sets, last, row.injured.value === 'local' ? 0 : 1, names);
-    return { ...result, third: true };
+    if (!row.injured.value || last < 0) return { ...judgeRetired(sets, last, names), third: true };
+    return { ...judgeInjured(sets, last, Number(row.injured.value !== 'local'), names), third: true };
   }
 
   const isDone = (state) => state.winner !== undefined || Boolean(state.absent);
@@ -382,7 +381,7 @@
     const closing = submitter?.value === 'close';
     field.disabled = !closing;
     if (!closing) {
-      form.removeAttribute('data-confirm');
+      delete form.dataset.confirm;
       return;
     }
     form.dataset.confirm = submitter.dataset.futureText;

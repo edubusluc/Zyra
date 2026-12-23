@@ -32,5 +32,5 @@ def result_row(context, game, values, errors=(), prefix="", has_result=False, ha
     return {
         "request": context.get("request"), "game": game, "match": match, "rules": rules, "sides": sides, "values": values,
         "errors": errors, "prefix": prefix, "has_result": has_result, "has_saved_result": has_saved_result,
-        "own_side": 0 if sides[0]["own"] else 1 if sides[1]["own"] else "", "with_no_show": bool(prefix) and rules.pair_no_show,
+        "own_side": next((i for i, side in enumerate(sides) if side["own"]), ""), "with_no_show": bool(prefix) and rules.pair_no_show,
     }
