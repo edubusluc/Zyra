@@ -315,5 +315,4 @@ def manage_teams(request):
         "genders": Team.GENDERS,
         "countries": Team.COUNTRIES,
         "divisions": divisions_for(request.club.rules),
-        "in_group_count": sum(r["in_group"] for r in rows),
     })

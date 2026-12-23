@@ -1,0 +1,8 @@
+{% load i18n %}
+{# Campo de una línea (z-fp-line) con su etiqueta. Recibe: field, icon (clases de Font Awesome), y si procede tip (texto de la «i», que también lee el lector de pantalla), big=True para el dato principal y rules=True si la ayuda es la lista de requisitos de la contraseña. #}
+<div class="z-fp-set" data-field>
+    <div class="z-fp-label"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{% if tip %} {% include 'includes/stat_tip.html' %}{% endif %}</div>
+    <div class="z-fp-line{% if big %} is-big{% endif %}">{% if icon %}<i class="{{ icon }}" aria-hidden="true"></i>{% endif %}{{ field }}</div>
+    {% if rules %}<div id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% elif field.help_text %}<span class="visually-hidden" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</span>{% endif %}
+    {{ field.errors }}
+</div>

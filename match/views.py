@@ -1263,6 +1263,19 @@ def validate_game_for_match(call):
     
     return True, None
 
+def _lineup_context(match, call):
+    """Lo que necesita el formulario de parejas (``includes/lineup_form.html``) además de sus huecos."""
+    rules = competition_for(match)
+    return {
+        "call": call,
+        "match": match,
+        "players": call.players.order_by('name', 'last_name'),
+        "required_pairs": lineup.required_pairs(call),
+        "players_per_lineup": rules.players_per_lineup,
+        "pair_points": [rules.points_for(n) for n in range(1, rules.games + 1)],
+    }
+
+
 @spaces.follow_match
 @club_manager_required
 def create_game_for_match(request, match_id):
@@ -1294,12 +1307,7 @@ def create_game_for_match(request, match_id):
         return redirect('call_for_match', match_id=match.public_id)
 
     return render(request, "create_game.html", {
-        "call": call,
-        "match": match,
-        "players": call.players.order_by('name', 'last_name'),
-        "lineup_slots": range(1, competition_for(match).games + 1),
-        "required_pairs": lineup.required_pairs(call),
-        "players_per_lineup": competition_for(match).players_per_lineup,
+        "lineup_slots": range(1, competition_for(match).games + 1), **_lineup_context(match, call),
     })
 
 
@@ -1840,7 +1848,7 @@ def edit_game_match(request, match_id):
         messages.error(request, _("No se pueden editar los partidos de un enfrentamiento ya confirmado"))
         return redirect('call_for_match', match_id=match_id)
 
-    games = list(Game.objects.filter(match=match).order_by('n_game'))
+    games = list(Game.objects.filter(match=match).order_by('n_game').prefetch_related('results'))
     if not games:
         return redirect('create_game', match_id=match.public_id)
     call = club_call(request, match__public_id=match_id)
@@ -1860,18 +1868,13 @@ def edit_game_match(request, match_id):
             'n_game': game.n_game,
             'player1Id': game.player_1_local_id or game.player_1_visiting_id,
             'player2Id': game.player_2_local_id or game.player_2_visiting_id,
+            # Con resultado, ni la pareja ni su número se pueden cambiar (match.lineup.update_games)
+            'result': " ".join(result.score_text for result in game.results.all()),
         }
         for game in games
     ]
 
-    return render(request, "edit_game_match.html", {
-        "games": games_data,
-        "match": match,
-        "call": call,
-        "required_pairs": lineup.required_pairs(call),
-        "players": call.players.order_by('name', 'last_name'),
-        "players_per_lineup": competition_for(match).players_per_lineup,
-    })
+    return render(request, "edit_game_match.html", {"games": games_data, **_lineup_context(match, call)})
 
 
 

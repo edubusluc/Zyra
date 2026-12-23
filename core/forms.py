@@ -87,6 +87,8 @@ class ClubForm(forms.Form):
         self.fields["competition"].choices = [(c.code, c.name) for c in competitions]
         self.fields["competition"].initial = competitions[0].code
         plain_text(self, "name", "location")
+        self.fields["name"].widget.attrs["placeholder"] = _("Tu equipo")
+        self.fields["location"].widget.attrs["placeholder"] = _("Club o dirección")
         self.fields["default_time"] = default_time_field()
         if self.rules.divisions:
             self.fields["division"].widget.attrs["required"] = True

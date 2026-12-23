@@ -1,63 +1,52 @@
-{# Alineación de las parejas de la competición. Recibe: match, players, players_per_lineup, slots (lista de {gameId, player1Id, player2Id}, una por partido), submit_label #}
-{# A la izquierda se eligen las parejas (buscador al escribir + desplegable); a la derecha, solo en la SNP, se ve el orden por puntos SNP. #}
-{# En las competiciones sin puntos SNP (LAPI) las parejas se cruzan por sorteo: no hay puntos ni orden de juego. #}
-{% load static i18n l10n zyra_format %}
+{# Alineación de las parejas de la competición (static/js/lineup.js). Se toca a un convocado y ocupa el hueco marcado; tocar un puesto ocupado lo vacía. #}
+{# Recibe: match, title, submit_label, players, players_per_lineup, required_pairs, pair_points (puntos de cada partido) y slots (uno por partido: gameId, player1Id, player2Id y result si ya tiene resultado, que no se puede tocar). #}
+{# En la SNP cada pareja dice qué partido juega y cuánto vale, por la suma de puntos; en las competiciones sin puntos SNP (LAPI) las parejas se cruzan por sorteo. #}
+{% load static i18n l10n zyra_format match_strip %}
+{% match_strip match %}
 {% with ordered=current_club.rules.has_snp %}
-<form method="post" data-lineup data-required-pairs="{{ required_pairs }}" class="z-lineup{% if not ordered %} z-lineup--unordered{% endif %}" {% if ordered %}data-lineup-ordered{% endif %} data-loading-text="{% translate 'Guardando las parejas…' %}">
+<div class="z-form-page">
+<div class="z-page-head z-fp-head">
+    {% if ordered %}{% translate "Toca un jugador para ponerlo en el hueco marcado y toca un puesto ocupado para vaciarlo. Las parejas se ordenan por la suma de puntos SNP: las dos más fuertes juegan los partidos de 3 puntos." as how_tip %}{% else %}{% translate "Toca un jugador para ponerlo en el hueco marcado y toca un puesto ocupado para vaciarlo." as how_tip %}{% endif %}
+    <div class="z-title-tip"><h1>{{ title }}</h1>{% include 'includes/stat_tip.html' with tip=how_tip %}</div>
+    <button type="button" class="btn btn-secondary z-ln-suggest" data-suggest data-alternative="{% translate 'Ver la alternativa' %}"{% if players|length < players_per_lineup %} disabled{% endif %}><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> <span>{% translate "Alineación sugerida" %}</span></button>
+</div>
+<p class="z-ln-info" data-suggest-info aria-live="polite">{% if players|length < players_per_lineup %}{% blocktranslate with n=players_per_lineup %}Hacen falta al menos {{ n }} convocados para sugerir una alineación.{% endblocktranslate %}{% endif %}</p>
+
+<form method="post" class="z-lineup{% if not ordered %} z-lineup--unordered{% endif %}" data-lineup{% if ordered %} data-lineup-ordered{% endif %} data-required-pairs="{{ required_pairs }}" data-points="{{ pair_points|join:',' }}" data-suggest-url="{% url 'suggested_lineup' match.public_id %}" data-loading-text="{% translate 'Guardando las parejas…' %}">
     {% csrf_token %}
-    <div class="z-lineup-main">
-        <div class="z-lineup-suggest" data-suggest-url="{% url 'suggested_lineup' match.public_id %}">
-            <div class="z-lineup-suggest-actions">
-                <button type="button" class="btn btn-primary btn-sm" data-suggest="A" {% if players|length < players_per_lineup %}disabled{% endif %}>
-                    <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> {% translate "Alineación sugerida" %}
-                </button>
-                <button type="button" class="btn btn-outline-secondary btn-sm" data-suggest="B" hidden>
-                    {% translate "Ver la alternativa" %}
-                </button>
-                {% blocktranslate with n=slots|length asvar suggest_tip %}Completa las {{ n }} parejas con la alineación que más opciones tiene de ganar según el historial del club. Después puedes cambiar cualquier pareja.{% endblocktranslate %}
-                {% include 'includes/stat_tip.html' with tip=suggest_tip %}
-            </div>
-            <p class="small mb-0" data-suggest-info aria-live="polite">{% if players|length < players_per_lineup %}{% blocktranslate with n=players_per_lineup %}Hacen falta al menos {{ n }} convocados para sugerir una alineación.{% endblocktranslate %}{% endif %}</p>
+    <input type="hidden" name="ordered_games" data-lineup-output>
+    <div class="z-ln-pairs" data-lineup-pairs>
+        {% for slot in slots %}
+        <fieldset data-slot data-game-id="{{ slot.gameId|default_if_none:'' }}" data-player1="{{ slot.player1Id|default_if_none:'' }}" data-player2="{{ slot.player2Id|default_if_none:'' }}"{% if slot.result %} data-result="{{ slot.result }}"{% endif %}>
+            <legend class="visually-hidden">{% blocktranslate with n=forloop.counter %}Pareja {{ n }}{% endblocktranslate %}</legend>
+            {% if forloop.counter > required_pairs %}<p class="z-ln-top"><b>{% translate "Pareja no presentada" %}</b>{% blocktranslate with n=required_pairs asvar short_tip %}Con estos convocados solo se pueden formar {{ n }} parejas: las demás se marcan como no presentadas. En la SNP, una pareja sin presentar reparte los puntos como indica la normativa (20.2); dos o más hacen perder el enfrentamiento 0-12.{% endblocktranslate %}{% include 'includes/stat_tip.html' with tip=short_tip %}</p>{% endif %}
+        </fieldset>
+        {% endfor %}
+    </div>
+
+    <section class="z-ln-pool" data-lineup-pool aria-labelledby="pool-title">
+        <div class="z-ln-pool-head">
+            <h2 class="z-fp-label" id="pool-title">{% translate "Convocados" %} <span class="z-fp-count" data-lineup-left></span></h2>
+            <div class="z-fp-find"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="{% translate 'Buscar' %}" aria-label="{% translate 'Buscar convocado' %}" data-lineup-search></div>
         </div>
-        <div class="z-lineup-pairs">
-            {% for slot in slots %}
-            <fieldset data-slot data-game-id="{{ slot.gameId|default_if_none:'' }}">
-                <legend>{% blocktranslate with n=forloop.counter %}Pareja {{ n }}{% endblocktranslate %}</legend>
-                <button type="button" class="btn btn-outline-secondary btn-sm z-lineup-reset" data-slot-reset>
-                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> {% translate "Vaciar pareja" %}
-                </button>
-                {% for key in "12" %}
-                <div>
-                    <label for="slot{{ forloop.parentloop.counter }}-p{{ key }}">{% blocktranslate %}Jugador {{ key }}{% endblocktranslate %}</label>
-                    <select id="slot{{ forloop.parentloop.counter }}-p{{ key }}" data-player data-picker data-picker-toggle data-picker-clearable data-placeholder="{% translate 'Buscar jugador...' %}">
-                        <option value="">{% translate "Elegir jugador" %}</option>
-                        {% for p in players %}
-                        {% if ordered %}{% blocktranslate asvar meta with points=p.snp_score|snp_points:"0" position=p.get_position_display|default:"—" %}{{ position }} · {{ points }} pts{% endblocktranslate %}{% else %}{% firstof p.get_position_display "—" as meta %}{% endif %}
-                        <option value="{{ p.id }}" data-points="{{ p.snp_score|default:0|unlocalize }}"data-meta="{{ meta }}" title="{{ p.full_name }}" data-short="{{ p.short_name }}"
-                            {% if key == "1" and p.id == slot.player1Id or key == "2" and p.id == slot.player2Id %}selected{% endif %}>{{ p.short_name }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                {% endfor %}
-            </fieldset>
+        <div class="z-ln-players" data-lineup-players>
+            {% for p in players %}
+            <button type="button" data-player="{{ p.id }}" data-name="{{ p.full_name }}" data-short="{{ p.short_name }}" data-points="{{ p.snp_score|default:0|unlocalize }}" title="{{ p.full_name }}">
+                {% include 'includes/player_avatar.html' with player=p size='z-avatar--sm' %}
+                <span><strong>{{ p.short_name }}</strong><small>{{ p.get_position_display|default:"—" }}{% if ordered %} · {{ p.snp_score|snp_points:"0" }}{% endif %}</small></span>
+            </button>
             {% endfor %}
         </div>
-    </div>
+        <p class="z-fp-none" data-lineup-empty hidden></p>
+    </section>
 
-    {% if ordered %}
-    <aside class="z-lineup-side pair-order-container" aria-labelledby="pair-order-title">
-        <div class="z-title-tip"><h2 id="pair-order-title">{% translate "Orden de juego" %}</h2>{% translate "Se ordena por la suma de puntos SNP: las dos parejas más fuertes juegan los partidos de 3 puntos." as order_tip %}{% include 'includes/stat_tip.html' with tip=order_tip %}<button type="button" class="z-lineup-side-toggle" data-order-toggle aria-expanded="false" aria-controls="pair-order-list"><span class="visually-hidden">{% translate "Mostrar el orden de juego" %}</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button></div>
-        <ol id="pair-order-list" aria-live="polite"></ol>
-    </aside>
-    {% endif %}
-
-    <input type="hidden" name="ordered_games" data-lineup-output>
-    <div class="z-selector-bar">
-        <div>{% blocktranslate with total=slots|length %}<b data-lineup-count>0</b> de {{ total }} parejas{% endblocktranslate %}{% if required_pairs and required_pairs < slots|length %}{% blocktranslate with n=required_pairs asvar short_tip %}Con estos convocados solo se pueden formar {{ n }} parejas: las demás se marcan como no presentadas. En la SNP, una pareja sin presentar reparte los puntos como indica la normativa (20.2); dos o más hacen perder el enfrentamiento 0-12.{% endblocktranslate %}{% include 'includes/stat_tip.html' with tip=short_tip %}{% endif %} <small data-lineup-hint></small></div>
+    <div class="z-fp-actions is-sticky">
         <button type="submit" class="btn btn-primary" data-lineup-save disabled>{{ submit_label }}</button>
+        <a href="{% url 'call_for_match' match.public_id %}" class="btn btn-secondary">{% translate "Cancelar" %}</a>
     </div>
 </form>
+<p class="visually-hidden" role="status" data-lineup-status></p>
+</div>
 {% endwith %}
-<script src="{% static 'js/player-picker.js' %}" defer></script>
 <script src="{% static 'js/lineup.js' %}" defer></script>
 <script src="{% static 'js/stats-tips.js' %}" defer></script>

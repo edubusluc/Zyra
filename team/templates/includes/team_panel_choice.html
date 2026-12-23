@@ -1,0 +1,9 @@
+{% load i18n %}
+{# Un dato del panel de «Gestionar equipos», con sus opciones a la vista. Recibe: key (campo), label y options (valor, texto). #}
+<fieldset data-panel-field="{{ key }}" data-label="{{ label }}">
+    <legend class="z-fp-label">{{ label }}<small data-panel-mixed hidden>{% translate "Varios valores" %}</small></legend>
+    <div class="z-fp-chips">
+        {% for value, text in options %}<label class="z-fp-chip"><input type="radio" name="panel-{{ key }}" value="{{ value }}"><span>{{ text }}</span></label>
+        {% endfor %}
+    </div>
+</fieldset>

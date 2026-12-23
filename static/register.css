@@ -1,0 +1,149 @@
+/* Registrar o añadir equipo: los pasos a un lado y la ficha del equipo al otro, con el escudo de la competición (3D en
+   escritorio). En móvil la ficha es una tira que aparece desde el segundo paso. Se apoya en form-page.css.
+   JS: js/register-wizard.js, js/competition-picker.js y js/competition-stage.js. */
+@layer screens {
+.z-rg { display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 400px); grid-template-rows: auto 1fr; justify-content: space-between; gap: 18px 56px; align-items: start; }
+.z-rg-head h1 { margin: 0; }
+.z-rg-main { grid-column: 1; min-width: 0; }
+.z-rg [data-wizard-step] { display: grid; gap: 32px; }
+.z-rg [data-wizard-step] + [data-wizard-step] { margin-top: 32px; }
+.z-rg .is-wizard [data-wizard-step] { margin-top: 0; }
+
+/* Pasos */
+.z-rg-steps { margin-bottom: 30px; }
+.z-rg-steps ol { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.z-rg-steps li { flex: 1; min-width: 0; }
+.z-rg-steps button { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 44px; padding: 0; font-size: var(--z-fs-md); font-weight: 700; color: var(--z-muted); background: none; border: 0; border-bottom: 3px solid var(--z-border-strong); }
+.z-rg-steps b { overflow: hidden; font-weight: inherit; text-overflow: ellipsis; white-space: nowrap; }
+.z-rg-steps .is-done { color: var(--z-text); border-color: var(--z-lime); }
+.z-rg-steps .is-done:hover { color: var(--z-lime); }
+.z-rg-steps [aria-current] { color: var(--z-lime); border-color: var(--z-lime); }
+.z-rg-steps button:focus-visible { outline: 2px solid var(--z-lime); outline-offset: 2px; }
+
+/* Competición: se elige por su escudo */
+.z-rg-comps { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.z-comp-card { position: relative; display: grid; align-content: start; justify-items: center; gap: 4px; margin: 0; padding: 20px 12px 18px; text-align: center; letter-spacing: 0; text-transform: none; border: 2px solid var(--z-border-strong); border-radius: 24px; cursor: pointer; transition: border-color var(--z-dur-1) var(--z-ease); }
+.z-comp-card > input, .z-rg-modes input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.z-comp-card strong { font: 400 1.6rem/1.2 var(--z-display); text-transform: uppercase; }
+.z-comp-card strong > i { font-size: 1rem; }
+.z-comp-card small { font-size: var(--z-fs-sm); font-weight: 400; color: var(--z-muted); }
+.z-comp-card > .z-comp-crest { height: 124px; margin-bottom: 8px; transition: scale var(--z-dur-2) var(--z-ease); }
+.z-comp-card:not(.is-locked):hover, .z-rg-modes label:hover { border-color: var(--z-border-control-hover); }
+.z-comp-card:not(.is-locked):hover > .z-comp-crest { scale: 1.05; }
+.z-comp-card:has(:checked), .z-rg-modes label:has(:checked) { background: rgba(var(--z-lime-rgb), .1); border-color: var(--z-lime); }
+.z-comp-card.is-locked { cursor: not-allowed; }
+.z-comp-card.is-locked > .z-comp-crest { opacity: .5; filter: grayscale(1); }
+.z-comp-crest { display: block; max-width: 100%; object-fit: contain; }
+.z-comp-crest text { font: 400 32px var(--z-display); fill: #F4F5F1; stroke: #0A0B09; stroke-width: 3px; paint-order: stroke; }
+.z-comp-crest .is-stars { font-size: 9px; fill: var(--c); stroke: none; }
+
+/* Equipo, cuenta y jugador */
+.z-form-page .z-rg-captain { display: flex; align-items: center; gap: 9px; margin: 0 0 -8px; font-weight: 700; }
+.z-rg-captain > i { color: var(--z-lime); }
+.z-rg .z-more-options--fields { margin: 0; border-bottom: 1px solid var(--z-border); }
+.z-rg .z-more-options--fields > summary { padding: 0; color: var(--z-text); }
+.z-rg .z-more-options--fields > .z-fp-two { padding: 8px 0 22px; }
+.z-rg-crest-field [data-photo-preview] { width: 52px; height: 52px; object-fit: contain; }
+.z-rg-crest-field .z-fp-upload { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 58px; }
+.z-rg-crest-field .z-fp-upload .btn { position: relative; margin: 0; }
+.z-rg-google { display: grid; gap: 20px; margin-bottom: -12px; }
+.z-rg-google .z-or { margin: 0; }
+.z-rg .z-password-rules { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; }
+.z-rg-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.z-rg-modes label { position: relative; display: flex; align-items: center; gap: 14px; min-height: 88px; margin: 0; padding: 14px 18px; letter-spacing: 0; text-transform: none; color: var(--z-text); border: 2px solid var(--z-border-strong); border-radius: 20px; cursor: pointer; }
+.z-rg-modes i { flex: none; width: 22px; font-size: 1.3rem; text-align: center; color: var(--z-muted); }
+.z-rg-modes :checked ~ i { color: var(--z-lime); }
+.z-rg-modes :is(strong, small) { display: block; line-height: 1.3; }
+.z-rg-modes strong { font-size: var(--z-fs-md); }
+.z-rg-modes small { font-size: var(--z-fs-sm); font-weight: 400; color: var(--z-muted); }
+.z-rg-panel { display: grid; gap: 32px; }
+.z-form-page .z-rg-link { margin: -20px 0 0; font-size: var(--z-fs-sm); }
+.z-rg-link a { display: inline-block; padding: 10px 0; }
+.z-rg .alert { margin: 0; }
+.z-rg .z-auth-foot--row { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 26px; font-size: var(--z-fs-sm); text-align: left; }
+.z-auth-foot--row a { text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+/* Con JavaScript, la barra de acciones se queda pegada al borde inferior (sticky, no fixed: en Safari iOS fixed se
+   descoloca con el teclado abierto), con el resumen de errores encima y los términos debajo. Con muy poca altura
+   (zoom alto) vuelve a ir en el flujo. */
+.z-wizard-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.z-wizard-actions .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; }
+.is-wizard .z-wizard-actions { position: sticky; z-index: 4; bottom: 0; padding: 24px 0 calc(14px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, var(--z-bg) 24%); }
+.z-wizard-summary { flex-basis: 100%; padding: 9px 14px; font-size: var(--z-fs-sm); font-weight: 700; color: var(--z-danger); background: color-mix(in srgb, var(--z-danger) 12%, var(--z-surface)); border: 1px solid var(--z-danger); border-radius: 14px; }
+.z-wizard-summary:focus { outline: none; }
+.z-wizard-actions .z-privacy-notice { flex-basis: 100%; margin: 2px 0 0; font-size: var(--z-fs-sm); line-height: 1.4; text-align: left; }
+.z-wizard-actions .z-privacy-notice a { color: var(--z-text); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+@media (max-height: 420px) { .is-wizard .z-wizard-actions { position: static; background: none; } }
+/* Un campo enfocado no puede quedar tapado por la barra (WCAG 2.4.11) */
+html:has(.is-wizard) { scroll-padding-bottom: 130px; }
+@media (max-height: 420px) { html:has(.is-wizard) { scroll-padding-bottom: 24px; } }
+
+/* Ficha del equipo */
+.z-rg-stage { --stage-rgb: var(--z-lime-rgb); position: sticky; top: calc(var(--z-header-h) + 20px); grid-row: 1 / 3; grid-column: 2; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; height: clamp(400px, calc(100vh - 150px), 520px); height: clamp(400px, calc(100svh - 150px), 520px); text-align: center; background: var(--z-fp-lines) center 64% / 150% auto no-repeat, radial-gradient(80% 60% at 50% 40%, rgba(var(--stage-rgb), .34), transparent), #0F100C; border: 1px solid var(--z-stage-edge); border-radius: 28px; }
+.z-rg-view { position: relative; min-height: 0; margin-top: 10px; }
+.z-rg-view canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; touch-action: pan-y; }
+.z-rg-view > span { position: absolute; inset: 24px 24px 0; display: grid; place-items: center; }
+.z-rg-view .z-comp-crest { height: 100%; min-height: 0; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .65)); }
+.z-rg-photo { position: absolute; inset: 24px 40px 0; width: calc(100% - 80px); height: calc(100% - 24px); object-fit: contain; opacity: 0; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .65)); pointer-events: none; }
+.z-rg-view canvas, .z-rg-view > span, .z-rg-photo { transition: opacity .45s var(--z-ease); }
+.is-3d:not(.has-crest, .has-photo) .z-rg-view canvas, .has-photo .z-rg-photo { opacity: 1; }
+.is-3d:not(.has-crest) .z-rg-view > span, .has-photo .z-rg-view > span { opacity: 0; }
+.z-rg-who { padding: 10px 24px 22px; }
+.z-form-page .z-rg-name { margin: 0; font: 400 1.9rem/1.15 var(--z-display); text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; }
+.z-form-page .z-rg-line { margin: 6px 0 0; font-weight: 700; color: var(--z-muted); }
+.z-rg-stage dl { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 12px 8px; background: rgba(10, 11, 9, .5); border-top: 1px solid rgba(255, 255, 255, .11); border-radius: 0 0 27px 27px; }
+.z-rg-stage dl > div { display: flex; flex-direction: column-reverse; }
+.z-rg-stage dt { font-size: var(--z-fs-sm); font-weight: 400; color: var(--z-muted); }
+.z-rg-stage dd { margin: 0; font: 400 1.6rem/1.2 var(--z-display); }
+/* Los globos «i» de los datos se abren hacia arriba y no se salen de la ficha */
+@media (min-width: 641px) {
+    .z-rg-stage .z-tip::after { max-width: 230px; }
+    .z-rg-stage dl > div:first-child .z-tip::after { left: -30px; transform: none; }
+    .z-rg-stage dl > div:last-child .z-tip::after { right: 0; left: auto; transform: none; }
+    .z-rg-head .z-tip::after { top: calc(100% + 8px); bottom: auto; }
+    .z-rg-captain .z-tip::after { width: 340px; max-width: 80vw; }
+}
+@media (min-width: 992px) and (max-height: 560px) { .z-rg-stage { position: static; } }
+
+@media (max-width: 991.98px) {
+    .z-rg { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 14px; padding-bottom: 0; }
+    .z-rg-stage { position: relative; top: 0; grid-row: auto; grid-column: 1; grid-template-rows: none; grid-template-columns: 58px minmax(0, 1fr); gap: 16px; align-items: center; height: auto; padding: 12px 16px; text-align: left; border-radius: 20px; }
+    .z-rg[data-step="0"] .z-rg-stage, .z-rg-stage dl, .z-rg-view canvas { display: none; }
+    .z-rg-view { height: 68px; margin: 0; }
+    .z-rg-stage .z-rg-view > span { inset: 0; opacity: 1; }
+    .z-rg-stage.has-photo .z-rg-view > span { opacity: 0; }
+    .z-rg-photo { inset: 0; width: 100%; height: 100%; }
+    .z-rg-who { padding: 0; }
+    .z-form-page .z-rg-name { font-size: 1.25rem; }
+    .z-form-page .z-rg-line { margin-top: 2px; font-size: var(--z-fs-sm); }
+    .z-rg-steps { margin-bottom: 24px; }
+    .z-rg-steps button { justify-content: center; gap: 6px; }
+    .z-rg-steps button:not([aria-current]) b { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+    .z-rg-steps li:has([aria-current]) { flex: 2.6; }
+    .z-rg [data-wizard-step], .z-rg-panel { gap: 26px; }
+    /* Con pocos campos la barra también queda abajo del todo */
+    .z-rg .is-wizard [data-wizard-step]:not([hidden]) { display: flex; flex-direction: column; min-height: calc(100vh - 330px); min-height: calc(100svh - 330px); }
+    .z-rg[data-step="0"] .is-wizard [data-wizard-step] { min-height: calc(100vh - 210px); min-height: calc(100svh - 210px); }
+    .z-rg .is-wizard .z-wizard-actions { margin-top: auto; }
+    /* Al rellenar el alta, los botones van en el sitio de la barra de navegación */
+    body:has(.is-wizard) .z-bottom-nav { display: none; }
+    .is-wizard .z-wizard-actions { margin: 0 -16px; padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px)); background: rgba(12, 13, 11, .97); border-top: 1px solid var(--z-border); }
+    .z-wizard-actions .btn { padding: 0 20px; }
+    .z-wizard-actions .btn-primary { flex: 1; order: 2; padding: 0 12px; }
+    .z-wizard-actions .z-privacy-notice { order: 3; font-size: var(--z-fs-xs); }
+}
+@media (max-width: 575.98px) {
+    .z-next-dest { display: none; }
+    .z-comp-card { padding: 16px 8px 14px; }
+    .z-comp-card > .z-comp-crest { height: 100px; }
+    .z-rg-modes { grid-template-columns: minmax(0, 1fr); }
+    .z-rg-modes label { min-height: 70px; }
+}
+
+/* Cada paso entra con un deslizamiento suave, solo al navegar */
+@media (prefers-reduced-motion: no-preference) {
+    .is-stepping [data-wizard-step]:not([hidden]) > :not(.z-wizard-actions) { animation: z-rg-in .4s var(--z-ease) backwards; }
+}
+@keyframes z-rg-in { from { opacity: 0; transform: translateX(20px); } }
+@media (prefers-reduced-motion: reduce) { .z-comp-card, .z-comp-crest, .z-rg-view > *, .z-rg-photo { transition: none !important; } }
+}

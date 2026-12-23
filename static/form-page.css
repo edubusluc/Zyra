@@ -1,6 +1,6 @@
 /* Formularios de crear y editar (z-form-page): cabecera exterior, una ficha o la pista que se completa al
    rellenar, opciones a la vista y una barra de acciones que en móvil ocupa el sitio de la navegación.
-   Lo usan js/form-page.js, js/match-form.js y js/date-picker.js (data-datepicker-strip). */
+   Lo usan js/form-page.js, js/match-form.js, js/penalty-form.js, js/teams-form.js, js/lineup.js, js/register-wizard.js y js/date-picker.js (data-datepicker-strip). */
 @layer screens {
 .z-form-page {
     /* La pista de fondo, más tenue que la de la ficha del enfrentamiento: encima va texto */
@@ -49,6 +49,23 @@ a.z-fp-team:hover > i { color: var(--z-lime); }
 .z-form-page .z-fp-line input, .z-rival-picker .z-fp-line input { flex: 1; width: 100%; min-width: 0; height: 52px; padding: 0; font-size: 1.06rem; text-overflow: ellipsis; background: none; border: 0; border-radius: 0; box-shadow: none; }
 .z-form-page .z-fp-line.is-big input { height: auto; padding: 2px 0; font: 400 clamp(2rem, 7.4vw, 3.1rem)/1.35 var(--z-display); text-transform: uppercase; }
 .z-fp-line .z-password { flex: 1; }
+.z-fp-label > small { margin-left: 8px; font: 400 var(--z-fs-sm)/1.2 var(--z-body); text-transform: none; color: var(--z-muted); }
+/* Buscador, casilla propia, contador y botón de icono de los formularios con listas */
+.z-fp-find { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid var(--z-border-control); }
+.z-fp-find:focus-within { border-color: var(--z-lime); }
+.z-fp-find > i { color: var(--z-muted); }
+.z-form-page .z-fp-find input { flex: 1; min-width: 0; height: 48px; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+.z-fp-check { display: grid; place-items: center; flex: none; width: 24px; height: 24px; font-size: var(--z-fs-xs); color: transparent; border: 2px solid var(--z-border-control); border-radius: 8px; }
+.z-fp-check.is-round { border-radius: 50%; }
+:checked + .z-fp-check { color: var(--z-ink); background: var(--z-lime); border-color: var(--z-lime); }
+:indeterminate + .z-fp-check { background: linear-gradient(var(--z-lime), var(--z-lime)) center / 12px 3px no-repeat; border-color: var(--z-lime); }
+.z-fp-count { margin-left: 8px; padding: 2px 10px; font: 800 var(--z-fs-sm)/1.4 var(--z-body); background: var(--z-surface-3); border-radius: 999px; }
+.z-fp-icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; color: var(--z-muted); background: none; border: 0; border-radius: 50%; }
+.z-fp-icon:hover { color: var(--z-text); background: var(--z-surface-3); }
+.z-fp-icon:focus-visible, button.z-fp-chip:focus-visible { outline: 2px solid var(--z-lime); outline-offset: 2px; }
+button.z-fp-chip { background: none; }
+button.z-fp-chip[aria-pressed="true"] { color: var(--z-ink); background: var(--z-lime); border-color: var(--z-lime); }
+.z-form-page .z-fp-none { margin: 0; padding: 14px 0; color: var(--z-muted); }
 .z-fp-switch { display: flex; align-items: center; gap: 4px; padding: 12px 0; border-block: 1px solid var(--z-border); }
 .z-fp-switch .z-toggle { flex: 1; justify-content: space-between; min-height: 44px; }
 .z-fp-switch .z-toggle-label { font-weight: 700; }
@@ -73,10 +90,14 @@ a.z-fp-team:hover > i { color: var(--z-lime); }
 /* Acciones */
 .z-fp-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; padding-top: 22px; border-top: 1px solid var(--z-border); }
 .z-fp-actions .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; }
+@media (min-width: 992px) {
+    .z-fp-actions.is-sticky { position: sticky; z-index: 5; bottom: 0; margin-top: 26px; padding: 26px 0 16px; background: linear-gradient(transparent, var(--z-bg) 30%); border: 0; }
+}
 .z-fp-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 0; }
 .z-fp-assign { width: 100%; }
 .z-fp-assign-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--z-sp-2); }
 .z-fp-extra .form-text { flex-basis: 100%; margin: 0; }
+.z-fp-extra .btn-link { min-height: 44px; }
 
 /* Ficha que se completa al rellenar: rival y jugador */
 .z-fp-duo { display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 32px 56px; align-items: start; }

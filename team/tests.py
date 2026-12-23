@@ -227,6 +227,13 @@ class ManageTeamsTests(TestCase):
         self.client.force_login(member)
         self.assertNotEqual(self.client.get(self.url).status_code, 200)
 
+    def test_each_rival_is_a_row_with_its_values_and_one_panel_edits_them(self):
+        page = self.client.get(self.url)
+        self.assertContains(page, "data-team-row ", count=3)
+        self.assertContains(page, "data-team-panel", count=1)
+        self.assertContains(page, f'name="division_{self.c.id}" value="1000" data-field="division" data-initial="1000"')
+        self.assertNotContains(page, "<select")
+
     def test_saves_several_teams_at_once(self):
         response = self.post_form(**{f"gender_{self.c.id}": "M", f"division_{self.b.id}": "grand_slam",
                                      f"gender_{self.b.id}": "M", f"in_group_{self.b.id}": None})

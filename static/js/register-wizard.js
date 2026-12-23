@@ -1,4 +1,4 @@
-// Registro de club por pasos (Tu club → Tu cuenta → Tu jugador).
+// Registro de club por pasos (Competición, Tu equipo, Tu cuenta y Tu jugador).
 // El formulario es uno solo: los pasos son secciones que se muestran de una en una, así que lo
 // escrito se conserva al ir y volver y, sin JavaScript, se ve todo seguido y se envía igual.
 // Validación: al salir de cada campo, al pulsar «Siguiente» y al enviar; con errores se muestra
@@ -16,6 +16,7 @@
       setError: (...a) => window.ZyraForms.setError(...a),
       focusControl: (...a) => window.ZyraForms.focusControl(...a),
     };
+    const root = form.closest('[data-register]');
     const steps = Array.from(form.querySelectorAll('[data-wizard-step]'));
     const progress = form.querySelector('[data-wizard-progress]');
     const summary = form.querySelector('[data-wizard-summary]');
@@ -27,18 +28,16 @@
     steps.forEach((step) => step.querySelectorAll('[data-wizard-next], [data-wizard-back]').forEach((b) => { b.hidden = false; }));
 
     // --- Validación ---------------------------------------------------------------------
+    const radiosOf = (name) => Array.from(form.querySelectorAll(`input[type=radio][name="${name}"]`)).filter((el) => !el.disabled);
+    // Los campos de texto y, de cada grupo de opciones obligatorio, la primera que se puede elegir
     function fieldsOf(scope) {
       return Array.from(scope.querySelectorAll('input, select, textarea')).filter((el) => {
-        if (el.type === 'hidden' || el.type === 'radio' || el.type === 'checkbox' || el.type === 'submit') return false;
-        return !el.closest('[hidden]') && el.name !== 'csrfmiddlewaretoken';
+        if (el.type === 'hidden' || el.type === 'checkbox' || el.type === 'submit' || el.closest('[hidden]')) return false;
+        return el.type !== 'radio' || (el.required && radiosOf(el.name)[0] === el);
       });
     }
-    function controlFor(el) {
-      // El botón del desplegable propio hace de campo visible
-      const wrap = el.closest('.z-select');
-      return wrap ? wrap.querySelector('.z-select-trigger') : el;
-    }
     function messageFor(el) {
+      if (el.type === 'radio') return radiosOf(el.name).some((option) => option.checked) ? '' : gettext('Elige una opción.');
       if (el.required && !el.value.trim()) return gettext('Este campo es obligatorio.');
       if (el.type === 'email' && el.value && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(el.value.trim())) return gettext('Escribe un email válido.');
       if (el.name === 'password2') {
@@ -49,7 +48,7 @@
     }
     function check(el) {
       const message = messageFor(el);
-      forms.setError(controlFor(el), message);
+      forms.setError(el, message);
       return message;
     }
     // Contraseña: la lista de requisitos ya no es solo informativa. Longitud, «no solo números» y coincidencia se leen
@@ -70,14 +69,14 @@
       fieldsOf(scope).forEach((el) => {
         const message = check(el);
         if (message) {
-          bad.push(controlFor(el));
-          if (message === gettext('Este campo es obligatorio.')) required += 1;
+          bad.push(el);
+          if (message === gettext('Este campo es obligatorio.') || el.type === 'radio') required += 1;
         }
       });
       const weak = passwordFailsRules(scope);
-      if (weak && !bad.includes(controlFor(weak))) {
-        forms.setError(controlFor(weak), gettext('La contraseña no cumple todos los requisitos de la lista.'));
-        bad.push(controlFor(weak));
+      if (weak && !bad.includes(weak)) {
+        forms.setError(weak, gettext('La contraseña no cumple todos los requisitos de la lista.'));
+        bad.push(weak);
       }
       return { bad, allRequired: bad.length === required };
     }
@@ -91,25 +90,31 @@
     }
 
     // --- Pasos --------------------------------------------------------------------------
+    // Un paso ya hecho es un botón para volver a él
     function renderProgress() {
       progress.hidden = false;
-      progress.textContent = '';
-      const label = document.createElement('p');
-      label.className = 'z-wizard-count';
-      label.textContent = interpolate(gettext('Paso %s de %s'), [current + 1, steps.length]) + ' · ' + steps[current].dataset.stepTitle;
       const list = document.createElement('ol');
       steps.forEach((step, i) => {
+        const button = document.createElement('button');
+        const number = document.createElement('span');
+        const title = document.createElement('b');
+        button.type = 'button';
+        button.disabled = i >= current;
+        button.className = i < current ? 'is-done' : '';
+        if (i === current) button.setAttribute('aria-current', 'step');
+        if (i < current) number.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i>';
+        else number.textContent = i + 1;
+        title.textContent = step.dataset.stepTitle;
+        button.append(number, title);
+        button.addEventListener('click', () => { summary.hidden = true; go(i, true); });
         const li = document.createElement('li');
-        li.className = i < current ? 'is-done' : i === current ? 'is-active' : '';
-        if (i === current) li.setAttribute('aria-current', 'step');
-        li.innerHTML = '<span class="z-wizard-dot" aria-hidden="true"></span>';
-        const text = document.createElement('span');
-        text.className = 'z-wizard-title';
-        text.textContent = step.dataset.stepTitle;
-        li.appendChild(text);
-        list.appendChild(li);
+        li.append(button);
+        list.append(li);
       });
-      progress.append(label, list);
+      const count = document.createElement('p');
+      count.className = 'visually-hidden';
+      count.textContent = interpolate(gettext('Paso %s de %s'), [current + 1, steps.length]);
+      progress.replaceChildren(count, list);
     }
     // «Siguiente: Tu cuenta»: el botón nombra el paso al que lleva (el destino se oculta en móvil estrecho con CSS).
     steps.forEach((step, i) => {
@@ -133,6 +138,8 @@
       // El deslizamiento entre pasos solo al navegar, no al abrir la página (ya entra con su fundido)
       if (booted) form.classList.add('is-stepping');
       steps.forEach((step, i) => { step.hidden = i !== current; });
+      root.dataset.step = current;
+      form.dispatchEvent(new CustomEvent('wizard:step'));
       placeSummary();
       renderProgress();
       if (focusTop) {
@@ -171,15 +178,15 @@
     // Pinta los avisos de ``taken`` y devuelve el primer campo con aviso (o null).
     function showTaken(taken) {
       const fields = [[usernameField, taken.username], [emailField, taken.email]].filter(([field, message]) => field && message);
-      fields.forEach(([field, message]) => forms.setError(controlFor(field), message));
+      fields.forEach(([field, message]) => forms.setError(field, message));
       if (!fields.length) return null;
       showSummary({ bad: fields.map(([field]) => field), allRequired: false });
       return fields[0][0];
     }
     function warnIfTaken() {
       accountTaken().then((taken) => {
-        if (usernameField?.value.trim() && taken.username) forms.setError(controlFor(usernameField), taken.username);
-        if (emailField?.value.trim() && taken.email) forms.setError(controlFor(emailField), taken.email);
+        if (usernameField?.value.trim() && taken.username) forms.setError(usernameField, taken.username);
+        if (emailField?.value.trim() && taken.email) forms.setError(emailField, taken.email);
       }).catch(() => {});
     }
     // «No se parece a tu usuario» y «no es común» los responde el servidor: se espera su respuesta antes de dejar avanzar
@@ -220,11 +227,11 @@
         const first = showTaken(taken);
         if (weak) {
           // Se avisa aquí, en el paso de la contraseña, y no al crear el equipo tres pasos después.
-          forms.setError(controlFor(weak), gettext('La contraseña no cumple todos los requisitos de la lista.'));
-          showSummary({ bad: [controlFor(weak)].concat(first ? [controlFor(first)] : []), allRequired: false });
+          forms.setError(weak, gettext('La contraseña no cumple todos los requisitos de la lista.'));
+          showSummary({ bad: [weak].concat(first ? [first] : []), allRequired: false });
         }
         const target = first || weak;
-        if (target) { forms.focusControl(controlFor(target)); return; }
+        if (target) { forms.focusControl(target); return; }
         go(current + 1, true);
       }).catch(() => {});
     }
@@ -265,7 +272,7 @@
         if (first) {
           e.preventDefault();
           go(steps.findIndex((step) => step.contains(first)), false);
-          forms.focusControl(controlFor(first));
+          forms.focusControl(first);
           return;
         }
       }
@@ -410,7 +417,6 @@
 
     // Validación al salir de un campo y al corregirlo
     function nativeOf(target) {
-      if (target.classList && target.classList.contains('z-select-trigger')) return target.closest('.z-select').querySelector('select');
       return target.matches && target.matches('input, select, textarea') ? target : null;
     }
     form.addEventListener('focusout', (e) => {
@@ -420,21 +426,27 @@
       }
       if (el) el.dataset.touched = '1';
     });
+    // El aviso de la barra se quita al corregir el último campo
+    function clearSummary() {
+      if (!steps[current].querySelector('.errorlist')) summary.hidden = true;
+    }
     form.addEventListener('input', (e) => {
       const el = nativeOf(e.target);
-      if (el && controlFor(el).getAttribute('aria-invalid') === 'true') check(el);
+      if (el && el.getAttribute('aria-invalid') === 'true') check(el);
+      clearSummary();
       saveDraft();
     });
     form.addEventListener('change', (e) => {
       const el = nativeOf(e.target);
-      if (el && el.tagName === 'SELECT') check(el);
+      if (el && el.type === 'radio' && el.required) check(radiosOf(el.name)[0]);
+      clearSummary();
       saveDraft();
     });
 
     // --- Borrador entre recargas (sin contraseñas) ----------------------------------------
     function saveDraft() {
       const data = {};
-      Array.from(form.elements).forEach((el) => { if (el.name && DRAFT_FIELDS.test(el.name) && el.type !== 'password') data[el.name] = el.value; });
+      Array.from(form.elements).forEach((el) => { if (DRAFT_FIELDS.test(el.name) && el.type !== 'password' && (el.type !== 'radio' || el.checked)) data[el.name] = el.value; });
       try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(data)); } catch (err) { /* sin almacenamiento */ }
     }
     function restoreDraft() {
@@ -443,12 +455,12 @@
       try { data = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null'); } catch (err) { data = null; }
       if (!data) return;
       Object.keys(data).forEach((name) => {
+        const option = radiosOf(name).find((radio) => radio.value === data[name]);
         const el = form.elements[name];
-        if (el && el.type !== 'password' && data[name] !== '' && !(el.type === 'select-one' && el.value && name !== 'division')) {
-          el.value = data[name];
-          if (el.tagName === 'SELECT') el.dispatchEvent(new Event('change', { bubbles: true }));
-        }
+        if (option) option.checked = true;
+        else if (el instanceof HTMLInputElement && el.type !== 'password' && data[name] !== '') el.value = data[name];
       });
+      form.dispatchEvent(new Event('change'));
     }
     // --- Arranque -----------------------------------------------------------------------
     // La estructura (pasos, progreso, botones) se monta de inmediato, antes del primer pintado, para

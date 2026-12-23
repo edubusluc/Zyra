@@ -5,6 +5,7 @@
  *  - Radios [data-optional]: pulsar la opción ya elegida la quita (vale el campo oculto que va antes).
  *  - [data-group-toggle]: con el interruptor marcado se ocultan y desactivan los campos [data-group-field].
  *  - [data-form-card]: ficha que se completa con lo que se va rellenando (nombre, línea, etiquetas y siglas).
+ *    Con data-card-text vacío el nombre y la línea vienen escritos del servidor y no se tocan.
  */
 (function () {
   const HALF_HOUR = 30;
@@ -86,6 +87,7 @@
     return field.value.trim();
   }
   const nameEl = list('text');
+  const fixedName = nameEl.dataset.cardText ? '' : nameEl.textContent.trim();
   const lineEl = list('line');
   const tagsEl = list('tags');
   const initialsEl = list('initials');
@@ -93,12 +95,13 @@
   const photo = card.querySelector('[data-photo-preview]');
 
   function render() {
-    const parts = names(nameEl.dataset.cardText).map(textOf);
-    const name = parts.filter(Boolean).join(' ');
-    nameEl.textContent = name || nameEl.dataset.empty;
-    nameEl.classList.toggle('is-empty', !name);
-    const line = names(lineEl.dataset.cardLine).map(textOf).filter(Boolean).join(' · ');
-    lineEl.textContent = line && [card.dataset.linePrefix, line].filter(Boolean).join(' ');
+    const name = fixedName || names(nameEl.dataset.cardText).map(textOf).filter(Boolean).join(' ');
+    if (!fixedName) {
+      nameEl.textContent = name || nameEl.dataset.empty;
+      nameEl.classList.toggle('is-empty', !name);
+      const line = names(lineEl.dataset.cardLine).map(textOf).filter(Boolean).join(' · ');
+      lineEl.textContent = line && [card.dataset.linePrefix, line].filter(Boolean).join(' ');
+    }
     tagsEl.replaceChildren(...names(tagsEl.dataset.cardTags).map(textOf).filter(Boolean).map((text) => {
       const tag = document.createElement('span');
       tag.textContent = text;

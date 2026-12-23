@@ -1,27 +1,20 @@
-// Escudo 3D del selector de competición (alta de equipo). Expone ZyraStage.show(entrada) y pinta en el
-// canvas un escudo metálico con el color y las siglas de la competición. three.js (static/vendor/three/)
-// se descarga solo cuando hace falta; sin WebGL, si falla la descarga o con la librería sin cargar se ve la
-// insignia de reserva. El dibujo se pausa si la pestaña está oculta o el escenario fuera de pantalla, y con
-// «reducir movimiento» se pinta un único fotograma. El canvas es decorativo (aria-hidden, sin foco); su contenedor lleva el role="img" y el texto.
+// Escudo 3D del alta de equipo. Expone ZyraStage.show(entrada) y pinta en el canvas un escudo metálico con el color y
+// las siglas de la competición. Solo en escritorio: en móvil ni se descarga three.js (static/vendor/three/) y se ve el
+// escudo dibujado (includes/competition_crest.html), igual que sin WebGL o mientras llega el 3D (la clase is-3d avisa de
+// que ya está). El dibujo se pausa si la pestaña está oculta o el escenario fuera de pantalla, y con «reducir
+// movimiento» se pinta un único fotograma. El canvas es decorativo; su contenedor lleva el role="img" y el texto.
 (function () {
   const root = document.querySelector('[data-competition-stage]');
   if (!root) return;
   const canvas = root.querySelector('[data-stage-canvas]');
-  const fallback = root.querySelector('[data-stage-fallback]');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const desktop = window.matchMedia('(min-width: 992px)');
   // La plantilla da la URL real: en producción los estáticos llevan huella en el nombre (three.min.<huella>.js).
   const THREE_URL = root.dataset.threeSrc || '';
 
-  let pending = null;   // entrada pedida antes de que el 3D esté listo
-  let api = null;       // { show, nudge } cuando el 3D está listo
-  let failed = false;
+  let pending = null;   // última entrada pedida
+  let api = null;       // { show } cuando el 3D está listo
   let started = false;
-
-  function showFallback(entry) {
-    fallback.hidden = false;
-    canvas.hidden = true;
-    if (entry) fallback.querySelector('[data-stage-mono]').textContent = entry.monogram;
-  }
 
   function loadThree() {
     return new Promise((resolve, reject) => {
@@ -168,7 +161,7 @@
         if (!textures[entry.code]) textures[entry.code] = makeTexture(entry);
         faceMat.map = textures[entry.code]; faceMat.needsUpdate = true;
         colTarget.set(entry.color);
-        if (!reduce) { spin += Math.PI * 2; bounce = 1; }
+        if (reduce) col.copy(colTarget); else { spin += Math.PI * 2; bounce = 1; }
         render();
       },
     };
@@ -178,25 +171,24 @@
   }
 
   function start() {
-    if (started) return;
+    if (started || !pending || !desktop.matches) return;
     started = true;
     const fonts = document.fonts && document.fonts.load
       ? Promise.all([document.fonts.load('300px Anton'), document.fonts.load('70px Archivo')]).catch(() => {})
       : Promise.resolve();
+    // Si algo falla (sin WebGL o sin descarga) se queda el escudo dibujado.
     Promise.all([loadThree(), fonts]).then(() => {
       api = build();
-      canvas.hidden = false; fallback.hidden = true;
-      if (pending) api.show(pending);
-    }).catch(() => { failed = true; showFallback(pending); });
+      root.classList.add('is-3d');
+      api.show(pending);
+    }).catch(() => {});
   }
+  desktop.addEventListener('change', start);
 
   window.ZyraStage = {
     show(entry) {
       pending = entry;
-      if (api) { api.show(entry); return; }
-      if (failed) { showFallback(entry); return; }
-      showFallback(entry);   // insignia mientras llega el 3D
-      start();
+      if (api) api.show(entry); else start();
     },
   };
 })();

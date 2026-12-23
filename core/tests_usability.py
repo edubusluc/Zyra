@@ -47,12 +47,12 @@ class RegisterWizardTests(TestCase):
     def test_division_has_a_help_line_with_help(self):
         self.assertContains(self.client.get(reverse("register_club")), "Nivel en el que juega el equipo")
 
-    def test_snp_is_preselected_and_the_exact_match_notice_is_folded(self):
+    def test_snp_is_preselected_and_the_exact_match_notice_is_a_tooltip(self):
         page = self.client.get(reverse("register_club"))
         self.assertEqual(page.context["snp_form"]["mode"].value(), "snp")
         html = page.content.decode()
         self.assertRegex(html, r'<input type="radio" name="snp-mode" value="snp"[^>]*checked')
-        self.assertContains(page, "<summary>Importante: debe coincidir con SNP</summary>")
+        self.assertContains(page, 'data-tip="El nombre y los apellidos deben coincidir exactamente')
 
     def test_empty_post_shows_errors_and_creates_nothing(self):
         response = self.client.post(reverse("register_club"), {"snp-mode": "manual"})
@@ -75,8 +75,10 @@ class RegisterWizardTests(TestCase):
         self.assertTrue(source.rstrip().endswith("init();\n})();"))
         self.assertNotIn("setTimeout(init", source)
         self.assertIn("is-stepping", source)
-        css = open(finders.find("style.css"), encoding="utf-8").read()
-        self.assertNotIn(".is-wizard [data-wizard-step]:not([hidden])", css)
+        css = open(finders.find("register.css"), encoding="utf-8").read()
+        for line in css.splitlines():
+            if "animation:" in line:
+                self.assertIn(".is-stepping", line)
 
     def test_player_registration_page_warns_that_a_captain_must_invite(self):
         choose = self.client.get(reverse("register"))
