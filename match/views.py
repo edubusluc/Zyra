@@ -1336,6 +1336,7 @@ def _save_result(request, game, result, template):
         setattr(result, field, value)
     result.retired = request.POST.get('retired') == 'on'
     result.injured_side = request.POST.get('injured_side', '')
+    values.update(retired=result.retired, injured_side=result.injured_side)
     try:
         result.full_clean(exclude=['game', 'result', 'retired', 'injured_side'] + list(SET_FIELDS), validate_unique=False)
         result.result = result.determine_winner()
@@ -1389,6 +1390,7 @@ def edit_result(request, game_id):
     if request.method == "POST":
         return _save_result(request, game, result, "edit_result.html")
     values = {f: '' if getattr(result, f) is None else getattr(result, f) for f in SET_FIELDS}
+    values.update(retired=result.retired, injured_side=result.injured_side)
     return render(request, "edit_result.html", {"game": game, "result": result, "values": values})
 
 
@@ -1547,8 +1549,7 @@ def enter_results(request, match_id):
         "match": match, "rows": rows, "is_future": match.start_date > timezone.localdate(),
         "old_match": is_old_match(match),
         "past_match": is_past_match(match),
-        "no_show_choices": Game.NO_SHOW_CHOICES,
-        # Para la vista previa del reparto de «pareja no presentada» (SNP, 20.2) en result-form.js.
+        # Para el reparto previsto con una pareja no presentada (SNP, 20.2) en result-form.js.
         "no_show_points": [match.club.rules.points_for(g.n_game) for g in games],
         "own_is_local": match.own_is_local,
         "min_close": len(games) == competition_for(match).games,

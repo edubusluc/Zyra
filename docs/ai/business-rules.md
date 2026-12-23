@@ -224,15 +224,15 @@ Orden obligatorio del ciclo (`match/views.py`) [V], cubierto por `match/tests_fl
    (`validate_retired_result`, p. ej. 7-5 / 3-0): gana quien va ganando (más sets, luego más juegos).
    En las competiciones con `injury_completes` (SNP 15.10 y LAPI) se indica la pareja lesionada (`Result.injured_side`) y
    gana siempre la sana: `complete_retired_result` le completa el set a medias a 6 (a 7 si la lesionada
-   tenía 5 o 6) y los sets que falten 6-0 (3-2 queda 3-6 / 0-6). La casilla y la pareja están en el resultado de un partido y en «Poner resultados» (`match/templates/includes/injury_fields.html`, prefijo `gN_`); la etiqueta «Lesión» dice qué pareja se lesionó.
+   tenía 5 o 6) y los sets que falten 6-0 (3-2 queda 3-6 / 0-6). La pareja lesionada se elige con el botón «Incidencia» de cada partido, en el resultado de un partido y en «Poner resultados» (`match/templates/includes/result_row.html`, campos ocultos `retired` e `injured_side` con prefijo `gN_`); la etiqueta «Lesión» dice qué pareja se lesionó.
    Al guardar fija `Game.winner` y `Result.filled_sets` (`scoring.filled_count`: cuántos sets finales se rellenaron y no
    se jugaron). Las estadísticas de sets (`own_sets(..., played_only=True)`, `set_stats`) cuentan el partido y su
    victoria o derrota pero dejan fuera esos sets (roscos, decisivo, ventaja perdida, juegos); los resultados anteriores a este
    campo tienen 0. «¿Puede jugar fases finales?» de la ficha del jugador usa siempre la temporada en curso
    (`finals_eligibility`), y el ranking SNP de una temporada pasada (`records.snp_ranking`) usa los puntos de su última
    actualización en vez del valor actual.
-   **Pareja no presentada** (`pair_no_show`, solo SNP, normativa 20.2): en «Poner resultados», «¿Se jugó?»
-   por partido guarda `Game.no_show` (`own`/`rival`/`both`), borra su resultado y sus jugadores (no cuenta para
+   **Pareja no presentada** (`pair_no_show`, solo SNP, normativa 20.2): en «Poner resultados», «Incidencia»
+   → «No se presentó» guarda por partido `Game.no_show` (`own`/`rival`/`both`), borra su resultado y sus jugadores (no cuenta para
    jugadores ni parejas). Al cerrar el acta `match/pair_no_show.py` (`apply`) deja los puntos en cada `Game.score`:
    un equipo sin una pareja → 6 puntos al cumplidor y 2/2/1/1 en los jugados (2 a las dos mejores parejas, las
    de número más bajo); 6-6 lo gana quien ganó los 4 jugados; dos o más parejas del mismo equipo → 0-12; la
@@ -240,7 +240,8 @@ Orden obligatorio del ciclo (`match/views.py`) [V], cubierto por `match/tests_fl
    Tests: `match/tests_pair_no_show.py`.
 6. **Cerrar acta** (`close_match`, POST): acta abierta y 5 partidos con resultado. Suma puntos,
    fija `Match.result` (valores canónicos en `match/outcomes.py`; `EMPATE` posible, p. ej. 6/6, salvo en Reto y Play Off: ahí el 6-6 lo decide el ganador del partido 3, `determine_match_result`) y `result_points`,
-   y cierra `Game.draft_mode`. Con fecha futura exige `confirm_future`. Los resultados se pueden
+   y cierra `Game.draft_mode`. Con fecha futura exige `confirm_future`
+   («Poner resultados» lo pregunta en un popup al pulsar «Guardar y cerrar acta»). Los resultados se pueden
    meter de una vez en `enter_results` (guardado parcial; «Guardar y cerrar acta»). La fase y la siguiente acción salen siempre de
    `match/phase.py` (`phase_of`/`phases_for`), que usan el inicio, el listado y la página del enfrentamiento. Siempre son 5 partidos: no se contempla un acta con menos. Todo en una transacción.
 7. **Reabrir acta** (`reopen_match`, POST, capitán o gestor): vuelve a borrador, resultado `NONE`, anota `reopened_at/by`. Un enfrentamiento con `was_closed` (reabrir el acta o `undo_no_show`) solo lo elimina el capitán (`delete_match`): el gestor puede reabrir para corregir, nunca borrar lo que ya estuvo cerrado.

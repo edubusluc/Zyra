@@ -12316,53 +12316,9 @@ msgstr ""
 msgid "Se ha cerrado el acta del enfrentamiento contra %(rival)s."
 msgstr "The match record against %(rival)s has been closed."
 
-#: match/templates/enter_results.html:10
-msgid "Resultados del enfrentamiento"
-msgstr "Fixture results"
-
-#: match/templates/enter_results.html:14
-msgid ""
-"Rellena los partidos que ya se han jugado; los que dejes vacíos no se tocan."
-" Un set se gana 6-0 a 6-4, 7-5 o 7-6. El set 3 solo se juega si cada pareja "
-"ha ganado un set; puede ser un set normal o un super tie-break a 10 (10-8, "
-"11-9...)."
-msgstr ""
-"Fill in the matches already played; empty ones are left untouched. A set is "
-"won 6-0 to 6-4, 7-5 or 7-6. Set 3 is only played if each pair has won a set;"
-" it can be a regular set or a super tie-break to 10 with a 2-point lead."
-
 #: match/templates/enter_results.html:16
 msgid "Guardando los resultados…"
 msgstr "Saving the results…"
-
-#: match/templates/enter_results.html:25
-msgid "Guardado"
-msgstr "Saved"
-
-#: match/templates/enter_results.html:32
-#| msgid "Ya puedes alinear las parejas."
-msgid "¿Se presentaron las dos parejas?"
-msgstr "Did both pairs show up?"
-
-#: match/templates/enter_results.html:34
-#| msgid "Sí, se jugó"
-msgid "Sí, se jugó el partido"
-msgstr "Yes, the game was played"
-
-#: match/templates/enter_results.html:47 match/templates/enter_results.html:52
-#, python-format
-msgid "Partido %(n)s, set 1, %(team)s"
-msgstr "Match %(n)s, set 1, %(team)s"
-
-#: match/templates/enter_results.html:48 match/templates/enter_results.html:53
-#, python-format
-msgid "Partido %(n)s, set 2, %(team)s"
-msgstr "Match %(n)s, set 2, %(team)s"
-
-#: match/templates/enter_results.html:49 match/templates/enter_results.html:54
-#, python-format
-msgid "Partido %(n)s, set 3, %(team)s"
-msgstr "Match %(n)s, set 3, %(team)s"
 
 #: match/templates/enter_results.html:74
 #, python-format
@@ -12370,14 +12326,6 @@ msgid ""
 "%(local)s – %(visiting)s está fechado el %(date)s, que aún no ha llegado."
 msgstr ""
 "%(local)s – %(visiting)s is dated %(date)s, which has not arrived yet."
-
-#: match/templates/enter_results.html:77
-msgid "Es el enfrentamiento correcto: quiero poder cerrar su acta."
-msgstr "It is the right fixture: I want to be able to close its match sheet."
-
-#: match/templates/enter_results.html:83
-msgid "Guardar resultados"
-msgstr "Save results"
 
 #: match/templates/enter_results.html:85
 msgid "Guardar y cerrar acta"
@@ -12411,17 +12359,6 @@ msgid ""
 msgstr ""
 "Enter the games that were played: Zyra completes the match for the healthy "
 "pair (e.g. 3-2 becomes 3-6 / 0-6)."
-
-#: match/templates/includes/injury_fields.html:9
-msgid ""
-"Permite guardar un resultado incompleto (p. ej. 7-5 / 3-0): gana quien iba "
-"ganando."
-msgstr ""
-"Lets you save an incomplete score (e.g. 7-5 / 3-0): whoever was ahead wins."
-
-#: match/templates/includes/injury_fields.html:14
-msgid "¿Qué pareja se lesionó?"
-msgstr "Which pair got injured?"
 
 #: match/templates/includes/lineup_form.html:6
 msgid "Guardando las parejas…"
@@ -12613,10 +12550,6 @@ msgstr "<b data-selector-count>0</b> selected"
 #: match/templates/includes/result_form.html:19
 msgid "Guardando el resultado…"
 msgstr "Saving the result…"
-
-#: match/templates/includes/result_form.html:21
-msgid "Juegos por set"
-msgstr "Games per set"
 
 #: match/templates/includes/result_form.html:41
 msgid ""
@@ -19696,3 +19629,29 @@ msgstr "Choose an account"
 
 msgid "Enlazar"
 msgstr "Link"
+
+msgid "¿Cerrar el acta?"
+msgstr "Close the match report?"
+
+msgid "Incidencia"
+msgstr "Incident"
+
+msgid "Ausencia"
+msgstr "No-show"
+
+msgid "Sin incidencias"
+msgstr "No incidents"
+
+msgid "Se lesionó"
+msgstr "Injured"
+
+msgid "Ninguna de las dos"
+msgstr "Neither pair"
+
+#, python-format
+msgid "Partido %(n)s, set %(set)s, %(team)s"
+msgstr "Game %(n)s, set %(set)s, %(team)s"
+
+#, python-format
+msgid "Borrar el resultado del partido %(n)s"
+msgstr "Delete the result of game %(n)s"

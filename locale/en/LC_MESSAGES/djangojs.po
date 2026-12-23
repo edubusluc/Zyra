@@ -219,10 +219,6 @@ msgstr "No longer on the team"
 msgid "Set %(n)s: %(score)s no es un resultado válido"
 msgstr "Set %(n)s: %(score)s is not a valid score"
 
-#: static/js/result-form.js:61
-msgid "Ganador del partido: %(team)s"
-msgstr "Match winner: %(team)s"
-
 #: static/js/team_statistics.js:35
 msgid "Media del equipo"
 msgstr "Team average"
@@ -310,18 +306,6 @@ msgstr "Say which pair got injured."
 msgid "El partido ya estaba decidido: no puede acabar por lesión."
 msgstr "The match was already decided: it cannot end by injury."
 
-#, javascript-format
-msgid "Queda %(score)s. Ganador del partido: %(team)s"
-msgstr "Final score %(score)s. Match winner: %(team)s"
-
-#: static/js/result-form.js:99
-msgid ""
-"Sin resultado: Zyra reparte los puntos al cerrar el acta (normativa SNP "
-"20.2)."
-msgstr ""
-"No result: Zyra shares out the points when the scoresheet is closed (SNP "
-"rules 20.2)."
-
 #: static/js/lineup.js:100
 msgid ""
 "%(title)s: %(exp)s de %(total)s puntos esperados%(gain)s, con poca "
@@ -345,12 +329,6 @@ msgstr " (%(gain)s more than an average split)"
 #: static/js/player-selector.js:55
 msgid "Mínimo %(min)s cumplido"
 msgstr "Minimum of %(min)s met"
-
-#: static/js/result-form.js:185
-msgid "Falta %(n)s resultado para cerrar el acta"
-msgid_plural "Faltan %(n)s resultados para cerrar el acta"
-msgstr[0] "%(n)s result missing to close the scoresheet"
-msgstr[1] "%(n)s results missing to close the scoresheet"
 
 #: static/js/result-form.js:0
 msgid ""
@@ -379,25 +357,14 @@ msgstr ""
 " games share 2, 2, 1 and 1 (the 2s go to the lowest-numbered pairs)."
 
 #: static/js/result-form.js:0
-msgid "Faltan resultados por rellenar: el reparto es provisional."
-msgstr "Some results are still missing: the split is provisional."
-
-#: static/js/result-form.js:0
 msgid "6-6: gana %(team)s por haber ganado los cuatro partidos jugados."
 msgstr "6-6: %(team)s wins for having won all four games played."
-
-#: static/js/result-form.js:0
-msgid "Reparto previsto: %(local)s %(a)s – %(b)s %(visiting)s"
-msgstr "Expected split: %(local)s %(a)s – %(b)s %(visiting)s"
 
 msgid "Filtros"
 msgstr "Filters"
 
 msgid "%(n)s de %(total)s partidos con resultado"
 msgstr "%(n)s of %(total)s games with a result"
-
-msgid "los no presentados se reparten al cerrar el acta"
-msgstr "no-shows are settled when the record is closed"
 
 msgid "ganados"
 msgstr "won"
@@ -497,3 +464,34 @@ msgstr "Copied"
 
 msgid "No se ha podido guardar. Vuelve a intentarlo."
 msgstr "It could not be saved. Try again."
+
+#, python-format
+msgid "Falta el set %(n)s"
+msgstr "Set %(n)s is missing"
+
+#, python-format
+msgid "Queda %(score)s. Gana %(team)s"
+msgstr "Final score %(score)s. %(team)s win"
+
+#, python-format
+msgid "Gana %(team)s"
+msgstr "%(team)s win"
+
+msgid "Pon los juegos que se jugaron"
+msgstr "Enter the games that were played"
+
+msgid "No se presentó ninguna de las dos"
+msgstr "Neither pair showed up"
+
+#, python-format
+msgid "No se presentó %(team)s"
+msgstr "%(team)s did not show up"
+
+msgid "Reparto previsto"
+msgstr "Expected points"
+
+#, python-format
+msgid "Falta %(n)s resultado"
+msgid_plural "Faltan %(n)s resultados"
+msgstr[0] "%(n)s result missing"
+msgstr[1] "%(n)s results missing"
