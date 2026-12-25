@@ -29,10 +29,15 @@ TEMPLATE_PDF = "plantilla-convocatoria-padel.pdf"
 
 @dataclass(frozen=True, eq=False)
 class Guide:
-    """Una guía: su URL, la palabra clave que ataca y título y descripción por idioma."""
+    """
+    Una guía: su URL, la palabra clave que ataca, la sección de la portada que la enlaza (``section``, su ``id``),
+    el texto corto de ese enlace (``link``) y título y descripción por idioma.
+    """
 
     slug: str
     keyword: str
+    section: str
+    link: dict
     title: dict
     description: dict
     published: datetime.date = PUBLISHED
@@ -41,6 +46,10 @@ class Guide:
     def title_for(self, language):
         """Título en ``language`` (español si no hay traducción)."""
         return self.title.get(language, self.title["es"])
+
+    def link_for(self, language):
+        """Texto del enlace de la portada en ``language`` (español si no hay traducción)."""
+        return self.link.get(language, self.link["es"])
 
     def description_for(self, language):
         """Descripción en ``language`` (español si no hay traducción)."""
@@ -51,6 +60,8 @@ GUIDES = [
     Guide(
         slug="organizar-parejas-equipo-padel",
         keyword="organizar parejas pádel",
+        section="alinea",
+        link={"es": "Cómo organizar las parejas", "en": "How to set the pairs"},
         title={"es": "Cómo organizar las parejas de tu equipo de pádel",
                "en": "How to set the pairs of your padel team"},
         description={
@@ -61,6 +72,8 @@ GUIDES = [
     Guide(
         slug="puntos-snp-orden-parejas",
         keyword="puntos SNP pádel",
+        section="compite",
+        link={"es": "Cómo funcionan los puntos SNP", "en": "How SNP points work"},
         title={"es": "Cómo funcionan los puntos SNP y el orden de las parejas",
                "en": "How SNP points and the order of the pairs work"},
         description={
@@ -71,6 +84,8 @@ GUIDES = [
     Guide(
         slug="plantilla-convocatoria-padel",
         keyword="plantilla convocatoria pádel",
+        section="convoca",
+        link={"es": "Plantilla de convocatoria (PDF gratis)", "en": "Call-up template (free PDF)"},
         title={"es": "Plantilla de convocatoria de pádel (PDF gratis)",
                "en": "Padel team call-up template (free PDF)"},
         description={

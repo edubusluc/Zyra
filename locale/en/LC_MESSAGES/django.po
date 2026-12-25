@@ -5764,10 +5764,10 @@ msgstr "Do I need to install anything?"
 #: core/seo.py:80
 msgid ""
 "No. Zyra funciona en el navegador del móvil y del ordenador, en español y en"
-" inglés."
+" inglés. En iPhone tienes además la app, también gratis."
 msgstr ""
 "No. Zyra works in the browser on your phone and computer, in Spanish and "
-"English."
+"English. On iPhone you also have the app, free as well."
 
 #: core/seo.py:94
 msgid ""
@@ -8034,17 +8034,13 @@ msgstr "Add your players and invite them to join the club."
 msgid "Juega y mide"
 msgstr "Play and measure"
 
-#: core/templates/landing.html:66
-msgid ""
-"Convoca, apunta los resultados y deja que las estadísticas te digan qué "
-"parejas rinden mejor."
-msgstr ""
-"Call up, record the results and let the statistics tell you which pairs "
-"perform best."
+#: core/templates/landing.html
+msgid "Convoca, apunta los resultados y mira qué parejas rinden mejor."
+msgstr "Call up players, enter the results and see which pairs perform best."
 
-#: core/templates/landing.html:71
-msgid "Guías para capitanes"
-msgstr "Guides for captains"
+#: core/templates/landing.html
+msgid "Dudas"
+msgstr "Questions"
 
 #: core/templates/landing.html:82
 msgid "Preguntas frecuentes"

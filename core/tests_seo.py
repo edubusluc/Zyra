@@ -5,6 +5,8 @@ from django.conf import settings
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from .guides import GUIDES
+
 
 class PublicPagesTests(TestCase):
     """robots.txt, sitemap, páginas legales, metadatos al compartir y monitor de caídas."""
@@ -185,6 +187,18 @@ class GuideTests(TestCase):
         landing = self.client.get(reverse("home"))
         self.assertContains(landing, f'href="{reverse("guide_index")}"')
         self.assertContains(landing, 'href="/guia/organizar-parejas-equipo-padel/"')
+
+    def test_landing_links_each_guide_from_its_section(self):
+        """Cada guía se enlaza una sola vez, dentro de su sección y en el idioma de la página."""
+        for language in ("es", "en"):
+            html = self.client.get(reverse("home") + f"?lang={language}").content.decode()
+            for guide in GUIDES:
+                with self.subTest(language=language, guide=guide.slug):
+                    section = html.split(f'id="{guide.section}"', 1)[1].split("</section>", 1)[0]
+                    href = f'href="{reverse("guide_detail", args=[guide.slug])}"'
+                    self.assertIn(href, section)
+                    self.assertIn(guide.link_for(language), section)
+                    self.assertEqual(html.count(href), 1)
 
     def test_callup_template_pdf_is_public_and_downloadable(self):
         response = self.client.get(reverse("callup_template_pdf"))
