@@ -388,6 +388,7 @@ def manage_roster(request):
     })
 
 
+@spaces.follow_space
 @club_admin_required
 @spaces.team_explicit("snp_account", checked_in_view=True)
 def snp_account(request):
@@ -396,7 +397,13 @@ def snp_account(request):
     Con la cuenta guardada se muestra una tarjeta con el usuario y la contraseña oculta; el
     formulario solo aparece al pulsar «Editar» (``?edit=1``), si todavía no hay cuenta o si
     lo enviado no es válido.
+
+    Con ``?en=snp`` (así la abren la app y el recordatorio por correo) cambia antes al equipo de esa competición: la sesión
+    del navegador puede tener activo el de LAPI. En un equipo de una competición sin SNP no se guarda ni se busca nada.
     """
+    if not request.club.rules.has_snp:
+        messages.error(request, _("La cuenta SNP es solo para equipos de SNP. Cambia a tu equipo de SNP para conectarla."))
+        return redirect("home")
     account = SnpAccount.objects.filter(club=request.club).first()
     username = None
     if account:
@@ -424,7 +431,7 @@ def snp_account(request):
                 form.add_error("password", _("Es la misma contraseña que SNP no aceptó. Escribe la correcta."))
             elif unchanged and from_app:
                 # Datos ya guardados (otro intento anterior): desde la app se sigue igual, lanzando la búsqueda y volviendo.
-                return render(request, "snp_app_done.html", {"started": _start_app_search(request)})
+                return _app_done(request)
             elif unchanged:
                 messages.info(request, _("No has cambiado ningún dato de la cuenta SNP."))
                 return redirect("snp_account")
@@ -439,7 +446,7 @@ def snp_account(request):
                 # Datos corregidos: el capitán vuelve a poder lanzar «Sincronizar datos» aunque hubiera fallado varias veces.
                 Club.objects.filter(pk=request.club.pk).update(snp_import_failures=0)
                 if from_app:
-                    return render(request, "snp_app_done.html", {"started": _start_app_search(request)})
+                    return _app_done(request)
                 if must_retype:
                     team_import, wait = snp_import.retry_after_account_fix(request.club, request.user)
                     if team_import:
@@ -461,7 +468,25 @@ def snp_account(request):
     editing = account is None or username is None or request.method == "POST" or request.GET.get("edit") == "1"
     return render(request, "snp_account.html", {
         "form": form, "account": account, "username": username, "editing": editing, "from_app": from_app,
+        "failure_text": _search_failure_text(request.club) if account else "",
+        "card_url": reverse("snp_account") + ("?from=app" if from_app else ""),  # «Cancelar» al cambiar una cuenta ya guardada
     })
+
+
+def _app_done(request):
+    """
+    Cuenta guardada viniendo de la app: lanza la búsqueda y enseña «Volver a la app». Sin la barra de sincronización de la web,
+    que ya se ve en la app y cuyo «Cancelar» pararía la búsqueda recién lanzada.
+    """
+    return render(request, "snp_app_done.html", {"started": _start_app_search(request), "sync_running": None})
+
+
+def _search_failure_text(club):
+    """Por qué falló la última búsqueda del equipo en SNP, para «Cuenta SNP»; vacío si no ha fallado (o la canceló el capitán)."""
+    failed = snp_import.failed_web_import(club)
+    if failed is None or failed.status != SnpTeamImport.ERROR:
+        return ""
+    return snp_import.friendly_message(failed.error_kind, failed.message)
 
 
 def _start_app_search(request):

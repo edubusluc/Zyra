@@ -56,6 +56,21 @@ class FixAccountRetriesTests(RecoveryBase):
         SnpTeamImport.objects.filter(pk=self.failed.pk).update(auto_confirm=False)
         self.assertRedirects(self.fix_account(), reverse("list_players"), fetch_redirect_response=False)
 
+    def test_a_crash_while_saving_the_team_ends_the_search(self):
+        """Si falla al guardar lo encontrado, la búsqueda acaba en error: si no, la app se quedaría en «Cargando tu equipo…»."""
+        def found(team_import):
+            """SNP responde bien: la búsqueda queda lista para confirmarse."""
+            team_import.status = SnpTeamImport.READY
+            team_import.save(update_fields=["status"])
+            return team_import
+        with (mock.patch("players.snp_import.search", side_effect=found),
+              mock.patch("players.snp_import.confirm", side_effect=RuntimeError("base de datos")),
+              self.assertLogs("players.snp_import", level="ERROR")):
+            team_import = snp_import.start_search(self.club, self.admin, auto_confirm=True)
+        self.assertEqual(team_import.status, SnpTeamImport.ERROR)
+        self.assertTrue(team_import.message)
+        self.assertIsNone(snp_import.active_import(self.club))
+
     def test_password_cannot_be_left_empty_after_a_rejection(self):
         response = self.fix_account(password="")
         self.assertContains(response, "Escribe la contraseña de SNP.")
@@ -162,7 +177,7 @@ class ReminderTests(RecoveryBase):
         self.assertEqual(len(sent), 1)
         self.assertEqual(sent[0].to, ["cap@example.com"])
         body = sent[0].body
-        self.assertIn(f"https://zyra.test{reverse('snp_account')}?en={self.club.public_id}&edit=1", body)
+        self.assertIn(f"https://zyra.test{reverse('snp_account')}?en={self.club.competition}&edit=1", body)
         self.assertNotIn("mala", body)
         self.failed.refresh_from_db()
         self.assertEqual(self.failed.reminders_sent, 1)

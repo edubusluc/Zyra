@@ -17011,10 +17011,6 @@ msgid "La confirmación no es correcta."
 msgstr "The confirmation is not correct."
 
 #: api/views_account.py
-msgid "La contraseña no es correcta."
-msgstr "The password is not correct."
-
-#: api/views_account.py
 msgid "El nombre de usuario no coincide."
 msgstr "The username does not match."
 
@@ -19657,3 +19653,21 @@ msgstr "Pairs ready"
 
 msgid "Las parejas están listas. El día del enfrentamiento, apunta aquí los resultados."
 msgstr "The pairs are ready. On match day, enter the results here."
+
+msgid "La cuenta SNP es solo para equipos de SNP. Cambia a tu equipo de SNP para conectarla."
+msgstr "The SNP account is only for SNP teams. Switch to your SNP team to connect it."
+
+msgid "No hemos podido traer tu equipo de SNP."
+msgstr "We could not bring your team from SNP."
+
+msgid "Ya estamos trayendo tu equipo. Vuelve a la app de Zyra: allí verás cómo avanza."
+msgstr "We are already bringing your team. Go back to the Zyra app: you will see the progress there."
+
+msgid "Tus datos están guardados. Vuelve a la app de Zyra; los puntos se actualizarán solos cada semana."
+msgstr "Your details are saved. Go back to the Zyra app; the points will update on their own every week."
+
+msgid "Cuenta SNP guardada"
+msgstr "SNP account saved"
+
+msgid "Volver a la app"
+msgstr "Back to the app"

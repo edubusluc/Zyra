@@ -1,7 +1,9 @@
 """Tests de la cuenta SNP y de la revisión de «Completar equipo» en la API (``api/views_snp.py``)."""
+from datetime import timedelta
 from unittest import mock
 
 from django.urls import reverse
+from django.utils import timezone
 
 from players.models import Player, SnpAccount, SnpTeamImport
 
@@ -228,3 +230,20 @@ class SnpOffInAppTests(SnpBase):
         home = self.client.get(reverse("api_home"), HTTP_AUTHORIZATION=f"Bearer {self.captain_token}").json()
         self.assertFalse(home["snp_in_app"])
         self.assertTrue(all(block["snp_sync"] is None for block in home["setup"]))
+
+    def test_home_tells_a_failed_search(self):
+        """Una búsqueda fallida sí sale en ``/home``, con su motivo y sin ``can_retry``; en curso, no."""
+        SnpAccount.objects.create(club=self.club, username="capi.snp", password="secreta-1")
+        search = SnpTeamImport.objects.create(club=self.club, source=SnpTeamImport.WEB, status=SnpTeamImport.RUNNING, auto_confirm=True)
+
+        def sync():
+            """El bloque «Sincronizar datos» del Inicio."""
+            home = self.client.get(reverse("api_home"), HTTP_AUTHORIZATION=f"Bearer {self.captain_token}").json()
+            return next((b["snp_sync"] for b in home["setup"]), None)
+
+        self.assertIsNone(sync())
+        SnpTeamImport.objects.filter(pk=search.pk).update(status=SnpTeamImport.ERROR, error_kind="down", message="x",
+                                                          created_at=timezone.now() - timedelta(hours=1))
+        data = sync()
+        self.assertEqual((data["state"], data["can_retry"]), ("failed", False))
+        self.assertIn("SNP no responde", data["message"])

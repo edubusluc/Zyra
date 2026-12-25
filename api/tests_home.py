@@ -12,6 +12,7 @@ from call.models import Availability, Call
 from core.models import Membership
 from core.services import create_club
 from match.models import Game, Match
+from players import snp_import
 from players.models import Player, SnpTeamImport
 from team.models import Team
 
@@ -104,6 +105,14 @@ class HomeApiTests(TestCase):
         Player.objects.filter(pk=player.pk).update(user=None)
         SnpTeamImport.objects.all().update(auto_confirm=False)
         self.assertIsNone(self.get(self.captain_token).json()["snp_welcome"])
+
+    def test_snp_welcome_does_not_wait_forever(self):
+        """Una búsqueda que se quedó colgada (sin cuenta SNP ya) deja de salir como «cargando»."""
+        team_import = SnpTeamImport.objects.create(club=self.club, started_by=self.captain, auto_confirm=True,
+                                                   started_at=timezone.now() - snp_import.STALE_AFTER * 2)
+        self.assertIsNone(self.get(self.captain_token).json()["snp_welcome"])
+        team_import.refresh_from_db()
+        self.assertEqual(team_import.status, SnpTeamImport.ERROR)
 
     def test_snp_welcome_only_for_captain(self):
         """Un jugador del equipo no ve la bienvenida del capitán."""
