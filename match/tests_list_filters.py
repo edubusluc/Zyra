@@ -240,16 +240,22 @@ class PersonalStatusTests(ListBase):
         self.assertEqual(self.status_of(first), "Estás convocado")
         self.assertEqual(self.status_of(second), "Aún sin convocatoria")
 
+    def count_page_queries(self):
+        """
+        Consultas del listado sin contar las del registro de actividad del back-office: se escriben cada cierto
+        tiempo, así que pueden caer en una petición y no en la siguiente según lo que lleve corriendo la suite.
+        """
+        with CaptureQueriesContext(connection) as queries:
+            self.get()
+        return sum("backoffice_" not in q["sql"] and "SAVEPOINT" not in q["sql"] for q in queries)
+
     def test_status_costs_a_fixed_number_of_queries(self):
         self.at(2)
         self.as_player()
-        with CaptureQueriesContext(connection) as few:
-            self.get()
+        few = self.count_page_queries()
         for days in range(3, 8):
             self.at(days)
-        with CaptureQueriesContext(connection) as many:
-            self.get()
-        self.assertLessEqual(len(many), len(few) + 1)
+        self.assertLessEqual(self.count_page_queries(), few + 1)
 
     def test_captain_without_a_linked_player_has_no_personal_status(self):
         self.at(5)
