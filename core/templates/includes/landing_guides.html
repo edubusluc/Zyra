@@ -1,0 +1,4 @@
+{# Enlaces a las guías de una sección de la portada (landing.html). Recibe guides (guía, texto del enlace) y section (id de la sección). #}
+{% for guide, link in guides %}{% if guide.section == section %}
+<a class="z-l-guide" href="{% url 'guide_detail' guide.slug %}"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>{{ link }}</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+{% endif %}{% endfor %}

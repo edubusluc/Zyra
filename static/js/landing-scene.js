@@ -14,12 +14,10 @@
   const sections = Array.from(document.querySelectorAll('[data-section]'));
   const dots = document.querySelector('[data-dots]');
   const dotLinks = dots ? Array.from(dots.querySelectorAll('a')) : [];
-  const more = document.querySelector('[data-more]');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isMobile = () => window.innerWidth <= 860;
   const count = sections.length;
   let progress = 0;
-  let covered = false;   // el resto de la portada tapa ya el escenario
   let draw = null;       // se rellena cuando el 3D está listo
 
   // La palabra de fondo ocupa el ancho de la pantalla con la tipografía real.
@@ -36,8 +34,10 @@
   }
 
   function onScroll() {
-    const step = count > 1 ? Math.max(1, sections[1].offsetTop - sections[0].offsetTop) : window.innerHeight;
-    progress = Math.min(count - 1, window.scrollY / step);
+    // Las secciones pueden medir más que la pantalla: el avance sale de la posición real de cada una.
+    const at = Math.max(0, sections.findLastIndex((section) => section.offsetTop <= window.scrollY + 1));
+    const section = sections[at];
+    progress = Math.min(count - 1, at + Math.max(0, window.scrollY - section.offsetTop) / (section.offsetHeight || 1));
     const current = Math.round(progress);
     dotLinks.forEach((link, i) => {
       link.classList.toggle('is-on', i === current);
@@ -45,8 +45,6 @@
     });
     const fade = Math.max(0, 1 - progress * 1.25).toFixed(3);
     stage.style.setProperty('--z-l-bo', fade);
-    covered = !!more && more.getBoundingClientRect().top < window.innerHeight * 0.05;
-    if (dots) dots.classList.toggle('is-hidden', covered);
     if (draw && reduce) draw();
   }
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -87,18 +85,28 @@
     { x: 0, y: -0.05, s: 0.8, ry: 0, rx: 0 }, { x: 0, y: 1.55, s: 0.3, ry: -0.5, rx: 0.05 },
     { x: 0, y: 1.55, s: 0.3, ry: 0.5, rx: 0.05 }, { x: 0, y: 1.55, s: 0.3, ry: -0.5, rx: 0.05 },
     { x: 0, y: 1.55, s: 0.3, ry: 0.5, rx: 0.05 }, { x: 0, y: 1.55, s: 0.3, ry: -0.5, rx: 0.05 },
-    { x: 0, y: 1.55, s: 0.3, ry: 0, rx: 0.05 },
+    { x: 0, y: 1.55, s: 0.3, ry: 0.5, rx: 0.05 }, { x: 0, y: 1.55, s: 0.3, ry: 0, rx: 0.05 },
   ];
   const KEYS_MOBILE = [
     { x: 0, y: -0.05, s: 0.4, ry: 0, rx: 0 }, { x: 0, y: 1.3, s: 0.36, ry: -0.6, rx: 0.05 },
     { x: 0, y: 1.3, s: 0.36, ry: 0.6, rx: -0.05 }, { x: 0, y: 1.3, s: 0.36, ry: -0.9, rx: 0.15 },
     { x: 0, y: 1.3, s: 0.36, ry: 0.9, rx: -0.1 }, { x: 0, y: 1.3, s: 0.36, ry: -0.3, rx: 0 },
-    { x: 0, y: 1.3, s: 0.4, ry: 0, rx: 0.05 },
+    { x: 0, y: 1.3, s: 0.36, ry: 0.5, rx: 0 }, { x: 0, y: 1.3, s: 0.4, ry: 0, rx: 0.05 },
   ];
+  // Móviles bajos: a partir de la segunda sección el logo encoge para no quedar detrás del texto; si no cabe, desaparece.
+  const lowKeys = (s) => KEYS_MOBILE.map((key, i) => (i ? { ...key, y: 1.7, s } : key));
+  const KEYS_LOW = lowKeys(0.18);
+  const KEYS_TINY = lowKeys(0);
   const lerp = (a, b, t) => a + (b - a) * t;
 
+  function keysForScreen() {
+    if (!isMobile()) return KEYS_DESKTOP;
+    if (window.innerHeight < 620) return KEYS_TINY;
+    return window.innerHeight < 760 ? KEYS_LOW : KEYS_MOBILE;
+  }
+
   function targetAt(p) {
-    const keys = isMobile() ? KEYS_MOBILE : KEYS_DESKTOP;
+    const keys = keysForScreen();
     const i = Math.max(0, Math.min(keys.length - 2, Math.floor(p)));
     const raw = Math.max(0, Math.min(1, p - i));
     const t = raw * raw * (3 - 2 * raw);
@@ -189,7 +197,7 @@
     if (reduce) { draw(); return; }
     function loop(now) {
       raf = requestAnimationFrame(loop);
-      if (document.hidden || covered) return;
+      if (document.hidden) return;
       draw(now);
     }
     raf = requestAnimationFrame(loop);
