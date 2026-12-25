@@ -8,6 +8,7 @@ añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la docume
 - **Capitán con equipos de SNP y LAPI:** la cuenta SNP se guarda siempre en el equipo de SNP, aunque el navegador tuviera abierto el de LAPI. En un equipo LAPI ya no se puede guardar. El enlace del recordatorio por correo abre también el equipo correcto.
 - **App:** si la búsqueda del equipo falla, el aviso «No hemos podido traer tu equipo de SNP» vuelve a salir en la campana con el motivo, también con SNP apagado en la app (`api/views_setup.py`).
 - **Cuenta SNP:** tras un fallo, la página dice por qué. Al editar la cuenta viniendo de la app se conserva «Volver a la app», y al guardar ya no se dice que SNP ha aceptado los datos si no se han comprobado.
+- **«Cargando tu equipo de SNP…» siempre termina:** si algo falla al guardar el equipo encontrado, o la búsqueda se queda colgada más de 10 minutos (30 si nadie la recoge), la franja desaparece de la app en vez de quedarse para siempre (`players/snp_import.py`, `api/views_home.py`).
 
 ## 23/12/2026 · Lo tuyo en la lista de la app
 

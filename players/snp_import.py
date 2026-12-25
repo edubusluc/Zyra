@@ -591,8 +591,10 @@ def _run(team_import):
         return _search_and_maybe_confirm(team_import, team_import.auto_confirm)
     except Exception:
         logger.exception("Ha fallado la búsqueda de «Completar equipo» de %s", team_import.club)
-        # Solo si sigue en marcha: si ya quedó con su error real, no se tapa con uno genérico.
-        SnpTeamImport.objects.filter(pk=team_import.pk, status=SnpTeamImport.RUNNING).update(
+        # Solo si sigue sin terminar: si ya quedó con su error real, no se tapa con uno genérico. Con confirmación automática
+        # también vale «lista»: si ha fallado al guardar, nadie la va a confirmar y la app se quedaría en «Cargando tu equipo…».
+        unfinished = [SnpTeamImport.RUNNING] + ([SnpTeamImport.READY] if team_import.auto_confirm else [])
+        SnpTeamImport.objects.filter(pk=team_import.pk, status__in=unfinished).update(
             status=SnpTeamImport.ERROR, message=_("Error inesperado al leer SNP."), finished_at=timezone.now(),
         )
         team_import.refresh_from_db()

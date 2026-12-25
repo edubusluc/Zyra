@@ -18,7 +18,7 @@ from match.models import Game, Match
 from match.phase import CLOSE_MATCH, CREATE_CALL, CREATE_GAMES, ENTER_RESULTS, phases_for, player_status
 from players import copy as player_copy
 from players import claim as player_claim
-from players import snp_service
+from players import snp_import, snp_service
 from players.models import Player, SnpTeamImport, current_season
 
 from .fields import invalid
@@ -72,6 +72,7 @@ def _snp_welcome(user, active):
         if membership.role != Membership.ADMIN:
             continue
         club = membership.club
+        snp_import.active_import(club)  # da por perdida la que se quedó colgada: la app no puede esperar para siempre
         team_import = (SnpTeamImport.objects.filter(club=club, source=SnpTeamImport.WEB, auto_confirm=True, created_at__gte=since)
                        .order_by("-created_at").first())
         if team_import is None:
