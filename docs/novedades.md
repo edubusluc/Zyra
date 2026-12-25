@@ -3,6 +3,12 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 25/12/2026 · Conectar SNP desde la app, sin callejones
+
+- **Capitán con equipos de SNP y LAPI:** la cuenta SNP se guarda siempre en el equipo de SNP, aunque el navegador tuviera abierto el de LAPI. En un equipo LAPI ya no se puede guardar. El enlace del recordatorio por correo abre también el equipo correcto.
+- **App:** si la búsqueda del equipo falla, el aviso «No hemos podido traer tu equipo de SNP» vuelve a salir en la campana con el motivo, también con SNP apagado en la app (`api/views_setup.py`).
+- **Cuenta SNP:** tras un fallo, la página dice por qué. Al editar la cuenta viniendo de la app se conserva «Volver a la app», y al guardar ya no se dice que SNP ha aceptado los datos si no se han comprobado.
+
 ## 23/12/2026 · Lo tuyo en la lista de la app
 
 - **App, Partidos:** la lista y el calendario dicen a cada jugador si está convocado, con quién juega y si le falta responder. `GET /matches` y `/matches/calendar` añaden `me` y `answer` a cada enfrentamiento abierto (`match/phase.py`, `player_statuses`).

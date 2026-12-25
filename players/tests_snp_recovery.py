@@ -162,7 +162,7 @@ class ReminderTests(RecoveryBase):
         self.assertEqual(len(sent), 1)
         self.assertEqual(sent[0].to, ["cap@example.com"])
         body = sent[0].body
-        self.assertIn(f"https://zyra.test{reverse('snp_account')}?en={self.club.public_id}&edit=1", body)
+        self.assertIn(f"https://zyra.test{reverse('snp_account')}?en={self.club.competition}&edit=1", body)
         self.assertNotIn("mala", body)
         self.failed.refresh_from_db()
         self.assertEqual(self.failed.reminders_sent, 1)

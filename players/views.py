@@ -388,6 +388,7 @@ def manage_roster(request):
     })
 
 
+@spaces.follow_space
 @club_admin_required
 @spaces.team_explicit("snp_account", checked_in_view=True)
 def snp_account(request):
@@ -396,7 +397,13 @@ def snp_account(request):
     Con la cuenta guardada se muestra una tarjeta con el usuario y la contraseña oculta; el
     formulario solo aparece al pulsar «Editar» (``?edit=1``), si todavía no hay cuenta o si
     lo enviado no es válido.
+
+    Con ``?en=snp`` (así la abren la app y el recordatorio por correo) cambia antes al equipo de esa competición: la sesión
+    del navegador puede tener activo el de LAPI. En un equipo de una competición sin SNP no se guarda ni se busca nada.
     """
+    if not request.club.rules.has_snp:
+        messages.error(request, _("La cuenta SNP es solo para equipos de SNP. Cambia a tu equipo de SNP para conectarla."))
+        return redirect("home")
     account = SnpAccount.objects.filter(club=request.club).first()
     username = None
     if account:
@@ -461,7 +468,17 @@ def snp_account(request):
     editing = account is None or username is None or request.method == "POST" or request.GET.get("edit") == "1"
     return render(request, "snp_account.html", {
         "form": form, "account": account, "username": username, "editing": editing, "from_app": from_app,
+        "failure_text": _search_failure_text(request.club) if account else "",
+        "card_url": reverse("snp_account") + ("?from=app" if from_app else ""),  # «Cancelar» al cambiar una cuenta ya guardada
     })
+
+
+def _search_failure_text(club):
+    """Por qué falló la última búsqueda del equipo en SNP, para «Cuenta SNP»; vacío si no ha fallado (o la canceló el capitán)."""
+    failed = snp_import.failed_web_import(club)
+    if failed is None or failed.status != SnpTeamImport.ERROR:
+        return ""
+    return snp_import.friendly_message(failed.error_kind, failed.message)
 
 
 def _start_app_search(request):

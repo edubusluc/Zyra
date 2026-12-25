@@ -224,7 +224,7 @@ class SnpAccountTests(TestCase):
         with mock.patch("players.views.snp_import.start_search") as start:
             response = self.client.post(reverse("snp_account"), form)
         self.assertContains(response, "zyraapp://snp-listo")
-        self.assertContains(response, "ya estamos trayendo tu equipo")
+        self.assertContains(response, "Ya estamos trayendo tu equipo")
         start.assert_called_once()
         self.assertTrue(start.call_args.kwargs["auto_confirm"])
         self.assertEqual(SnpAccount.objects.get(club=self.club).username, "capitan")
@@ -248,7 +248,47 @@ class SnpAccountTests(TestCase):
             response = self.client.post(reverse("snp_account"), form)
         start.assert_not_called()
         self.assertContains(response, "zyraapp://snp-listo")
-        self.assertNotContains(response, "ya estamos trayendo tu equipo")
+        self.assertNotContains(response, "Ya estamos trayendo tu equipo")
+
+    def test_editing_from_the_app_keeps_the_way_back(self):
+        # Con la cuenta ya guardada, «Editar» y «Cancelar» siguen sabiendo que se vino de la app.
+        self.make_account()
+        self.client.login(username="admin", password="pass-12345")
+        self.assertContains(self.client.get(reverse("snp_account"), {"from": "app"}), "?edit=1&amp;from=app")
+        form = self.client.get(reverse("snp_account"), {"edit": "1", "from": "app"})
+        self.assertContains(form, 'name="from" value="app"')
+        self.assertContains(form, f'href="{reverse("snp_account")}?from=app"')
+        self.assertNotContains(self.client.get(reverse("snp_account")), "from=app")
+
+    def test_failed_search_explains_why(self):
+        # Tras un fallo, «Cuenta SNP» dice el motivo; cancelada por el capitán, no dice nada.
+        self.make_account()
+        failed = SnpTeamImport.objects.create(club=self.club, source=SnpTeamImport.WEB, status=SnpTeamImport.ERROR,
+                                              error_kind=SnpScrapeError.DOWN, message="x")
+        self.client.login(username="admin", password="pass-12345")
+        self.assertContains(self.client.get(reverse("snp_account")), "SNP no responde ahora mismo")
+        SnpTeamImport.objects.filter(pk=failed.pk).update(status=SnpTeamImport.CANCELLED)
+        self.assertNotContains(self.client.get(reverse("snp_account")), "No hemos podido traer tu equipo de SNP")
+
+    def test_two_teams_the_account_goes_to_the_snp_one(self):
+        # Con el equipo de LAPI activo en el navegador, el enlace de la app (?en=snp) guarda la cuenta en el de SNP.
+        lapi = create_club("Club A Lapi", "Gijón", self.admin, competition="lapi")
+        self.client.login(username="admin", password="pass-12345")
+        self.client.get(reverse("club_home"), {"en": "lapi"})
+        page = self.client.get(reverse("snp_account"), {"en": "snp", "from": "app"})
+        self.assertContains(page, f'name="team" value="{self.club.public_id}"')
+        form = {"team": self.club.public_id, "username": "capitan", "password": "secreto", "from": "app"}
+        with mock.patch("players.views.snp_import.start_search") as start:
+            self.client.post(reverse("snp_account"), form)
+        self.assertEqual(start.call_args.args[0], self.club)
+        self.assertEqual([a.club for a in SnpAccount.objects.all()], [self.club])
+        # Y directamente sobre un equipo LAPI no se guarda ni se busca nada.
+        self.client.get(reverse("club_home"), {"en": "lapi"})
+        with mock.patch("players.views.snp_import.start_search") as start:
+            response = self.client.post(reverse("snp_account"), {**form, "team": lapi.public_id})
+        self.assertRedirects(response, reverse("home"), fetch_redirect_response=False)
+        start.assert_not_called()
+        self.assertFalse(SnpAccount.objects.filter(club=lapi).exists())
 
     def test_web_form_has_the_snp_check_hooks(self):
         self.client.login(username="admin", password="pass-12345")

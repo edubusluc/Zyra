@@ -63,7 +63,7 @@ class Command(BaseCommand):
     def remind(team_import, admins):
         """Envía el recordatorio a los capitanes y, si salió a alguno, lo anota; devuelve si salió."""
         club = team_import.club
-        path = f"{reverse('snp_account')}?en={club.public_id}&edit=1"
+        path = f"{reverse('snp_account')}?en={club.competition}&edit=1"
         url = settings.SITE_URL.rstrip("/") + path
         second = team_import.reminders_sent == 1
         delivered = False

@@ -51,12 +51,20 @@ def _onboarding(membership):
 
 
 def _sync(club, sync):
-    """Estado de «Sincronizar datos» (``snp_import.sync_task``) listo para JSON; None si no hace falta o si SNP está apagado en la app móvil (``snp_service.app_enabled``)."""
-    if sync is None or not snp_service.app_enabled():
+    """
+    Estado de «Sincronizar datos» (``snp_import.sync_task``) listo para JSON; None si no hace falta.
+
+    Con SNP apagado en la app móvil (``snp_service.app_enabled``) solo sale una búsqueda fallida (la que se lanza en la web que
+    abre la app), sin ``can_retry``: la app enseña el motivo y «Revisar cuenta SNP», que lleva a corregirla en la web.
+    """
+    if sync is None:
+        return None
+    in_app = snp_service.app_enabled()
+    if not in_app and sync["state"] != "failed":
         return None
     wait = sync["wait"]
     return {
-        "state": sync["state"], "message": sync["message"] or "", "can_retry": bool(sync["can_retry"]),
+        "state": sync["state"], "message": sync["message"] or "", "can_retry": bool(sync["can_retry"]) and in_app,
         "blocked": bool(sync["blocked"]), "service_off": bool(sync["service_off"]),
         "same_account": bool(sync["same_account"]),
         "attempted_at": timezone.localtime(sync["import"].created_at).isoformat() if sync.get("import") else None,
