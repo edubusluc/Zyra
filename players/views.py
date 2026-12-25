@@ -431,7 +431,7 @@ def snp_account(request):
                 form.add_error("password", _("Es la misma contraseña que SNP no aceptó. Escribe la correcta."))
             elif unchanged and from_app:
                 # Datos ya guardados (otro intento anterior): desde la app se sigue igual, lanzando la búsqueda y volviendo.
-                return render(request, "snp_app_done.html", {"started": _start_app_search(request)})
+                return _app_done(request)
             elif unchanged:
                 messages.info(request, _("No has cambiado ningún dato de la cuenta SNP."))
                 return redirect("snp_account")
@@ -446,7 +446,7 @@ def snp_account(request):
                 # Datos corregidos: el capitán vuelve a poder lanzar «Sincronizar datos» aunque hubiera fallado varias veces.
                 Club.objects.filter(pk=request.club.pk).update(snp_import_failures=0)
                 if from_app:
-                    return render(request, "snp_app_done.html", {"started": _start_app_search(request)})
+                    return _app_done(request)
                 if must_retype:
                     team_import, wait = snp_import.retry_after_account_fix(request.club, request.user)
                     if team_import:
@@ -471,6 +471,14 @@ def snp_account(request):
         "failure_text": _search_failure_text(request.club) if account else "",
         "card_url": reverse("snp_account") + ("?from=app" if from_app else ""),  # «Cancelar» al cambiar una cuenta ya guardada
     })
+
+
+def _app_done(request):
+    """
+    Cuenta guardada viniendo de la app: lanza la búsqueda y enseña «Volver a la app». Sin la barra de sincronización de la web,
+    que ya se ve en la app y cuyo «Cancelar» pararía la búsqueda recién lanzada.
+    """
+    return render(request, "snp_app_done.html", {"started": _start_app_search(request), "sync_running": None})
 
 
 def _search_failure_text(club):

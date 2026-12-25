@@ -260,6 +260,23 @@ class SnpAccountTests(TestCase):
         self.assertContains(form, f'href="{reverse("snp_account")}?from=app"')
         self.assertNotContains(self.client.get(reverse("snp_account")), "from=app")
 
+    def test_leaving_without_saving_goes_back_to_the_app(self):
+        """Abierta desde la app, «volver» y «Cancelar» llevan a la app; desde la web, a Equipo."""
+        self.client.login(username="admin", password="pass-12345")
+        page = self.client.get(reverse("snp_account"), {"from": "app"}).content.decode()
+        self.assertEqual(page.count('href="zyraapp://snp-listo"'), 2)
+        self.assertNotIn("zyraapp://", self.client.get(reverse("snp_account")).content.decode())
+
+    def test_page_after_saving_from_the_app_cannot_cancel_the_search(self):
+        """La barra de sincronización de la web, con su «Cancelar», no sale en la página que devuelve a la app."""
+        self.client.login(username="admin", password="pass-12345")
+        form = {"team": self.club.public_id, "username": "capitan", "password": "secreto", "from": "app"}
+        with mock.patch("players.snp_import._wake_queue"), self.settings(SNP_IMPORT_INLINE=False):
+            response = self.client.post(reverse("snp_account"), form)
+        self.assertTrue(SnpTeamImport.objects.filter(club=self.club, status=SnpTeamImport.RUNNING).exists())
+        self.assertNotContains(response, "data-sync-stage")
+        self.assertContains(self.client.get(reverse("snp_account")), "data-sync-stage")
+
     def test_failed_search_explains_why(self):
         # Tras un fallo, «Cuenta SNP» dice el motivo; cancelada por el capitán, no dice nada.
         self.make_account()
