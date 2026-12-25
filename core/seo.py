@@ -77,7 +77,7 @@ def landing_faq():
         ),
         (
             _("¿Necesito instalar algo?"),
-            _("No. Zyra funciona en el navegador del móvil y del ordenador, en español y en inglés."),
+            _("No. Zyra funciona en el navegador del móvil y del ordenador, en español y en inglés. En iPhone tienes además la app, también gratis."),
         ),
     ]
 

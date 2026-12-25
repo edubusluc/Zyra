@@ -28,6 +28,7 @@
     <a href="#analiza"><span>{% translate "Analiza" %}</span></a>
     <a href="#compite"><span>{% translate "Compite" %}</span></a>
     <a href="#app"><span>{% translate "Zyra en tu iPhone" %}</span></a>
+    <a href="#dudas"><span>{% translate "Dudas" %}</span></a>
     <a href="#cuenta"><span>{% translate "Crear cuenta" %}</span></a>
 </nav>
 
@@ -52,11 +53,11 @@
         <p class="z-l-lead">{% translate "Convoca jugadores para cada partido, registra los cambios y envía el informe de la convocatoria en PDF por email." %}</p>
         <div class="z-l-demo" aria-hidden="true">
             <div class="z-l-row"><span class="z-l-av">J1</span>{{ pl }} 1<span class="z-l-sp"></span><span class="z-l-chip is-ok">{% translate "Convocado" %}</span></div>
-            <div class="z-l-row"><span class="z-l-av">J2</span>{{ pl }} 2<span class="z-l-sp"></span><span class="z-l-chip is-ok">{% translate "Convocado" %}</span></div>
-            <div class="z-l-row"><span class="z-l-av">J3</span>{{ pl }} 3<span class="z-l-sp"></span><span class="z-l-chip is-pe">{% translate "Pendiente" %}</span></div>
-            <div class="z-l-row"><span class="z-l-av">J4</span>{{ pl }} 4<span class="z-l-sp"></span><span class="z-l-chip is-ko">{% translate "No puede" %}</span></div>
+            <div class="z-l-row"><span class="z-l-av">J2</span>{{ pl }} 2<span class="z-l-sp"></span><span class="z-l-chip is-pe">{% translate "Pendiente" %}</span></div>
+            <div class="z-l-row"><span class="z-l-av">J3</span>{{ pl }} 3<span class="z-l-sp"></span><span class="z-l-chip is-ko">{% translate "No puede" %}</span></div>
             <div class="z-l-row is-hl">{% translate "Informe de la convocatoria" %}<span class="z-l-sp"></span><span class="z-l-chip is-ok">{% translate "PDF enviado" %}</span></div>
         </div>
+        {% include 'includes/landing_guides.html' with section='convoca' %}
     </div>
 </section>
 
@@ -71,6 +72,7 @@
             <div class="z-l-row"><b>P3</b>{{ pl }} 5 / {{ pl }} 6<span class="z-l-sp"></span>4-6 · 2-6</div>
             <div class="z-l-row is-hl">{% translate "Alineación sugerida" %}<span class="z-l-sp"></span><span class="z-l-chip is-ok">{% translate "Aplicar" %}</span></div>
         </div>
+        {% include 'includes/landing_guides.html' with section='alinea' %}
     </div>
 </section>
 
@@ -100,6 +102,7 @@
             <div class="z-l-card z-l-comp"><span class="z-comp-badge z-comp-badge--snp">SNP</span><strong>{% translate "Liga SNP" %}</strong><p>{% translate "Enfrentamientos por equipos con categoría (Future, 500, 1000, Grand Slam), puntos SNP por jugador y orden de parejas como en la liga." %}</p></div>
             <div class="z-l-card z-l-comp"><span class="z-comp-badge z-comp-badge--lapi">LAPI</span><strong>{% translate "Liga LAPI" %}</strong><p>{% translate "Liga, playoffs y fase final, clasificación por puntos (4 / 3 / 1) y estadísticas propias de la competición." %}</p></div>
         </div>
+        {% include 'includes/landing_guides.html' with section='compite' %}
     </div>
 </section>
 
@@ -120,49 +123,34 @@
     </div>
 </section>
 
+<section class="z-l-sec" id="dudas" data-section aria-labelledby="dudas-title">
+    <div class="z-l-col">
+        <p class="z-l-kick">06 · {% translate "Preguntas frecuentes" %}</p>
+        <h2 id="dudas-title">{% translate "Dudas" %}</h2>
+        <div class="z-l-demo z-l-faq">
+            {% for question, answer in faq %}
+            <details name="faq">
+                <summary><h3>{{ question }}</h3><i class="fa-solid fa-plus" aria-hidden="true"></i></summary>
+                <p>{{ answer }}</p>
+            </details>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
 <section class="z-l-sec z-l-final" id="cuenta" data-section aria-labelledby="cuenta-title">
     <p class="z-l-kick">{% translate "Gratis para capitanes y clubes" %}</p>
     <h2 id="cuenta-title">{% translate "Sube el nivel de tu equipo" %}</h2>
+    <ol class="z-l-steps">
+        <li><div><strong>{% translate "Registra tu equipo" %}</strong><p>{% translate "Crea la cuenta del capitán y el equipo con el que compites." %}</p></div></li>
+        <li><div><strong>{% translate "Añade a tu equipo" %}</strong><p>{% translate "Da de alta a los jugadores e invítalos a unirse al club." %}</p></div></li>
+        <li><div><strong>{% translate "Juega y mide" %}</strong><p>{% translate "Convoca, apunta los resultados y mira qué parejas rinden mejor." %}</p></div></li>
+    </ol>
     <div class="z-l-dock">
         <a class="z-l-btn is-primary" href="{% url 'register' %}">{% translate "Crear cuenta" %}</a>
         <a class="z-l-btn" href="{% url 'login' %}">{% translate "Iniciar sesión" %}</a>
     </div>
 </section>
-
-{# Resto de la portada (cómo funciona, guías, preguntas): contenido para buscadores y para quien quiere leer más. #}
-<div class="z-l-more" data-more>
-<section class="z-landing-section" aria-labelledby="steps-title">
-    <h2 id="steps-title" class="z-landing-title">{% translate "Cómo funciona" %}</h2>
-    <ol class="z-steps">
-        <li class="z-card"><strong>{% translate "Registra tu equipo" %}</strong> {% translate "Crea la cuenta del capitán y el equipo con el que compites." %}</li>
-        <li class="z-card"><strong>{% translate "Añade a tu equipo" %}</strong> {% translate "Da de alta a los jugadores e invítalos a unirse al club." %}</li>
-        <li class="z-card"><strong>{% translate "Juega y mide" %}</strong> {% translate "Convoca, apunta los resultados y deja que las estadísticas te digan qué parejas rinden mejor." %}</li>
-    </ol>
-</section>
-
-<section class="z-landing-section" aria-labelledby="guides-title">
-    <h2 id="guides-title" class="z-landing-title">{% translate "Guías para capitanes" %}</h2>
-    <div class="z-features">
-        {% for guide, title in guides %}
-        <a class="z-card z-feature text-decoration-none" href="{% url 'guide_detail' guide.slug %}">
-            <h3>{{ title }}</h3>
-        </a>
-        {% endfor %}
-    </div>
-</section>
-
-<section class="z-landing-section" aria-labelledby="faq-title">
-    <h2 id="faq-title" class="z-landing-title">{% translate "Preguntas frecuentes" %}</h2>
-    <div class="z-faq">
-        {% for question, answer in faq %}
-        <details class="z-card">
-            <summary><h3>{{ question }}</h3></summary>
-            <p>{{ answer }}</p>
-        </details>
-        {% endfor %}
-    </div>
-</section>
-</div>
 
 {{ structured_data }}
 <script src="{% static 'js/landing-scene.js' %}" defer></script>

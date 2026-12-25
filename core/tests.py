@@ -353,9 +353,12 @@ class HomeTests(TestCase):
         self.assertNotIn('class="z-header"', html)
         self.assertEqual(html.count(f'href="{reverse("register")}">Crear cuenta'), 2)
         self.assertEqual(html.count(f'href="{reverse("login")}">Iniciar sesión'), 2)
-        for section in ("inicio", "convoca", "alinea", "analiza", "compite", "app", "cuenta"):
+        for section in ("inicio", "convoca", "alinea", "analiza", "compite", "app", "dudas", "cuenta"):
             self.assertIn(f'id="{section}"', html)
             self.assertIn(f'href="#{section}"', html)
+        # «Crear cuenta» cierra la portada: detrás solo queda el pie.
+        self.assertLess(html.index('id="dudas"'), html.index('id="cuenta"'))
+        self.assertNotIn("<section", html[html.index('id="cuenta"'):])
         self.assertNotIn("Volver arriba", html)
         english = self.client.get(reverse("home") + "?lang=en").content.decode()
         self.assertIn("Create account", english)

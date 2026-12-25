@@ -3,6 +3,11 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 25/12/2026 · La portada termina en «Crear cuenta»
+
+- Desaparece el bloque que iba detrás de los botones finales y su contenido pasa a las secciones: cada guía se enlaza desde la suya (la plantilla en Convoca, las parejas en Alinea y los puntos SNP en Compite), las preguntas frecuentes son la sección «Dudas» con su punto lateral y los tres pasos van en «Crear cuenta».
+- En portátiles con poca altura cada sección cabe entera. En móviles bajos el logo encoge para no quedar detrás del texto, y «Iniciar sesión» ya no se parte en dos líneas. La respuesta sobre instalar algo menciona la app de iPhone.
+
 ## 23/12/2026 · Lo tuyo en la lista de la app
 
 - **App, Partidos:** la lista y el calendario dicen a cada jugador si está convocado, con quién juega y si le falta responder. `GET /matches` y `/matches/calendar` añaden `me` y `answer` a cada enfrentamiento abierto (`match/phase.py`, `player_statuses`).
