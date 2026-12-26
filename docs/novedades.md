@@ -8,6 +8,10 @@ añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la docume
 - **App:** cada enfrentamiento dice el escudo de los dos equipos (`crest` en `local` y `visiting`) y la lista de rivales al crear uno, el de cada rival. Con ellos la próxima versión de la app enseña la foto del equipo en lugar de sus iniciales (`api/views_home.py`, `api/views_create_match.py`).
 - **App, capitán y gestores:** la foto del equipo se podrá cambiar desde «Datos del equipo». `GET` y `PUT /teams/<id>/own-team` incluyen `photo` (`api/views_own_team.py`).
 
+## 26/12/2026 · Iniciar sesión sin desplazarse
+
+- **Iniciar sesión y elegir cómo usar Zyra** caben enteras en portátiles y en la mayoría de móviles, con el pie en una línea. Según el alto de la ventana, el logotipo sube a la altura de la flecha, se ajustan espacios y controles y la vista previa encoge (`static/login.css`). Google y Apple van uno al lado del otro también en móvil.
+
 ## 25/12/2026 · Conectar SNP desde la app, sin callejones
 
 - **Capitán con equipos de SNP y LAPI:** la cuenta SNP se guarda siempre en el equipo de SNP, aunque el navegador tuviera abierto el de LAPI. En un equipo LAPI ya no se puede guardar. El enlace del recordatorio por correo abre también el equipo correcto.
