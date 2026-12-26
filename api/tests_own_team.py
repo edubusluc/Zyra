@@ -1,7 +1,13 @@
 """Tests de ``GET/PUT /api/v1/teams/<id>/own-team`` (edición del equipo propio)."""
-from django.urls import reverse
+import base64
+import io
+from unittest import mock
 
-from core.models import Membership
+from django.urls import reverse
+from PIL import Image
+
+from core.models import Membership, PhotoCheck
+from core.moderation import Moderation
 from team.models import divisions_for
 
 from .tests_notices import NoticesBase
@@ -58,3 +64,32 @@ class OwnTeamApiTests(NoticesBase):
         self.assertEqual((r.status_code, r.json()["error"]), (400, "validation_error"))
         self.assertIn("name", r.json()["fields"])
         self.assertIn("division", r.json()["fields"])
+
+    def test_photo(self):
+        """Capitán y gestor cambian la foto: conserva la transparencia, y guardar sin ``photo`` no la toca."""
+        Membership.objects.filter(user=self.marta, club=self.club).update(role=Membership.MANAGER)
+        buffer = io.BytesIO()
+        Image.new("RGBA", (64, 64), (0, 128, 0, 0)).save(buffer, "PNG")
+        photo = base64.b64encode(buffer.getvalue()).decode()
+        team = self.club.own_team
+        seen = set()
+        for token in (self.captain_token, self.token):
+            with mock.patch("core.moderation.moderate", return_value=Moderation(PhotoCheck.APPROVED)):
+                r = self.put({"photo": photo}, token)
+            self.assertEqual(r.status_code, 200, r.content)
+            team.refresh_from_db()
+            self.assertEqual(r.json()["photo"], team.photo.url)
+            seen.add(team.photo.name)
+        self.assertEqual(len(seen), 2)
+        self.assertEqual(PhotoCheck.objects.latest("pk").uploaded_by, self.marta)
+        with team.photo.open() as saved, Image.open(saved) as image:
+            self.assertEqual(image.mode, "RGBA")
+        self.assertEqual(self.put({"name": "Norte C"}).json()["photo"], team.photo.url)
+
+    def test_bad_photo(self):
+        """Lo que no es una imagen da error en ``photo`` y no cambia nada."""
+        for bad in ("###", base64.b64encode(b"no soy una imagen").decode()):
+            r = self.put({"name": "Otro", "photo": bad})
+            self.assertEqual(r.status_code, 400)
+            self.assertIn("photo", r.json()["fields"])
+        self.assertNotEqual(self.club.own_team.__class__.objects.get(pk=self.club.own_team.pk).name, "Otro")
