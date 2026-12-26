@@ -3,6 +3,10 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 26/12/2026 · Iniciar sesión sin desplazarse
+
+- **Iniciar sesión y elegir cómo usar Zyra** caben enteras en portátiles y en la mayoría de móviles, con el pie en una línea. Según el alto de la ventana, el logotipo sube a la altura de la flecha, se ajustan espacios y controles y la vista previa encoge (`static/login.css`). Google y Apple van uno al lado del otro también en móvil.
+
 ## 25/12/2026 · Conectar SNP desde la app, sin callejones
 
 - **Capitán con equipos de SNP y LAPI:** la cuenta SNP se guarda siempre en el equipo de SNP, aunque el navegador tuviera abierto el de LAPI. En un equipo LAPI ya no se puede guardar. El enlace del recordatorio por correo abre también el equipo correcto.
