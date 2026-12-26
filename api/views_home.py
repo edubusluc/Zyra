@@ -101,8 +101,11 @@ def _kind_label(match):
 
 
 def _side(team, name):
-    """Un lado del enfrentamiento: nombre y si es el equipo propio (``team`` puede faltar si el rival se escribió a mano)."""
-    return {"name": name, "is_own": bool(team and team.is_own)}
+    """
+    Un lado del enfrentamiento: nombre, si es el equipo propio y su escudo (``crest``, ruta o URL; None sin foto).
+    ``team`` puede faltar si el rival se escribió a mano.
+    """
+    return {"name": name, "is_own": bool(team and team.is_own), "crest": team.photo.url if team and team.photo else None}
 
 
 def _me(status, linked, can_manage, has_games=False):

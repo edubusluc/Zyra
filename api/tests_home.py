@@ -172,11 +172,21 @@ class HomeUpcomingTests(TestCase):
         self.assertEqual((item["id"], item["days_left"], item["time"], item["location"]),
                          (str(m.public_id), 0, "17:30", "Pistas Norte"))
         self.assertIn("google.com/maps", item["maps_url"])
-        self.assertEqual(item["local"], {"name": "Club Norte", "is_own": True})
-        self.assertEqual(item["visiting"], {"name": "Club Este", "is_own": False})
+        self.assertEqual(item["local"], {"name": "Club Norte", "is_own": True, "crest": None})
+        self.assertEqual(item["visiting"], {"name": "Club Este", "is_own": False, "crest": None})
         self.assertEqual(item["competition"], "snp")
         self.assertEqual(item["web_path"], reverse("call_for_match", args=[m.public_id]))
         self.assertFalse(item["neutral_venue"])
+
+    def test_crests(self):
+        """Cada lado lleva su escudo; sin foto o con un rival escrito a mano, ``null`` (la app pinta las iniciales)."""
+        Team.objects.filter(pk=self.club.own_team.pk).update(photo="teams/norte.webp")
+        self.match(days=1)
+        item = self.upcoming()[0]
+        self.assertTrue(item["local"]["crest"].endswith("teams/norte.webp"))
+        self.assertIsNone(item["visiting"]["crest"])
+        Match.objects.all().update(visiting=None)
+        self.assertIsNone(self.upcoming()[0]["visiting"]["crest"])
 
     def test_without_time_or_location(self):
         """Sin hora ni lugar (sede neutral sin lugar): ``null`` y la app dice «Sin ubicación»."""
