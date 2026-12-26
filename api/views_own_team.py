@@ -2,6 +2,7 @@
 Edición del equipo propio en la API: ``GET/PUT /teams/<id>/own-team``. Usa el mismo formulario que la web (``team.forms.Teamform``,
 vista ``edit_team``): nombre, categoría, país, división, sede, hora habitual y foto.
 """
+from django.db import transaction
 from django.utils.translation import gettext as _
 
 from match.locations import propagate_team_location
@@ -56,6 +57,8 @@ class OwnTeamView(ApiView):
             raise ApiError("validation_error", _("Revisa los datos del formulario."), 400, extra={"fields": {
                 name: [str(e) for e in errors] for name, errors in form.errors.items()}})
         old_location = team.location
-        team = form.save()
-        moved = propagate_team_location(team, old_location)
+        # En una transacción: al cambiar la foto, el fichero antiguo se borra tras confirmarla (core.images) y solo si nadie lo usa ya.
+        with transaction.atomic():
+            team = form.save()
+            moved = propagate_team_location(team, old_location)
         return json_ok({**_team_json(club, team), "moved": moved})
