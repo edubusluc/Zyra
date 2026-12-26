@@ -38,7 +38,8 @@ def _form_options(request, club):
     form = MatchForm(club=club, user=request.user)
     own = club.own_team
     time = form.initial.get("start_time")
-    rivals = [{"id": str(t.public_id), "name": t.name, "location": t.location or ""}
+    rivals = [{"id": str(t.public_id), "name": t.name, "location": t.location or "",
+               "crest": t.photo.url if t.photo else None}
               for t in Team.objects.filter(club=club, is_own=False, in_group=True).order_by("name")]
     return {
         "rules": _rules(club),

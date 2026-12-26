@@ -3,6 +3,10 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 26/12/2026 · Los escudos llegan a la app
+
+- **App:** cada enfrentamiento dice el escudo de los dos equipos (`crest` en `local` y `visiting`) y la lista de rivales al crear uno, el de cada rival. Con ellos la próxima versión de la app enseña la foto del equipo en lugar de sus iniciales (`api/views_home.py`, `api/views_create_match.py`).
+
 ## 25/12/2026 · Conectar SNP desde la app, sin callejones
 
 - **Capitán con equipos de SNP y LAPI:** la cuenta SNP se guarda siempre en el equipo de SNP, aunque el navegador tuviera abierto el de LAPI. En un equipo LAPI ya no se puede guardar. El enlace del recordatorio por correo abre también el equipo correcto.

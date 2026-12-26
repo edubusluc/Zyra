@@ -713,9 +713,23 @@ class CreateMatchApiTests(TestCase):
         self.assertEqual([t["id"] for t in data["teams"]], [str(self.club.public_id)])
         url = reverse("api_match_new") + f"?team={self.club.public_id}"
         options = self.client.get(url, **self.auth(self.captain_token)).json()
-        self.assertEqual([r["name"] for r in options["rivals"]], ["Club Este"])
+        self.assertEqual([(r["name"], r["crest"]) for r in options["rivals"]], [("Club Este", None)])
         self.assertIn("match_types", options["rules"])
         self.assertEqual(options["defaults"]["own_team"], self.club.own_team.name)
+
+    def test_crests_of_both_sides(self):
+        """El escudo de cada equipo sale en las opciones al crear y en los dos lados de la ficha y de la lista."""
+        Team.objects.filter(pk=self.rival.pk).update(photo="teams/este.webp")
+        url = reverse("api_match_new") + f"?team={self.club.public_id}"
+        options = self.client.get(url, **self.auth(self.captain_token)).json()
+        self.assertTrue(options["rivals"][0]["crest"].endswith("teams/este.webp"))
+        ficha = self.client.get(reverse("api_match", args=[self.match.public_id]), **self.auth(self.captain_token)).json()["match"]
+        rows = self.client.get(reverse("api_matches") + "?all=1", **self.auth(self.captain_token)).json()["matches"]
+        row = next(m for m in rows if m["id"] == str(self.match.public_id))
+        for data in (ficha, row):
+            crests = {data[side]["is_own"]: data[side]["crest"] for side in ("local", "visiting")}
+            self.assertIsNone(crests[True])
+            self.assertTrue(crests[False].endswith("teams/este.webp"))
 
     def test_players_cannot_create(self):
         """Un jugador (no gestiona) recibe 403 al pedir el equipo y al crear; un equipo ajeno, 404."""
