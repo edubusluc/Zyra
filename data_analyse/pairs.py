@@ -75,7 +75,7 @@ def _current_run(results):
 def club_game_log(club, season=None, match_type=None):
     """
     Partidos cerrados del club en orden cronológico (de un tipo de partido si se indica). Cada elemento:
-    {'pair': (id, id), 'local': bool, 'won': bool, 'season', 'match_id', 'date', 'rival', 'n_game',
+    {'pair': (id, id), 'local': bool, 'won': bool, 'season', 'match_id', 'match_public_id', 'date', 'rival', 'n_game',
     'points', 'sets'} (``sets``: sets jugados desde el lado del club, ver data_analyse.sets).
     """
     games = (
@@ -106,6 +106,7 @@ def club_game_log(club, season=None, match_type=None):
             'won': won,
             'season': g.match.season,
             'match_id': g.match_id,
+            'match_public_id': g.match.public_id,
             'date': g.match.start_date,
             'rival': g.match.rival_label,
             'n_game': g.n_game,

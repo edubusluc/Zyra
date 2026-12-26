@@ -104,7 +104,7 @@ def my_form(club, player, today=None, others=()):
 
     ``others``: jugadores de la misma cuenta en otras competiciones (cada uno en su club). Sus partidos y
     convocatorias se suman (son partidos ganados y perdidos, no puntos); entonces ``last_games`` dice la
-    competición de cada uno de los últimos partidos y ``by_competition`` trae el desglose (``code``,
+    competición de cada uno de los últimos partidos (y siempre su enfrentamiento, ``match_id``) y ``by_competition`` trae el desglose (``code``,
     ``name``, ``wins``, ``losses``, ``called``, ``played``, ``called_pct``: tramo de la barra). Los puntos
     SNP son del jugador de la SNP.
     """
@@ -129,7 +129,8 @@ def my_form(club, player, today=None, others=()):
     snp_player = next((p for p in [player, *others] if p.club.rules.has_snp), None)
     return {
         "last": results[-LAST_GAMES:],
-        "last_games": [{"won": g["won"], "code": g["code"], "rival": g["rival"], "date": g["date"].isoformat() if g["date"] else None}
+        "last_games": [{"won": g["won"], "code": g["code"], "rival": g["rival"], "date": g["date"].isoformat() if g["date"] else None,
+                        "match_id": str(g["match_public_id"])}
                        for g in entries[-LAST_GAMES:]],
         "by_competition": by_competition if others else [],
         "run": pairs._current_run(results),

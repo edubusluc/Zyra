@@ -399,6 +399,11 @@ class HomeMyFormTests(TestCase):
         self.assertEqual([g["won"] for g in form["last_games"]], [False, True, True, True])
         # Cada partido trae el rival y la fecha (``yyyy-MM-dd``) para pintar la lista de últimos partidos.
         self.assertTrue(all(g["rival"] and len(g["date"]) == 10 for g in form["last_games"]))
+        # Y su enfrentamiento, para abrirlo: el jugador puede ver su ficha en la API.
+        self.assertEqual([g["match_id"] for g in form["last_games"]],
+                         [str(m.public_id) for m in Match.objects.filter(club=self.club).order_by("start_date")])
+        r = self.client.get(reverse("api_match", args=[form["last_games"][-1]["match_id"]]), HTTP_AUTHORIZATION=f"Bearer {self.token}")
+        self.assertEqual(r.status_code, 200)
         self.assertEqual(form["run"], {"kind": "V", "count": 3})
         self.assertEqual((form["called"], form["played"], form["played_pct"]), (4, 4, 100))
         self.assertEqual(form["by_competition"], [])
