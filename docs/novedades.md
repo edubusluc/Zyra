@@ -6,6 +6,7 @@ añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la docume
 ## 26/12/2026 · Los escudos llegan a la app
 
 - **App:** cada enfrentamiento dice el escudo de los dos equipos (`crest` en `local` y `visiting`) y la lista de rivales al crear uno, el de cada rival. Con ellos la próxima versión de la app enseña la foto del equipo en lugar de sus iniciales (`api/views_home.py`, `api/views_create_match.py`).
+- **App, capitán y gestores:** la foto del equipo se podrá cambiar desde «Datos del equipo». `GET` y `PUT /teams/<id>/own-team` incluyen `photo` (`api/views_own_team.py`).
 
 ## 25/12/2026 · Conectar SNP desde la app, sin callejones
 
