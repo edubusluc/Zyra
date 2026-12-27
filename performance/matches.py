@@ -90,8 +90,12 @@ def suggestions(user, recordings):
             return float("inf")
         return abs((starts_at(match) - recording.started_at).total_seconds())
 
-    return {r.id: sorted((m for m in matches if m.id in called and m.start_date == days[r.id]), key=lambda m: distance(r, m))
-            for r in recordings}
+    def options(recording):
+        """Enfrentamientos de ese día en los que está convocado, el más cercano primero."""
+        same_day = [m for m in matches if m.id in called and m.start_date == days[recording.id]]
+        return sorted(same_day, key=lambda m: distance(recording, m))
+
+    return {r.id: options(r) for r in recordings}
 
 
 def starts_at(match):
@@ -105,6 +109,18 @@ def partner_name(game, slot):
     """Nombre del compañero de quien ocupa ``slot`` en ``game`` ('' si no hay)."""
     other = slot.replace("_1_", "_2_") if "_1_" in slot else slot.replace("_2_", "_1_")
     return game.player_name(other)
+
+
+def _team_result(game, slot):
+    """Lo que cambia en ``results`` por el partido ``game``, visto desde la pareja de quien ocupa ``slot``."""
+    local = slot.endswith("local")
+    data = {"partner": partner_name(game, slot), "game": game.n_game}
+    result = next(iter(game.results.all()), None)
+    if result:
+        data["sets"] = [(a, b) if local else (b, a) for a, b in result.sets() if None not in (a, b)]
+        data["incomplete"] = result.filled_sets > 0
+        data["won"] = (game.winner == outcomes.WINNER_LOCAL) == local if game.winner else None
+    return data
 
 
 def results(user, recordings):
@@ -123,14 +139,7 @@ def results(user, recordings):
             sets = [tuple(s) for s in r.training_sets]
             data.update(sets=sets, won=calc.sets_won(sets), partner=r.training_partner)
         elif r.match_id in mine:
-            game, slot = mine[r.match_id]
-            local = slot.endswith("local")
-            data.update(partner=partner_name(game, slot), game=game.n_game)
-            result = next(iter(game.results.all()), None)
-            if result:
-                sets = [(a, b) if local else (b, a) for a, b in result.sets() if None not in (a, b)]
-                data.update(sets=sets, incomplete=result.filled_sets > 0,
-                            won=(game.winner == outcomes.WINNER_LOCAL) == local if game.winner else None)
+            data.update(_team_result(*mine[r.match_id]))
         out[r.id] = data
     return out
 

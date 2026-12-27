@@ -60,6 +60,7 @@ from .templatetags.backoffice_tags import duration as duration_filter
 User = get_user_model()
 
 PAGE_SIZE = 25
+SERVICES_URL = "backoffice:services"
 
 
 def _page(request, qs):
@@ -500,7 +501,7 @@ def service_snp_toggle(request):
     snp_service.set_enabled(enable, user=request.user, reason=request.POST.get("reason", "").strip())
     audit(request, "service.snp", label="SNP", enabled=enable, reason=request.POST.get("reason", "").strip()[:300])
     messages.success(request, _("Servicio de SNP activado.") if enable else _("Servicio de SNP apagado: los capitanes verán que no está disponible."))
-    return redirect("backoffice:services")
+    return redirect(SERVICES_URL)
 
 
 @staff_required
@@ -516,7 +517,7 @@ def service_snp_app_toggle(request):
     audit(request, "service.snp_app", label="SNP en la app", enabled=enable, reason=reason[:300])
     messages.success(request, _("SNP activado en la app móvil.") if enable
                      else _("SNP apagado en la app móvil: esas opciones se hacen desde la web."))
-    return redirect("backoffice:services")
+    return redirect(SERVICES_URL)
 
 
 @staff_required
@@ -528,7 +529,7 @@ def service_performance_toggle(request):
     performance_switch.set_enabled(enable, user=request.user, reason=reason)
     audit(request, "service.performance", label="Rendimiento", enabled=enable, reason=reason[:300])
     messages.success(request, _("Rendimiento activado.") if enable else _("Rendimiento apagado: nadie puede enviar ni ver datos del reloj."))
-    return redirect("backoffice:services")
+    return redirect(SERVICES_URL)
 
 
 @staff_required

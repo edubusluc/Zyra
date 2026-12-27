@@ -29,7 +29,12 @@ def zones(points, every, max_pulse):
             continue
         # En enteros: con decimales, un 70 % exacto podría caer en la zona de abajo.
         pct = p * 100
-        zone = "low" if pct < ZONE_LIMITS[0] * max_pulse else "mid" if pct <= ZONE_LIMITS[1] * max_pulse else "high"
+        if pct < ZONE_LIMITS[0] * max_pulse:
+            zone = "low"
+        elif pct <= ZONE_LIMITS[1] * max_pulse:
+            zone = "mid"
+        else:
+            zone = "high"
         out[zone] += every
     return out
 
