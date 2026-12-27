@@ -55,6 +55,16 @@ def thirds(points, every, seconds):
     return [pulse_between(points, every, edges[i], edges[i + 1])[0] for i in range(3)]
 
 
+def _between(known, i):
+    """El valor del tramo ``i``: el suyo o, si falta, el que le toca entre los dos conocidos más cercanos (o el único que haya)."""
+    if i in known:
+        return known[i]
+    left, right = max((k for k in known if k < i), default=None), min((k for k in known if k > i), default=None)
+    if left is None or right is None:
+        return known[right if left is None else left]
+    return known[left] + (known[right] - known[left]) * (i - left) / (right - left)
+
+
 def resample(points, every, seconds, bins=CURVE_BINS):
     """
     La curva en ``bins`` tramos iguales de la duración, para juntar partidos que no duran lo mismo. Un tramo sin lecturas toma el valor
@@ -67,16 +77,8 @@ def resample(points, every, seconds, bins=CURVE_BINS):
         if p is not None:
             groups[min(bins - 1, i * every * bins // seconds)].append(p)
     out = [mean(g) for g in groups]
-    known = [i for i, v in enumerate(out) if v is not None]
-    for i, value in enumerate(out):
-        if value is None:
-            left = max((k for k in known if k < i), default=None)
-            right = min((k for k in known if k > i), default=None)
-            if left is None or right is None:
-                out[i] = out[right if left is None else left]
-            else:
-                out[i] = out[left] + (out[right] - out[left]) * (i - left) / (right - left)
-    return out
+    known = {i: v for i, v in enumerate(out) if v is not None}
+    return [_between(known, i) for i in range(bins)]
 
 
 def average_curve(curves):

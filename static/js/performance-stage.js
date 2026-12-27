@@ -36,6 +36,45 @@
     });
   }
 
+  function fit(layer) {
+    const width = layer.canvas.clientWidth;
+    const height = layer.canvas.clientHeight;
+    layer.renderer.setSize(width, height, false);
+    layer.camera.aspect = width / height;
+    layer.camera.fov = (2 * Math.atan(height / 2 / DISTANCE) * 180) / Math.PI;
+    layer.camera.position.z = DISTANCE;
+    layer.camera.updateProjectionMatrix();
+  }
+
+  // Centro y tamaño de un elemento de la página en la escena del lienzo.
+  function place(layer, element) {
+    const base = layer.canvas.getBoundingClientRect();
+    const box = element.getBoundingClientRect();
+    return {
+      x: box.left + box.width / 2 - base.left - base.width / 2,
+      y: base.height / 2 - (box.top + box.height / 2 - base.top),
+      width: box.width,
+      height: box.height,
+    };
+  }
+
+  function soften(group, factor) {
+    group.traverse((node) => [node.material ?? []].flat().forEach((material) => {
+      if (material.envMapIntensity === undefined || material.userData.soft) return;
+      material.envMapIntensity *= factor;
+      material.userData.soft = true;
+    }));
+  }
+
+  function remove(layer, group) {
+    if (!group) return;
+    layer.scene.remove(group);
+    group.traverse((node) => {
+      node.geometry?.dispose();
+      [node.material ?? []].flat().forEach((material) => { material.map?.dispose(); material.dispose(); });
+    });
+  }
+
   function start() {
     const T = window.THREE;
     const standard = (color, metalness, roughness, extra) => new T.MeshStandardMaterial({ color, metalness, roughness, ...extra });
@@ -73,28 +112,6 @@
       const { texture } = generator.fromScene(scene, 0.03);
       generator.dispose();
       return texture;
-    }
-
-    function fit(layer) {
-      const width = layer.canvas.clientWidth;
-      const height = layer.canvas.clientHeight;
-      layer.renderer.setSize(width, height, false);
-      layer.camera.aspect = width / height;
-      layer.camera.fov = (2 * Math.atan(height / 2 / DISTANCE) * 180) / Math.PI;
-      layer.camera.position.z = DISTANCE;
-      layer.camera.updateProjectionMatrix();
-    }
-
-    // Centro y tamaño de un elemento de la página en la escena del lienzo.
-    function place(layer, element) {
-      const base = layer.canvas.getBoundingClientRect();
-      const box = element.getBoundingClientRect();
-      return {
-        x: box.left + box.width / 2 - base.left - base.width / 2,
-        y: base.height / 2 - (box.top + box.height / 2 - base.top),
-        width: box.width,
-        height: box.height,
-      };
     }
 
     const back = canvasLayer('is-back');
@@ -389,23 +406,6 @@
     let objects = [];
     const pointer = { x: 0, y: 0, softX: 0, softY: 0 };
 
-    function soften(group, factor) {
-      group.traverse((node) => [].concat(node.material || []).forEach((material) => {
-        if (material.envMapIntensity === undefined || material.userData.soft) return;
-        material.envMapIntensity *= factor;
-        material.userData.soft = true;
-      }));
-    }
-
-    function remove(layer, group) {
-      if (!group) return;
-      layer.scene.remove(group);
-      group.traverse((node) => {
-        node.geometry?.dispose();
-        [].concat(node.material || []).forEach((material) => { material.map?.dispose(); material.dispose(); });
-      });
-    }
-
     function build() {
       if (!stage.clientWidth) return;
       fit(back);
@@ -491,7 +491,7 @@
     rebuild();
     new ResizeObserver(rebuild).observe(stage);
     new IntersectionObserver((entries) => {
-      visible = entries[entries.length - 1].isIntersecting;
+      visible = entries.at(-1).isIntersecting;
       if (visible) wake();
     }).observe(stage);
     reduce.addEventListener('change', wake);

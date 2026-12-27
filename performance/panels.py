@@ -6,7 +6,7 @@ No calcula reglas propias: las medias, las zonas y los sets salen de ``calc`` y 
 import datetime
 
 from django.utils import timezone
-from django.utils.translation import gettext as _, pgettext
+from django.utils.translation import gettext as _, gettext_lazy, pgettext
 
 from players.models import current_season
 
@@ -22,6 +22,11 @@ BAR_SCALE = 3
 BAR_CENTERS = (135, 300, 465)
 # Puntos como mucho en el gráfico de un partido.
 CHART_POINTS = 240
+# Cifras que se repiten en el menú, la comparativa y la ficha.
+PLAY_TIME = gettext_lazy("Tiempo de juego")
+PULSE_AVG = gettext_lazy("Pulso medio")
+PULSE_MAX = gettext_lazy("Pulso máximo")
+HIGH_EFFORT = gettext_lazy("Esfuerzo alto")
 
 
 def zone_name(zone):
@@ -70,7 +75,7 @@ def title_of(recording, partner=""):
 
 def outcome(won):
     """``won``, ``lost`` o vacío, para el color."""
-    return "" if won is None else "won" if won else "lost"
+    return {True: "won", False: "lost"}.get(won, "")
 
 
 def card(recording, result):
@@ -113,12 +118,12 @@ def against_average(entry, average):
     """Cifras del último partido con su diferencia frente a la media de su lado (sin diferencia si es el primero)."""
     r, average = entry["recording"], average or {}
     return [
-        {"label": _("Tiempo de juego"), "value": duration(r.play_seconds),
+        {"label": PLAY_TIME, "value": duration(r.play_seconds),
          "diff": signed(_difference(_minutes(r.play_seconds), _minutes(average.get("play_seconds"))), " min")},
         {"label": _("Calorías"), "value": figure(r.calories_active),
          "diff": signed(_difference(r.calories_active, average.get("calories_active")))},
-        {"label": _("Pulso medio"), "value": figure(r.pulse_avg), "diff": signed(_difference(r.pulse_avg, average.get("pulse_avg")))},
-        {"label": _("Esfuerzo alto"), "value": percent(entry["high"]),
+        {"label": PULSE_AVG, "value": figure(r.pulse_avg), "diff": signed(_difference(r.pulse_avg, average.get("pulse_avg")))},
+        {"label": HIGH_EFFORT, "value": percent(entry["high"]),
          "diff": signed(_difference(entry["high"], _effort(average) if average else None))},
     ]
 
@@ -214,10 +219,10 @@ def versus(own, other, own_curve, other_curve, own_name, other_name):
             "diff": signed(own_effort["high"] - other_effort["high"], " " + _("puntos")), "unit": _("en esfuerzo alto"),
             "parts": [{"label": zone_name(z), "own": percent(own_effort[z]), "other": percent(other_effort[z])} for z in ZONES]})
     data["foot"] = [
-        {"label": _("Tiempo de juego"), "own": duration(own["play_seconds"]), "other": duration(get("play_seconds")) if other else ""},
+        {"label": PLAY_TIME, "own": duration(own["play_seconds"]), "other": duration(get("play_seconds")) if other else ""},
         {"label": _("Calorías por hora"), "own": figure(own["calories_per_hour"]),
          "other": figure(get("calories_per_hour")) if other else ""},
-        {"label": _("Pulso máximo"), "own": figure(own["pulse_max"]), "other": figure(get("pulse_max")) if other else ""}]
+        {"label": PULSE_MAX, "own": figure(own["pulse_max"]), "other": figure(get("pulse_max")) if other else ""}]
     return data
 
 
@@ -300,8 +305,8 @@ def _table(own, other):
         return _("%(won)s de %(total)s") % {"won": side["won"], "total": side["decided"]} if side["decided"] else figure(None)
 
     return [
-        row(_("Pulso medio"), "pulse_avg"), row(_("Pulso máximo"), "pulse_max"),
-        row(_("Tiempo de juego"), "play_seconds", duration, " min", _minutes),
+        row(PULSE_AVG, "pulse_avg"), row(PULSE_MAX, "pulse_max"),
+        row(PLAY_TIME, "play_seconds", duration, " min", _minutes),
         row(_("Calorías por partido"), "calories_active"), row(_("Calorías por hora"), "calories_per_hour"),
         {"label": _("Ganados"), "own": won(own), "other": won(other), "diff": ""},
     ]
@@ -368,11 +373,11 @@ def detail(user, recording):
         """Una cifra y la de la media."""
         return {"label": label, "value": show(value), "average": show(average[name]) if average else ""}
 
-    figures = [row(_("Tiempo de juego"), recording.play_seconds, "play_seconds", duration),
+    figures = [row(PLAY_TIME, recording.play_seconds, "play_seconds", duration),
                row(_("Calorías activas"), recording.calories_active, "calories_active", figure),
-               row(_("Pulso medio"), recording.pulse_avg, "pulse_avg", figure),
-               row(_("Pulso máximo"), recording.pulse_max, "pulse_max", figure),
-               {"label": _("Esfuerzo alto"), "value": percent(entry["high"]), "average": percent(_effort(average)) if average else ""}]
+               row(PULSE_AVG, recording.pulse_avg, "pulse_avg", figure),
+               row(PULSE_MAX, recording.pulse_max, "pulse_max", figure),
+               {"label": HIGH_EFFORT, "value": percent(entry["high"]), "average": percent(_effort(average)) if average else ""}]
     points = chart_points(curve, recording.elapsed_seconds)
     has_curve = any(p is not None for _minute, p in points)
     # Solo el tiempo de verdad: en una estimación el reparto en minutos sería inventado, así que se marca con su origen.
@@ -401,9 +406,9 @@ def pair(entries):
         """Una cifra de cada partido."""
         return {"label": label, "own": show(pick(first["recording"])), "other": show(pick(second["recording"]))}
 
-    rows = [row(_("Tiempo de juego"), duration, lambda r: r.play_seconds), row(_("Calorías"), figure, lambda r: r.calories_active),
-            row(_("Pulso medio"), figure, lambda r: r.pulse_avg), row(_("Pulso máximo"), figure, lambda r: r.pulse_max)]
+    rows = [row(PLAY_TIME, duration, lambda r: r.play_seconds), row(_("Calorías"), figure, lambda r: r.calories_active),
+            row(PULSE_AVG, figure, lambda r: r.pulse_avg), row(PULSE_MAX, figure, lambda r: r.pulse_max)]
     if any(zones):
-        rows.append(row(_("Esfuerzo alto"), duration, lambda r: r.zones["high"] if r.zones else None))
+        rows.append(row(HIGH_EFFORT, duration, lambda r: r.zones["high"] if r.zones else None))
     lines = [{"name": e["name"], "points": chart_points(curves.get(e["recording"].id), e["recording"].elapsed_seconds)} for e in entries]
     return {"first": first, "second": second, "rows": rows, "has_curves": any(line["points"] for line in lines), "chart": {"lines": lines}}

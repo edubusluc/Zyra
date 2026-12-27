@@ -33,7 +33,7 @@
     add.hidden = rows.every((row) => !row.hidden);
   }
 
-  rows.forEach((row) => { row.hidden = row.hasAttribute('data-extra'); });
+  rows.forEach((row) => { row.hidden = 'extra' in row.dataset; });
   add.addEventListener('click', () => {
     const next = rows.find((row) => row.hidden);
     next.hidden = false;

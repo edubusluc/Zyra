@@ -33,11 +33,12 @@
     legend: { display: false },
     tooltip: { callbacks: { title, label: (item) => ` ${item.dataset.label}: ${Math.round(item.parsed.y)}` } },
   });
+  const draw = (canvas, config) => new Chart(canvas, config);
   // Un resumen legible para quien no ve el gráfico: con cientos de puntos no sirve leerlos todos.
   function describe(canvas, text) {
     const box = canvas.parentElement;
     box.setAttribute('aria-label', `${box.getAttribute('aria-label')}. ${text}`);
-    box.removeAttribute('data-z-title');
+    delete box.dataset.zTitle;
     box.dataset.zSummary = box.getAttribute('aria-label');
   }
   const keepSummary = {
@@ -85,7 +86,7 @@
       const points = (values) => values.map((y, i) => [i, y]);
       const parts = data.phases.map((label, i) => ({ label, end: third * (i + 1) }));
       describe(lines, `${gettext('Competitivo')}: ${Math.round(data.means.competitive)}. ${gettext('Amistoso')}: ${Math.round(data.means.friendly)}`);
-      new Chart(lines, {
+      draw(lines, {
         type: 'line',
         plugins: [segments(parts, false), keepSummary],
         data: { datasets: [
@@ -128,7 +129,7 @@
     };
     const names = { won: gettext('Ganado'), lost: gettext('Perdido'), '': gettext('Sin resultado') };
     describe(canvas, data.dots.map((dot) => `${dot.name}: ${dot.pulse}, ${names[dot.outcome]}`).join('. '));
-    new Chart(canvas, {
+    draw(canvas, {
       type: 'scatter',
       plugins: [averages, keepSummary],
       data: { datasets: [{
@@ -153,7 +154,7 @@
     const tip = tooltip((items) => (items.length ? minutes(items[0].parsed.x) : ''));
     const highest = data.points.reduce((best, point) => (point[1] > (best?.[1] ?? 0) ? point : best), null);
     describe(canvas, data.segments.filter((s) => s.pulse).map((s) => `${s.label}: ${s.pulse}`).join('. '));
-    new Chart(canvas, {
+    draw(canvas, {
       type: 'line',
       plugins: [segments(data.segments, true), keepSummary],
       data: { datasets: [
@@ -168,16 +169,13 @@
     });
   }
 
-  let pairChart = null;
   function pair(data) {
-    pairChart?.destroy();
-    pairChart = null;
     const canvas = slot('pair');
     if (!canvas) return;
     const [first, second] = data.lines;
     const end = Math.max(...data.lines.flatMap((l) => l.points.map((p) => p[0])));
     describe(canvas, data.lines.map((l) => l.name).join(', '));
-    pairChart = new Chart(canvas, {
+    draw(canvas, {
       type: 'line',
       plugins: [keepSummary],
       data: { datasets: [line(first.name, first.points, LIME, { fill: 'start', backgroundColor: 'rgba(180, 241, 0, .16)' }), line(second.name, second.points, LIGHT, { borderDash: [5, 4], borderWidth: 2 })] },
@@ -215,6 +213,8 @@
         const page = new DOMParser().parseFromString(await response.text(), 'text/html');
         if (mine !== request) return;
         history.replaceState(null, '', url);
+        const old = slot('pair');
+        if (old) Chart.getChart(old)?.destroy();
         card.replaceWith(page.querySelector('[data-compare]'));
         const pages = document.querySelector('.z-pf .pagination');
         if (pages) pages.replaceWith(page.querySelector('.z-pf .pagination'));

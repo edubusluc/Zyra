@@ -99,6 +99,14 @@ def store(user, workout_id, data, restore=False):
         return _store(user, workout_id, data, restore)
 
 
+def _check_discarded(user, workout_id, data, prefs, restore):
+    """Lanza ``Discarded`` si la persona ya borró esa grabación; con ``restore`` la recupera."""
+    discarded = DiscardedWorkout.objects.filter(user=user, workout_id=workout_id)
+    if not restore and (discarded.exists() or (prefs.import_since and data["ended_at"] <= prefs.import_since)):
+        raise Discarded
+    discarded.delete()
+
+
 @transaction.atomic
 def _store(user, workout_id, data, restore):
     """Un intento de ``store``, en una transacción."""
@@ -108,10 +116,7 @@ def _store(user, workout_id, data, restore):
     recording = Recording.objects.select_for_update().filter(user=user, workout_id=workout_id).first()
     created = recording is None
     if created:
-        discarded = DiscardedWorkout.objects.filter(user=user, workout_id=workout_id)
-        if not restore and (discarded.exists() or (prefs.import_since and data["ended_at"] <= prefs.import_since)):
-            raise Discarded
-        discarded.delete()
+        _check_discarded(user, workout_id, data, prefs, restore)
         recording = Recording(user=user, workout_id=workout_id, pending_since=timezone.now())
     for name in ("source", "started_at", "ended_at", "paused_seconds", "calories_active", "calories_total", "set_marks",
                  "watch_model", "app_version"):

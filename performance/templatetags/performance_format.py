@@ -39,8 +39,9 @@ def signed(value, unit=""):
     if value is None:
         return ""
     value = round(value)
-    sign = "+" if value > 0 else MINUS if value < 0 else ""
-    return f"{sign}{abs(value)}{unit}"
+    if value < 0:
+        return f"{MINUS}{-value}{unit}"
+    return f"{'+' if value else ''}{value}{unit}"
 
 
 @register.filter
