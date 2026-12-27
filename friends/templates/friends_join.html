@@ -14,9 +14,9 @@
     </section>
     <div class="z-pf-stack">
       <section class="z-pf-card z-pf-pad" aria-labelledby="fr-ask">
-        <h2 id="fr-ask">{% translate "¿Jugaste este partido?" %}</h2>
+        {% if not same %}<h2 id="fr-ask">{% translate "¿Jugaste este partido?" %}</h2>{% endif %}
         <div class="z-fr-answer">
-          <form method="post" id="fr-accept" data-loading-text="{% translate 'Aceptando…' %}">{% csrf_token %}<input type="hidden" name="version" value="{{ card.version }}"><button type="submit" class="btn btn-primary">{% translate "Aceptar partido" %}</button></form>
+          <form method="post" id="fr-accept" data-loading-text="{% translate 'Aceptando…' %}">{% csrf_token %}<input type="hidden" name="version" value="{{ card.version }}">{% if same %}{% include 'includes/friends_same.html' with title_id='fr-ask' %}{% else %}<button type="submit" class="btn btn-primary">{% translate "Aceptar partido" %}</button>{% endif %}</form>
           <a class="btn btn-secondary" href="{% url 'friends' %}">{% translate "No es mío" %}</a>
         </div>
       </section>
@@ -24,4 +24,5 @@
     </div>
   </div>
 </div>
+<script src="{% static 'js/stats-tips.js' %}" defer></script>
 {% endblock %}

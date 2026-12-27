@@ -33,6 +33,27 @@ def _card(circle, match_id):
     return match, cards.match_cards(circle, [match])[0]
 
 
+def _same_card(circle, other):
+    """La ficha del partido que parece el mismo (el partido o su id) para ``friends_same.html``, o None si no hay."""
+    if isinstance(other, str):
+        other, _mine = services.match_for(circle, other)
+    if other is None:
+        return None
+    card = cards.match_cards(circle, [other])[0]
+    return {**card, "rows": [card]}
+
+
+def _choice(request):
+    """Lo que ha dicho la persona si ya tenía un partido que parece el mismo: son dos (``confirm``) o es ese (``same``)."""
+    return {"confirm": bool(request.POST.get("confirm")), "same": bool(request.POST.get("same"))}
+
+
+def _said_accepted(request, match, asked_id=None):
+    """El aviso tras aceptar, según se haya quedado con ese partido o con el que ya tenía."""
+    kept = asked_id in (None, match.public_id)
+    messages.success(request, _("Partido aceptado.") if kept else _("Te quedas con el que ya tenías."))
+
+
 def _version(request):
     """La versión del partido que la persona ha visto; si no llega bien, una que nunca vale."""
     value = request.POST.get("version", "")
@@ -70,7 +91,7 @@ def _players(circle, data, match):
 def _save(request, form, match=None):
     """
     Guarda el formulario y devuelve el partido, o None con el error puesto en el formulario, para no perder lo escrito. ``same`` queda en
-    el formulario si ya hay otro igual ese día.
+    el formulario si ya hay otro que parece el mismo.
     """
     if not form.is_valid():
         return None
@@ -114,7 +135,7 @@ def _seat_choices(circle, form, match_card=None):
 def _form_page(request, form, match_card=None):
     """La página del formulario, para apuntar o cambiar."""
     return render(request, "friends_note.html", {
-        "form": form, "card": match_card, "choices": _seat_choices(request.circle, form, match_card),
+        "form": form, "same": _same_card(request.circle, getattr(form, "same", None)), "card": match_card, "choices": _seat_choices(request.circle, form, match_card),
         "back": reverse("friends_match", args=[match_card["id"]]) if match_card else reverse("friends")})
 
 
@@ -182,9 +203,11 @@ def match_page(request, match_id):
     he apuntado yo, con lo que ha contestado cada uno. Lo de mi reloj lo pinta ``performance`` solo para mí.
     """
     match, card = _card(request.circle, match_id)
+    waiting = card["can_accept"] and not card["counts"]
+    same = services.same_as(request.circle, match, match.slot_of(request.user).slot) if waiting else None
     author = match.creator if match.creator_id not in (None, request.user.pk) and match.creator_id not in request.circle.blocked else None
     return render(request, "friends_match.html", {
-        "card": card, "author": cards.persons(request.circle, [author.pk])[0] if author else None,
+        "card": card, "same": _same_card(request.circle, same), "author": cards.persons(request.circle, [author.pk])[0] if author else None,
         "with_you": cards.with_you(request.circle, author) if author else None})
 
 
@@ -195,24 +218,34 @@ def propose(request, match_id):
     _match, card = _card(request.circle, match_id)
     if not card["can_propose"]:
         return redirect("friends_match", match_id)
-    form = ResultForm(request.POST or None, sets=card["proposed"] or card["result"])
+    form, same = ResultForm(request.POST or None, sets=card["proposed"] or card["result"]), None
     if request.method == "POST" and form.is_valid():
         try:
             limits.check(request, "answer")
-            services.propose(request.circle, match_id, _version(request), form.cleaned_data["sets"])
+            kept = services.propose(request.circle, match_id, _version(request), form.cleaned_data["sets"], **_choice(request))
         except ApiError as error:
             form.add_error(None, error.detail)
+            same = error.extra.get("match_id")
         else:
+            if kept.public_id != match_id:
+                _said_accepted(request, kept, match_id)
+                return redirect("friends_match", kept.public_id)
             messages.success(request, _("Resultado enviado a %(name)s.") % {"name": first_name(card["noted_by"])})
             return redirect("friends_match", match_id)
-    return render(request, "friends_propose.html", {"form": form, "card": card})
+    return render(request, "friends_propose.html", {"form": form, "card": card, "same": _same_card(request.circle, same)})
 
 
 def _accept(request, match_id):
-    """Aceptar el partido que he visto."""
-    match = services.accept(request.circle, match_id, _version(request))
+    """Aceptar el partido que he visto. Si ya tengo uno que parece el mismo, lo pregunta la página del partido."""
+    try:
+        match = services.accept(request.circle, match_id, _version(request), **_choice(request))
+    except ApiError as error:
+        if error.code == "duplicate_match":
+            return redirect("friends_match", match_id)
+        raise
     match_answered.send(sender=None, user=request.user, match=match, data=request.POST)
-    messages.success(request, _("Partido aceptado."))
+    _said_accepted(request, match, match_id)
+    return redirect("friends_match", match.public_id) if match.public_id != match_id else None
 
 
 def _leave(request, match_id):
@@ -273,14 +306,20 @@ def join(request, token):
     """El partido que ofrece un enlace: quién lo apuntó, el día y el resultado, sin los nombres de los demás. Con POST ocupo el puesto."""
     limits.check(request, "link")
     if request.method == "POST":
-        match = services.join(request.circle, token, _version(request))
+        try:
+            match = services.join(request.circle, token, _version(request), **_choice(request))
+        except ApiError as error:
+            if error.code == "duplicate_match":
+                return redirect("friends_join", token)
+            raise
         match_answered.send(sender=None, user=request.user, match=match, data=request.POST)
-        messages.success(request, _("Partido aceptado."))
+        _said_accepted(request, match)
         return redirect("friends_match", match.public_id)
     try:
-        found = services.by_link(request.circle, token)
+        match, place = services.by_link(request.circle, token)
     except ApiError as error:
         if error.code == "already_in_match":
             return redirect("friends_match", error.extra["match_id"])
         raise
-    return render(request, "friends_join.html", {"card": cards.invite_card(*found)})
+    return render(request, "friends_join.html", {
+        "card": cards.invite_card(match, place), "same": _same_card(request.circle, services.same_as(request.circle, match, place.slot))})

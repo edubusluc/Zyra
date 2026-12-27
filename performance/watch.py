@@ -11,7 +11,7 @@ from django.db import transaction
 from django.dispatch import receiver
 from django.utils import timezone
 
-from friends.signals import match_answered
+from friends.signals import match_answered, match_replaced
 
 from . import queries, services, switch
 from .models import Recording
@@ -48,3 +48,10 @@ def link_answered(sender, user, match, data, **kwargs):
     """Al apuntar o aceptar un partido en la web, le une la grabación elegida en el formulario (``recording``), si la hay."""
     if data.get("recording") and switch.is_enabled():
         link(user, data["recording"], match)
+
+
+@receiver(match_replaced)
+def move_recording(sender, user, old, new, **kwargs):
+    """Si la persona dice que dos partidos son el mismo, su grabación pasa al que se queda (aunque Rendimiento esté apagado)."""
+    if not Recording.objects.filter(user=user, friend_match=new).exists():
+        Recording.objects.filter(user=user, friend_match=old).update(friend_match=new)

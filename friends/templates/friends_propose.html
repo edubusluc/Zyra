@@ -10,7 +10,7 @@
   <form method="post" class="z-pf-form z-fr-form" data-friend-result data-loading-text="{% translate 'Enviando…' %}">
     {% csrf_token %}<input type="hidden" name="version" value="{{ card.version }}">
     <div class="z-fp-flow">
-      {{ form.non_field_errors }}
+      {% if same %}{% include 'includes/friends_same.html' %}{% else %}{{ form.non_field_errors }}{% endif %}
       <fieldset class="z-fp-set"><legend class="z-fp-label">{% translate "Resultado" %}</legend>{% include 'includes/set_boxes.html' %}</fieldset>
     </div>
     <aside class="z-pf-card z-pf-preview z-pf" aria-label="{% translate 'Ahora mismo' %}">
@@ -19,9 +19,10 @@
       {% include 'includes/friends_board.html' %}
     </aside>
     {% blocktranslate asvar submit with name=card.noted_by|first_name %}Enviar a {{ name }}{% endblocktranslate %}
-    {% include 'includes/form_actions.html' with cancel_url=back %}
+    {% if not same %}{% include 'includes/form_actions.html' with cancel_url=back %}{% endif %}
   </form>
 </div>
+<script src="{% static 'js/stats-tips.js' %}" defer></script>
 <script src="{% static 'js/padel-rules.js' %}" defer></script>
 <script src="{% static 'js/set-boxes.js' %}" defer></script>
 <script src="{% static 'js/friends-match.js' %}" defer></script>

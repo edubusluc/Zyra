@@ -135,7 +135,7 @@ class NoteTests(MatchCase):
         for user, partner in ((self.eva, "leo"), (self.leo, "eva")):
             response = self.call("post", "api_friend_matches", user, self.body(partner=partner, rivals=("iñigo", "DANI mora")))
             self.assertEqual((response.status_code, response.json()["match_id"]), (409, match["id"]))
-        self.assertEqual(self.note(rivals=("Dani Mora", "Íñigo"), days=1)["state"], "author")
+        self.assertEqual(self.note(rivals=("Dani Mora", "Íñigo"), days=2)["state"], "author")
         self.note(rivals=("Dani Mora", "Íñigo"), confirm=True)
         self.assertEqual(FriendMatch.objects.count(), 3)
 
@@ -272,7 +272,7 @@ class LeaveTests(MatchCase):
 
     def test_block(self):
         """Tras un bloqueo, lo que estaba por aceptar desaparece y en lo compartido no se ven los nombres."""
-        waiting, shared = self.note(partner="", rivals=("sol", "")), self.note(days=1)
+        waiting, shared = self.note(partner="", rivals=("sol", "")), self.note(days=2)
         self.answer(self.sol, shared)
         self.call("post", "api_friends_block", self.sol, args=[self.pid(self.eva)])
         self.assertEqual((self.show(self.sol, waiting), self.mine(self.sol, "requests")), (404, []))

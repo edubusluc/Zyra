@@ -348,6 +348,8 @@ class RecordingView(PerformanceView):
         ``rivals``, o ``friend_match`` (el id de un partido de Amigos que ha aceptado; null lo separa); en cualquiera, ``set_starts``
         (null vuelve a los marcados o estimados). 409 ``match_not_available`` o ``match_taken`` (con ``recording_id``); ``replace:
         true`` deja la otra pendiente. 409 ``match_shared`` si el partido tiene más cuentas: se cambia en Amigos.
+        409 ``duplicate_match`` (con ``match_id``) si lo escrito parece un partido que ya tiene allí: se une con ``friend_match`` y ``same: true`` o se
+        repite con ``confirm: true`` si son dos.
         """
         body = self.json_body(request)
         try:
@@ -363,6 +365,9 @@ class RecordingView(PerformanceView):
                            extra={"recording_id": str(error.recording.workout_id)}) from error
         except services.SharedMatch as error:
             raise ApiError("match_shared", _("Este partido lo compartes con otras personas. Cámbialo en Amigos."), 409) from error
+        except services.SameMatch as error:
+            raise ApiError("duplicate_match", _("Ya tienes un partido que parece el mismo."), 409,
+                           extra={"match_id": error.match.public_id}) from error
         except IntegrityError as error:
             raise ApiError("match_taken", _("Ya hay otra grabación de ese enfrentamiento."), 409) from error
         return json_ok({"recording": _detail(_own(request, workout_id))})
@@ -391,7 +396,9 @@ class RecordingView(PerformanceView):
         for name in ("result", "partner", "rivals", "friend_match"):
             if name in body and recording.kind != Recording.TRAINING:
                 raise invalid(name)
-        if "friend_match" in body:
+        if body.get("friend_match") and body.get("same") is True:
+            services.link_same(recording, text_field(body, "friend_match", max_length=40))
+        elif "friend_match" in body:
             services.link_friend_match(recording, text_field(body, "friend_match", required=False, max_length=40),
                                        replace=body.get("replace") is True)
         changes = {}
@@ -402,7 +409,7 @@ class RecordingView(PerformanceView):
         if "rivals" in body:
             changes["rivals"] = _training_rivals(body["rivals"])
         if changes:
-            services.complete_training(recording, **changes)
+            services.complete_training(recording, confirm=body.get("confirm") is True, **changes)
         if "set_starts" in body:
             recording.set_adjusted = _starts(body["set_starts"], "set_starts", recording.elapsed_seconds)
 

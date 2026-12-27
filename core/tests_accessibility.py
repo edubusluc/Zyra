@@ -216,7 +216,7 @@ class AccessibilityTests(TestCase):
             call_command("demo_friends", "capi", stdout=StringIO())
         self.client.post(reverse("friends_start"), {"public": "1"})
         user = User.objects.get(username="capi")
-        waiting = FriendMatch.objects.exclude(creator=user).get().public_id
+        repeated, waiting = FriendMatch.objects.exclude(creator=user).order_by("played_on").values_list("public_id", flat=True)
         disputed = FriendMatch.objects.get(players__state="disputed").public_id
         person = FriendProfile.objects.get(user__username="demo-marta").public_id
         for name, args in (("friends_invite", []), ("friends_invite_player", [disputed, 3])):
@@ -229,6 +229,7 @@ class AccessibilityTests(TestCase):
             reverse("friends_propose", args=[waiting]), reverse("friends_invite_player", args=[disputed, 3]),
         ])
         self.assertEqual({t: urls for t, urls in titles.items() if len(urls) > 1}, {})
+        self._assert_accessible([reverse("friends_match", args=[repeated])])  # con «¿Es el mismo partido?»
 
     def test_public_pages(self):
         self._assert_accessible([

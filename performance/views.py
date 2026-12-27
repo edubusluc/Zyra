@@ -170,7 +170,10 @@ def identify(request, workout_id):
 
 
 def _save_training(form, recording):
-    """Guarda como entrenamiento la grabación elegida. Devuelve si lo ha hecho; si no, el motivo queda en el formulario."""
+    """
+    Guarda como entrenamiento la grabación elegida. Devuelve si lo ha hecho; si no, el motivo queda en el formulario y, si parece un
+    partido que ya tiene en Amigos, también ese partido (``same``). Con ``same`` en lo enviado une la grabación a él.
+    """
     if recording is None:
         form.add_error(None, _("Elige lo que grabó tu reloj."))
         return False
@@ -179,8 +182,21 @@ def _save_training(form, recording):
     try:
         with transaction.atomic():
             services.make_training(recording)
-            services.complete_training(recording, **{name: form.cleaned_data[name] for name in ("sets", "partner", "rivals")})
-            recording.save()
+            if form.data.get("same"):
+                services.link_same(recording, form.data["same"])
+            else:
+                written = {name: form.cleaned_data[name] for name in ("sets", "partner", "rivals")}
+                services.complete_training(recording, confirm=bool(form.data.get("confirm")), **written)
+                recording.save()
+    except (services.MatchUnavailable, services.MatchTaken):
+        form.add_error(None, _("Tu reloj no se puede unir a ese partido."))
+        return False
+    except services.SameMatch as error:
+        form.add_error(None, _("Ya tienes un partido que parece el mismo."))
+        form.same = error.match
+        form.can_link = error.match.seen_by(recording.user) is not None \
+            and not queries.recordings(recording.user).filter(friend_match=error.match).exists()
+        return False
     except services.SharedMatch:
         form.add_error(None, _("Este partido lo compartes con otras personas. Cámbialo en Amigos."))
         return False

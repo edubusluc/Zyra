@@ -20308,10 +20308,6 @@ msgstr "Only the person who logged it can change it. You can suggest a different
 msgid "El partido tiene que ser de los últimos %(days)s días."
 msgstr "The match must be from the last %(days)s days."
 
-#: friends/services.py
-msgid "Ya hay un partido ese día con los mismos jugadores."
-msgstr "There is already a match that day with the same players."
-
 #: friends/people.py
 msgid "Es tu propio perfil."
 msgstr "This is your own profile."
@@ -21208,3 +21204,39 @@ msgstr "Day"
 #: backoffice/templates/backoffice/audit_list.html friends/templates/friends.html
 msgid "Personas"
 msgstr "People"
+
+#: friends/templates/includes/friends_same.html
+msgid "Te quedas con este y se quita el que apuntaste tú."
+msgstr "You keep this one and the one you noted is removed."
+
+#: friends/templates/includes/friends_same.html
+msgid "Te quedas con el que ya tenías y este se quita."
+msgstr "You keep the one you already had and this one is removed."
+
+#: friends/templates/includes/friends_same.html
+msgid "¿Es el mismo partido?"
+msgstr "Is it the same match?"
+
+#: friends/templates/includes/friends_same.html
+msgid "Es el mismo"
+msgstr "It is the same"
+
+#: friends/templates/includes/friends_same.html
+msgid "Son dos partidos"
+msgstr "They are two matches"
+
+#: friends/views_matches.py
+msgid "Te quedas con el que ya tenías."
+msgstr "You keep the one you already had."
+
+#: friends/services.py
+msgid "Ya tienes un partido que parece el mismo."
+msgstr "You already have a match that looks the same."
+
+#: performance/views.py
+msgid "Tu reloj no se puede unir a ese partido."
+msgstr "Your watch cannot be attached to that match."
+
+#: performance/templates/performance_training.html
+msgid "Es el mismo: unirlo"
+msgstr "It is the same: attach it"

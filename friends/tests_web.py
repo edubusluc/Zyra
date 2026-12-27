@@ -125,7 +125,7 @@ class PeopleTests(WebCase):
         """De un perfil privado se ve el nombre y poco más; aceptado, lo que enseña."""
         self.private(self.eva, show_matches=True, show_balance=True)
         for days in range(3):
-            self.answer(self.leo, self.note(days=days))
+            self.answer(self.leo, self.note(days=days * 2))
         page = self.go(self.ana, "friends_person", self.pid(self.eva))
         self.assertContains(page, "Sus partidos son privados")
         self.assertNotContains(page, "Leo Ruiz")
@@ -397,12 +397,12 @@ class WatchTests(WebCase):
         for n, chosen in enumerate((old.workout_id, "nada", own.workout_id)):
             self.send(self.eva, "friends_note", **self.form(confirm="1", place=f"Pista {n}"))
             match = FriendMatch.objects.get(place=f"Pista {n}")
-            page = self.send(self.leo, "friends_answer", match.public_id, action="accept", version=match.version, recording=chosen)
+            page = self.send(self.leo, "friends_answer", match.public_id, action="accept", version=match.version, recording=chosen, confirm="1")
             self.assertContains(page, "Partido aceptado.")
         self.assertEqual(list(Recording.objects.exclude(friend_match=None).values_list("workout_id", "friend_match")), [(own.workout_id, match.pk)])
         self.send(self.eva, "friends_note", **self.form(confirm="1", place="Pista 9"))
         other = FriendMatch.objects.get(place="Pista 9")
-        self.send(self.leo, "friends_answer", other.public_id, action="accept", version=other.version, recording=own.workout_id)
+        self.send(self.leo, "friends_answer", other.public_id, action="accept", version=other.version, recording=own.workout_id, confirm="1")
         own.refresh_from_db()
         self.assertEqual(own.friend_match, match)
 

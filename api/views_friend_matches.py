@@ -79,6 +79,11 @@ def _version(body):
     return value
 
 
+def _choice(body):
+    """Si ya tenía un partido que parece el mismo: ``confirm`` (son dos) o ``same`` (es ese)."""
+    return {name: body.get(name) is True for name in ("confirm", "same")}
+
+
 def _shown(circle, match_id, status=200):
     """El partido tal y como queda para quien pregunta."""
     match, _mine = services.match_for(circle, match_id)
@@ -100,7 +105,7 @@ class FriendMatchesView(FriendsView):
     def post(self, request):
         """
         Apunta un partido: ``date``, ``time``, ``place``, ``result``, ``partner`` y ``rivals`` (siempre dos). Cada jugador es
-        ``{"id"}``, ``{"name"}`` o null. 409 ``duplicate_match`` (con ``match_id``) si ya hay uno igual ese día: se repite con
+        ``{"id"}``, ``{"name"}`` o null. 409 ``duplicate_match`` (con ``match_id``) si ya hay uno que parece el mismo: se repite con
         ``"confirm": true``.
         """
         limits.check(request, "note")
@@ -137,16 +142,18 @@ class FriendMatchAnswerView(FriendsView):
 
     def post(self, request, match_id):
         """
-        Cuerpo ``{"version"}`` y, para proponer, ``result`` desde mi lado. 409 ``match_changed`` si el partido cambió después de verlo.
+        Cuerpo ``{"version"}`` y, para proponer, ``result`` desde mi lado. 409 ``match_changed`` si el partido cambió después de verlo
+        y ``duplicate_match`` (con ``match_id``) si ya tenía otro que parece el mismo: se repite con ``"confirm": true`` si son dos o con
+        ``"same": true`` si es ese. Devuelve el partido que se queda.
         """
         limits.check(request, "answer")
         body = self.json_body(request)
         version = _version(body)
         if "result" in body:
-            services.propose(request.circle, match_id, version, sets_field(body, "result", required=True))
+            kept = services.propose(request.circle, match_id, version, sets_field(body, "result", required=True), **_choice(body))
         else:
-            services.accept(request.circle, match_id, version)
-        return _shown(request.circle, match_id)
+            kept = services.accept(request.circle, match_id, version, **_choice(body))
+        return _shown(request.circle, kept.public_id)
 
 
 class FriendProposalView(FriendsView):
@@ -179,7 +186,8 @@ class FriendInviteView(FriendsView):
         return json_ok({"match": cards.invite_card(*services.by_link(request.circle, token))})
 
     def post(self, request, token):
-        """Ocupa el puesto y acepta el partido: ``{"version"}``."""
+        """Ocupa el puesto y acepta el partido: ``{"version"}``. 409 ``duplicate_match``, como al aceptar."""
         limits.check(request, "link")
-        match = services.join(request.circle, token, _version(self.json_body(request)))
+        body = self.json_body(request)
+        match = services.join(request.circle, token, _version(body), **_choice(body))
         return _shown(request.circle, match.public_id)

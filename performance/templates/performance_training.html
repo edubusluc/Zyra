@@ -14,6 +14,7 @@
     {% csrf_token %}
     <div class="z-fp-flow">
       {{ form.non_field_errors }}
+      {% if form.same %}{% include 'includes/no_enter.html' %}<div class="z-pf-buttons">{% if form.can_link %}<button type="submit" name="same" value="{{ form.same.public_id }}" class="btn btn-secondary">{% translate "Es el mismo: unirlo" %}</button>{% endif %}<a class="btn btn-secondary" href="{% url 'friends_match' form.same.public_id %}">{% translate "Ver en Amigos" %}</a><button type="submit" name="confirm" value="1" class="btn btn-secondary">{% translate "Son dos partidos: guardarlo" %}</button></div>{% endif %}
       <fieldset class="z-fp-set">
         <legend class="z-fp-label">{% translate "Lo que grabó tu reloj" %}</legend>
         <div class="z-pf-options">

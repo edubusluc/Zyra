@@ -10,6 +10,8 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
+from friends.models import FriendMatch
+from friends.services import is_private
 from match.models import Match
 from performance import calc, matches, services, switch
 from performance.models import PerformanceSettings, PulseCurve, Recording
@@ -52,7 +54,11 @@ class Command(BaseCommand):
         user = get_user_model().objects.filter(username=usuario).first()
         if user is None:
             raise CommandError(f"No existe el usuario «{usuario}».")
-        count = services.delete_recordings(Recording.objects.filter(user=user, app_version=DEMO))
+        made_up = Recording.objects.filter(user=user, app_version=DEMO)
+        # Con Amigos encendido los partidos se conservan al borrar su grabación: los inventados se quitan aparte para que no se repitan.
+        trainings = [r.friend_match for r in made_up.select_related("friend_match") if r.friend_match and is_private(r.friend_match, user)]
+        count = services.delete_recordings(made_up)
+        FriendMatch.objects.filter(pk__in=[m.pk for m in trainings]).delete()
         if borrar:
             self.stdout.write(f"Partidos inventados borrados: {count}.")
             return

@@ -18,9 +18,9 @@
     <div class="z-pf-stack">
       {% if card.can_accept %}
       <section class="z-pf-card z-pf-pad" aria-labelledby="fr-ask">
-        <h2 id="fr-ask">{% translate "¿Jugaste este partido?" %}</h2>
+        {% if not same %}<h2 id="fr-ask">{% translate "¿Jugaste este partido?" %}</h2>{% endif %}
         <div class="z-fr-answer">
-          <form method="post" id="fr-accept" action="{% url 'friends_answer' card.id %}" data-loading-text="{% translate 'Aceptando…' %}">{% csrf_token %}<input type="hidden" name="action" value="accept"><input type="hidden" name="version" value="{{ card.version }}"><button type="submit" class="btn btn-primary">{% translate "Aceptar partido" %}</button></form>
+          <form method="post" id="fr-accept" action="{% url 'friends_answer' card.id %}" data-loading-text="{% translate 'Aceptando…' %}">{% csrf_token %}<input type="hidden" name="action" value="accept"><input type="hidden" name="version" value="{{ card.version }}">{% if same %}{% include 'includes/friends_same.html' with title_id='fr-ask' %}{% else %}<button type="submit" class="btn btn-primary">{% translate "Aceptar partido" %}</button>{% endif %}</form>
           <a class="btn btn-secondary" href="{% url 'friends_propose' card.id %}">{% translate "Cambiar el resultado" %}</a>
           {% include 'includes/friends_leave.html' %}
         </div>

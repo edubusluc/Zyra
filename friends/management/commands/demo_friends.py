@@ -93,21 +93,25 @@ class Command(BaseCommand):
 
     @staticmethod
     def _matches(user, accounts):
-        """Partidos del último mes: aceptados, uno por aceptar, uno que falta por aceptar a otra persona y uno con otro resultado propuesto."""
+        """
+        Partidos del último mes: aceptados, uno por aceptar, uno que falta por aceptar a otra persona, uno con otro resultado propuesto y
+        uno que Leo apuntó por su cuenta aunque ya estaba.
+        """
         today = timezone.localdate()
 
         def note(author, days, sets, *players, accepted=()):
-            """Apunta un partido de hace ``days`` días y lo aceptan las cuentas de ``accepted``."""
+            """Apunta un partido de hace ``days`` días y lo aceptan las cuentas de ``accepted``, sin preguntar si ya hay uno parecido."""
             match = services.note(people.Circle(author), {
                 "played_on": today - datetime.timedelta(days=days), "start_time": datetime.time(20), "place": "Club Los Olivos",
-                "sets": sets, "players": dict(zip(OTHER_SLOTS, players))})
+                "sets": sets, "players": dict(zip(OTHER_SLOTS, players))}, confirm=True)
             for account in accepted:
-                services.accept(people.Circle(account), match.public_id, match.version)
+                services.accept(people.Circle(account), match.public_id, match.version, confirm=True)
             return match
 
         marta, pablo, leo = accounts[MARTA], accounts[PABLO], accounts[LEO]
         note(pablo, 1, [[4, 6], [6, 3], [7, 5]], user, "Nuria Cano", "Iván Soto")
-        note(user, 5, [[6, 3], [6, 4]], marta, leo, "Dani Mora", accepted=[marta])
+        note(user, 7, [[6, 3], [6, 4]], marta, leo, "Dani Mora", accepted=[marta])
+        note(leo, 7, [[3, 6], [4, 6]], "Dani", user, "Marta")
         for days, sets in ((9, [[6, 2], [6, 4]]), (16, [[3, 6], [6, 4], [4, 6]]), (23, [[6, 1], [7, 6]])):
             note(user, days, sets, marta, pablo, "Sara Peña", accepted=[marta, pablo])
         disputed = note(user, 12, [[6, 4], [6, 4]], leo, "Iván Soto", "Rival", accepted=[])

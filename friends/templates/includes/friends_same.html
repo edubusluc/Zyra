@@ -1,0 +1,9 @@
+{% load i18n %}
+{# «¿Es el mismo partido?»: el que ya tengo y los dos botones, dentro del formulario que acepta o propone. Recibe: same (su ficha) y title_id. #}
+<div class="z-fr-twin">
+  {% include 'includes/no_enter.html' %}
+  {% if same.can_edit %}{% translate "Te quedas con este y se quita el que apuntaste tú." as tip %}{% else %}{% translate "Te quedas con el que ya tenías y este se quita." as tip %}{% endif %}
+  <div class="z-pf-top"><h2{% if title_id %} id="{{ title_id }}"{% endif %}>{% translate "¿Es el mismo partido?" %}</h2>{% include 'includes/stat_tip.html' %}</div>
+  {% include 'includes/friends_match_rows.html' with rows=same.rows %}
+  <div class="z-fr-same"><button type="submit" name="same" value="1" class="btn btn-primary">{% translate "Es el mismo" %}</button><button type="submit" name="confirm" value="1" class="btn btn-secondary">{% translate "Son dos partidos" %}</button></div>
+</div>

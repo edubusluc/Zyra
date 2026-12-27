@@ -11,7 +11,7 @@
     {% csrf_token %}
     <div class="z-fp-flow">
       {{ form.non_field_errors }}
-      {% if form.same %}<div class="z-fr-same"><a class="btn btn-secondary" href="{% url 'friends_match' form.same %}">{% translate "Ver el que ya hay" %}</a><button type="submit" name="confirm" value="1" class="btn btn-secondary">{% translate "Son dos partidos: guardarlo" %}</button></div>{% endif %}
+      {% if same %}{% include 'includes/no_enter.html' %}{% include 'includes/friends_match_rows.html' with rows=same.rows %}<div class="z-fr-same"><a class="btn btn-secondary" href="{% url 'friends_match' same.id %}">{% translate "Ver el que ya hay" %}</a><button type="submit" name="confirm" value="1" class="btn btn-secondary">{% translate "Son dos partidos: guardarlo" %}</button></div>{% endif %}
       <fieldset class="z-fp-set">
         <legend class="z-fr-step">{% translate "Cuándo y dónde" %}</legend>
         <div class="z-fr-when">
