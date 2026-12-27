@@ -136,7 +136,7 @@ def results(user, recordings):
     for r in recordings:
         data = {"sets": [], "won": None, "incomplete": False, "partner": "", "rivals": [], "game": None}
         if r.kind == r.TRAINING:
-            played = r.training
+            played = r.training_data
             sets = [tuple(s) for s in played["sets"]]
             data.update(sets=sets, won=calc.sets_won(sets), partner=played["partner"], rivals=played["rivals"])
         elif r.match_id in mine:

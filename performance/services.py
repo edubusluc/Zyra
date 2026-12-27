@@ -97,7 +97,7 @@ def complete_training(recording, **changes):
     grabación, que solo apunta a él (sin guardarla).
     """
     day = timezone.localtime(recording.started_at).date()
-    recording.friend_match = save_match(recording.user, day, match=recording.friend_match, **{**recording.training, **changes})
+    recording.friend_match = save_match(recording.user, day, match=recording.friend_match, **{**recording.training_data, **changes})
 
 
 def store(user, workout_id, data, restore=False):
@@ -259,6 +259,6 @@ def _export_recording(r):
         "pulse": {"avg": r.pulse_avg, "max": r.pulse_max, "min": r.pulse_min,
                   "every_seconds": curve.every_seconds if curve else None, "curve": curve.points if curve else None},
         "zones": r.zones, "zones_max_pulse": r.zones_max_pulse, "set_marks": r.set_marks, "set_adjusted": r.set_adjusted,
-        "training": r.training,
+        "training": r.training_data,
         "watch_model": r.watch_model, "app_version": r.app_version,
     }

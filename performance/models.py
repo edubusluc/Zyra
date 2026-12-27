@@ -110,7 +110,7 @@ class Recording(models.Model):
         return "friendly" if friendly else "competitive"
 
     @property
-    def training(self):
+    def training_data(self):
         """Resultado y nombres de un entrenamiento, desde su dueño: ``{"sets", "partner", "rivals"}`` (vacíos si no los hay)."""
         seen = self.friend_match.seen_by(self.user) if self.friend_match else None
         return seen or {"sets": [], "partner": "", "rivals": []}

@@ -310,7 +310,7 @@ class TrainingTests(WebCase):
         self.assertRedirects(self.save(recording, own_1="6", rival_1="3", own_2="4", rival_2="6", partner="Marta", rival_a="Leo", rival_b="Dani"),
                              reverse("performance_recording", args=[recording.workout_id]))
         recording.refresh_from_db()
-        self.assertEqual((recording.kind, recording.training),
+        self.assertEqual((recording.kind, recording.training_data),
                          (Recording.TRAINING, {"sets": [[6, 3], [4, 6]], "partner": "Marta", "rivals": ["Leo", "Dani"]}))
         response = self.page("performance_training", query=f"?grabacion={recording.workout_id}")
         self.assertTrue(response.context["editing"])

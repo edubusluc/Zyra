@@ -123,7 +123,7 @@ Partidos que una persona apunta por su cuenta, sin club. No importa `performance
 
 Datos de salud: cuelgan de la cuenta, no del club, y la consola SQL no puede leer estas tablas (`backoffice.sql.HIDDEN_TABLES`). Sin `public_id`: en la URL va el identificador del ejercicio en Salud, siempre filtrado por cuenta.
 
-- **Recording**: `user` (`CASCADE`), `workout_id` (UUID, único por cuenta), `source` (`zyra`/`apple`), `kind` (`pending`/`training`/`team_match`), `match` (`SET_NULL`; único por cuenta) con copia de fecha, rival y tipo que se actualiza justo antes de borrar el enfrentamiento (señal `keep_match_copy`), tiempos, calorías, pulso, `zones` y `thirds` (calculados de la curva), `set_marks`/`set_adjusted` y `friend_match` (`SET_NULL`; único por cuenta): el partido con el resultado y los nombres de un entrenamiento, si se escribieron (`Recording.training`).
+- **Recording**: `user` (`CASCADE`), `workout_id` (UUID, único por cuenta), `source` (`zyra`/`apple`), `kind` (`pending`/`training`/`team_match`), `match` (`SET_NULL`; único por cuenta) con copia de fecha, rival y tipo que se actualiza justo antes de borrar el enfrentamiento (señal `keep_match_copy`), tiempos, calorías, pulso, `zones` y `thirds` (calculados de la curva), `set_marks`/`set_adjusted` y `friend_match` (`SET_NULL`; único por cuenta): el partido con el resultado y los nombres de un entrenamiento, si se escribieron (`Recording.training_data`).
 - **PulseCurve** (1:1, `CASCADE`): la curva, aparte para no leerla en listas ni medias.
 - **PerformanceSettings** (1:1 con la cuenta): `consent_at` (permiso), `max_pulse`, `save_pulse`, `auto_import`, `import_since`. **DiscardedWorkout**: ids borrados, para no reimportarlos.
 

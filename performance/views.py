@@ -183,7 +183,7 @@ def training(request):
             messages.success(request, _("Entrenamiento guardado."))
             return redirect("performance_recording", current.workout_id)
     else:
-        saved = current.training if current else {"sets": [], "partner": "", "rivals": []}
+        saved = current.training_data if current else {"sets": [], "partner": "", "rivals": []}
         form = TrainingForm(sets=saved["sets"],
                             initial=dict(zip(("partner", "rival_a", "rival_b"), [saved["partner"], *saved["rivals"]])))
     figures = panels.training_figures(request.user, choices)
