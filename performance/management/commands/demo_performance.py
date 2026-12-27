@@ -52,9 +52,7 @@ class Command(BaseCommand):
         user = get_user_model().objects.filter(username=usuario).first()
         if user is None:
             raise CommandError(f"No existe el usuario «{usuario}».")
-        removed = Recording.objects.filter(user=user, app_version=DEMO)
-        count = removed.count()
-        removed.delete()
+        count = services.delete_recordings(Recording.objects.filter(user=user, app_version=DEMO))
         if borrar:
             self.stdout.write(f"Partidos inventados borrados: {count}.")
             return
@@ -99,8 +97,8 @@ class Command(BaseCommand):
         today = timezone.localdate()
         for n, (sets, partner, rivals) in enumerate(TRAININGS):
             recording = self._record(user, prefs, rng, today - datetime.timedelta(days=5 + 11 * n), rng.randint(58, 82), rng.uniform(121, 130))
-            recording.kind, recording.training_sets = Recording.TRAINING, sets
-            recording.training_partner, recording.training_rivals = partner, rivals
+            recording.kind = Recording.TRAINING
+            services.complete_training(recording, sets=sets, partner=partner, rivals=rivals)
             self._save(recording, sets, rng)
         for days in (1, 2):
             recording = self._record(user, prefs, rng, today - datetime.timedelta(days=days), rng.randint(58, 82), rng.uniform(121, 134))

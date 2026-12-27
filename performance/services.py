@@ -4,6 +4,9 @@ import datetime
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
+from friends.models import FriendMatch
+from friends.services import save_match
+
 from . import calc
 from .matches import linkable_match
 from .models import DiscardedWorkout, PerformanceSettings, PulseCurve, Recording
@@ -83,7 +86,18 @@ def link_match(recording, public_id, replace=False):
     recording.copy_match(match)
     recording.kind, recording.pending_since = Recording.TEAM_MATCH, None
     # Lo que se escribió como entrenamiento deja de valer: el resultado es el del enfrentamiento.
-    recording.training_sets, recording.training_partner, recording.training_rivals = [], "", []
+    if recording.friend_match:
+        recording.friend_match.delete()
+        recording.friend_match = None
+
+
+def complete_training(recording, **changes):
+    """
+    Cambia ``sets``, ``partner`` o ``rivals`` de un entrenamiento (lo que no llega se queda igual). Se guardan en su partido, no en la
+    grabación, que solo apunta a él (sin guardarla).
+    """
+    day = timezone.localtime(recording.started_at).date()
+    recording.friend_match = save_match(recording.user, day, match=recording.friend_match, **{**recording.training_data, **changes})
 
 
 def store(user, workout_id, data, restore=False):
@@ -151,10 +165,19 @@ def _classify(recording, data):
 
 
 @transaction.atomic
+def delete_recordings(found):
+    """Borra las grabaciones de la consulta y lo que se apuntó en ellas (resultado y nombres); devuelve cuántas."""
+    rows = list(found.values_list("pk", "friend_match_id"))
+    Recording.objects.filter(pk__in=[pk for pk, _match in rows]).delete()
+    FriendMatch.objects.filter(pk__in=[match for _pk, match in rows if match]).delete()
+    return len(rows)
+
+
+@transaction.atomic
 def discard(recording):
     """Borra una grabación y recuerda su identificador para que el iPhone no la vuelva a enviar."""
     DiscardedWorkout.objects.get_or_create(user=recording.user, workout_id=recording.workout_id)
-    recording.delete()
+    delete_recordings(Recording.objects.filter(pk=recording.pk))
 
 
 @transaction.atomic
@@ -163,8 +186,7 @@ def delete_all(user):
     Borra todas las grabaciones de la cuenta y su pulso máximo. No quedan identificadores: basta la fecha, para que los ejercicios
     anteriores no se importen otra vez. El permiso no cambia.
     """
-    count = Recording.objects.filter(user=user).count()
-    Recording.objects.filter(user=user).delete()
+    count = delete_recordings(Recording.objects.filter(user=user))
     DiscardedWorkout.objects.filter(user=user).delete()
     PerformanceSettings.objects.update_or_create(user=user, defaults={"import_since": timezone.now(), "max_pulse": None})
     return count
@@ -220,7 +242,8 @@ def export(user):
         "settings": {"consent_at": prefs.consent_at.isoformat() if prefs.consent_at else None, "max_pulse": prefs.max_pulse,
                      "save_pulse": prefs.save_pulse, "auto_import": prefs.auto_import},
         "recordings": [_export_recording(r) for r in Recording.objects.filter(user=user)
-                       .select_related("curve", "match__club", "match__local", "match__visiting").order_by("started_at")],
+                       .select_related("user", "curve", "friend_match", "match__club", "match__local", "match__visiting")
+                       .prefetch_related("friend_match__players").order_by("started_at")],
         "discarded_workouts": [str(i) for i in DiscardedWorkout.objects.filter(user=user).values_list("workout_id", flat=True)],
     }
 
@@ -236,6 +259,6 @@ def _export_recording(r):
         "pulse": {"avg": r.pulse_avg, "max": r.pulse_max, "min": r.pulse_min,
                   "every_seconds": curve.every_seconds if curve else None, "curve": curve.points if curve else None},
         "zones": r.zones, "zones_max_pulse": r.zones_max_pulse, "set_marks": r.set_marks, "set_adjusted": r.set_adjusted,
-        "training": {"sets": r.training_sets, "partner": r.training_partner, "rivals": r.training_rivals},
+        "training": r.training_data,
         "watch_model": r.watch_model, "app_version": r.app_version,
     }

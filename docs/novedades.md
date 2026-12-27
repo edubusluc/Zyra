@@ -3,6 +3,10 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 27/12/2026 · Rendimiento: el partido, aparte de los datos del reloj
+
+- **Sin cambios a la vista:** el resultado y los jugadores de un entrenamiento se guardan en un partido propio (`friends/`), separado del pulso y las calorías. Es el paso previo a compartir partidos con amigos sin exponer datos de salud. Lo ya guardado se pasa solo al actualizar.
+
 ## 27/12/2026 · Rendimiento: las pantallas de la web
 
 - **Estadísticas › Rendimiento, apagado hasta nuevo aviso:** menú con piezas en 3D, comparativa de competitivos frente a amistosos y entrenamientos, todos los partidos, ficha de cada uno y opciones (`performance/views.py`, `static/performance.css`). Sin equipo se entra desde el menú de la cuenta.

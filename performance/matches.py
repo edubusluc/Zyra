@@ -125,7 +125,7 @@ def _team_result(game, slot):
 
 def results(user, recordings):
     """
-    Resultado de cada grabación visto desde su dueño: ``{id: {"sets", "won", "incomplete", "partner", "game"}}``. El de un
+    Resultado de cada grabación visto desde su dueño: ``{id: {"sets", "won", "incomplete", "partner", "rivals", "game"}}``. El de un
     enfrentamiento es el de su partido en Zyra; el de un entrenamiento, el que escribió. ``incomplete``: hubo una lesión y Zyra
     completó el marcador.
     """
@@ -134,10 +134,11 @@ def results(user, recordings):
     mine = own_games(Match.objects.filter(pk__in=match_ids), own)[0] if match_ids else {}
     out = {}
     for r in recordings:
-        data = {"sets": [], "won": None, "incomplete": False, "partner": "", "game": None}
+        data = {"sets": [], "won": None, "incomplete": False, "partner": "", "rivals": [], "game": None}
         if r.kind == r.TRAINING:
-            sets = [tuple(s) for s in r.training_sets]
-            data.update(sets=sets, won=calc.sets_won(sets), partner=r.training_partner)
+            played = r.training_data
+            sets = [tuple(s) for s in played["sets"]]
+            data.update(sets=sets, won=calc.sets_won(sets), partner=played["partner"], rivals=played["rivals"])
         elif r.match_id in mine:
             data.update(_team_result(*mine[r.match_id]))
         out[r.id] = data

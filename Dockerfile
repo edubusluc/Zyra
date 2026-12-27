@@ -25,6 +25,7 @@ COPY call ./call
 COPY callLog ./callLog
 COPY core ./core
 COPY data_analyse ./data_analyse
+COPY friends ./friends
 COPY match ./match
 COPY penalty ./penalty
 COPY performance ./performance

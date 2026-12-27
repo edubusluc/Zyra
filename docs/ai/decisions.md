@@ -118,6 +118,12 @@ cambios: `docs/novedades.md`. Índice general: `ZYRA_CONTEXT.md`. Verificado el 
 - **Motivo**: son datos de salud de una persona, sirven también sin equipo (un `Match` exige club) y deben sobrevivir a cambiar de equipo o a cerrar el club.
 - **Consecuencias**: no se filtran por `request.club` sino por cuenta; la consola SQL no puede leer sus tablas; una página web que los enseñe tiene que bloquearse en «Entrar como» (`backoffice/impersonation.py`).
 
+## D18. El partido apuntado vive aparte de la grabación del reloj
+
+- **Decisión**: app `friends` con el partido (día, jugadores y sets); `Recording.friend_match` apunta a él y no hay camino de vuelta.
+- **Motivo**: el partido se va a compartir con quienes lo jugaron y los datos de salud nunca. Con las dos cosas en la misma fila, abrir una era abrir la otra.
+- **Consecuencias**: `friends` no puede importar `performance` y sus campos son una lista cerrada (`friends/tests.py` falla si cambia); la hora grabada no se copia al partido.
+
 ## Documentación del repositorio desfasada respecto al código
 
 Comprobado el 09/10/2026; manda el código:

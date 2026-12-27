@@ -189,7 +189,7 @@ def _row(recording, result):
         "won": result["won"],
         "partner": result["partner"] or None,
         "game": result["game"],
-        "rivals": recording.training_rivals,
+        "rivals": result["rivals"],
     }
 
 
@@ -380,12 +380,15 @@ class RecordingView(PerformanceView):
         for name in ("result", "partner", "rivals"):
             if name in body and recording.kind != Recording.TRAINING:
                 raise invalid(name)
+        changes = {}
         if "result" in body:
-            recording.training_sets = _training_sets(body["result"])
+            changes["sets"] = _training_sets(body["result"])
         if "partner" in body:
-            recording.training_partner = text_field(body, "partner", required=False, max_length=100).strip()
+            changes["partner"] = text_field(body, "partner", required=False, max_length=100).strip()
         if "rivals" in body:
-            recording.training_rivals = _training_rivals(body["rivals"])
+            changes["rivals"] = _training_rivals(body["rivals"])
+        if changes:
+            services.complete_training(recording, **changes)
         if "set_starts" in body:
             recording.set_adjusted = _starts(body["set_starts"], "set_starts", recording.elapsed_seconds)
 

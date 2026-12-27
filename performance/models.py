@@ -10,6 +10,7 @@ from django.db.models.signals import pre_delete
 from django.dispatch import receiver
 from django.utils.translation import gettext_lazy as _
 
+from friends.models import FriendMatch
 from match.models import Match
 
 
@@ -72,10 +73,8 @@ class Recording(models.Model):
     # Segundo en el que empieza cada set: los marcados en el reloj y los que la persona ajustó después (mandan estos).
     set_marks = models.JSONField(default=list, blank=True)
     set_adjusted = models.JSONField(default=list, blank=True)
-    # Datos opcionales de un entrenamiento; ``training_sets`` son pares [propios, rivales] y ``training_rivals``, uno o dos nombres.
-    training_sets = models.JSONField(default=list, blank=True)
-    training_partner = models.CharField(max_length=100, blank=True, default="")
-    training_rivals = models.JSONField(default=list, blank=True)
+    # Con quién y cómo quedó un entrenamiento (opcional). El enlace va solo en este sentido: el partido no sabe si alguien lo grabó.
+    friend_match = models.ForeignKey(FriendMatch, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
 
     watch_model = models.CharField(max_length=60, blank=True, default="")
     app_version = models.CharField(max_length=32, blank=True, default="")
@@ -87,6 +86,8 @@ class Recording(models.Model):
             models.UniqueConstraint(fields=["user", "workout_id"], name="unique_recording_workout"),
             models.UniqueConstraint(fields=["user", "match"], condition=models.Q(match__isnull=False),
                                     name="unique_recording_user_match"),
+            models.UniqueConstraint(fields=["user", "friend_match"], condition=models.Q(friend_match__isnull=False),
+                                    name="unique_recording_user_friend"),
         ]
         indexes = [models.Index(fields=["user", "-started_at"], name="recording_user_start_idx")]
 
@@ -107,6 +108,12 @@ class Recording(models.Model):
             return self.kind
         friendly = self.match.is_friendly if self.match else self.match_friendly
         return "friendly" if friendly else "competitive"
+
+    @property
+    def training_data(self):
+        """Resultado y nombres de un entrenamiento, desde su dueño: ``{"sets", "partner", "rivals"}`` (vacíos si no los hay)."""
+        seen = self.friend_match.seen_by(self.user) if self.friend_match else None
+        return seen or {"sets": [], "partner": "", "rivals": []}
 
     def copy_match(self, match):
         """Guarda la copia de la fecha, el rival y el tipo del enfrentamiento."""
