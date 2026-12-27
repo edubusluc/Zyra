@@ -39,6 +39,7 @@ from core.ratelimit import client_ip
 from core.models import BlockedEmail, Club, CompetitionStyle, Invitation, Membership, PhotoCheck, PhotoRemoval, ServiceSwitch
 from match.models import Match
 from core.services import CaptaincyError, delete_account, eligible_successors
+from friends import switch as friends_switch
 from performance import switch as performance_switch
 from players import snp_import, snp_requests, snp_service
 from players.models import Player, SnpAccount, SnpTeamImport, SnpUpdateRequest
@@ -485,7 +486,9 @@ def services(request):
     ).count()
     app_switch = ServiceSwitch.objects.filter(name=ServiceSwitch.SNP_APP).select_related("changed_by").first()
     performance_row = ServiceSwitch.objects.filter(name=ServiceSwitch.PERFORMANCE).select_related("changed_by").first()
+    friends_row = ServiceSwitch.objects.filter(name=ServiceSwitch.FRIENDS).select_related("changed_by").first()
     return render(request, "backoffice/services.html", {
+        "friends_enabled": friends_switch.is_enabled(), "friends_switch": friends_row,
         "performance_enabled": performance_switch.is_enabled(), "performance_switch": performance_row,
         "section": "services", "snp_enabled": snp_service.is_enabled(), "switch": switch, "queued": queued,
         "snp_app_enabled": snp_service.app_enabled(), "app_switch": app_switch,
@@ -529,6 +532,18 @@ def service_performance_toggle(request):
     performance_switch.set_enabled(enable, user=request.user, reason=reason)
     audit(request, "service.performance", label="Rendimiento", enabled=enable, reason=reason[:300])
     messages.success(request, _("Rendimiento activado.") if enable else _("Rendimiento apagado: nadie puede enviar ni ver datos del reloj."))
+    return redirect(SERVICES_URL)
+
+
+@staff_required
+@require_POST
+def service_friends_toggle(request):
+    """Enciende o apaga Amigos (perfiles y partidos compartidos) para todas las cuentas. Apagarlo no borra nada."""
+    enable = request.POST.get("action") == "enable"
+    reason = request.POST.get("reason", "").strip()
+    friends_switch.set_enabled(enable, user=request.user, reason=reason)
+    audit(request, "service.friends", label="Amigos", enabled=enable, reason=reason[:300])
+    messages.success(request, _("Amigos activado.") if enable else _("Amigos apagado: nadie puede entrar y no se borra nada."))
     return redirect(SERVICES_URL)
 
 

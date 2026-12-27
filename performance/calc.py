@@ -116,12 +116,6 @@ def split_sets(seconds, scores, marks, adjusted, incomplete=False):
     return "estimated", starts
 
 
-def sets_won(scores):
-    """True, False o None (empate o sin sets) según quién ganó más sets."""
-    own, rival = sum(a > b for a, b in scores), sum(b > a for a, b in scores)
-    return None if own == rival else own > rival
-
-
 def percentages(zone_seconds):
     """Zonas en porcentaje entero que siempre suma 100 (``None`` si no hay zonas)."""
     total = sum(zone_seconds.values()) if zone_seconds else 0

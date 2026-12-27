@@ -3,6 +3,14 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 27/12/2026 · Amigos: el servidor
+
+- **App, apagado hasta nuevo aviso:** perfiles públicos o privados, seguir a otros jugadores y apuntar un partido que los demás aceptan, con otro resultado o «Yo no jugué» si algo no cuadra (`friends/`, `api/views_friends.py`, `api/views_friend_matches.py`; contrato en [API](api.md)). Todavía no hay pantallas.
+- **Privacidad:** el perfil no existe hasta que la persona elige si es público o privado, y enseñar los partidos y el balance empieza apagado. Los datos del reloj no salen de Rendimiento: nadie sabe siquiera si se grabó un partido. El buscador solo enseña compañeros de equipo y amigos. Se puede bloquear y denunciar desde el primer día.
+- **Avisos** en Zyra y en el iPhone, sin correos. Va todo en «Descargar mis datos» y se borra con la cuenta; el partido sigue para quien lo aceptó, con «Jugador» en ese puesto.
+- **Rendimiento:** una grabación se puede unir a un partido de Amigos. Con Amigos encendido, borrar la grabación ya no borra el partido.
+- **Back-office, Servicios:** interruptor «Amigos», apagado por defecto y aparte del de Rendimiento.
+
 ## 27/12/2026 · Rendimiento: el partido, aparte de los datos del reloj
 
 - **Sin cambios a la vista:** el resultado y los jugadores de un entrenamiento se guardan en un partido propio (`friends/`), separado del pulso y las calorías. Es el paso previo a compartir partidos con amigos sin exponer datos de salud. Lo ya guardado se pasa solo al actualizar.

@@ -41,9 +41,15 @@ HIDDEN_TABLES = {
     "performance_pulsecurve",
     "performance_performancesettings",
     "performance_discardedworkout",
-    # Amigos: los partidos que apunta cada persona, con nombres de gente que puede no tener cuenta.
+    # Amigos: quién sigue, bloquea o denuncia a quién y los partidos de cada persona, con nombres de gente que puede no tener cuenta.
+    "friends_friendprofile",
+    "friends_follow",
+    "friends_block",
+    "friends_report",
     "friends_friendmatch",
+    "friends_friendmatch_refused",
     "friends_friendmatchplayer",
+    "friends_notice",
 }
 # Palabras que no pueden aparecer en la consulta: columnas sensibles y funciones
 # peligrosas de SQLite.

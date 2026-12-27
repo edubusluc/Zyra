@@ -389,12 +389,29 @@ Contrato en `docs/api.md` § Rendimiento. Tests: `performance/tests.py`, `perfor
 - [V] Repetir un envío nunca duplica ni deshace lo que la persona decidió (tipo, sets ajustados, pulso borrado). Lo borrado no se reimporta solo.
 - [V] El tipo y el resultado de un enfrentamiento se leen siempre de él. Los entrenamientos cuentan con los amistosos; hacen falta 3 partidos de cada lado para comparar (`calc.MIN_MATCHES`).
 - [V] Sets: ajustados por la persona > marcados en el reloj > estimados por juegos. Con el marcador completado por lesión (`filled_sets`) no se estiman. Un super tie-break pesa sus puntos entre 6.
-- [V] Resultado de un entrenamiento (`performance/results.py`): reglas de `match/scoring.py`, pero puede quedarse en un set o en 1-1 (se acaba la hora de pista). Los rivales son uno o dos nombres. Los nombres son texto libre, sin enlace a fichas ni cuentas; `queries.known_names` solo los sugiere.
-- [V] El resultado y los nombres de un entrenamiento se guardan en un partido aparte (`friends.FriendMatch`, `services.complete_training`), nunca en la fila del pulso. La grabación apunta al partido y el partido no sabe que lo grabaron. Mientras no haya pantallas de Amigos, borrar la grabación o unirla a un enfrentamiento borra ese partido (`services.delete_recordings`, `link_match`).
+- [V] Resultado de un entrenamiento (`friends/results.py`): reglas de `match/scoring.py`, pero puede quedarse en un set o en 1-1 (se acaba la hora de pista). Los rivales son uno o dos nombres. Los nombres son texto libre, sin enlace a fichas ni cuentas; `queries.known_names` solo los sugiere.
+- [V] El resultado y los nombres de un entrenamiento se guardan en un partido aparte (`friends.FriendMatch`, `services.complete_training`), nunca en la fila del pulso. La grabación apunta al partido y el partido no sabe que lo grabaron. Borrar la grabación o unirla a un enfrentamiento conserva el partido si Amigos está encendido; apagado, borra el que solo existía como apunte propio y nunca uno compartido (`performance.services._delete_match`). Un partido con más cuentas no se cambia desde Rendimiento (`SharedMatch`).
 - [V] Con «Pulso» apagado (`save_pulse`) las grabaciones siguientes se guardan sin pulso; las anteriores no cambian.
 - [V] Web (`/rendimiento/`): siempre la cuenta que ha entrado, con o sin equipo. Apagado, 404 y sin pestaña. En «Entrar como» está bloqueada (`BLOCKED_PREFIXES`).
 - [V] Menú: con 3 partidos de cada lado compara competitivos y amistosos; con menos, el último partido con la media de los demás.
 - [V] La curva media reparte cada partido en 60 tramos iguales, porque no duran lo mismo (`calc.resample`, `calc.average_curve`).
+
+## Amigos (perfiles y partidos compartidos)
+
+Contrato en `docs/api.md` § Amigos. Tests: `friends/tests.py`, `api/tests_friends.py` y `api/tests_friend_matches.py`, con cinco cuentas: dueña, compañero, seguidora, bloqueado y desconocida.
+
+- [V] Apagado por defecto (`ServiceSwitch.FRIENDS`, back-office › Servicios), aparte del de Rendimiento: 403 en todo.
+- [V] Ninguna respuesta lleva datos del reloj ni permite saber que alguien grabó: es idéntica con y sin grabación. La relación va solo de `Recording` al partido.
+- [V] No hay perfil hasta que la persona elige público o privado. Público es visible para cualquier cuenta de Zyra; privado, solo para seguidores aceptados. `show_matches` y `show_balance` nacen apagados.
+- [V] Sin permiso se responde 404, igual que si no existiera; un bloqueo no se distingue. Todo se calcula al preguntar: perder el permiso corta el acceso en ese momento.
+- [V] Seguir pide email confirmado. Amigos = se siguen los dos. El buscador solo devuelve compañeros de equipos activos y amigos, con límite por cuenta. A los demás se llega con su enlace (24 h, uno vigente) o desde un partido jugado juntos.
+- [V] Un partido lo apunta una persona (hasta 30 días atrás) y le cuenta ya; a cada cuenta le cuenta cuando lo acepta, con lo que aceptó (`counted_on`, `counted_sets`). Solo se puede poner a compañeros y amigos; el resto, por nombre.
+- [V] Quien lo recibe acepta, propone otro resultado (no le cuenta mientras se resuelve) o dice «Yo no jugué» (también después; no se le puede volver a poner). Sin respuesta, la petición caduca a los 30 días. Se acepta una `version`: si cambió después de verlo, 409.
+- [V] Solo lo cambia quien lo apuntó. Si cambia el día o el resultado, los demás lo aceptan otra vez y mientras conservan lo anterior. A quien aceptó no se le puede quitar ni mover.
+- [V] Si quien lo apuntó lo borra o elimina su cuenta, lo conservan quienes lo aceptaron y ya no se puede cambiar. Un puesto sin nadie sale como «Jugador».
+- [V] En un perfil solo salen partidos que aceptó además otra cuenta, y solo el nombre de quien aceptó y tiene un perfil que quien mira puede ver. Un nombre escrito no sale nunca; tampoco la hora ni el lugar.
+- [V] Balances: 3 partidos con ganador como mínimo (`cards.MIN_MATCHES`). Estos partidos no entran en las estadísticas del equipo ni en los puntos SNP.
+- [V] Avisos en la lista y en el iPhone (quién y qué día, nada más), nunca por correo; el mismo aviso no suena dos veces en una hora y «te sigue», nunca dos.
 
 ## Fotos, moderación y bloqueos
 

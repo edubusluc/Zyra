@@ -176,12 +176,16 @@ def training(request):
         if current is None:
             form.add_error(None, _("Elige lo que grabó tu reloj."))
         elif form.is_valid():
-            with transaction.atomic():
-                services.make_training(current)
-                services.complete_training(current, **{name: form.cleaned_data[name] for name in ("sets", "partner", "rivals")})
-                current.save()
-            messages.success(request, _("Entrenamiento guardado."))
-            return redirect("performance_recording", current.workout_id)
+            try:
+                with transaction.atomic():
+                    services.make_training(current)
+                    services.complete_training(current, **{name: form.cleaned_data[name] for name in ("sets", "partner", "rivals")})
+                    current.save()
+            except services.SharedMatch:
+                form.add_error(None, _("Este partido lo compartes con otras personas. Cámbialo en Amigos."))
+            else:
+                messages.success(request, _("Entrenamiento guardado."))
+                return redirect("performance_recording", current.workout_id)
     else:
         saved = current.training_data if current else {"sets": [], "partner": "", "rivals": []}
         form = TrainingForm(sets=saved["sets"],

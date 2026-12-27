@@ -11,12 +11,13 @@ from django.db.models import Q
 from django.utils import timezone
 
 from call.models import Call
+from friends.results import sets_won
+from friends.services import seen
 from match import outcomes
 from match.models import Game, Match
 from match.ordering import UPCOMING_ORDER
 from players.models import Player
 
-from . import calc
 
 WATCH_LIMIT = 10
 
@@ -132,13 +133,14 @@ def results(user, recordings):
     own = set(sheets_of(user).values_list("pk", flat=True))
     match_ids = {r.match_id for r in recordings if r.match_id}
     mine = own_games(Match.objects.filter(pk__in=match_ids), own)[0] if match_ids else {}
+    trainings = seen(user, [r.friend_match for r in recordings if r.friend_match])
     out = {}
     for r in recordings:
         data = {"sets": [], "won": None, "incomplete": False, "partner": "", "rivals": [], "game": None}
         if r.kind == r.TRAINING:
-            played = r.training_data
+            played = trainings.get(r.friend_match_id) or r.NO_TRAINING_DATA
             sets = [tuple(s) for s in played["sets"]]
-            data.update(sets=sets, won=calc.sets_won(sets), partner=played["partner"], rivals=played["rivals"])
+            data.update(sets=sets, won=sets_won(sets), partner=played["partner"], rivals=played["rivals"])
         elif r.match_id in mine:
             data.update(_team_result(*mine[r.match_id]))
         out[r.id] = data

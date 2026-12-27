@@ -3,6 +3,7 @@ import ast
 import datetime
 from pathlib import Path
 
+from django.apps import apps
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.test import SimpleTestCase, TestCase
@@ -13,6 +14,7 @@ from friends.models import FriendMatch, FriendMatchPlayer
 
 User = get_user_model()
 APP = Path(__file__).resolve().parent
+MODELS = list(apps.get_app_config("friends").get_models(include_auto_created=True))
 
 
 class BoundaryTests(SimpleTestCase):
@@ -29,20 +31,22 @@ class BoundaryTests(SimpleTestCase):
                 self.assertFalse([n for n in names if n.split(".")[0] == "performance"], path)
 
     def test_models_have_no_way_to_a_recording(self):
-        """Desde un partido o un jugador no hay relación, ni de vuelta, con las tablas de Rendimiento."""
-        for model in (FriendMatch, FriendMatchPlayer):
+        """Desde ninguna tabla de Amigos hay relación, ni de vuelta, con las de Rendimiento."""
+        for model in MODELS:
             related = {f.name: f.related_model for f in model._meta.get_fields() if f.related_model}
             self.assertFalse([n for n, m in related.items() if m._meta.app_label == "performance"], model)
 
     def test_match_fields_are_a_closed_list(self):
         """Un campo nuevo en el partido obliga a pensar si puede compartirse."""
         self.assertEqual({f.name for f in FriendMatch._meta.fields},
-                         {"id", "public_id", "creator", "played_on", "sets", "created_at", "updated_at"})
-        self.assertEqual({f.name for f in FriendMatchPlayer._meta.fields}, {"id", "match", "slot", "user", "name"})
+                         {"id", "public_id", "creator", "played_on", "start_time", "place", "sets", "version", "created_at", "updated_at"})
+        self.assertEqual({f.name for f in FriendMatchPlayer._meta.fields},
+                         {"id", "match", "slot", "user", "name", "state", "asked_at", "counted_on", "counted_sets", "proposed_sets",
+                          "link_token", "link_expires_at"})
 
     def test_sql_console_cannot_read_it(self):
         """La consola SQL del back-office no llega a estas tablas."""
-        for model in (FriendMatch, FriendMatchPlayer):
+        for model in MODELS:
             self.assertIn(model._meta.db_table, sql.HIDDEN_TABLES)
 
 
@@ -72,10 +76,13 @@ class FriendMatchTests(TestCase):
         self.assertFalse(FriendMatch.objects.exists())
 
     def test_each_player_sees_their_side(self):
-        """Un rival lo ve al revés, y quien no lo jugó no ve nada."""
+        """Un rival que lo aceptó lo ve al revés; antes de aceptarlo no le cuenta, y a quien no lo jugó, tampoco."""
         match = services.save_match(self.user, self.DAY, [[6, 3], [4, 6]], "Marta", ["", "Dani"])
-        FriendMatchPlayer.objects.create(match=match, slot=3, user=self.other, name="Leo")
-        self.assertEqual(match.seen_by(self.other), {"sets": [[3, 6], [6, 4]], "partner": "Dani", "rivals": ["", "Marta"]})
+        rival = FriendMatchPlayer.objects.create(match=match, slot=3, user=self.other, state=FriendMatchPlayer.PENDING)
+        self.assertIsNone(match.seen_by(self.other))
+        rival.count(match)
+        rival.save()
+        self.assertEqual(match.seen_by(self.other), {"sets": [[3, 6], [6, 4]], "partner": "Dani", "rivals": ["eva", "Marta"]})
         self.assertIsNone(match.seen_by(User.objects.create_user("ana", "ana@example.com", "Clave-Segura-123")))
 
     def test_one_place_per_person(self):
