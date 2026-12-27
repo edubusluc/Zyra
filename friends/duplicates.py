@@ -4,6 +4,8 @@ Cuándo dos partidos apuntados parecen el mismo. Solo sirve para preguntar: nada
 Los dos se comparan desde el lado de la misma persona, porque cada uno los apunta a su manera: uno pone la cuenta y otro escribe «Dani»,
 deja un puesto vacío o se equivoca de día.
 """
+from itertools import chain
+
 from players.snp import normalize
 
 from .models import OTHER_SLOTS, PAIRS
@@ -35,7 +37,7 @@ def from_data(data, known):
         return (None, normalize(value)) if isinstance(value, str) else (value.pk, normalize(known.get(value.pk, "")))
 
     partner, *rivals = [[person(data["players"][slot])] if data["players"].get(slot) else [] for slot in OTHER_SLOTS]
-    return _view(data["played_on"], data["start_time"], data["sets"], partner, sum(rivals, []))
+    return _view(data["played_on"], data["start_time"], data["sets"], partner, [*chain.from_iterable(rivals)])
 
 
 def _is_same_person(one, two):
@@ -88,4 +90,4 @@ def look_the_same(one, two):
 def written(played_on, sets, partner, rivals):
     """Un entrenamiento escrito en Rendimiento, solo con nombres."""
     names = [[(None, normalize(name))] if name else [] for name in (partner, *rivals)]
-    return _view(played_on, None, sets, names[0], sum(names[1:], []))
+    return _view(played_on, None, sets, names[0], [*chain.from_iterable(names[1:])])
