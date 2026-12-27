@@ -8,6 +8,7 @@ from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from core.images import connect_photo_cleanup, profile_photo_path
 from core.public_id import PublicIdModel
 
 # Puestos de la primera pareja (la de quien apunta el partido, que ocupa el 1) y de la segunda.
@@ -30,6 +31,8 @@ class FriendProfile(PublicIdModel):
 
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="friend_profile")
     public = models.BooleanField()
+    # La sube la persona aquí: la de su ficha de jugador es de su equipo y no se copia.
+    photo = models.ImageField(upload_to=profile_photo_path, null=True, blank=True)
     # Qué enseña a quien puede ver el perfil. Los datos del reloj no tienen interruptor: nunca se enseñan.
     show_matches = models.BooleanField(default=False)
     show_balance = models.BooleanField(default=False)
@@ -41,6 +44,9 @@ class FriendProfile(PublicIdModel):
     def __str__(self):
         """Cuenta a la que pertenece."""
         return f"Perfil de {self.user}"
+
+
+connect_photo_cleanup(FriendProfile)
 
 
 class Follow(models.Model):

@@ -164,6 +164,21 @@ def _duplicate(circle, match, players):
     return None
 
 
+def _own_match(circle, match_id):
+    """El partido que apuntó la cuenta, reservado para cambiarlo; 403 si lo apuntó otra persona."""
+    match, _mine = match_for(circle, match_id, lock=True)
+    if match.creator_id != circle.user.pk:
+        raise ApiError("not_yours", _("Solo puede cambiarlo quien lo apuntó. Puedes proponer otro resultado."), 403)
+    return match
+
+
+def _check_day(day):
+    """400 si el día no es de los últimos ``PAST_DAYS``."""
+    today = timezone.localdate()
+    if not today - datetime.timedelta(days=PAST_DAYS) <= day <= today:
+        raise ApiError("invalid_day", _("El partido tiene que ser de los últimos %(days)s días.") % {"days": PAST_DAYS}, 400)
+
+
 @transaction.atomic
 def note(circle, data, match_id=None, confirm=False):
     """
@@ -171,19 +186,13 @@ def note(circle, data, match_id=None, confirm=False):
     (``{puesto: cuenta o nombre}``). Los que ya lo aceptaron no se pueden cambiar de puesto ni quitar. Con otro igual ese día lanza 409
     ``duplicate_match``, salvo con ``confirm``.
     """
-    if match_id:
-        match, mine = match_for(circle, match_id, lock=True)
-        if match.creator_id != circle.user.pk:
-            raise ApiError("not_yours", _("Solo puede cambiarlo quien lo apuntó. Puedes proponer otro resultado."), 403)
-    else:
-        match = FriendMatch(creator=circle.user)
+    match = _own_match(circle, match_id) if match_id else FriendMatch(creator=circle.user)
     players = {slot: data["players"].get(slot, "") for slot in OTHER_SLOTS}
     if not data["sets"] and not any(players.values()):
         raise ApiError("empty_match", _("Escribe el resultado o con quién jugaste."), 400)
     new_day = match.pk is None or match.played_on != data["played_on"]
-    today = timezone.localdate()
-    if new_day and not today - datetime.timedelta(days=PAST_DAYS) <= data["played_on"] <= today:
-        raise ApiError("invalid_day", _("El partido tiene que ser de los últimos %(days)s días.") % {"days": PAST_DAYS}, 400)
+    if new_day:
+        _check_day(data["played_on"])
     _check_players(circle, players, match)
     result_changed = match.pk is not None and (new_day or match.sets != data["sets"])
     for name in ("played_on", "start_time", "place", "sets"):
@@ -434,7 +443,8 @@ def export(user):
     blocked = names(list(Block.objects.filter(blocker=user).values_list("blocked_id", flat=True)))
     return {
         "profile": None if profile is None else {"public": profile.public, "show_matches": profile.show_matches,
-                                                 "show_balance": profile.show_balance, "created_at": profile.created_at.isoformat()},
+                                                 "show_balance": profile.show_balance,
+                                                 "photo": profile.photo.url if profile.photo else None, "created_at": profile.created_at.isoformat()},
         "counts": follow_counts(user), **lists, "blocked": sorted(blocked.values()),
         "reports": [{"reason": r.reason, "created_at": r.created_at.isoformat()} for r in Report.objects.filter(reporter=user)],
         "matches": out,

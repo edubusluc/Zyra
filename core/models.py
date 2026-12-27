@@ -361,20 +361,21 @@ class Invitation(PublicIdModel):
 class PhotoCheckQuerySet(models.QuerySet):
     """QuerySet de PhotoCheck con filtros propios."""
     def for_user(self, user):
-        """Fotos guardadas que ha subido ``user`` o que son de su jugador."""
-        return self.filter(models.Q(uploaded_by=user) | models.Q(player__user=user)).exclude(photo="")
+        """Fotos guardadas que ha subido ``user`` o que son de su jugador o de su perfil de Amigos."""
+        return self.filter(models.Q(uploaded_by=user) | models.Q(player__user=user) | models.Q(friendprofile__user=user)).exclude(photo="")
 
     def in_use(self):
-        """Fotos guardadas que siguen siendo la actual de su jugador o equipo (misma regla que ``PhotoCheck.in_use``)."""
+        """Fotos guardadas que siguen siendo la actual de su jugador, equipo o perfil (misma regla que ``PhotoCheck.in_use``)."""
         return self.exclude(photo="").filter(
             models.Q(player__isnull=False, player__photo=models.F("photo"))
             | models.Q(player__isnull=True, team__isnull=False, team__photo=models.F("photo"))
+            | models.Q(friendprofile__isnull=False, friendprofile__photo=models.F("photo"))
         )
 
 
 class PhotoCheck(PublicIdModel):
     """
-    Resultado de validar una foto subida (escudo o foto de jugador) con AWS Rekognition
+    Resultado de validar una foto subida (escudo, foto de jugador o del perfil de Amigos) con AWS Rekognition
     (core/moderation.py). Las rechazadas no se guardan; las que no se han podido validar
     (sin configurar, fuera del plan gratuito, error) se guardan y el personal las revisa
     en el back-office: si es correcta pasa a «Validada», igual que si la hubiera aprobado
@@ -396,6 +397,8 @@ class PhotoCheck(PublicIdModel):
     )
     team = models.ForeignKey("team.Team", on_delete=models.SET_NULL, null=True, blank=True, related_name="photo_checks")
     player = models.ForeignKey("players.Player", on_delete=models.SET_NULL, null=True, blank=True, related_name="photo_checks")
+    # Se llama como el modelo en minúsculas porque así la rellena ``connect_photo_cleanup``.
+    friendprofile = models.ForeignKey("friends.FriendProfile", on_delete=models.SET_NULL, null=True, blank=True, related_name="photo_checks")
     # Ruta en el almacenamiento (vacía en las rechazadas, que no se guardan).
     photo = models.CharField(max_length=255, blank=True)
     status = models.CharField(max_length=10, choices=STATUSES)
@@ -413,8 +416,8 @@ class PhotoCheck(PublicIdModel):
 
     @property
     def subject(self):
-        """Jugador o equipo al que pertenece la foto (None si ya no existe)."""
-        return self.player or self.team
+        """Jugador, equipo o perfil al que pertenece la foto (None si ya no existe)."""
+        return self.player or self.team or self.friendprofile
 
     @property
     def subject_label(self):
@@ -425,6 +428,8 @@ class PhotoCheck(PublicIdModel):
             return gettext("Foto de %(player)s") % {"player": self.player.full_name}
         if self.team:
             return gettext("Escudo de %(team)s") % {"team": self.team.name}
+        if self.friendprofile:
+            return gettext("Foto de %(player)s en Amigos") % {"player": self.friendprofile.user.get_full_name() or self.friendprofile.user.username}
         return gettext("Foto")
 
     @property
@@ -437,6 +442,8 @@ class PhotoCheck(PublicIdModel):
             return self.uploaded_by
         if self.player and self.player.user:
             return self.player.user
+        if self.friendprofile:
+            return self.friendprofile.user
         if self.club:
             captain = self.club.memberships.filter(role=Membership.ADMIN).select_related("user").order_by("id").first()
             return captain.user if captain else None
@@ -444,7 +451,7 @@ class PhotoCheck(PublicIdModel):
 
     @property
     def in_use(self):
-        """La foto sigue siendo la del equipo o jugador."""
+        """La foto sigue siendo la del equipo, jugador o perfil."""
         subject = self.subject
         return bool(self.photo and subject and subject.photo and subject.photo.name == self.photo)
 

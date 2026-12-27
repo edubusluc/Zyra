@@ -12,6 +12,7 @@ El contraste de color y lo que depende del JavaScript lo revisa
 ``scripts/auditoria_accesibilidad.py`` (axe-core en un navegador real).
 """
 from html.parser import HTMLParser
+from io import StringIO
 
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
@@ -22,6 +23,8 @@ from call.models import Call
 from core.guides import GUIDES
 from core.unsubscribe import unsubscribe_path
 from core.services import create_club
+from friends import switch as friends_switch
+from friends.models import FriendMatch, FriendProfile
 from match.models import Game, Match
 from performance import switch as performance_switch
 from performance.models import Recording
@@ -201,6 +204,29 @@ class AccessibilityTests(TestCase):
             reverse("performance"), reverse("performance_comparison"), reverse("performance_recordings"),
             reverse("performance_recording", args=[played]), reverse("performance_identify", args=[pending]),
             reverse("performance_training"), reverse("performance_options"),
+        ])
+        self.assertEqual({t: urls for t, urls in titles.items() if len(urls) > 1}, {})
+
+    def test_friends_pages(self):
+        """Amigos: la primera vez y después con personas, partidos, avisos y enlaces."""
+        self.client.login(username="capi", password="pass-12345")
+        friends_switch.set_enabled(True)
+        self._assert_accessible([reverse("friends_start")])
+        with override_settings(DEBUG=True):
+            call_command("demo_friends", "capi", stdout=StringIO())
+        self.client.post(reverse("friends_start"), {"public": "1"})
+        user = User.objects.get(username="capi")
+        waiting = FriendMatch.objects.exclude(creator=user).get().public_id
+        disputed = FriendMatch.objects.get(players__state="disputed").public_id
+        person = FriendProfile.objects.get(user__username="demo-marta").public_id
+        for name, args in (("friends_invite", []), ("friends_invite_player", [disputed, 3])):
+            self.client.post(reverse(name, args=args))
+        titles = self._assert_accessible([
+            reverse("friends"), reverse("friends_people", args=["siguiendo"]), reverse("friends_people", args=["seguidores"]),
+            reverse("friends_requests"), reverse("friends_notices"), reverse("friends_me"), reverse("friends_invite"),
+            reverse("friends_person", args=[person]), reverse("friends_matches"), reverse("friends_note"),
+            reverse("friends_match", args=[waiting]), reverse("friends_match", args=[disputed]), reverse("friends_edit", args=[disputed]),
+            reverse("friends_propose", args=[waiting]), reverse("friends_invite_player", args=[disputed, 3]),
         ])
         self.assertEqual({t: urls for t, urls in titles.items() if len(urls) > 1}, {})
 

@@ -1,4 +1,4 @@
-// Miembros e invitaciones: pestañas, buscador y filtros del listado, menú de cada persona, panel «Invitar» y copiar el enlace.
+// Miembros e invitaciones: pestañas, buscador y filtros del listado, menú de cada persona y panel «Invitar» (copiar el enlace: js/copy-link.js).
 // La pestaña va en la dirección (#invitaciones), así que recargar o volver tras una acción abre la misma.
 (function () {
   const root = document.querySelector('[data-members]');
@@ -117,18 +117,4 @@
   window.addEventListener('resize', () => root.querySelectorAll('[data-dialog-anchored][open]').forEach((dialog) => dialog.close()));
   // El servidor ha rechazado el email: el panel vuelve abierto, con el error bajo el campo.
   root.querySelector('[data-dialog-autoopen]')?.showModal();
-
-  /* ---- Copiar el enlace ---- */
-  root.addEventListener('click', async (event) => {
-    const button = event.target.closest('[data-copy]');
-    if (!button) return;
-    try {
-      await navigator.clipboard.writeText(button.dataset.copy);
-    } catch {
-      // Sin permiso para el portapapeles: queda seleccionado para copiarlo a mano.
-      button.parentElement.querySelector('input').select();
-      return;
-    }
-    button.textContent = gettext('Copiado');
-  });
 })();

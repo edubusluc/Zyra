@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% load static i18n friends_format %}
+{% block page_title %}{{ person.name }} · {% translate "Amigos" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'performance.css' %}"><link rel="stylesheet" href="{% static 'friends.css' %}">{% endblock %}
+{# Lo que ve quien abre el enlace de otra persona. #}
+{% block content %}
+<div class="st-page z-pf z-fr">
+  {% translate "Invitación" as title %}{% url 'friends' as back %}{% translate "Amigos" as back_name %}{% include 'includes/friends_head.html' with back_url=back back_label=back_name %}
+  <section class="z-pf-card z-pf-pad z-fr-link" aria-labelledby="fr-name">
+    <div class="z-fr-who">{% include 'includes/friends_avatar.html' with name=person.name photo=person.photo size='z-avatar--lg' %}<div><h2 id="fr-name" class="z-pf-big">{{ person.name }}</h2><p class="z-pf-muted">{% translate "Te invita a seguirle" %}</p></div></div>
+    {% if person.following == 'yes' %}<a class="btn btn-primary" href="{% url 'friends_person' person.id %}">{% translate "Ver perfil" %}</a>
+    {% else %}<form method="post" data-loading-text="{% translate 'Guardando…' %}">{% csrf_token %}<button type="submit" class="btn btn-primary">{% blocktranslate with name=person.name|first_name %}Seguir a {{ name }}{% endblocktranslate %}</button></form>{% endif %}
+  </section>
+</div>
+{% endblock %}

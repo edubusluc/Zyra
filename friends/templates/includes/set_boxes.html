@@ -1,0 +1,13 @@
+{% load i18n %}
+{# Casillas del resultado, set a set: las usan los entrenamientos de Rendimiento y los partidos de Amigos. Las rige js/set-boxes.js. Recibe: form (con set_rows). #}
+<div class="z-pf-set-inputs" data-sets>
+  <span class="z-pf-set-head" aria-hidden="true"><span></span><span>{% translate "Vosotros" %}</span><span>{% translate "Rivales" %}</span></span>
+  {% for row in form.set_rows %}
+  <div class="z-pf-set-input" data-set>
+    <span>{% blocktranslate with n=row.n %}Set {{ n }}{% endblocktranslate %}</span>
+    <input type="text" inputmode="numeric" maxlength="{% if row.n == 3 %}2{% else %}1{% endif %}" name="own_{{ row.n }}" value="{{ row.own }}" autocomplete="off" aria-label="{% blocktranslate with n=row.n %}Set {{ n }}: vuestros juegos{% endblocktranslate %}">
+    <input type="text" inputmode="numeric" maxlength="{% if row.n == 3 %}2{% else %}1{% endif %}" name="rival_{{ row.n }}" value="{{ row.rival }}" autocomplete="off" aria-label="{% blocktranslate with n=row.n %}Set {{ n }}: juegos de los rivales{% endblocktranslate %}">
+  </div>
+  {% endfor %}
+</div>
+<output class="z-pf-set-status" data-set-status></output>

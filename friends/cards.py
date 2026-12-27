@@ -35,26 +35,34 @@ def person_ids(circle, user_ids):
     return out
 
 
+def photos(user_ids):
+    """``{id de cuenta: dirección de la foto de su perfil}`` de quienes han puesto una."""
+    rows = FriendProfile.objects.filter(user__in=user_ids).exclude(photo="").exclude(photo__isnull=True)
+    return {profile.user_id: profile.photo.url for profile in rows}
+
+
 def persons(circle, user_ids):
     """
-    Filas de personas en el orden recibido: quién es, si se le puede seguir y qué relación hay. ``matches``: partidos aceptados por
-    los dos.
+    Filas de personas en el orden recibido: quién es, si se le puede seguir y qué relación hay. ``me``: soy yo, que también salgo en
+    las listas de los demás. ``matches``: partidos aceptados por los dos.
     """
     user_ids = list(user_ids)
     ids, known = person_ids(circle, user_ids), people.names(user_ids)
     public = dict(FriendProfile.objects.filter(user__in=user_ids).values_list("user_id", "public"))
-    together = _matches_with(circle, user_ids)
+    me = circle.user.pk if circle.user else None
+    together, pictures = _matches_with(circle, user_ids), photos(user_ids)
     return [{
         "id": ids.get(pk),
+        "me": pk == me,
         "name": known[pk],
-        "photo": None,
+        "photo": pictures.get(pk),
         "has_profile": pk in public,
         "public": public.get(pk),
         "following": "yes" if pk in circle.following else "requested" if pk in circle.requested else "no",
         "follows_you": pk in circle.followers,
         "friend": pk in circle.friends,
         "team": circle.team.get(pk),
-        "matches": together.get(pk, 0),
+        "matches": together.get(pk, 0) if pk != me else 0,
     } for pk in user_ids]
 
 
@@ -144,8 +152,9 @@ def profile_card(circle, user):
 
 def me(circle, profile):
     """El perfil propio, con lo que ha elegido enseñar."""
-    return {"id": profile.public_id, "name": people.names([circle.user.pk])[circle.user.pk], "photo": None, "public": profile.public,
-            "show_matches": profile.show_matches, "show_balance": profile.show_balance, "counts": people.follow_counts(circle.user)}
+    return {"id": profile.public_id, "name": people.names([circle.user.pk])[circle.user.pk],
+            "photo": profile.photo.url if profile.photo else None, "public": profile.public, "show_matches": profile.show_matches,
+            "show_balance": profile.show_balance, "counts": people.follow_counts(circle.user)}
 
 
 def shown_matches(circle, user):
@@ -180,17 +189,23 @@ def shown_rows(circle, places):
 
 # ---------- Partidos ----------
 
-def _seat(player, slot, names, ids, match, viewer, now):
-    """Un puesto del partido para quien lo juega."""
-    state = None
-    if player and player.user_id:
-        state = "author" if player.user_id == match.creator_id else player.state
-        if state == FriendMatchPlayer.PENDING and not services.is_open(player, now):
-            state = "expired"
-        if state == FriendMatchPlayer.DISPUTED and viewer.pk not in (match.creator_id, player.user_id):
-            state = FriendMatchPlayer.PENDING
-    return {"slot": slot, "id": ids.get(player.user_id) if player else None, "name": names.get(slot) or _("Jugador"), "photo": None,
-            "me": bool(player and player.user_id == viewer.pk), "state": state,
+def _seat_state(player, match, viewer, now):
+    """En qué está quien ocupa un puesto. Que alguien propone otro resultado solo lo saben él y quien apuntó el partido."""
+    if player.user_id == match.creator_id:
+        return "author"
+    if player.state == FriendMatchPlayer.PENDING and not services.is_open(player, now):
+        return "expired"
+    if player.state == FriendMatchPlayer.DISPUTED and viewer.pk not in (match.creator_id, player.user_id):
+        return FriendMatchPlayer.PENDING
+    return player.state
+
+
+def _seat(player, slot, names, faces, match, viewer, now):
+    """Un puesto del partido para quien lo juega. ``faces``: identificador y foto de cada cuenta."""
+    account = player.user_id if player else None
+    known, pictures = faces
+    return {"slot": slot, "id": known.get(account), "name": names.get(slot) or _("Jugador"), "photo": pictures.get(account),
+            "me": account == viewer.pk, "state": _seat_state(player, match, viewer, now) if account else None,
             "can_invite": match.creator_id == viewer.pk and not (player and player.user_id)}
 
 
@@ -199,11 +214,19 @@ def match_cards(circle, found):
     found = list(found)
     viewer, now = circle.user, timezone.now()
     accounts = {p.user_id for m in found for p in m.players.all() if p.user_id}
-    ids, known = person_ids(circle, accounts - circle.blocked), people.names(accounts)
-    return [_match_card(circle, match, ids, people.match_names(match, viewer, known, circle.blocked), now) for match in found]
+    seen = accounts - circle.blocked
+    faces, known = (person_ids(circle, seen), photos(seen)), people.names(accounts)
+    return [_match_card(circle, match, faces, people.match_names(match, viewer, known, circle.blocked), now) for match in found]
 
 
-def _match_card(circle, match, ids, names, now):
+def _own_state(mine, author, settled):
+    """En qué está el partido para la cuenta."""
+    if author:
+        return "author"
+    return FriendMatchPlayer.ACCEPTED if settled else mine.state
+
+
+def _match_card(circle, match, faces, names, now):
     """Un partido para la cuenta, que lo juega."""
     viewer = circle.user
     mine = match.slot_of(viewer)
@@ -215,15 +238,14 @@ def _match_card(circle, match, ids, names, now):
     day, sets = (mine.counted_on, mine.counted_sets) if settled else (match.played_on, match.sets)
     own, other = PAIRS if mine.slot in PAIRS[0] else PAIRS[::-1]
     own = sorted(own, key=lambda slot: slot != mine.slot)
-    state = "author" if author else FriendMatchPlayer.ACCEPTED if settled else mine.state
     can_answer = match.creator_id is not None and match.creator_id not in circle.blocked and not author
     return {
         "id": match.public_id, "version": match.version, "date": day.isoformat(),
         "time": match.start_time.strftime("%H:%M") if match.start_time else None, "place": match.place or None,
         "result": mine.from_side(sets), "won": sets_won(mine.from_side(sets)),
-        "pairs": [[_seat(places.get(slot), slot, names, ids, match, viewer, now) for slot in pair] for pair in (own, other)],
+        "pairs": [[_seat(places.get(slot), slot, names, faces, match, viewer, now) for slot in pair] for pair in (own, other)],
         "noted_by": names.get(1) if match.creator_id else None, "noted_at": timezone.localtime(match.created_at).isoformat(),
-        "state": state, "counts": mine.counted_on is not None,
+        "state": _own_state(mine, author, settled), "counts": mine.counted_on is not None,
         "previous": ({"date": mine.counted_on.isoformat(), "result": mine.from_side(mine.counted_sets)}
                      if open_ and mine.counted_on is not None else None),
         "expires": (mine.asked_at + datetime.timedelta(days=services.REQUEST_DAYS)).isoformat() if open_ else None,

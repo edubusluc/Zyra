@@ -7,16 +7,13 @@ import datetime
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _
 
-from friends import cards, people, results, services
+from friends import cards, limits, people, results, services
 from friends.models import OTHER_SLOTS
 
 from .errors import ApiError
 from .fields import choice_field, invalid, text_field
 from .responses import json_ok
-from .views_friends import LINK_LIMIT, FriendsView, flag, limit, page_of
-
-NOTE_LIMIT = 30
-ANSWER_LIMIT = 60
+from .views_friends import FriendsView, flag, page_of
 
 
 # ---------- Lectura del cuerpo ----------
@@ -106,7 +103,7 @@ class FriendMatchesView(FriendsView):
         ``{"id"}``, ``{"name"}`` o null. 409 ``duplicate_match`` (con ``match_id``) si ya hay uno igual ese día: se repite con
         ``"confirm": true``.
         """
-        limit(request, "note", NOTE_LIMIT)
+        limits.check(request, "note")
         body = self.json_body(request)
         match = services.note(request.circle, _match_data(request.circle, body), confirm=body.get("confirm") is True)
         return _shown(request.circle, match.public_id, status=201)
@@ -124,7 +121,7 @@ class FriendMatchView(FriendsView):
         Lo cambia quien lo apuntó, con el mismo cuerpo que al apuntarlo. Si cambian el día o el resultado, los demás tienen que aceptarlo
         otra vez. 409 ``player_accepted`` si se quita a quien ya aceptó.
         """
-        limit(request, "note", NOTE_LIMIT)
+        limits.check(request, "note")
         body = self.json_body(request)
         services.note(request.circle, _match_data(request.circle, body), match_id=match_id, confirm=body.get("confirm") is True)
         return _shown(request.circle, match_id)
@@ -142,7 +139,7 @@ class FriendMatchAnswerView(FriendsView):
         """
         Cuerpo ``{"version"}`` y, para proponer, ``result`` desde mi lado. 409 ``match_changed`` si el partido cambió después de verlo.
         """
-        limit(request, "answer", ANSWER_LIMIT)
+        limits.check(request, "answer")
         body = self.json_body(request)
         version = _version(body)
         if "result" in body:
@@ -157,7 +154,7 @@ class FriendProposalView(FriendsView):
 
     def post(self, request, match_id, slot):
         """Quien apuntó el partido: ``{"accept", "result"}``, con el ``result`` de ``proposals`` que vio."""
-        limit(request, "answer", ANSWER_LIMIT)
+        limits.check(request, "answer")
         body = self.json_body(request)
         services.answer_proposal(request.circle, match_id, int(slot), sets_field(body, "result", required=True), flag(body, "accept", required=True))
         return _shown(request.circle, match_id)
@@ -168,7 +165,7 @@ class FriendPlaceLinkView(FriendsView):
 
     def post(self, request, match_id, slot):
         """Vale una vez y 7 días; el anterior deja de valer. Solo quien apuntó el partido."""
-        limit(request, "link", LINK_LIMIT)
+        limits.check(request, "link")
         place = services.new_link(request.circle, match_id, int(slot))
         return json_ok({"token": place.link_token, "expires": place.link_expires_at.isoformat()}, status=201)
 
@@ -178,11 +175,11 @@ class FriendInviteView(FriendsView):
 
     def get(self, request, token):
         """Quién lo apuntó, el día y el resultado, sin los nombres de los demás. 404 si no vale y 410 ``link_expired``."""
-        limit(request, "link", LINK_LIMIT)
+        limits.check(request, "link")
         return json_ok({"match": cards.invite_card(*services.by_link(request.circle, token))})
 
     def post(self, request, token):
         """Ocupa el puesto y acepta el partido: ``{"version"}``."""
-        limit(request, "link", LINK_LIMIT)
+        limits.check(request, "link")
         match = services.join(request.circle, token, _version(self.json_body(request)))
         return _shown(request.circle, match.public_id)

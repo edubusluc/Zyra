@@ -11,6 +11,7 @@ urlpatterns = [
     path("partidos/<uuid:workout_id>/identificar/", views.identify, name="performance_identify"),
     path("partidos/<uuid:workout_id>/borrar/", views.delete_recording, name="performance_delete"),
     path("entrenamiento/", views.training, name="performance_training"),
+    path("amigos/<pid:match_id>/", views.friend_match, name="performance_friend_match"),
     path("opciones/", views.options, name="performance_options"),
     path("opciones/guardar/", views.save_option, name="performance_save_option"),
     path("opciones/pulso/", views.save_max_pulse, name="performance_max_pulse"),

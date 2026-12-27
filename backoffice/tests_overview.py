@@ -78,7 +78,7 @@ class MenuTests(TestCase):
         from .context_processors import NAV_GROUPS
         names = {n for group in NAV_GROUPS.values() for n in group}
         for name in ("load", "activity", "features", "usage", "health", "technical", "job_list", "email_log", "unverified_list",
-                     "club_list", "user_list", "task_list", "photo_list", "privacy", "audit_list", "sql_console", "competition_list"):
+                     "club_list", "user_list", "task_list", "photo_list", "friend_report_list", "privacy", "audit_list", "sql_console", "competition_list"):
             self.assertIn(name, names)
 
     def test_menu_has_the_toggle_for_small_screens(self):

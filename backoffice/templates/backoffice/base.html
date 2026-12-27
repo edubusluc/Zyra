@@ -77,6 +77,7 @@
                     <summary>{% translate "Moderación y cumplimiento" %}{% if bo_nav.counts.moderation %} <span class="bo-count">{{ bo_nav.counts.moderation }}</span>{% endif %}</summary>
                     <ul>
                         <li><a href="{% url 'backoffice:photo_list' %}" class="{% if section == 'photos' %}is-active{% endif %}"><i class="fa-solid fa-image" aria-hidden="true"></i> {% translate "Fotos" %}{% if bo_counters.photos %} <span class="bo-count">{{ bo_counters.photos }}</span>{% endif %}</a></li>
+                        <li><a href="{% url 'backoffice:friend_report_list' %}" class="{% if section == 'friend_reports' %}is-active{% endif %}"><i class="fa-solid fa-flag" aria-hidden="true"></i> {% translate "Denuncias" %}{% if bo_counters.friend_reports %} <span class="bo-count">{{ bo_counters.friend_reports }}</span>{% endif %}</a></li>
                         <li><a href="{% url 'backoffice:privacy' %}" class="{% if section == 'privacy' %}is-active{% endif %}"><i class="fa-solid fa-user-shield" aria-hidden="true"></i> {% translate "Privacidad" %}</a></li>
                         <li><a href="{% url 'backoffice:audit_list' %}" class="{% if section == 'audit' %}is-active{% endif %}"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> {% translate "Auditoría" %}</a></li>
                     </ul>

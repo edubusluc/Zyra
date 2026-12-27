@@ -30,6 +30,8 @@ BLOCKED_PREFIXES = (
     "/core/switch_club/", "/core/logout/",
     # Datos de salud: ni siquiera se pueden mirar como otra persona.
     "/rendimiento/",
+    # Amigos: perfiles privados, avisos y partidos de otras cuentas.
+    "/amigos/",
 )
 # Cambios en los miembros del club: cambiar sus datos o su rol, nombrar o quitar gestor, traspasar la capitanía y
 # quitar a un miembro (``/core/members/<id>/update|manager|transfer|remove/``). Ver la lista de miembros sí se puede.

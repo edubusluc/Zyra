@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% translate "Amigos" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'performance.css' %}"><link rel="stylesheet" href="{% static 'friends.css' %}">{% endblock %}
+{# La primera vez en Amigos: cada persona elige si su perfil es público o privado. #}
+{% block content %}
+<div class="st-page z-pf z-fr">
+  {% translate "Amigos" as title %}{% include 'includes/friends_head.html' %}
+  {% if waiting %}<p class="z-fr-lead"><i class="fa-regular fa-clock" aria-hidden="true"></i> {% blocktranslate count n=waiting %}Tienes {{ n }} partido por aceptar{% plural %}Tienes {{ n }} partidos por aceptar{% endblocktranslate %}</p>{% endif %}
+  <form method="post" action="{% url 'friends_start' %}" class="z-pf-stack" data-loading-text="{% translate 'Entrando…' %}">
+    {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+    <h2>{% translate "¿Quién ve tu perfil?" %}</h2>
+    <div class="z-fr-choices">
+      <button type="submit" name="public" value="1" class="z-pf-card z-fr-choice"><i class="fa-solid fa-globe" aria-hidden="true"></i><b>{% translate "Público" %}</b><span>{% translate "Cualquiera con cuenta en Zyra puede verlo y seguirte" %}</span></button>
+      <button type="submit" name="public" value="0" class="z-pf-card z-fr-choice"><i class="fa-solid fa-lock" aria-hidden="true"></i><b>{% translate "Privado" %}</b><span>{% translate "Solo quien tú aceptes como seguidor" %}</span></button>
+    </div>
+    <p class="z-fr-watch"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> <span>{% translate "Pulso, calorías, tiempo y esfuerzo" %}</span> {% include 'includes/friends_only_you.html' %}</p>
+  </form>
+</div>
+{% endblock %}

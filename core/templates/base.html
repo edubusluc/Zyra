@@ -47,7 +47,7 @@
 {% include 'includes/impersonation_banner.html' %}
 <a class="z-skip-link" href="#contenido">{% translate "Saltar al contenido" %}</a>
 
-{% block header %}{% if not is_app %}<header class="z-header{% if not current_club %} z-header--compact{% endif %}">
+{% block header %}{% if not is_app %}<header class="z-header{% if not current_club %} z-header--compact{% elif friends_menu %} z-header--wide{% endif %}">
     <div class="z-header-inner">
         <a href="{% url 'home' %}" class="z-brand" aria-label="{% translate 'Zyra, inicio' %}">
             <img src="{% static 'zyra/logo.svg' %}" alt="">
@@ -64,6 +64,9 @@
                 {% endif %}
                 <li><a href="{% if my_stats_available %}{% url 'my_statistics' %}{% else %}{% url 'team_statistics' %}{% endif %}" class="z-nav-link {% if nav_section == 'stats' %}is-active{% endif %}"{% if nav_section == 'stats' %} aria-current="page"{% endif %}><i class="fa-solid fa-chart-simple" aria-hidden="true"></i> {% translate "Estadísticas" %}</a></li>
                 <li><a href="{% url 'club_home' %}" class="z-nav-link {% if nav_section == 'club' %}is-active{% endif %}"{% if nav_section == 'club' %} aria-current="page"{% endif %}><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> {% translate "Equipo" %}</a></li>
+                {% if friends_menu %}
+                <li><a href="{% url 'friends' %}" class="z-nav-link {% if nav_section == 'friends' %}is-active{% endif %}"{% if nav_section == 'friends' %} aria-current="page"{% endif %}><i class="fa-solid fa-user-group" aria-hidden="true"></i> {% translate "Amigos" %}</a></li>
+                {% endif %}
             </ul>
         </nav>
         {% endif %}
@@ -71,6 +74,7 @@
         <div class="z-header-actions">
             {% include 'includes/language_menu.html' %}
             {% if user.is_authenticated %}
+            {% if friends_menu.bell %}<a class="z-icon-btn z-bell" href="{% url 'friends_notices' %}" aria-label="{% if friends_menu.unread %}{% blocktranslate count n=friends_menu.unread %}Avisos: {{ n }} sin leer{% plural %}Avisos: {{ n }} sin leer{% endblocktranslate %}{% else %}{% translate 'Avisos' %}{% endif %}"><i class="fa-regular fa-bell" aria-hidden="true"></i>{% if friends_menu.unread %}<span aria-hidden="true">{% if friends_menu.unread > 9 %}9+{% else %}{{ friends_menu.unread }}{% endif %}</span>{% endif %}</a>{% endif %}
             <div class="dropdown z-user-menu">
                 <button class="btn btn-secondary btn-sm dropdown-toggle d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                     <i class="fa-solid fa-circle-user" aria-hidden="true"></i>
@@ -102,6 +106,9 @@
                     {# Con equipo se llega por la pestaña de Estadísticas. #}
                     {% if not current_club and performance_tab %}
                     <li><a class="dropdown-item" href="{% url 'performance' %}"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> {% translate "Rendimiento" %}</a></li>
+                    {% endif %}
+                    {% if not current_club and friends_menu %}
+                    <li><a class="dropdown-item" href="{% url 'friends' %}"><i class="fa-solid fa-user-group" aria-hidden="true"></i> {% translate "Amigos" %}</a></li>
                     {% endif %}
                     {% if user.is_staff %}
                     <li><a class="dropdown-item" href="{% url 'backoffice:dashboard' %}"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i> Back-office</a></li>
@@ -154,7 +161,7 @@
 </footer>{% endif %}
 
 {% if current_club and not is_app %}
-<nav class="z-bottom-nav" aria-label="{% translate 'Navegación móvil' %}">
+<nav class="z-bottom-nav{% if friends_menu %} has-six{% endif %}" aria-label="{% translate 'Navegación móvil' %}">
     <ul>
         <li><a href="{% url 'home' %}" class="{% if nav_section == 'home' %}is-active{% endif %}" {% if nav_section == 'home' %}aria-current="page"{% endif %}><i class="fa-solid fa-house" aria-hidden="true"></i><span class="z-bn-label">{% translate "Inicio" %}</span></a></li>
         <li><a href="{% url 'list_match' %}" class="{% if nav_section == 'matches' %}is-active{% endif %}" {% if nav_section == 'matches' %}aria-current="page"{% endif %}><i class="fa-solid fa-table-tennis-paddle-ball" aria-hidden="true"></i><span class="z-bn-label">{% translate "Enfrentamientos" %}</span></a></li>
@@ -163,6 +170,9 @@
         {% endif %}
         <li><a href="{% if my_stats_available %}{% url 'my_statistics' %}{% else %}{% url 'team_statistics' %}{% endif %}" class="{% if nav_section == 'stats' %}is-active{% endif %}" {% if nav_section == 'stats' %}aria-current="page"{% endif %}><i class="fa-solid fa-chart-simple" aria-hidden="true"></i><span class="z-bn-label">{% translate "Estadísticas" %}</span></a></li>
         <li><a href="{% url 'club_home' %}" class="{% if nav_section == 'club' %}is-active{% endif %}" {% if nav_section == 'club' %}aria-current="page"{% endif %}><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span class="z-bn-label">{% translate "Equipo" %}</span></a></li>
+        {% if friends_menu %}
+        <li><a href="{% url 'friends' %}" class="{% if nav_section == 'friends' %}is-active{% endif %}" {% if nav_section == 'friends' %}aria-current="page"{% endif %}><i class="fa-solid fa-user-group" aria-hidden="true"></i><span class="z-bn-label">{% translate "Amigos" %}</span></a></li>
+        {% endif %}
     </ul>
 </nav>
 {% endif %}

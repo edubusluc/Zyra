@@ -398,9 +398,9 @@ Contrato en `docs/api.md` § Rendimiento. Tests: `performance/tests.py`, `perfor
 
 ## Amigos (perfiles y partidos compartidos)
 
-Contrato en `docs/api.md` § Amigos. Tests: `friends/tests.py`, `api/tests_friends.py` y `api/tests_friend_matches.py`, con cinco cuentas: dueña, compañero, seguidora, bloqueado y desconocida.
+Contrato en `docs/api.md` § Amigos. Tests: `friends/tests.py`, `friends/tests_web.py`, `api/tests_friends.py` y `api/tests_friend_matches.py`, con cinco cuentas: dueña, compañero, seguidora, bloqueado y desconocida.
 
-- [V] Apagado por defecto (`ServiceSwitch.FRIENDS`, back-office › Servicios), aparte del de Rendimiento: 403 en todo.
+- [V] Apagado por defecto (`ServiceSwitch.FRIENDS`, back-office › Servicios), aparte del de Rendimiento: 403 en toda la API y 404 en toda la web, sin pestaña ni campana.
 - [V] Ninguna respuesta lleva datos del reloj ni permite saber que alguien grabó: es idéntica con y sin grabación. La relación va solo de `Recording` al partido.
 - [V] No hay perfil hasta que la persona elige público o privado. Público es visible para cualquier cuenta de Zyra; privado, solo para seguidores aceptados. `show_matches` y `show_balance` nacen apagados.
 - [V] Sin permiso se responde 404, igual que si no existiera; un bloqueo no se distingue. Todo se calcula al preguntar: perder el permiso corta el acceso en ese momento.
@@ -412,6 +412,9 @@ Contrato en `docs/api.md` § Amigos. Tests: `friends/tests.py`, `api/tests_frien
 - [V] En un perfil solo salen partidos que aceptó además otra cuenta, y solo el nombre de quien aceptó y tiene un perfil que quien mira puede ver. Un nombre escrito no sale nunca; tampoco la hora ni el lugar.
 - [V] Balances: 3 partidos con ganador como mínimo (`cards.MIN_MATCHES`). Estos partidos no entran en las estadísticas del equipo ni en los puntos SNP.
 - [V] Avisos en la lista y en el iPhone (quién y qué día, nada más), nunca por correo; el mismo aviso no suena dos veces en una hora y «te sigue», nunca dos.
+- [V] Web (`/amigos/`): siempre la cuenta que ha entrado, con o sin equipo; bloqueada en «Entrar como» (`BLOCKED_PREFIXES`). API y web comparten permisos (`people.Circle`), respuestas (`cards`) y límites (`limits`).
+- [V] «Tu reloj» en un partido lo pinta `performance` con las grabaciones de quien mira, sin partido y del mismo día; `friends` solo avisa con la señal `match_answered`. Un partido con más cuentas se cambia solo en Amigos.
+- [V] La foto de Amigos es del perfil, no de la ficha de jugador, y pasa por la misma moderación. Una denuncia (`backoffice/views_reports.py`) enseña al personal nombre, foto y motivos, nunca partidos ni salud; se resuelve a mano y no oculta nada sola.
 
 ## Fotos, moderación y bloqueos
 

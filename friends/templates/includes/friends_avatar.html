@@ -1,0 +1,3 @@
+{% load zyra_format %}
+{# Foto de una persona o sus iniciales; siempre junto a su nombre, así que es decorativa. Recibe: name, photo, size (clase) y me (yo, en lima). #}
+{% if photo %}<img src="{{ photo }}" alt="" class="z-avatar z-fr-face {{ size }}{% if me %} is-me{% endif %}" loading="lazy">{% else %}<span class="z-avatar z-avatar--initials z-fr-face {{ size }}{% if me %} is-me{% endif %}" aria-hidden="true">{{ name|crest_initials }}</span>{% endif %}

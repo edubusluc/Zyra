@@ -8,8 +8,7 @@ le trata como si no existiera (404).
 from django.core.paginator import Paginator
 from django.utils.translation import gettext as _
 
-from core import ratelimit
-from friends import cards, notices, people, services, switch
+from friends import cards, limits, notices, people, services, switch
 from friends.models import Block, Notice, Report
 
 from .errors import ApiError
@@ -18,19 +17,6 @@ from .responses import json_ok
 from .views_base import ApiView
 
 PAGE_SIZE = 20
-HOUR = 60 * 60
-# Por cuenta. El buscador se teclea letra a letra; lo demás frena a quien quiera molestar o recorrer perfiles.
-SEARCH_LIMIT, SEARCH_WINDOW = 60, 60
-PROFILE_LIMIT = 200
-FOLLOW_LIMIT = 40
-LINK_LIMIT = 30
-REPORT_LIMIT = 10
-
-
-def limit(request, scope, times, window=HOUR):
-    """429 si la cuenta pasa de ``times`` en ``window`` segundos."""
-    if ratelimit.too_many_user(request, f"friends-{scope}", times, window):
-        raise ApiError("rate_limited", _("Demasiadas peticiones. Espera un momento."), 429, {"Retry-After": str(window)})
 
 
 def flag(body, name, required=False):
@@ -118,7 +104,7 @@ class PeopleView(FriendsView):
         Con ``q`` busca entre mis compañeros de equipo y mis amigos, y en nadie más. Sin él, ``list``: ``following`` (por defecto),
         ``followers``, ``friends`` o ``team``. De 20 en 20 (``page``).
         """
-        limit(request, "search", SEARCH_LIMIT, SEARCH_WINDOW)
+        limits.check(request, "search")
         text = request.GET.get("q", "").strip()[:100]
         kind = choice_field(request.GET, "list", ("following", "followers", "friends", "team"), "following")
         ids = people.search(request.circle, text) if text else people.listing(request.circle, kind)
@@ -134,7 +120,7 @@ class PersonView(FriendsView):
         ``person``, ``counts``, ``visible``, ``balance`` y ``shows_matches`` (si los enseña y puedo verlos) y ``with_you``: el balance
         de los partidos que hemos aceptado los dos.
         """
-        limit(request, "profile", PROFILE_LIMIT)
+        limits.check(request, "profile")
         return json_ok(cards.profile_card(request.circle, people.find(request.circle, person_id)))
 
 
@@ -143,7 +129,7 @@ class PersonMatchesView(FriendsView):
 
     def get(self, request, person_id):
         """De 20 en 20. Los nombres que no puedo ver salen como «Jugador». 404 si no puedo ver el perfil."""
-        limit(request, "profile", PROFILE_LIMIT)
+        limits.check(request, "profile")
         found = cards.shown_matches(request.circle, people.find(request.circle, person_id))
         rows, page = page_of(request, found)
         return json_ok({"matches": cards.shown_rows(request.circle, rows), **page})
@@ -154,7 +140,7 @@ class PersonListView(FriendsView):
 
     def get(self, request, person_id, kind):
         """Solo salen los perfiles que puedo ver; ``hidden`` dice cuántos más hay. 404 si no puedo ver el suyo."""
-        limit(request, "profile", PROFILE_LIMIT)
+        limits.check(request, "profile")
         profile = people.profile_of(people.find(request.circle, person_id))
         ids, hidden = people.listing_of(request.circle, profile, kind)
         rows, page = page_of(request, ids)
@@ -167,7 +153,7 @@ class FollowView(FriendsView):
     def post(self, request, person_id):
         """``following``: ``yes`` si el perfil es público y ``requested`` si es privado. 403 ``email_unverified`` sin email confirmado."""
         target = people.find(request.circle, person_id)
-        limit(request, "follow", FOLLOW_LIMIT)
+        limits.check(request, "follow")
         row = people.follow(request.user, target)
         return json_ok({"following": "yes" if row.accepted else "requested"})
 
@@ -218,7 +204,7 @@ class ReportView(FriendsView):
         """Cuerpo ``{"reason"}`` (``identity``, ``name``, ``fake_matches``, ``harassment`` u ``other``). Lo revisa el personal de Zyra."""
         target = people.find(request.circle, person_id)
         reason = choice_field(self.json_body(request), "reason", dict(Report.REASONS), None)
-        limit(request, "report", REPORT_LIMIT)
+        limits.check(request, "report")
         people.report(request.user, target, reason)
         return json_ok({"reported": True}, status=201)
 
@@ -250,7 +236,7 @@ class LinkView(FriendsView):
 
     def post(self, request):
         """Crea uno nuevo, que vale 24 horas; el anterior deja de valer."""
-        limit(request, "link", LINK_LIMIT)
+        limits.check(request, "link")
         profile = people.new_link(request.profile)
         return json_ok({"token": profile.link_token, "expires": profile.link_expires_at.isoformat()}, status=201)
 
@@ -260,12 +246,12 @@ class LinkTokenView(FriendsView):
 
     def get(self, request, token):
         """De quién es, aunque su perfil sea privado. 404 si no vale y 410 ``link_expired`` si caducó."""
-        limit(request, "link", LINK_LIMIT)
+        limits.check(request, "link")
         return json_ok({"person": cards.link_card(request.circle, people.by_link(request.circle, token))})
 
     def post(self, request, token):
         """Le sigo al momento, también si su perfil es privado."""
-        limit(request, "link", LINK_LIMIT)
+        limits.check(request, "link")
         people.follow(request.user, people.by_link(request.circle, token).user, by_link=True)
         return json_ok({"following": "yes"})
 

@@ -1,0 +1,34 @@
+{% extends 'backoffice/base.html' %}
+{% load i18n zyra_format %}
+{% block title %}{% translate "Denuncias" %}{% endblock %}
+{# Denuncias entre personas en Amigos. Recibe: rows, page, status y filters. #}
+{% block content %}
+<div class="z-page-head"><div><span class="z-eyebrow">{% translate "Amigos" %}</span><h1>{% translate "Denuncias" %}</h1></div></div>
+{% if messages %}
+<div class="alert-message">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>
+{% endif %}
+<div class="z-segmented mb-3" role="group" aria-label="{% translate 'Estado' %}">
+    {% for value, label, n in filters %}
+    <a href="?status={{ value }}" class="btn btn-sm {% if value == status %}active{% endif %}"{% if value == status %} aria-current="true"{% endif %}>{{ label }} ({{ n }})</a>
+    {% endfor %}
+</div>
+<div class="z-table-wrap"><table class="table align-middle">
+    <thead><tr><th>{% translate "Persona" %}</th><th>{% translate "Motivo" %}</th><th>{% translate "Personas que la denuncian" %}</th><th>{% translate "Denuncia de" %}</th><th>{% translate "Fecha" %}</th><th><span class="visually-hidden">{% translate "Acciones" %}</span></th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+        <tr>
+            <td><div class="d-flex align-items-center gap-3">{% if row.photo %}<a href="{{ row.photo.url }}" target="_blank" rel="noopener"><img src="{{ row.photo.url }}" alt="{% blocktranslate with name=row.reported %}Ver la foto de {{ name }} a tamaño completo{% endblocktranslate %}" width="56" height="56" style="object-fit:cover;border-radius:8px;"></a>{% endif %}<span><a href="{% url 'backoffice:user_detail' row.report.reported.id %}">{{ row.reported }}</a><br><small class="text-muted">{{ row.report.reported.username }}{% if not row.report.reported.is_active %} · {% translate "Suspendida" %}{% endif %}</small></span></div></td>
+            <td>{{ row.report.get_reason_display }}</td>
+            <td>{% if row.reporters > 1 %}<span class="z-badge z-badge--danger">{{ row.reporters }}</span>{% else %}{{ row.reporters }}{% endif %}</td>
+            <td><a href="{% url 'backoffice:user_detail' row.report.reporter.id %}">{{ row.reporter }}</a></td>
+            <td>{{ row.report.created_at|date_day_time }}</td>
+            <td class="text-end">{% if row.report.resolved_at %}<span class="text-muted">{% blocktranslate with date=row.report.resolved_at|date_day %}Revisada el {{ date }}{% endblocktranslate %}</span>{% else %}
+                <form method="post" action="{% url 'backoffice:friend_report_resolve' row.report.public_id %}" data-loading-text="{% translate 'Guardando…' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-outline-light btn-sm"><i class="fa-solid fa-check" aria-hidden="true"></i> {% translate "Revisada" %}<span class="visually-hidden"> · {{ row.reported }}</span></button></form>{% endif %}</td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="6" class="text-muted">{% translate "No hay denuncias en este estado." %}</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+<div class="mt-3">{% include 'includes/pagination.html' with page=page extra="&status="|add:status %}</div>
+{% endblock %}

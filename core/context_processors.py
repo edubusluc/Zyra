@@ -2,17 +2,25 @@
 Procesadores de contexto: variables disponibles en todas las plantillas (club activo,
 sección de la navegación y si el inicio de sesión con Google está activado).
 """
+from functools import cache
+
 from django.conf import settings
 from django.utils.text import get_text_list
 from django.utils.translation import gettext as _
 
 from api import apple
+from friends import menu as friends_menu
 from performance import switch as performance_switch
 
 from . import seo
 from .competitions import COMPETITIONS
 from .spaces import linked_players, my_players, plays_only
 from .services import is_last_admin, is_only_member
+
+
+def _once(compute):
+    """La función sin argumentos ``compute``, que se calcula como mucho una vez aunque la plantilla la use en varios sitios."""
+    return cache(compute)
 
 
 def club(request):
@@ -58,6 +66,8 @@ def club(request):
         "my_stats_available": lambda: len(memberships) > 1 and len(linked_players(request)) > 1,
         # Pestaña «Rendimiento»: solo con el interruptor encendido y nunca al ver Zyra como otra persona.
         "performance_tab": lambda: not getattr(request, "impersonator", None) and performance_switch.is_enabled(),
+        # Pestaña «Amigos» y campana: ``{"bell", "unread"}`` o None si está apagado o se ve Zyra como otra persona.
+        "friends_menu": _once(lambda: friends_menu.state(request)),
         "leaving_deletes_club": lambda: bool(membership and is_last_admin(membership) and is_only_member(membership)),
     }
 
@@ -85,6 +95,7 @@ NAV_SECTIONS = {
     "penalty": "matches",
     "data_analyse": "stats",
     "performance": "stats",
+    "friends": "friends",
 }
 
 

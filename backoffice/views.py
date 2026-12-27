@@ -602,7 +602,7 @@ def user_detail(request, user_id):
         "invitations_sent": Invitation.objects.filter(created_by=member).count(),
         "linked_players": member.players.select_related("team", "team__club").order_by("team__club__name", "name"),
         "photo_checks": [
-            c for c in PhotoCheck.objects.for_user(member).select_related("team", "player", "club") if c.in_use
+            c for c in PhotoCheck.objects.for_user(member).select_related("team", "player", "friendprofile__user", "club") if c.in_use
         ],
         "photo_removals": PhotoRemoval.objects.filter(user=member).select_related("club", "removed_by"),
         "emails": EmailLog.objects.filter(to__icontains=member.email)[:10] if member.email else [],
@@ -1122,7 +1122,7 @@ def photo_list(request):
         status = PhotoCheck.UNCHECKED
     checks = (
         PhotoCheck.objects.filter(status=status)
-        .select_related("club", "uploaded_by", "team", "player__user")
+        .select_related("club", "uploaded_by", "team", "player__user", "friendprofile__user")
         .order_by("-created_at")
     )
     # Las rechazadas no se guardan; del resto solo importan las que siguen en uso.
@@ -1159,7 +1159,7 @@ def photo_delete(request, check_id):
     Elimina una foto (solo personal, POST) con el motivo indicado, avisa por email a su
     dueño y vuelve a la página de origen.
     """
-    check = get_object_or_404(PhotoCheck.objects.select_related("team", "player__user", "uploaded_by", "club"), public_id=check_id)
+    check = get_object_or_404(PhotoCheck.objects.select_related("team", "player__user", "friendprofile__user", "uploaded_by", "club"), public_id=check_id)
     audit(request, "photo.delete", check, label=check.subject_label, reason=request.POST.get("reason", "").strip()[:500])
     _report_removal(request, *_remove_and_notify(request, [check], request.POST.get("reason", "").strip()[:500]))
     return _back_to(request, "backoffice:photo_list")
@@ -1183,7 +1183,7 @@ def user_photos_delete(request, user_id):
     """Elimina todas las fotos que ha subido un usuario (o de su jugador) y siguen en uso."""
     member = get_object_or_404(User, pk=user_id)
     checks = (
-        PhotoCheck.objects.for_user(member).select_related("team", "player__user", "uploaded_by", "club")
+        PhotoCheck.objects.for_user(member).select_related("team", "player__user", "friendprofile__user", "uploaded_by", "club")
     )
     audit(request, "user.photos_delete", member, label=member.get_username(), reason=request.POST.get("reason", "").strip()[:500])
     _report_removal(request, *_remove_and_notify(request, list(checks), request.POST.get("reason", "").strip()[:500]))

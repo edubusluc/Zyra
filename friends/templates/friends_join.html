@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% load static i18n friends_format performance_watch %}
+{% block page_title %}{% translate "Aceptar partido" %} · {% translate "Amigos" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'performance.css' %}"><link rel="stylesheet" href="{% static 'friends.css' %}">{% endblock %}
+{# Lo que ve quien abre el enlace de un partido: quién lo apuntó y el resultado, sin los nombres de los demás. #}
+{% block content %}
+<div class="st-page z-pf z-fr">
+  {% translate "Aceptar partido" as title %}{% url 'friends' as back %}{% translate "Amigos" as back_name %}{% include 'includes/friends_head.html' with back_url=back back_label=back_name %}
+  <div class="z-pf-split z-fr-game">
+    <section class="z-pf-card z-pf-pad" aria-label="{% translate 'El partido' %}">
+      <p><strong>{% blocktranslate with name=card.noted_by %}{{ name }} lo ha apuntado{% endblocktranslate %}</strong></p>
+      {% include 'includes/friends_when.html' %}
+      {% include 'includes/friends_board.html' %}
+    </section>
+    <div class="z-pf-stack">
+      <section class="z-pf-card z-pf-pad" aria-labelledby="fr-ask">
+        <h2 id="fr-ask">{% translate "¿Jugaste este partido?" %}</h2>
+        <div class="z-fr-answer">
+          <form method="post" id="fr-accept" data-loading-text="{% translate 'Aceptando…' %}">{% csrf_token %}<input type="hidden" name="version" value="{{ card.version }}"><button type="submit" class="btn btn-primary">{% translate "Aceptar partido" %}</button></form>
+          <a class="btn btn-secondary" href="{% url 'friends' %}">{% translate "No es mío" %}</a>
+        </div>
+      </section>
+      {% watch_choices day=card.date form='fr-accept' %}
+    </div>
+  </div>
+</div>
+{% endblock %}

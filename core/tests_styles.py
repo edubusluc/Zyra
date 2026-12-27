@@ -51,7 +51,7 @@ class StylesheetTests(SimpleTestCase):
 
     def test_page_stylesheets_live_in_a_layer(self):
         """UI-25: fuera de una capa ganarían a cualquier regla de style.css."""
-        for name in ("landing", "login", "match-list", "members", "performance", "player-list", "public-header"):
+        for name in ("friends", "landing", "login", "match-list", "members", "performance", "player-list", "public-header"):
             with self.subTest(name):
                 self.assertEqual(top_level_rules((STATIC / f"{name}.css").read_text(encoding="utf-8")), ["@layer screens"])
 
@@ -121,7 +121,7 @@ class DrawerAnimationTests(SimpleTestCase):
 class PolishRulesTests(SimpleTestCase):
     """Normas del pulido de la interfaz: duraciones, confirmaciones con nombre y nombres de jugador."""
 
-    SHEETS = ("style.css", "match-list.css", "player-list.css", "form-page.css", "members.css", "login.css", "performance.css")
+    SHEETS = ("style.css", "match-list.css", "player-list.css", "form-page.css", "members.css", "login.css", "performance.css", "friends.css")
     # Movimientos largos a propósito (indicador del menú, escenarios 3D, barras de progreso): no usan la escala.
     LONG = ("ease-deck", ".5s", ".6s", ".45s", "none", "cubic-bezier(.4, 0, .2, 1)")
 

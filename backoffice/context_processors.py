@@ -26,7 +26,7 @@ NAV_GROUPS = {
     "operation": {"job_list", "run_list", "run_detail", "job_detail", "maintenance", "services", "competition_list"},
     "mail": {"email_log", "email_compose", "email_queue", "unverified_list", "blocked_email_list"},
     "clients": {"club_list", "club_detail", "user_list", "user_detail", "task_list", "snp_request_list", "search"},
-    "moderation": {"photo_list", "privacy", "audit_list", "audit_day"},
+    "moderation": {"photo_list", "friend_report_list", "privacy", "audit_list", "audit_day"},
     "data": {"sql_console", "sql_log", "import_list", "import_map", "import_preview"},
 }
 
@@ -41,7 +41,8 @@ def nav_state(request, counters):
         "operation": c["jobs_failed"] + (1 if c["scheduler_late"] else 0),
         "mail": c["unverified_overdue"],
         "clients": c["tasks_due"] + c["snp_requests"],
-        "moderation": c["photos"],
+        # Con .get: lo guardado en caché antes de actualizar puede no traerlo.
+        "moderation": c["photos"] + c.get("friend_reports", 0),
     }}
 
 

@@ -1,5 +1,5 @@
 """
-Fotos subidas por los usuarios (escudos de equipo y fotos de jugador).
+Fotos subidas por los usuarios (escudos de equipo, fotos de jugador y del perfil de Amigos).
 
 Se guardan con el almacenamiento de Django (settings.STORAGES["default"]): en local, en la
 carpeta media/ (MEDIA_ROOT), nunca en static/. Antes de guardarlas se procesan con Pillow:
@@ -30,7 +30,8 @@ SLOW_PHOTO_SECONDS = 1.0
 # ellas son antiguas (static/team, static/profile): las mueve el comando move_photos_to_media.
 TEAM_PHOTO_DIR = "teams"
 PLAYER_PHOTO_DIR = "players"
-PHOTO_DIRS = (TEAM_PHOTO_DIR, PLAYER_PHOTO_DIR)
+PROFILE_PHOTO_DIR = "profiles"
+PHOTO_DIRS = (TEAM_PHOTO_DIR, PLAYER_PHOTO_DIR, PROFILE_PHOTO_DIR)
 
 
 def team_photo_path(instance, filename):
@@ -41,6 +42,11 @@ def team_photo_path(instance, filename):
 def player_photo_path(instance, filename):
     """upload_to de las fotos de jugador: nombre aleatorio dentro de players/."""
     return _random_name(PLAYER_PHOTO_DIR, filename)
+
+
+def profile_photo_path(instance, filename):
+    """upload_to de las fotos del perfil de Amigos: nombre aleatorio dentro de profiles/."""
+    return _random_name(PROFILE_PHOTO_DIR, filename)
 
 
 def _random_name(folder, filename):
@@ -152,7 +158,7 @@ def connect_photo_cleanup(model, field_name="photo"):
     def on_post_save(sender, instance, **kwargs):
         """
         Completa el registro de la validación de la foto recién subida (clean_photo_field)
-        con la ruta guardada, el club y el equipo o jugador.
+        con la ruta guardada, el club y el equipo, jugador o perfil.
         """
         check_id = instance.__dict__.pop("_photo_check_id", None)
         file = getattr(instance, field_name)

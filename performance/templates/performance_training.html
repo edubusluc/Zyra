@@ -26,17 +26,7 @@
       </fieldset>
       <fieldset class="z-fp-set">
         <legend class="z-fp-label">{% translate "Resultado" %} <small>{% translate "Opcional" %}</small></legend>
-        <div class="z-pf-set-inputs" data-sets>
-          <span class="z-pf-set-head" aria-hidden="true"><span></span><span>{% translate "Vosotros" %}</span><span>{% translate "Rivales" %}</span></span>
-          {% for row in form.set_rows %}
-          <div class="z-pf-set-input" data-set>
-            <span>{% blocktranslate with n=row.n %}Set {{ n }}{% endblocktranslate %}</span>
-            <input type="text" inputmode="numeric" maxlength="{% if row.n == 3 %}2{% else %}1{% endif %}" name="own_{{ row.n }}" value="{{ row.own }}" autocomplete="off" aria-label="{% blocktranslate with n=row.n %}Set {{ n }}: vuestros juegos{% endblocktranslate %}">
-            <input type="text" inputmode="numeric" maxlength="{% if row.n == 3 %}2{% else %}1{% endif %}" name="rival_{{ row.n }}" value="{{ row.rival }}" autocomplete="off" aria-label="{% blocktranslate with n=row.n %}Set {{ n }}: juegos de los rivales{% endblocktranslate %}">
-          </div>
-          {% endfor %}
-        </div>
-        <output class="z-pf-set-status" data-set-status></output>
+        {% include 'includes/set_boxes.html' %}
       </fieldset>
       <fieldset class="z-fp-set">
         <legend class="z-fp-label">{% translate "Jugadores" %} <small>{% translate "Opcional" %}</small></legend>
@@ -68,6 +58,7 @@
   {{ figures|json_script:"training-figures" }}
   {{ names|json_script:"known-names" }}
   <script src="{% static 'js/padel-rules.js' %}" defer></script>
+  <script src="{% static 'js/set-boxes.js' %}" defer></script>
   <script src="{% static 'js/performance-training.js' %}" defer></script>
   <script src="{% static 'js/name-suggest.js' %}" defer></script>
   {% endif %}

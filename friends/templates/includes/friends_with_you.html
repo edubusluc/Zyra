@@ -1,0 +1,11 @@
+{% load i18n friends_format %}
+{# Mi balance con una persona, de pareja y uno contra otro. Recibe: with_you y name. #}
+{% if with_you.together.matches or with_you.against.matches %}
+<section class="z-pf-card z-pf-pad" aria-labelledby="fr-with-you">
+  <div class="z-pf-top"><h2 id="fr-with-you">{% blocktranslate with name=name|first_name %}Tú y {{ name }}{% endblocktranslate %}</h2>{% translate "Cuentan los partidos amistosos que habéis aceptado los dos. El balance sale a partir de tres." as tip %}{% include 'includes/stat_tip.html' %}</div>
+  <div class="z-fr-duo">
+    {% translate "Juntos" as label %}{% include 'includes/friends_duo.html' with data=with_you.together %}
+    {% translate "Uno contra otro" as label %}{% include 'includes/friends_duo.html' with data=with_you.against %}
+  </div>
+</section>
+{% endif %}

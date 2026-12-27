@@ -45,6 +45,7 @@ ACTIONS = {
     "service.friends": "Amigos",
     "photo.approve": "Foto validada",
     "photo.delete": "Foto eliminada",
+    "friend_report.resolve": "Denuncia de Amigos revisada",
     "email.block": "Email bloqueado",
     "email.unblock": "Email desbloqueado",
     "account.warn": "Aviso a cuenta sin confirmar",

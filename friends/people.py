@@ -220,6 +220,12 @@ def save_profile(user, public=None, show_matches=None, show_balance=None):
 
 # ---------- Seguir ----------
 
+def _check_other(user, target):
+    """409 si la persona se señala a sí misma."""
+    if target.pk == user.pk:
+        raise ApiError("own_profile", _("Es tu propio perfil."), 409)
+
+
 def _accept(row):
     """Acepta una solicitud y avisa a quien la hizo."""
     row.accepted = True
@@ -234,8 +240,7 @@ def follow(user, target, by_link=False):
     ``user`` sigue a ``target``: al momento si el perfil es público o abrió su enlace, y como solicitud si es privado. Pide el email
     verificado. Repetirlo no cambia nada.
     """
-    if target.pk == user.pk:
-        raise ApiError("own_profile", _("Es tu propio perfil."), 409)
+    _check_other(user, target)
     profile = profile_of(target)
     if profile is None:
         raise ApiError("no_profile", _("Esa persona todavía no ha entrado en Amigos."), 409)
@@ -305,8 +310,7 @@ def by_link(circle, token):
 @transaction.atomic
 def block(user, target):
     """Bloquea a ``target``: dejan de seguirse, desaparecen sus avisos y no vuelven a verse. No se le avisa."""
-    if target.pk == user.pk:
-        raise ApiError("own_profile", _("Es tu propio perfil."), 409)
+    _check_other(user, target)
     Block.objects.get_or_create(blocker=user, blocked=target)
     Follow.objects.filter(Q(follower=user, followed=target) | Q(follower=target, followed=user)).delete()
     Notice.objects.filter(Q(user=user, actor=target) | Q(user=target, actor=user)).delete()
@@ -314,6 +318,5 @@ def block(user, target):
 
 def report(user, target, reason):
     """Denuncia a ``target``. Repetir el mismo motivo sin resolver no crea otra."""
-    if target.pk == user.pk:
-        raise ApiError("own_profile", _("Es tu propio perfil."), 409)
+    _check_other(user, target)
     Report.objects.get_or_create(reporter=user, reported=target, reason=reason, resolved_at=None)

@@ -128,7 +128,7 @@ cambios: `docs/novedades.md`. Índice general: `ZYRA_CONTEXT.md`. Verificado el 
 
 - **Decisión**: el partido es una fila y cada puesto lleva su estado y una copia del día y el resultado que aceptó esa cuenta (`counted_on`, `counted_sets`). Todas las respuestas salen de `friends/cards.py`, con una lista cerrada de campos.
 - **Motivo**: nadie puede cambiarle a otro un partido que ya aceptó, y quien lo apuntó puede corregirlo o borrarlo sin quitárselo a los demás.
-- **Consecuencias**: los balances leen el puesto, no el partido; una pantalla nueva reutiliza `cards` y `people.Circle` (quién ve a quién) en vez de consultar los modelos; la web de Amigos tendrá que bloquearse en «Entrar como» (`backoffice/impersonation.py`).
+- **Consecuencias**: los balances leen el puesto, no el partido; una pantalla nueva reutiliza `cards` y `people.Circle` (quién ve a quién) en vez de consultar los modelos; la web de Amigos está bloqueada en «Entrar como» (`backoffice/impersonation.py`) y para pintar «Tu reloj» es `performance` quien pregunta por el partido, nunca al revés.
 
 ## Documentación del repositorio desfasada respecto al código
 

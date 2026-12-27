@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static i18n friends_format %}
+{% block page_title %}{% translate "Amigos" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'performance.css' %}"><link rel="stylesheet" href="{% static 'friends.css' %}">{% endblock %}
+{# Portada de Amigos: partidos por aceptar, los últimos, el buscador con mis listas y compañeros de equipo a los que aún no sigo. #}
+{% block content %}
+<div class="st-page z-pf z-fr">
+  <header class="z-ml-head"><div><h1>{% translate "Amigos" %}</h1></div>
+    <div class="z-ml-actions"><a class="btn btn-secondary" href="{% url 'friends_me' %}"><i class="fa-solid fa-lock" aria-hidden="true"></i> {% translate "Mi perfil y privacidad" %}</a><a class="btn btn-primary" href="{% url 'friends_note' %}"><i class="fa-solid fa-plus" aria-hidden="true"></i> {% translate "Apuntar partido" %}</a></div>
+  </header>
+  {% if follow_requests %}<a class="z-pf-pending" href="{% url 'friends_requests' %}"><i class="fa-solid fa-user-plus" aria-hidden="true"></i><span>{% blocktranslate count n=follow_requests %}{{ n }} persona quiere seguirte{% plural %}{{ n }} personas quieren seguirte{% endblocktranslate %}</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>{% endif %}
+  <div class="z-pf-split">
+    <div class="z-pf-stack">
+      {% for card in waiting %}
+      <section class="z-pf-card z-pf-pad z-fr-ask" aria-labelledby="fr-ask-{{ forloop.counter }}">
+        <div class="z-pf-top"><h2 id="fr-ask-{{ forloop.counter }}">{% translate "Por aceptar" %}</h2><span class="z-pf-muted z-fr-noted">{% blocktranslate with name=card.noted_by %}Lo ha apuntado {{ name }}{% endblocktranslate %}</span></div>
+        <p class="z-pf-muted">{{ card.date|day_name }}{% if card.time %}, {{ card.time }}{% endif %}{% if card.place %} · {{ card.place }}{% endif %}</p>
+        {% include 'includes/friends_board.html' %}
+        <div class="z-pf-buttons">
+          <form method="post" action="{% url 'friends_answer' card.id %}" data-loading-text="{% translate 'Aceptando…' %}">{% csrf_token %}<input type="hidden" name="action" value="accept"><input type="hidden" name="version" value="{{ card.version }}"><button type="submit" class="btn btn-primary">{% translate "Aceptar partido" %}</button></form>
+          <a class="btn btn-secondary" href="{% url 'friends_match' card.id %}">{% translate "Ver partido" %}</a>
+        </div>
+      </section>
+      {% endfor %}
+      {% if waiting_count > waiting|length %}<a class="z-pf-pending" href="{% url 'friends_matches' %}?lista=por-aceptar"><i class="fa-regular fa-clock" aria-hidden="true"></i><span>{% blocktranslate with n=waiting_count %}Ver los {{ n }} partidos por aceptar{% endblocktranslate %}</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>{% endif %}
+      <section class="z-pf-card z-pf-pad" aria-labelledby="fr-matches">
+        <h2 id="fr-matches">{% translate "Partidos con amigos" %}</h2>
+        {% if matches %}{% include 'includes/friends_match_rows.html' with rows=matches %}
+        {% if matches_count > matches|length %}<a class="btn btn-secondary z-fr-all" href="{% url 'friends_matches' %}">{% blocktranslate with n=matches_count %}Ver los {{ n }}{% endblocktranslate %}</a>{% endif %}
+        {% else %}<p class="z-pf-empty"><strong>{% translate "Todavía no hay partidos" %}</strong><span>{% translate "Apunta uno y a los demás les llegará para que lo acepten." %}</span></p>{% endif %}
+      </section>
+    </div>
+    <div class="z-pf-stack">
+      <section class="z-pf-card z-pf-pad" aria-labelledby="fr-people">
+        <h2 id="fr-people" class="visually-hidden">{% translate "Personas" %}</h2>
+        <form method="get" action="{% url 'friends' %}" role="search" class="z-fr-search" data-live-search>
+          <div class="z-fp-line"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" name="q" value="{{ q }}" maxlength="100" autocomplete="off" placeholder="{% translate 'Busca entre tu equipo y tus amigos' %}" aria-label="{% translate 'Busca entre tu equipo y tus amigos' %}"></div>
+        </form>
+        <div id="fr-found" data-live-part>
+          {% if q %}
+          {% if found %}{% include 'includes/friends_people.html' with rows=found %}{% else %}<p class="z-pf-empty"><strong>{% translate "Nadie con ese nombre" %}</strong><span>{% translate "Aquí salen tus compañeros de equipo y tus amigos. A los demás, mándales tu enlace." %}</span></p>{% endif %}
+          {% else %}
+          <nav class="z-fr-tabs" aria-label="{% translate 'Tus listas' %}">{% for kind, name, count in tabs %}<a href="?lista={{ kind }}"{% if kind == tab %} aria-current="true"{% endif %}>{{ name }} <b>{{ count }}</b></a>{% endfor %}</nav>
+          {% if found %}{% include 'includes/friends_people.html' with rows=found %}
+          {% if found_count > found|length %}<a class="btn btn-secondary z-fr-all" href="{% url 'friends_people' tab %}">{% blocktranslate with n=found_count %}Ver a los {{ n }}{% endblocktranslate %}</a>{% endif %}
+          {% else %}<p class="z-pf-empty"><span>{% if tab == 'siguiendo' %}{% translate "Todavía no sigues a nadie." %}{% elif tab == 'seguidores' %}{% translate "Todavía no te sigue nadie." %}{% else %}{% translate "Sois amigos cuando os seguís los dos." %}{% endif %}</span></p>{% endif %}
+          {% endif %}
+        </div>
+        {% if not team %}<a class="btn btn-secondary z-fr-all" href="{% url 'friends_invite' %}"><i class="fa-solid fa-qrcode" aria-hidden="true"></i> {% translate "Invitar con enlace o QR" %}</a>{% endif %}
+      </section>
+      {% if team %}
+      <section class="z-pf-card z-pf-pad" aria-labelledby="fr-team">
+        <h3 id="fr-team">{% translate "De tu equipo" %}</h3>
+        {% include 'includes/friends_people.html' with rows=team %}
+        {% if team_count > team|length %}<a class="btn btn-secondary z-fr-all" href="{% url 'friends_people' 'equipo' %}">{% blocktranslate with n=team_count %}Ver a los {{ n }}{% endblocktranslate %}</a>{% endif %}
+        <a class="btn btn-secondary z-fr-all" href="{% url 'friends_invite' %}"><i class="fa-solid fa-qrcode" aria-hidden="true"></i> {% translate "Invitar con enlace o QR" %}</a>
+      </section>
+      {% endif %}
+    </div>
+  </div>
+</div>
+<script src="{% static 'js/live-search.js' %}" defer></script>
+{% endblock %}

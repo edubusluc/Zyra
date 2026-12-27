@@ -97,6 +97,8 @@ enfrentamiento o Nuevo jugador para un formulario, Alinear parejas para repartir
 | Elegir entre pocas opciones | A la vista, nunca en un desplegable: pastillas (`choice_chips.html`) o fichas con icono. Se pulsa la opción entera y la marcada va en lima; al pasar el ratón solo se aclara el borde, para que no parezca elegida. Desplegable o buscador solo con listas largas |
 | Escribir el nombre de alguien | Campo de una línea con sugerencias (`static/js/name-suggest.js`), que aceptan cualquier otro nombre. Si tiene que ser una ficha, `player-picker.js` |
 | Crear y editar lo mismo | La misma pieza en un `include` (`includes/penalty_kinds.html`): mismas opciones, iconos y orden |
+| Poner gente en la pista | Los cuatro puestos sobre el dibujo (`static/js/friends-match.js`): se toca el hueco, se elige de la lista y salta al siguiente |
+| Dato que solo ve su dueño | Etiqueta con candado «Solo tú» (`includes/friends_only_you.html`) en la propia tarjeta |
 | Reordenar o completar | Lo que cambia de sitio se desliza hasta él en el momento (`static/js/lineup.js`), no de golpe al final |
 | Cifra que decide | En Anton y más grande que el texto que la acompaña (puntos SNP, marcador, balance) |
 | Paneles laterales y popups | Entran y salen con la misma suavidad. El anillo lima de foco solo se ve con teclado |
