@@ -515,13 +515,15 @@ class BlockedEmail(PublicIdModel):
 class ServiceSwitch(models.Model):
     """
     Interruptor de un servicio de la plataforma que el personal puede apagar desde el
-    back-office (la lectura de SNP y su uso desde la app móvil). Sin fila, el servicio está activo. Para
+    back-office (la lectura de SNP, su uso desde la app móvil y Rendimiento). Sin fila, el servicio está activo, salvo Rendimiento. Para
     el servicio de SNP también guarda los fallos seguidos y cuándo se avisó al personal
     (``failure_streak`` y ``alerted_at``), para no repetir el aviso a cada fallo.
     """
     SNP = "snp"
     # Importar y conectar SNP desde la app móvil (la web no depende de él). Sin fila, activo.
     SNP_APP = "snp_app"
+    # Rendimiento (datos del reloj). Al revés que los demás: sin fila está apagado (``performance.switch``).
+    PERFORMANCE = "performance"
     name = models.CharField(max_length=30, primary_key=True)
     enabled = models.BooleanField(default=True)
     # Motivo interno que anota el personal al apagarlo (no se enseña a los usuarios).
@@ -534,10 +536,10 @@ class ServiceSwitch(models.Model):
     alerted_at = models.DateTimeField(null=True, blank=True)
 
     @classmethod
-    def is_enabled(cls, name):
-        """True si el servicio ``name`` está activo (también si todavía no tiene fila)."""
+    def is_enabled(cls, name, default=True):
+        """True si el servicio ``name`` está activo; si todavía no tiene fila, ``default``."""
         enabled = cls.objects.filter(name=name).values_list("enabled", flat=True).first()
-        return True if enabled is None else enabled
+        return default if enabled is None else enabled
 
     def __str__(self):
         """Nombre del servicio y si está activo."""

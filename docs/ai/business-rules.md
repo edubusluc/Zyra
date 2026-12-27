@@ -378,6 +378,18 @@ ni se editan parejas (`edit_game_match`).
 - [I] Las métricas se calculan en Python sobre el log de partidos; con muchos partidos por club
   conviene vigilar el rendimiento.
 
+## Rendimiento (datos del reloj)
+
+Contrato en `docs/api.md` § Rendimiento. Tests: `performance/tests.py` y `api/tests_performance.py`.
+
+- [V] Apagado por defecto (`ServiceSwitch.PERFORMANCE`, back-office › Servicios): 403 en todo salvo borrar. Apagarlo no borra nada.
+- [V] La grabación es de la cuenta, con o sin equipo. Solo la ve su dueño: ni capitán, ni gestores, ni personal. Sin permiso (`consent_at`) no se guarda nada; retirarlo no borra.
+- [V] Al reloj llegan solo los enfrentamientos abiertos de hoy en adelante en los que está **convocado** y con la convocatoria cerrada. Un **suplente** (parejas puestas y él sin partido) no lo recibe hasta entrar en una pareja. La misma regla decide si puede unir una grabación.
+- [V] Una grabación por persona y enfrentamiento; la segunda queda pendiente. Las pendientes no cuentan en ninguna media y se borran a los 30 días (`purge_pending_recordings`).
+- [V] Repetir un envío nunca duplica ni deshace lo que la persona decidió (tipo, sets ajustados, pulso borrado). Lo borrado no se reimporta solo.
+- [V] El tipo y el resultado de un enfrentamiento se leen siempre de él. Los entrenamientos cuentan con los amistosos; hacen falta 3 partidos de cada lado para comparar (`calc.MIN_MATCHES`).
+- [V] Sets: ajustados por la persona > marcados en el reloj > estimados por juegos. Con el marcador completado por lesión (`filled_sets`) no se estiman. Un super tie-break pesa sus puntos entre 6.
+
 ## Fotos, moderación y bloqueos
 
 - [V] Toda foto se valida, reduce y pasa a WebP (`core/images.py`, `process_image`); al cambiarla

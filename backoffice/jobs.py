@@ -93,6 +93,13 @@ JOBS = [
         schedule="25 3 * * *",
     ),
     JobSpec(
+        name="purge_pending_recordings",
+        description=_("Borra las grabaciones del reloj que llevan más de 30 días sin que su dueño diga de qué partido son."),
+        command="purge_pending_recordings",
+        schedule="35 3 * * *",
+        idle_output=("Sin grabaciones pendientes que borrar.",),
+    ),
+    JobSpec(
         name="snapshot_daily_metrics",
         description=_("Guarda el resumen del día (usuarios activos, clubes, partidos, errores) para ver tendencias."),
         command="snapshot_daily_metrics",

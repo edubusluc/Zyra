@@ -19671,3 +19671,42 @@ msgstr "SNP account saved"
 
 msgid "Volver a la app"
 msgstr "Back to the app"
+
+msgid "Rendimiento todavía no está disponible."
+msgstr "Performance is not available yet."
+
+msgid "Antes tienes que permitir que Zyra guarde los datos de tu reloj."
+msgstr "You need to allow Zyra to store your watch data first."
+
+msgid "Borraste este ejercicio en Zyra."
+msgstr "You deleted this workout in Zyra."
+
+msgid "No estás convocado en ese enfrentamiento o ya no existe."
+msgstr "You are not called up for that match, or it no longer exists."
+
+msgid "Ya hay otra grabación de ese enfrentamiento."
+msgstr "There is already another recording of that match."
+
+msgid "Borra las grabaciones del reloj que llevan más de 30 días sin que su dueño diga de qué partido son."
+msgstr "Deletes watch recordings that have waited more than 30 days for their owner to say which match they belong to."
+
+msgid "Rendimiento activado."
+msgstr "Performance turned on."
+
+msgid "Rendimiento apagado: nadie puede enviar ni ver datos del reloj."
+msgstr "Performance turned off: nobody can send or see watch data."
+
+msgid "Rendimiento"
+msgstr "Performance"
+
+msgid "Son los datos del reloj de cada jugador: tiempo, calorías y pulso de sus partidos. Apagado, nadie puede enviarlos ni verlos, y no se borra nada. El personal nunca ve los datos de una persona. Antes de activarlo, la política de privacidad debe explicar estos datos de salud."
+msgstr "This is each player's watch data: time, calories and heart rate from their matches. When off, nobody can send or see it, and nothing is deleted. Staff never see a person's data. Before turning it on, the privacy policy must explain this health data."
+
+msgid "Apagar Rendimiento"
+msgstr "Turn Performance off"
+
+msgid "Activar Rendimiento"
+msgstr "Turn Performance on"
+
+msgid "Entrenamiento"
+msgstr "Training match"

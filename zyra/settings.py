@@ -166,6 +166,7 @@ INSTALLED_APPS = [
     'team',
     'callLog',
     'penalty',
+    'performance',
     'backoffice',
     'api',
     'allauth',

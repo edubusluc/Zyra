@@ -29,7 +29,7 @@ va autenticada con un **token de dispositivo**. El código está en `api/`; las 
 |---|---|---|
 | `GET /me` | no | Arranque de la app: cuenta, equipos con rol, temporada y capacidades. Con `ETag` (304 si no cambió) |
 | `GET /me/profile` | no | «Mi perfil»: cuenta (con `uses_google`, `uses_apple` y `apple_available`), ficha por equipo, preferencias y capitanías con posibles sucesores |
-| `GET /me/export` | no | «Descargar mis datos» (RGPD): cuenta, preferencias, equipos, fichas con histórico SNP, informes mensuales y dispositivos; sin contraseña ni tokens. 5 por hora |
+| `GET /me/export` | no | «Descargar mis datos» (RGPD): cuenta, preferencias, equipos, fichas con histórico SNP, informes mensuales, dispositivos y Rendimiento (con la curva del pulso); sin contraseña ni tokens. 5 por hora |
 | `PATCH /me/preferences` | no | Cambia preferencias (booleanos y `monthly_scope`/`report_scope`; este último solo el capitán) |
 | `POST /me/email` | no | Cambia el email con la contraseña actual y envía la confirmación (409 `no_password` en cuentas de Google; 429 a las 5/h) |
 | `POST /me/password` | no | Cambia o añade la contraseña (`new_password`, `current_password` si ya hay; 403 `wrong_password`, 400 `weak_password`); revoca los demás dispositivos y deja este |
@@ -52,6 +52,12 @@ va autenticada con un **token de dispositivo**. El código está en `api/`; las 
 | `POST /players/<id>/leave` | no | Baja de la plantilla (como la web: con cuenta enlazada solo el capitán; el capitán no se da de baja); 409 `cannot_leave`; devuelve `open_matches` y `roster_empty` |
 | `POST /players/<id>/join` | no | Alta de un jugador de baja (si dejó una cuenta se le invita por email: `invited`); 409 `cannot_join` |
 | `POST /players/<id>/delete` | no | Elimina un jugador sin cuenta que no ha jugado; 409 `cannot_delete` |
+| `GET /me/watch/matches` | no | Rendimiento: próximos enfrentamientos para el reloj. Con `ETag` |
+| `GET /me/recordings` | no | Rendimiento: grabaciones de la cuenta (`type`, `season`, `page`) |
+| `PUT`/`GET`/`PATCH`/`DELETE /me/recordings/<uuid>` | no | Rendimiento: enviar, ver, completar y borrar una grabación |
+| `GET`/`DELETE /me/performance` | no | Rendimiento: comparativa del menú de inicio (con `ETag`) y borrarlo todo |
+| `DELETE /me/performance/pulse` | no | Rendimiento: borrar solo el pulso |
+| `GET`/`PATCH /me/performance/settings` | no | Rendimiento: permiso, pulso máximo e importación automática |
 | `GET /me/stats` | no | «Yo» (Mis estadísticas): lo de la persona en todas sus fichas (o solo las de un equipo con `team`), con filtros `season` y `match_type`. Con `ETag` |
 | `GET /teams/<id>/stats/team` | no | Estadísticas · Equipo del equipo `<id>` (cualquier miembro): balance, forma, puntos, sets, récords, plantilla, SNP y asistencia. Con `ETag` |
 | `GET /teams/<id>/stats/players/<player_id>` | no | Ficha de un jugador de la plantilla (la de «Yo» si es el propio): cabecera, cifras, temporadas, sets, convocatorias, compañeros, frente a la plantilla, SNP y partidos. Filtros `season` y `match_type`. Con `ETag` |
@@ -84,12 +90,43 @@ va autenticada con un **token de dispositivo**. El código está en `api/`; las 
 ```json
 {"state": "ok", "user": {"username": "capi", "display_name": "Ana", "email": "capi@example.com"}, "season": "2026-2027",
  "teams": [{"id": "CLB…", "name": "Club Norte", "role": "admin", "can_manage": true, "can_admin": true, "competition": "snp", "…": "…"}],
- "suspended_clubs": [], "capabilities": {"can_manage_any": true, "can_admin_any": true, "multi_team": false, "snp_in_app": true}, "has_player": true, "has_history": true}
+ "suspended_clubs": [], "capabilities": {"can_manage_any": true, "can_admin_any": true, "multi_team": false, "snp_in_app": true, "performance": false}, "has_player": true, "has_history": true}
 ```
 
 `state`, `teams` (con los mismos campos que en `/home` más `can_admin`, verdadero para el capitán), `suspended_clubs`, `has_player` y `has_history` se calculan igual que en `/home`.
 Es la única respuesta de la API que se puede guardar en el cliente: lleva `ETag` y `Cache-Control: private, no-cache`; con `If-None-Match` igual responde **304** sin cuerpo.
 El resto de respuestas siguen con `Cache-Control: no-store`.
+
+### Rendimiento (datos del reloj)
+Son datos de salud y siempre de quien pregunta. Mientras `capabilities.performance` de `/me` sea falso, todo responde 403 `performance_off` salvo los `DELETE`. Funciona igual sin equipo.
+
+**Permiso.** `PATCH /me/performance/settings` con `{"consent": true}` antes del primer envío (sin él, 403 `consent_required`). También `max_pulse` (120 a 230 o `null`; al cambiarlo se recalculan las zonas de todo) y `auto_import`. Retirar el permiso no borra: para eso están los `DELETE`. La respuesta añade `zone_limits` (`[70, 85]`, en % del pulso máximo) e `import_since`.
+
+**Reloj.** `GET /me/watch/matches` devuelve hasta 10 `matches`: abiertos, de hoy en adelante, con la convocatoria cerrada y la persona convocada. Un suplente no los recibe. Cada uno: `id`, `date`, `time`, `start` (ISO con zona o `null`), `rival`, `team`, `kind_label`, `friendly`, `location`, `partner` y `recorded`.
+
+**Enviar.** `PUT /me/recordings/<uuid>`, con el identificador del ejercicio en Salud:
+
+```json
+{"source": "zyra", "kind": "team_match", "match": "MAT…",
+ "start": "2026-12-19T10:02:00+01:00", "end": "2026-12-19T11:40:00+01:00", "paused_seconds": 240,
+ "calories": {"active": 612, "total": 748},
+ "pulse": {"avg": 141, "max": 176, "min": 88, "every_seconds": 10, "curve": [92, 95, null, 101]},
+ "set_marks": [0, 2010, 3980], "device": {"watch": "Watch7,1", "app": "2.0"}}
+```
+
+- `source`: `zyra` o `apple`. `kind`: `pending` (por defecto), `training` o `team_match` (con `match`). Las horas llevan zona. `calories`, `pulse`, `set_marks` y `device` son opcionales.
+- `curve`: un valor cada `every_seconds` (5 a 60) desde el inicio, con las pausas; un hueco sin lectura es `null`, nunca 0. `set_marks`: segundo en el que empieza cada set, desde 0.
+- 201 la primera vez y 200 al repetirlo. Repetir actualiza los datos del reloj y respeta lo que la persona decidió después.
+- `match_problem`: `null`, `not_available` (no está convocada, es suplente o ya no existe) o `taken` (ya hay otra grabación). En los dos casos la grabación se guarda como pendiente.
+- 410 `recording_discarded`: la persona la borró; no reintentes. `"restore": true` la recupera si ella lo pide.
+
+**Ver.** `GET /me/recordings` da 20 por página con `pending`, `seasons` y, en cada una, `type` (`pending`, `training`, `friendly` o `competitive`), tiempos, `calories` (con `per_hour`), `pulse`, `effort` (% en `low`, `mid`, `high`), `match`, `result` (sets `[propios, rivales]`), `won`, `partner`, `game` y `rivals`. Las pendientes añaden `suggested_matches` (los de ese día) y `expires`. El detalle añade `pulse.curve`, `effort_seconds`, `max_pulse`, `phases` (pulso de inicio, mitad y final), `sets` con `sets_origin` (`adjusted`, `marked`, `estimated` o `null`: enseña `phases`) y `average` (la media de los demás partidos de su lado).
+
+**Completar.** `PATCH /me/recordings/<uuid>`: `kind` (`training`, o `team_match` con `match`); en un entrenamiento, `result`, `partner` y `rivals`; en cualquiera, `set_starts` (`null` quita el ajuste). 409 `match_not_available` o `match_taken` (con `recording_id`; `"replace": true` deja la otra pendiente). Las pendientes se borran a los 30 días.
+
+**Comparar.** `GET /me/performance` (`season` opcional, `all` por defecto): `competitive` y `friendly` (amistosos y entrenamientos), `all`, `ready` (los dos lados llegan a `min_matches`), `last` (con `average`), `pending` y `settings`. Cada media: `matches`, `with_pulse`, `pulse_avg`, `pulse_max`, `effort`, `thirds`, `play_seconds`, `calories_active`, `calories_total`, `calories_per_hour`, `won` y `decided`.
+
+**Borrar.** `DELETE /me/recordings/<uuid>` (también «No es de pádel»), `DELETE /me/performance/pulse` y `DELETE /me/performance`. Lo borrado no vuelve al reimportar.
 
 ### `GET /me/stats` y `GET /teams/<id>/stats/team`
 Estadísticas de solo lectura para la app. No calculan nada propio: juntan lo que ya calculan las funciones de `data_analyse` (las mismas que la web), así que las cifras coinciden. Filtros por parámetro (la API no tiene sesión): `season` (`2025-2026` o `all`; sin ella, la temporada actual si hay partidos en ella y, si no, `all`) y `match_type` (`competitivo` por defecto, `todos`, `amistoso` o un tipo concreto); un valor desconocido responde 400 `invalid`. En Equipo, `lado` y `orden` ordenan la tabla de plantilla como en la web. Ambas llevan `ETag`.

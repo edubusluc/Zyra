@@ -215,6 +215,8 @@ Solo para el personal, en `/backoffice/` ([`backoffice`](referencia/backoffice/i
   ([`backoffice.jobs`](referencia/backoffice/jobs.md), [`backoffice.scheduler`](referencia/backoffice/scheduler.md)).
 - **Consola SQL** de solo lectura con autocompletado, relaciones con punto y exportación CSV
   (superusuario) ([`backoffice.sql`](referencia/backoffice/sql.md)).
+- **Interruptor de Rendimiento** (Servicios): enciende o apaga los datos del reloj. Nace apagado y el personal nunca ve los datos de
+  una persona ([`performance`](referencia/performance/index.md)).
 - **Importación CSV** de jugadores, equipos y partidos, todo o nada y con deshacer
   ([`backoffice.importer`](referencia/backoffice/importer.md)).
 
@@ -224,6 +226,7 @@ Solo para el personal, en `/backoffice/` ([`backoffice`](referencia/backoffice/i
 |---|---|
 | `run_scheduler` | Lanza los procesos programados; debe ejecutarse cada minuto en el servidor, o una sola vez con `--loop [--interval N]`. |
 | `purge_backoffice_data` | Borra consultas SQL, auditoría, correos, errores y actividad diaria antiguos. |
+| `purge_pending_recordings` | Borra las grabaciones del reloj sin asignar pasados 30 días. |
 | `snapshot_daily_metrics` | Guarda el resumen del día (`DailyMetric`). |
 | `send_staff_alerts` | Avisa por correo al personal de problemas nuevos y resueltos. |
 | `send_staff_digest` | Envía al personal el resumen semanal (`--dry-run` solo lo muestra). |

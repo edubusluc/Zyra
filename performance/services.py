@@ -1,0 +1,234 @@
+"""Escrituras de Rendimiento: guardar una grabación, decir qué es, retirar el permiso y borrar."""
+import datetime
+
+from django.db import IntegrityError, transaction
+from django.utils import timezone
+
+from . import calc
+from .matches import linkable_match
+from .models import DiscardedWorkout, PerformanceSettings, PulseCurve, Recording
+
+# Días que espera una grabación sin asignar antes de borrarse.
+PENDING_DAYS = 30
+
+# Motivos por los que una grabación enviada con enfrentamiento se queda pendiente.
+NOT_AVAILABLE, TAKEN = "not_available", "taken"
+
+
+class ConsentRequired(Exception):
+    """La cuenta no ha dado permiso para guardar datos del reloj."""
+
+
+class Discarded(Exception):
+    """La persona borró ese ejercicio en Zyra: no se vuelve a importar solo."""
+
+
+class MatchUnavailable(Exception):
+    """El enfrentamiento no existe o la persona no está convocada."""
+
+
+class MatchTaken(Exception):
+    """Ya hay otra grabación de la persona en ese enfrentamiento (``recording``)."""
+
+    def __init__(self, recording):
+        """Guarda la grabación que lo ocupa."""
+        super().__init__(str(recording.workout_id))
+        self.recording = recording
+
+
+def settings_for(user):
+    """Ajustes de la cuenta (sin guardar, con los valores por defecto, si aún no tiene)."""
+    return PerformanceSettings.objects.filter(user=user).first() or PerformanceSettings(user=user)
+
+
+def _curve_of(recording):
+    """Curva guardada de la grabación, o None."""
+    return PulseCurve.objects.filter(recording=recording).first()
+
+
+def summarize(recording, curve, max_pulse):
+    """Rellena en la grabación las zonas y los tramos que salen de su curva (sin guardarla)."""
+    recording.zones = calc.zones(curve.points, curve.every_seconds, max_pulse) if curve else None
+    recording.zones_max_pulse = max_pulse if recording.zones else None
+    recording.thirds = calc.thirds(curve.points, curve.every_seconds, recording.elapsed_seconds) if curve else None
+
+
+def _make_pending(recording):
+    """Deja la grabación sin asignar y empieza a contar su plazo."""
+    recording.clear_match()
+    recording.kind, recording.pending_since = Recording.PENDING, timezone.now()
+
+
+def make_training(recording):
+    """La grabación es un entrenamiento (sin guardarla)."""
+    recording.clear_match()
+    recording.kind, recording.pending_since = Recording.TRAINING, None
+
+
+def link_match(recording, public_id, replace=False):
+    """
+    Une la grabación al enfrentamiento (sin guardarla). Lanza ``MatchUnavailable`` o ``MatchTaken``; con ``replace``, la que lo
+    ocupaba pasa a pendiente.
+    """
+    match = linkable_match(recording.user, public_id)
+    if match is None:
+        raise MatchUnavailable
+    other = Recording.objects.filter(user=recording.user, match=match).exclude(pk=recording.pk).first()
+    if other:
+        if not replace:
+            raise MatchTaken(other)
+        _make_pending(other)
+        other.save()
+    recording.match = match
+    recording.copy_match(match)
+    recording.kind, recording.pending_since = Recording.TEAM_MATCH, None
+    # Lo que se escribió como entrenamiento deja de valer: el resultado es el del enfrentamiento.
+    recording.training_sets, recording.training_partner, recording.training_rivals = [], "", ""
+
+
+def store(user, workout_id, data, restore=False):
+    """
+    Guarda una grabación enviada por el iPhone: ``(grabación, creada, problema)``. Repetir el envío actualiza los datos del reloj y
+    respeta lo que la persona ya decidió (qué es, los sets ajustados, el pulso borrado). Si el enfrentamiento no se le puede unir,
+    no se pierde: queda pendiente y ``problema`` dice por qué (``not_available`` o ``taken``).
+    """
+    try:
+        return _store(user, workout_id, data, restore)
+    except IntegrityError:
+        # Dos envíos a la vez del mismo ejercicio o enfrentamiento: el segundo intento ya ve lo que guardó el otro.
+        return _store(user, workout_id, data, restore)
+
+
+@transaction.atomic
+def _store(user, workout_id, data, restore):
+    """Un intento de ``store``, en una transacción."""
+    prefs = settings_for(user)
+    if prefs.consent_at is None:
+        raise ConsentRequired
+    recording = Recording.objects.select_for_update().filter(user=user, workout_id=workout_id).first()
+    created = recording is None
+    if created:
+        discarded = DiscardedWorkout.objects.filter(user=user, workout_id=workout_id)
+        if not restore and (discarded.exists() or (prefs.import_since and data["ended_at"] <= prefs.import_since)):
+            raise Discarded
+        discarded.delete()
+        recording = Recording(user=user, workout_id=workout_id, pending_since=timezone.now())
+    for name in ("source", "started_at", "ended_at", "paused_seconds", "calories_active", "calories_total", "set_marks",
+                 "watch_model", "app_version"):
+        setattr(recording, name, data[name])
+    problem = _classify(recording, data) if recording.kind == Recording.PENDING else None
+    pulse = None if recording.pulse_removed else data["pulse"]
+    if pulse:
+        recording.pulse_avg, recording.pulse_max, recording.pulse_min = pulse["avg"], pulse["max"], pulse["min"]
+        curve = PulseCurve(every_seconds=pulse["every_seconds"], points=pulse["curve"])
+    else:
+        curve = None if created else _curve_of(recording)
+    summarize(recording, curve, prefs.max_pulse)
+    recording.save()
+    if pulse:
+        PulseCurve.objects.update_or_create(
+            recording=recording, defaults={"every_seconds": curve.every_seconds, "points": curve.points})
+    return recording, created, problem
+
+
+def _classify(recording, data):
+    """Aplica el tipo que envía el reloj a una grabación pendiente; devuelve el problema con el enfrentamiento, si lo hay."""
+    if data["kind"] == Recording.TRAINING:
+        make_training(recording)
+    elif data["kind"] == Recording.TEAM_MATCH:
+        try:
+            link_match(recording, data["match"])
+        except MatchUnavailable:
+            return NOT_AVAILABLE
+        except MatchTaken:
+            return TAKEN
+    return None
+
+
+@transaction.atomic
+def discard(recording):
+    """Borra una grabación y recuerda su identificador para que el iPhone no la vuelva a enviar."""
+    DiscardedWorkout.objects.get_or_create(user=recording.user, workout_id=recording.workout_id)
+    recording.delete()
+
+
+@transaction.atomic
+def delete_all(user):
+    """
+    Borra todas las grabaciones de la cuenta y su pulso máximo. No quedan identificadores: basta la fecha, para que los ejercicios
+    anteriores no se importen otra vez. El permiso no cambia.
+    """
+    count = Recording.objects.filter(user=user).count()
+    Recording.objects.filter(user=user).delete()
+    DiscardedWorkout.objects.filter(user=user).delete()
+    PerformanceSettings.objects.update_or_create(user=user, defaults={"import_since": timezone.now(), "max_pulse": None})
+    return count
+
+
+@transaction.atomic
+def delete_pulse(user):
+    """Borra el pulso de todas las grabaciones y conserva el resto; un reenvío del iPhone no lo devuelve."""
+    PulseCurve.objects.filter(recording__user=user).delete()
+    return Recording.objects.filter(user=user).update(
+        pulse_avg=None, pulse_max=None, pulse_min=None, zones=None, zones_max_pulse=None, thirds=None, pulse_removed=True)
+
+
+@transaction.atomic
+def update_settings(user, consent=None, max_pulse=..., auto_import=None):
+    """
+    Cambia los ajustes recibidos. Al cambiar el pulso máximo se recalculan las zonas de todas las grabaciones, para que la
+    comparativa use la misma escala. Retirar el permiso no borra nada: eso se pide aparte.
+    """
+    prefs, _created = PerformanceSettings.objects.select_for_update().get_or_create(user=user)
+    if consent is not None:
+        prefs.consent_at = (prefs.consent_at or timezone.now()) if consent else None
+    if auto_import is not None:
+        prefs.auto_import = auto_import
+    if max_pulse is not ... and max_pulse != prefs.max_pulse:
+        prefs.max_pulse = max_pulse
+        curves = PulseCurve.objects.filter(recording__user=user).select_related("recording")
+        changed = []
+        for curve in curves.iterator(chunk_size=100):
+            summarize(curve.recording, curve, max_pulse)
+            changed.append(curve.recording)
+        Recording.objects.bulk_update(changed, ["zones", "zones_max_pulse", "thirds"], batch_size=100)
+    prefs.save()
+    return prefs
+
+
+def purge_pending(days=PENDING_DAYS):
+    """Borra las grabaciones que llevan más de ``days`` días sin asignar; devuelve cuántas."""
+    limit = timezone.now() - datetime.timedelta(days=days)
+    count = 0
+    for recording in Recording.objects.filter(kind=Recording.PENDING, pending_since__lt=limit).select_related("user"):
+        discard(recording)
+        count += 1
+    return count
+
+
+def export(user):
+    """Lo que Rendimiento guarda de la cuenta, para «Descargar mis datos»."""
+    prefs = settings_for(user)
+    return {
+        "settings": {"consent_at": prefs.consent_at.isoformat() if prefs.consent_at else None, "max_pulse": prefs.max_pulse,
+                     "auto_import": prefs.auto_import},
+        "recordings": [_export_recording(r) for r in Recording.objects.filter(user=user)
+                       .select_related("curve", "match__club", "match__local", "match__visiting").order_by("started_at")],
+        "discarded_workouts": [str(i) for i in DiscardedWorkout.objects.filter(user=user).values_list("workout_id", flat=True)],
+    }
+
+
+def _export_recording(r):
+    """Una grabación completa, con su curva de pulso."""
+    curve = getattr(r, "curve", None)
+    return {
+        "id": str(r.workout_id), "source": r.source, "type": r.category,
+        "match": {"date": r.match_date.isoformat(), "rival": r.match_rival} if r.match_date else None,
+        "started_at": r.started_at.isoformat(), "ended_at": r.ended_at.isoformat(), "paused_seconds": r.paused_seconds,
+        "calories_active": r.calories_active, "calories_total": r.calories_total,
+        "pulse": {"avg": r.pulse_avg, "max": r.pulse_max, "min": r.pulse_min,
+                  "every_seconds": curve.every_seconds if curve else None, "curve": curve.points if curve else None},
+        "zones": r.zones, "zones_max_pulse": r.zones_max_pulse, "set_marks": r.set_marks, "set_adjusted": r.set_adjusted,
+        "training": {"sets": r.training_sets, "partner": r.training_partner, "rivals": r.training_rivals},
+        "watch_model": r.watch_model, "app_version": r.app_version,
+    }

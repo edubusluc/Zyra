@@ -19,7 +19,7 @@ User ─┬─< Membership >── Club ──1:1── SnpAccount
 Todos los modelos de dominio heredan `core.public_id.PublicIdModel` (campo `public_id` = prefijo
 de 3 letras + 12 aleatorios; tabla de prefijos en `Readme.md` § Identificadores públicos). El `pk`
 entero sigue siendo la clave de los FK. Excepciones sin `public_id`: `backoffice.UserActivity`,
-`RequestMetric`, `ScheduledJob`, `QueryLog`.
+`RequestMetric`, `ScheduledJob`, `QueryLog` y los modelos de `performance`.
 
 ## Modelos por app
 
@@ -111,6 +111,14 @@ entero sigue siendo la clave de los FK. Excepciones sin `public_id`: `backoffice
   pending/sent/failed, `attempts`, `next_attempt_at`.
 - La app `callLog` ya no tiene modelos (`0002_delete_calllog` borró `CallLog`): solo la página de advertencias.
 - **Penalty** (`penalty/models.py`): advertencia; `player`, `call`, `kind` (código del motivo: `no_show`, `late`, `late_drop`, `conduct`, `other`; se traduce al pintarlo con `display_reason`) y `reason` (detalle libre, obligatorio solo en `other`). Las anteriores al motivo quedaron como `other`; su texto automático «Advertencia en el partido…» se vació en la migración 0003.
+
+### performance (`performance/models.py`)
+
+Datos de salud: cuelgan de la cuenta, no del club, y la consola SQL no puede leer estas tablas (`backoffice.sql.HIDDEN_TABLES`). Sin `public_id`: en la URL va el identificador del ejercicio en Salud, siempre filtrado por cuenta.
+
+- **Recording**: `user` (`CASCADE`), `workout_id` (UUID, único por cuenta), `source` (`zyra`/`apple`), `kind` (`pending`/`training`/`team_match`), `match` (`SET_NULL`; único por cuenta) con copia de fecha, rival y tipo que se actualiza justo antes de borrar el enfrentamiento (señal `keep_match_copy`), tiempos, calorías, pulso, `zones` y `thirds` (calculados de la curva), `set_marks`/`set_adjusted` y los datos opcionales del entrenamiento.
+- **PulseCurve** (1:1, `CASCADE`): la curva, aparte para no leerla en listas ni medias.
+- **PerformanceSettings** (1:1 con la cuenta): `consent_at` (permiso), `max_pulse`, `auto_import`, `import_since`. **DiscardedWorkout**: ids borrados, para no reimportarlos.
 
 ### backoffice (`backoffice/models.py`)
 

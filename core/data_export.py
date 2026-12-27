@@ -3,7 +3,7 @@ Exportación de los datos personales de una cuenta (derecho de acceso y portabil
 
 ``export_user_data`` devuelve un diccionario serializable a JSON con lo que Zyra guarda de la persona: cuenta,
 preferencias, equipos y rol, fichas de jugador (actuales y anteriores) con su histórico de puntos SNP,
-informes mensuales enviados y dispositivos de la app. No incluye secretos (contraseña, tokens) ni los datos de
+informes mensuales enviados, dispositivos de la app y grabaciones del reloj (Rendimiento). No incluye secretos (contraseña, tokens) ni los datos de
 otras personas del club: los partidos y las estadísticas son del club.
 """
 from allauth.socialaccount.models import SocialAccount
@@ -41,6 +41,7 @@ def _sheet(player):
 def export_user_data(user):
     """Datos personales de ``user`` listos para volcar a JSON."""
     from api.models import DeviceToken
+    from performance.services import export as export_performance
     from players.models import Player
 
     prefs = UserPreference.objects.filter(user=user).first()
@@ -76,4 +77,5 @@ def export_user_data(user):
         "app_devices": [{"device_name": d.device_name, "created_at": _iso(d.created_at),
                          "last_used_at": _iso(d.last_used_at), "revoked_at": _iso(d.revoked_at)}
                         for d in DeviceToken.objects.filter(user=user)],
+        "performance": export_performance(user),
     }

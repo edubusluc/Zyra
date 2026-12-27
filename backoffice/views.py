@@ -39,6 +39,7 @@ from core.ratelimit import client_ip
 from core.models import BlockedEmail, Club, CompetitionStyle, Invitation, Membership, PhotoCheck, PhotoRemoval, ServiceSwitch
 from match.models import Match
 from core.services import CaptaincyError, delete_account, eligible_successors
+from performance import switch as performance_switch
 from players import snp_import, snp_requests, snp_service
 from players.models import Player, SnpAccount, SnpTeamImport, SnpUpdateRequest
 
@@ -474,7 +475,7 @@ def club_toggle_snp_unlimited(request, club_id):
 @staff_required
 def services(request):
     """
-    Servicios de la plataforma que el personal puede apagar (solo personal). Hoy, la lectura de SNP:
+    Servicios de la plataforma que el personal puede apagar (solo personal): Rendimiento, SNP en la app y la lectura de SNP. De esta
     muestra su estado, los fallos seguidos, la cola de búsquedas de «Completar equipo» y el interruptor.
     """
     switch = ServiceSwitch.objects.filter(name=ServiceSwitch.SNP).select_related("changed_by").first()
@@ -482,7 +483,9 @@ def services(request):
         source=SnpTeamImport.WEB, status=SnpTeamImport.RUNNING, started_at__isnull=True,
     ).count()
     app_switch = ServiceSwitch.objects.filter(name=ServiceSwitch.SNP_APP).select_related("changed_by").first()
+    performance_row = ServiceSwitch.objects.filter(name=ServiceSwitch.PERFORMANCE).select_related("changed_by").first()
     return render(request, "backoffice/services.html", {
+        "performance_enabled": performance_switch.is_enabled(), "performance_switch": performance_row,
         "section": "services", "snp_enabled": snp_service.is_enabled(), "switch": switch, "queued": queued,
         "snp_app_enabled": snp_service.app_enabled(), "app_switch": app_switch,
         "alert_after": snp_service.ALERT_AFTER_FAILURES,
@@ -513,6 +516,18 @@ def service_snp_app_toggle(request):
     audit(request, "service.snp_app", label="SNP en la app", enabled=enable, reason=reason[:300])
     messages.success(request, _("SNP activado en la app móvil.") if enable
                      else _("SNP apagado en la app móvil: esas opciones se hacen desde la web."))
+    return redirect("backoffice:services")
+
+
+@staff_required
+@require_POST
+def service_performance_toggle(request):
+    """Enciende o apaga Rendimiento (los datos del reloj) para todas las cuentas. Apagarlo no borra ninguna grabación."""
+    enable = request.POST.get("action") == "enable"
+    reason = request.POST.get("reason", "").strip()
+    performance_switch.set_enabled(enable, user=request.user, reason=reason)
+    audit(request, "service.performance", label="Rendimiento", enabled=enable, reason=reason[:300])
+    messages.success(request, _("Rendimiento activado.") if enable else _("Rendimiento apagado: nadie puede enviar ni ver datos del reloj."))
     return redirect("backoffice:services")
 
 

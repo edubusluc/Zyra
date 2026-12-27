@@ -112,6 +112,12 @@ cambios: `docs/novedades.md`. Índice general: `ZYRA_CONTEXT.md`. Verificado el 
 - **Motivo**: estudio de viabilidad de carga (Fase B): las IP móviles se comparten, las sesiones y consultas por petición no escalan y las tareas largas no van en los hilos web.
 - **Consecuencias**: el freno del login (`core/login_throttle.py`) es uno solo para la web y la API; un endpoint nuevo hereda de `ApiView` (si no, `api/tests_routes.py` falla); nada de SQL, hash ni límites dentro de una vista; no hay escritura por petición salvo el renovado de `last_used_at`.
 
+## D17. Los datos del reloj cuelgan de la cuenta y no del club
+
+- **Decisión**: app `performance` aparte; `Recording.user` obligatorio y `Recording.match` opcional con `SET_NULL` y copia. El servidor calcula todas las cifras.
+- **Motivo**: son datos de salud de una persona, sirven también sin equipo (un `Match` exige club) y deben sobrevivir a cambiar de equipo o a cerrar el club.
+- **Consecuencias**: no se filtran por `request.club` sino por cuenta; la consola SQL no puede leer sus tablas; una página web que los enseñe tiene que bloquearse en «Entrar como» (`backoffice/impersonation.py`).
+
 ## Documentación del repositorio desfasada respecto al código
 
 Comprobado el 09/10/2026; manda el código:

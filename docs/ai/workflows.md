@@ -96,6 +96,7 @@ lanzador si está vivo y, si no, lo ejecuta en un hilo. Las ejecuciones sin nada
 | `send_monthly_reports` | `send_monthly_reports [--month AAAA-MM] [--dry-run] [--limit N]` | día 1 a las 09:00 |
 | `purge_backoffice_data` | `purge_backoffice_data` (consultas, auditoría 2 años, correos 6 meses, errores, actividad) | 03:20 diario |
 | `purge_usage_stats` | `purge_usage_stats` (telemetría por endpoint, inicios de sesión y correos a 400 días; privacidad a 24 meses) | 03:25 diario |
+| `purge_pending_recordings` | `purge_pending_recordings [--days N]` (grabaciones del reloj sin asignar en 30 días) | 03:35 diario |
 | `snapshot_daily_metrics` | `snapshot_daily_metrics` (guarda `DailyMetric`) | 23:55 diario |
 | `send_staff_alerts` | `send_staff_alerts` (avisos al personal con `AlertState`) | cada 15 min |
 | `check_server_health` | `check_server_health` (muestra de web, base de datos, disco, memoria y carga en `HealthSample`; avisos `web_down`, `disk_full`, `disk_low`, `memory_high`) | cada 5 min |

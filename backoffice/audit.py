@@ -41,6 +41,7 @@ ACTIONS = {
     "maintenance.message": "Mensaje de mantenimiento cambiado",
     "job.run": "Proceso lanzado a mano",
     "service.snp": "Servicio de SNP",
+    "service.performance": "Rendimiento (datos del reloj)",
     "photo.approve": "Foto validada",
     "photo.delete": "Foto eliminada",
     "email.block": "Email bloqueado",
