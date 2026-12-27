@@ -12,6 +12,8 @@ from django.utils import timezone
 from api.tests_performance import PerformanceCase
 from backoffice.impersonation import SESSION_KEY
 
+from players.models import Player
+
 from . import calc, switch
 from .models import DiscardedWorkout, PerformanceSettings, PulseCurve, Recording
 
@@ -308,6 +310,14 @@ class TrainingTests(WebCase):
         self.save(recording)
         recording.refresh_from_db()
         self.assertEqual((recording.training_sets, recording.training_partner), ([], ""))
+
+    def test_suggested_names(self):
+        """Se sugieren los nombres de sus entrenamientos, el último primero, y su plantilla; ni repetidos, ni ella, ni otros equipos."""
+        Player.objects.create(club=self.club, name="Ex", last_name="Jugadora", in_team=False)
+        self.record(days_ago=9, training_partner="luz mora", training_rivals=["Leo", "Eva Sanz"])
+        self.record(days_ago=3, training_partner="Marta", training_rivals=["Dani", "leo"])
+        self.record(kind=Recording.PENDING)
+        self.assertEqual(self.page("performance_training").context["names"], ["Marta", "Dani", "leo", "Luz Mora", "Ana Ruiz"])
 
     def test_set_errors(self):
         """Un set a medias, con letras, imposible o de más se avisa y no se guarda."""

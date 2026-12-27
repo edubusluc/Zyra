@@ -15,7 +15,7 @@ class TrainingForm(forms.Form):
         """Prepara las filas de sets: las recibidas o las guardadas (``sets``)."""
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
-            field.widget.attrs["autocomplete"] = "off"
+            field.widget.attrs.update({"autocomplete": "off", "data-suggest-names": "known-names"})
         numbers = range(1, results.MAX_SETS + 1)
         if self.is_bound:
             pairs = [(self.data.get(f"own_{n}", "").strip(), self.data.get(f"rival_{n}", "").strip()) for n in numbers]

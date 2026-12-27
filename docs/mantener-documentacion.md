@@ -95,6 +95,7 @@ enfrentamiento o Nuevo jugador para un formulario, Alinear parejas para repartir
 | Filtros | `includes/filter_bar.html` y panel lateral que aplica al momento y cierra con «Ver» y el contenido. El contador solo cuenta lo que se aparta del valor por defecto. Equipos rivales conserva su interruptor: es su único filtro |
 | Formularios | `includes/form_head.html` y `form_actions.html`: volver, título fuera de la tarjeta, campos y barra. 760 px como máximo, o dos columnas si hay ficha previa. Sin aspecto de formulario típico: se escribe sobre una línea (`form_line.html`), y lo que se rellena se ve al momento en la ficha, la pista o el marcador. Primero lo que condiciona al resto (el país, y de él las competiciones) |
 | Elegir entre pocas opciones | A la vista, nunca en un desplegable: pastillas (`choice_chips.html`) o fichas con icono. Se pulsa la opción entera y la marcada va en lima; al pasar el ratón solo se aclara el borde, para que no parezca elegida. Desplegable o buscador solo con listas largas |
+| Escribir el nombre de alguien | Campo de una línea con sugerencias (`static/js/name-suggest.js`), que aceptan cualquier otro nombre. Si tiene que ser una ficha, `player-picker.js` |
 | Crear y editar lo mismo | La misma pieza en un `include` (`includes/penalty_kinds.html`): mismas opciones, iconos y orden |
 | Reordenar o completar | Lo que cambia de sitio se desliza hasta él en el momento (`static/js/lineup.js`), no de golpe al final |
 | Cifra que decide | En Anton y más grande que el texto que la acompaña (puntos SNP, marcador, balance) |

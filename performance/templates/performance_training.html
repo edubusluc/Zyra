@@ -66,8 +66,10 @@
     {% include 'includes/form_actions.html' with cancel_url=back %}
   </form>
   {{ figures|json_script:"training-figures" }}
+  {{ names|json_script:"known-names" }}
   <script src="{% static 'js/padel-rules.js' %}" defer></script>
   <script src="{% static 'js/performance-training.js' %}" defer></script>
+  <script src="{% static 'js/name-suggest.js' %}" defer></script>
   {% endif %}
 </div>
 {% endblock %}

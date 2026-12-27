@@ -183,6 +183,15 @@
     });
   }
 
+  // Deja solo los dos últimos marcados; los que vienen de otra página son campos ocultos.
+  function keepTwo(order) {
+    while (order.length > 2) {
+      const dropped = order.shift();
+      if (dropped.type === 'hidden') dropped.remove();
+      else dropped.checked = false;
+    }
+  }
+
   // Marcar un tercer partido suelta el que se marcó antes; la tarjeta se pide de nuevo y se cambia en el sitio.
   function pickTwo(form) {
     const chosen = () => [...form.querySelectorAll('[name="c"]')].filter((input) => input.type === 'hidden' || input.checked);
@@ -192,11 +201,7 @@
       if (target.name !== 'c') return;
       order = order.filter((input) => input !== target);
       if (target.checked) order.push(target);
-      while (order.length > 2) {
-        const dropped = order.shift();
-        if (dropped.type === 'hidden') dropped.remove();
-        else dropped.checked = false;
-      }
+      keepTwo(order);
       // Sin ninguno marcado, un valor vacío: si no, el servidor elegiría los dos últimos.
       const query = new URLSearchParams(order.length ? order.map((input) => ['c', input.value]) : [['c', '']]);
       const kind = form.elements.tipo.value;

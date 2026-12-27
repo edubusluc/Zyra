@@ -408,7 +408,6 @@ def pair(entries):
     """Dos partidos de la lista, uno junto a otro: cifras y curvas."""
     first, second = entries
     curves = {c.recording_id: c for c in PulseCurve.objects.filter(recording__in=[e["recording"].id for e in entries])}
-    zones = [e["recording"].zones for e in entries]
 
     def row(label, show, pick):
         """Una cifra de cada partido."""
@@ -416,7 +415,7 @@ def pair(entries):
 
     rows = [row(PLAY_TIME, duration, lambda r: r.play_seconds), row(_("Calorías"), figure, lambda r: r.calories_active),
             row(PULSE_AVG, figure, lambda r: r.pulse_avg), row(PULSE_MAX, figure, lambda r: r.pulse_max)]
-    if any(zones):
+    if any(e["recording"].zones for e in entries):
         rows.append(row(HIGH_EFFORT, duration, lambda r: r.zones["high"] if r.zones else None))
     lines = [{"name": e["name"], "points": chart_points(curves.get(e["recording"].id), e["recording"].elapsed_seconds)} for e in entries]
     return {"first": first, "second": second, "rows": rows, "has_curves": any(line["points"] for line in lines), "chart": {"lines": lines}}

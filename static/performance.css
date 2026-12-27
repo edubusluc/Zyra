@@ -249,6 +249,7 @@ a.z-pf-main-body:hover { color: var(--z-text); }
 .z-pf-people { display: grid; gap: 18px 32px; }
 @media (min-width: 768px) { .z-pf-people { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .z-pf-people .z-fp-label { font-size: 1.1rem; margin-bottom: 4px; }
+.z-name-suggest { min-width: 0; }
 .z-pf-form > .z-fp-actions { grid-column: 1 / -1; }
 .z-pf-set-inputs { display: grid; justify-content: start; gap: 10px; margin-bottom: 14px; }
 .z-pf-set-inputs > * { display: grid; grid-template-columns: 4rem 5rem 5rem; align-items: center; gap: 12px; }

@@ -4,7 +4,8 @@ los dos sitios enseñen lo mismo.
 """
 from django.utils import timezone
 
-from players.models import SEASON_START_MONTH, current_season
+from players.models import SEASON_START_MONTH, Player, current_season
+from players.snp import normalize
 
 from . import calc, matches
 from .models import Recording
@@ -20,6 +21,25 @@ def recordings(user):
     """Grabaciones de la cuenta, la más reciente primero, con lo que hace falta para pintarlas."""
     return Recording.objects.filter(user=user).select_related("user", "match__club", "match__local", "match__visiting") \
         .order_by("-started_at", "-id")
+
+
+def known_names(user, clubs):
+    """
+    Nombres que se sugieren al escribir los jugadores de un entrenamiento, sin repetir ni la propia persona: primero los de sus
+    entrenamientos, del más reciente al más antiguo, y después la plantilla actual de sus equipos (``clubs``).
+    """
+    trainings = Recording.objects.filter(user=user, kind=Recording.TRAINING).order_by("-started_at", "-id") \
+        .values_list("training_partner", "training_rivals")
+    played = [name for partner, rivals in trainings for name in (partner, *rivals) if name]
+    squad = [p.full_name for p in Player.objects.filter(club__in=clubs, in_team=True).order_by("name", "last_name")]
+    spelled = {normalize(name): name for name in squad}
+    own = {normalize(p.full_name) for p in matches.sheets_of(user)}
+    names = {}
+    for name in played + squad:
+        key = normalize(name)
+        if key not in own:
+            names.setdefault(key, spelled.get(key, name))
+    return list(names.values())
 
 
 def season_of(recording):

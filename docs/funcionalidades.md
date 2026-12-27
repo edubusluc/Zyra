@@ -208,6 +208,7 @@ Con el interruptor del back-office encendido, cada persona ve lo que grabó su r
 - **Comparativa**: 3 meses, temporada o todo; qué cambia más, pulso durante el partido, medias, esfuerzo y cada partido.
 - **Todos los partidos**: por tipo, y dos marcados se comparan al lado. La ficha trae el pulso con los sets, su tabla y el esfuerzo.
 - **Por identificar**: se une al enfrentamiento de ese día en el que estaba convocado o se guarda como entrenamiento, con resultado y jugadores.
+  Los nombres son libres; se sugieren los de sus entrenamientos anteriores y la plantilla de sus equipos.
 - **Opciones**: qué se guarda, pulso máximo, descargar y borrar (solo el pulso o todo).
 
 ## Back-office

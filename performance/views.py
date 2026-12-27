@@ -17,6 +17,8 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from core.spaces import user_clubs
+
 from . import matches, panels, queries, services, switch
 from .forms import MaxPulseForm, TrainingForm
 from .models import Recording
@@ -187,6 +189,7 @@ def training(request):
     figures = panels.training_figures(request.user, choices)
     return render(request, "performance_training.html", {
         "form": form, "choices": choices, "current": current or (choices[0] if choices else None), "editing": editing,
+        "names": queries.known_names(request.user, user_clubs(request)),
         "figures": figures, "figure_labels": [f["label"] for f in next(iter(figures.values()), [])],
         "has_average": any(f["diff"] for rows in figures.values() for f in rows)})
 
