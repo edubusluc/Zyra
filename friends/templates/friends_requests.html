@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load static i18n friends_format %}
+{% block page_title %}{% translate "Solicitudes" %} · {% translate "Amigos" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'performance.css' %}"><link rel="stylesheet" href="{% static 'friends.css' %}">{% endblock %}
+{# Quién quiere seguirme, con perfil privado. #}
+{% block content %}
+<div class="st-page z-pf z-fr">
+  {% translate "Solicitudes" as title %}{% url 'friends' as back %}{% translate "Amigos" as back_name %}{% include 'includes/friends_head.html' with back_url=back back_label=back_name %}
+  <section class="z-pf-card z-pf-pad" aria-label="{{ title }}">
+    {% if rows %}
+    <ul class="z-fr-people">
+      {% for person in rows %}
+      <li class="z-fr-person">
+        <a href="{% url 'friends_person' person.id %}">{% include 'includes/friends_avatar.html' with name=person.name photo=person.photo %}<span><strong>{{ person.name }}</strong><small>{% if person.common %}{% blocktranslate count n=person.common %}{{ n }} amigo en común{% plural %}{{ n }} amigos en común{% endblocktranslate %}{% else %}{{ person.team|default:_('Quiere seguirte') }}{% endif %}</small></span></a>
+        <form method="post" action="{% url 'friends_request_answer' person.id %}" class="z-fr-answers" data-loading-text="{% translate 'Guardando…' %}">{% csrf_token %}
+          <button type="submit" name="accept" value="1" class="btn btn-primary">{% translate "Aceptar" %}<span class="visually-hidden"> {% blocktranslate with name=person.name %}a {{ name }}{% endblocktranslate %}</span></button>
+          <button type="submit" name="accept" value="0" class="btn btn-secondary">{% translate "Rechazar" %}<span class="visually-hidden"> {% blocktranslate with name=person.name %}a {{ name }}{% endblocktranslate %}</span></button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% include 'includes/pagination.html' %}
+    {% else %}<p class="z-pf-empty"><span>{% translate "No hay solicitudes." %}</span></p>{% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -31,7 +31,7 @@
     </dl>
     <div class="z-pf-actions">
       {% if data.has_average %}<p class="z-pf-muted">{{ data.average_text }}</p>{% endif %}
-      {% if data.type == 'training' %}<a class="btn btn-secondary" href="{% url 'performance_training' %}?grabacion={{ data.id }}">{% translate "Editar" %}</a>{% endif %}
+      {% if shared %}<a class="btn btn-secondary" href="{% url 'friends_match' data.recording.friend_match.public_id %}">{% translate "Ver en Amigos" %}</a>{% elif data.type == 'training' %}<a class="btn btn-secondary" href="{% url 'performance_training' %}?grabacion={{ data.id }}">{% translate "Editar" %}</a>{% endif %}
       <a class="btn btn-secondary" href="{% url 'performance_identify' data.id %}">{% translate "Cambiar de partido" %}</a>
       <form method="post" action="{% url 'performance_delete' data.id %}" data-loading-text="{% translate 'Borrando…' %}" data-confirm-danger data-confirm-title="{% translate 'Borrar partido' %}" data-confirm-action="{% translate 'Borrar' %}" data-confirm="{% translate 'Se borran de Zyra su tiempo, sus calorías y su pulso, y no se vuelve a importar. En Salud y en el enfrentamiento del equipo no cambia nada.' %}">
         {% csrf_token %}<button type="submit" class="btn btn-outline-danger">{% translate "Borrar" %}</button>

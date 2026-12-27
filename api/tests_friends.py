@@ -178,7 +178,7 @@ class VisibilityTests(FriendsCase):
         """Una persona son estos campos y ninguno más: ni email, ni usuario, ni nada del reloj."""
         card = self.call("get", "api_friends_person", self.sol, args=[self.pid(self.eva)]).json()
         self.assertEqual(set(card), {"person", "counts", "visible", "shows_matches", "balance", "with_you"})
-        self.assertEqual(set(card["person"]), {"id", "name", "photo", "has_profile", "public", "following", "follows_you", "friend", "team", "matches"})
+        self.assertEqual(set(card["person"]), {"id", "me", "name", "photo", "has_profile", "public", "following", "follows_you", "friend", "team", "matches"})
 
     def test_other_peoples_lists(self):
         """En las listas de otra persona solo salen los perfiles que yo podría abrir; de los demás, cuántos son."""

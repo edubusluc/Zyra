@@ -53,6 +53,18 @@ def day_long(moment):
 
 
 @register.filter
+def local_day(moment):
+    """Día de una grabación como lo escribe un campo de fecha: «2026-12-19»."""
+    return timezone.localtime(moment).date().isoformat()
+
+
+@register.filter
+def hour(moment):
+    """Hora a la que empezó: «10:30»."""
+    return f"{timezone.localtime(moment):%H:%M}"
+
+
+@register.filter
 def day_short(moment):
     """Día y mes: «19 dic»; con el año si no es el actual («19 dic 2025»)."""
     local = timezone.localtime(moment)

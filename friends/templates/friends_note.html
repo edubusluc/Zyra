@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load static i18n friends_format performance_watch %}
+{% block page_title %}{% if card %}{% translate "Cambiar partido" %}{% else %}{% translate "Apuntar partido" %}{% endif %} · {% translate "Amigos" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'form-page.css' %}"><link rel="stylesheet" href="{% static 'performance.css' %}"><link rel="stylesheet" href="{% static 'friends.css' %}">{% endblock %}
+{# Apuntar o cambiar un partido: cuándo y dónde, los jugadores sobre la pista y el resultado. A la derecha, cómo quedará. Sin JavaScript los jugadores se escriben. #}
+{% block content %}
+<div class="z-form-page z-fr">
+  {% if card %}{% translate "Cambiar partido" as page_name %}{% translate "Partido" as back_name %}{% translate "Guardar partido" as submit %}{% else %}{% translate "Apuntar partido" as page_name %}{% translate "Amigos" as back_name %}{% translate "Apuntar partido" as submit %}{% endif %}
+  {% include 'includes/form_head.html' with back_url=back back_text=back_name title=page_name %}
+  <form method="post" class="z-pf-form z-fr-form" data-friend-match data-loading-text="{% translate 'Guardando…' %}">
+    {% csrf_token %}
+    <div class="z-fp-flow">
+      {{ form.non_field_errors }}
+      {% if same %}{% include 'includes/no_enter.html' %}{% include 'includes/friends_match_rows.html' with rows=same.rows %}<div class="z-fr-same"><a class="btn btn-secondary" href="{% url 'friends_match' same.id %}">{% translate "Ver el que ya hay" %}</a><button type="submit" name="confirm" value="1" class="btn btn-secondary">{% translate "Son dos partidos: guardarlo" %}</button></div>{% endif %}
+      <fieldset class="z-fp-set">
+        <legend class="z-fr-step">{% translate "Cuándo y dónde" %}</legend>
+        <div class="z-fr-when">
+          {% include 'includes/form_line.html' with field=form.played_on %}
+          {% include 'includes/form_line.html' with field=form.start_time icon='fa-regular fa-clock' %}
+          {% include 'includes/form_line.html' with field=form.place icon='fa-solid fa-location-dot' %}
+        </div>
+        {% if not card %}{% watch_choices %}{% endif %}
+      </fieldset>
+      <fieldset class="z-fp-set" data-players>
+        <legend class="z-fr-step">{% translate "Jugadores" %}</legend>
+        <div class="z-pf-people" data-player-names>
+          {% for seat in form.seats %}<div><input type="hidden" name="person_{{ seat.slot }}" value="{{ seat.person }}">{% include 'includes/form_line.html' with field=seat.field icon='fa-solid fa-user' %}</div>{% endfor %}
+        </div>
+      </fieldset>
+      <fieldset class="z-fp-set">
+        <legend class="z-fr-step">{% translate "Resultado" %}</legend>
+        {% include 'includes/set_boxes.html' %}
+      </fieldset>
+    </div>
+    <aside class="z-pf-card z-pf-preview z-pf" aria-label="{% translate 'Así quedará' %}">
+      {% translate "Amistoso" as kind_name %}{% include 'includes/performance_type.html' with kind='friendly' name=kind_name %}
+      <strong class="z-pf-big" data-preview="day"></strong>
+      <span class="z-pf-muted" data-preview="where"></span>
+      <div class="z-fr-board" data-preview="board"></div>
+      <div class="z-pf-against" data-preview="ask" hidden><strong>{% translate "Lo tienen que aceptar" %}</strong><ul class="z-fr-asked"></ul></div>
+    </aside>
+    {% include 'includes/form_actions.html' with cancel_url=back %}
+  </form>
+  {{ choices|json_script:"friend-choices" }}
+</div>
+<script src="{% static 'js/date-picker.js' %}" defer></script>
+<script src="{% static 'js/time-24h.js' %}" defer></script>
+<script src="{% static 'js/padel-rules.js' %}" defer></script>
+<script src="{% static 'js/set-boxes.js' %}" defer></script>
+<script src="{% static 'js/friends-match.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% load i18n friends_format %}
+{# Lista de personas con su relación y el botón de seguir. Recibe: rows. #}
+<ul class="z-fr-people">
+  {% for person in rows %}
+  <li class="z-fr-person">
+    <a href="{% url 'friends_person' person.id %}">{% include 'includes/friends_avatar.html' with name=person.name photo=person.photo %}<span><strong>{{ person.name }}</strong><small>{{ person|relation }}</small></span></a>
+    {% include 'includes/friends_follow.html' with next=request.get_full_path %}
+  </li>
+  {% endfor %}
+</ul>

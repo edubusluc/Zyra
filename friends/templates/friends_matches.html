@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% if waiting %}{% translate "Por aceptar" %}{% else %}{% translate "Partidos" %}{% endif %} · {% translate "Amigos" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'performance.css' %}"><link rel="stylesheet" href="{% static 'friends.css' %}">{% endblock %}
+{# Todos mis partidos con amigos o los que esperan mi respuesta. #}
+{% block content %}
+<div class="st-page z-pf z-fr">
+  {% translate "Partidos" as title %}{% url 'friends' as back %}{% translate "Amigos" as back_name %}{% include 'includes/friends_head.html' with back_url=back back_label=back_name %}
+  <section class="z-pf-card z-pf-pad" aria-label="{{ title }}">
+    <nav class="z-pf-chips" aria-label="{% translate 'Partidos' %}"><a href="{% url 'friends_matches' %}"{% if not waiting %} aria-current="true"{% endif %}>{% translate "Mis partidos" %}</a>{% if waiting_count or waiting %}<a class="is-pending" href="?lista=por-aceptar"{% if waiting %} aria-current="true"{% endif %}>{% blocktranslate with n=waiting_count %}Por aceptar ({{ n }}){% endblocktranslate %}</a>{% endif %}</nav>
+    {% if rows %}{% include 'includes/friends_match_rows.html' %}
+    {% if waiting %}{% include 'includes/pagination.html' with extra='&lista=por-aceptar' %}{% else %}{% include 'includes/pagination.html' %}{% endif %}
+    {% else %}<p class="z-pf-empty"><span>{% if waiting %}{% translate "No tienes partidos por aceptar." %}{% else %}{% translate "Todavía no hay partidos" %}{% endif %}</span></p>{% endif %}
+  </section>
+</div>
+{% endblock %}

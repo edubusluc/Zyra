@@ -1,0 +1,16 @@
+{% load i18n friends_format %}
+{# Marcador de un partido: las dos parejas y los juegos de cada set. Recibe: card, y states=True para decir qué ha contestado cada uno. #}
+<div class="z-fr-board">
+  {% for pair in card.pairs %}
+  <div class="z-fr-side">
+    <ul>
+      {% for seat in pair %}
+      <li>{% if seat.me %}{% include 'includes/friends_avatar.html' with name=request.user.get_full_name|default:seat.name photo=seat.photo me=True %}{% else %}{% include 'includes/friends_avatar.html' with name=seat.name photo=seat.photo %}{% endif %}
+        <span>{% if seat.me %}<strong>{% translate "Tú" %}</strong>{% elif seat.id %}<a href="{% url 'friends_person' seat.id %}"><strong>{{ seat.name }}</strong></a>{% else %}<strong>{{ seat.name }}</strong>{% endif %}
+        {% if states %}{% if seat.state == 'author' %}<small>{% if seat.me %}{% translate "Lo apuntaste tú" %}{% else %}{% translate "Lo apuntó" %}{% endif %}</small>{% elif seat.state == 'accepted' %}<small class="is-done"><i class="fa-solid fa-check" aria-hidden="true"></i> {% translate "Aceptado" %}</small>{% elif seat.state == 'pending' %}<small class="is-waiting"><i class="fa-regular fa-clock" aria-hidden="true"></i> {% translate "Por aceptar" %}</small>{% elif seat.state == 'disputed' %}<small class="is-waiting"><i class="fa-regular fa-clock" aria-hidden="true"></i> {% translate "Propone otro resultado" %}</small>{% elif seat.state == 'expired' %}<small>{% translate "No contestó" %}</small>{% elif seat.can_invite %}<a class="z-fr-invite" href="{% url 'friends_invite_player' card.id seat.slot %}"><i class="fa-solid fa-qrcode" aria-hidden="true"></i> {% translate "Invitar" %}<span class="visually-hidden"> {% blocktranslate with name=seat.name %}a {{ name }}{% endblocktranslate %}</span></a>{% endif %}{% endif %}</span></li>
+      {% endfor %}
+    </ul>
+    {% if card.result %}<p class="z-fr-games">{% if forloop.first %}<span class="visually-hidden">{% translate "Juegos por set:" %} </span>{% for set in card|side_sets:0 %}<b{% if set.won %} class="is-won"{% endif %}>{{ set.games }}</b> {% endfor %}{% else %}<span class="visually-hidden">{% translate "Juegos por set:" %} </span>{% for set in card|side_sets:1 %}<b{% if set.won %} class="is-won"{% endif %}>{{ set.games }}</b> {% endfor %}{% endif %}</p>{% endif %}
+  </div>
+  {% endfor %}
+</div>

@@ -398,20 +398,25 @@ Contrato en `docs/api.md` § Rendimiento. Tests: `performance/tests.py`, `perfor
 
 ## Amigos (perfiles y partidos compartidos)
 
-Contrato en `docs/api.md` § Amigos. Tests: `friends/tests.py`, `api/tests_friends.py` y `api/tests_friend_matches.py`, con cinco cuentas: dueña, compañero, seguidora, bloqueado y desconocida.
+Contrato en `docs/api.md` § Amigos. Tests: `friends/tests.py`, `friends/tests_web.py`, `friends/tests_duplicates.py`, `api/tests_friends.py` y `api/tests_friend_matches.py`, con cinco cuentas: dueña, compañero, seguidora, bloqueado y desconocida.
 
-- [V] Apagado por defecto (`ServiceSwitch.FRIENDS`, back-office › Servicios), aparte del de Rendimiento: 403 en todo.
+- [V] Apagado por defecto (`ServiceSwitch.FRIENDS`, back-office › Servicios), aparte del de Rendimiento: 403 en toda la API y 404 en toda la web, sin pestaña ni campana.
 - [V] Ninguna respuesta lleva datos del reloj ni permite saber que alguien grabó: es idéntica con y sin grabación. La relación va solo de `Recording` al partido.
 - [V] No hay perfil hasta que la persona elige público o privado. Público es visible para cualquier cuenta de Zyra; privado, solo para seguidores aceptados. `show_matches` y `show_balance` nacen apagados.
 - [V] Sin permiso se responde 404, igual que si no existiera; un bloqueo no se distingue. Todo se calcula al preguntar: perder el permiso corta el acceso en ese momento.
 - [V] Seguir pide email confirmado. Amigos = se siguen los dos. El buscador solo devuelve compañeros de equipos activos y amigos, con límite por cuenta. A los demás se llega con su enlace (24 h, uno vigente) o desde un partido jugado juntos.
 - [V] Un partido lo apunta una persona (hasta 30 días atrás) y le cuenta ya; a cada cuenta le cuenta cuando lo acepta, con lo que aceptó (`counted_on`, `counted_sets`). Solo se puede poner a compañeros y amigos; el resto, por nombre.
+- [V] Un mismo partido apuntado por dos personas (`friends/duplicates.py`, `services._settle`, `friends/tests_duplicates.py`): nunca se juntan solos, se pregunta. Se comparan desde el lado de la misma persona: mismo día (o el de al lado con el mismo resultado), menos de una hora de diferencia si los dos la dicen, y alguien en común en el mismo lado o el mismo resultado; «Dani» vale por «Daniel Mora». «Es el mismo» deja el que se acepta y quita el que apuntó ella, o deja el que ya había aceptado a otra persona. `services._lock_people` pone en fila a quienes lo apuntan a la vez.
+- [V] Las grabaciones no se duplican ni se eligen: una por persona y partido, única por `workout_id`. Al quedarse con el otro partido, la suya pasa a él (señal `match_replaced`). Un entrenamiento que parece un partido de Amigos ofrece unirse (`services.link_same`).
 - [V] Quien lo recibe acepta, propone otro resultado (no le cuenta mientras se resuelve) o dice «Yo no jugué» (también después; no se le puede volver a poner). Sin respuesta, la petición caduca a los 30 días. Se acepta una `version`: si cambió después de verlo, 409.
 - [V] Solo lo cambia quien lo apuntó. Si cambia el día o el resultado, los demás lo aceptan otra vez y mientras conservan lo anterior. A quien aceptó no se le puede quitar ni mover.
 - [V] Si quien lo apuntó lo borra o elimina su cuenta, lo conservan quienes lo aceptaron y ya no se puede cambiar. Un puesto sin nadie sale como «Jugador».
 - [V] En un perfil solo salen partidos que aceptó además otra cuenta, y solo el nombre de quien aceptó y tiene un perfil que quien mira puede ver. Un nombre escrito no sale nunca; tampoco la hora ni el lugar.
 - [V] Balances: 3 partidos con ganador como mínimo (`cards.MIN_MATCHES`). Estos partidos no entran en las estadísticas del equipo ni en los puntos SNP.
 - [V] Avisos en la lista y en el iPhone (quién y qué día, nada más), nunca por correo; el mismo aviso no suena dos veces en una hora y «te sigue», nunca dos.
+- [V] Web (`/amigos/`): siempre la cuenta que ha entrado, con o sin equipo; bloqueada en «Entrar como» (`BLOCKED_PREFIXES`). API y web comparten permisos (`people.Circle`), respuestas (`cards`) y límites (`limits`).
+- [V] «Tu reloj» en un partido lo pinta `performance` con las grabaciones de quien mira, sin partido y del mismo día; `friends` solo avisa con la señal `match_answered`. Un partido con más cuentas se cambia solo en Amigos.
+- [V] La foto de Amigos es del perfil, no de la ficha de jugador, y pasa por la misma moderación. Una denuncia (`backoffice/views_reports.py`) enseña al personal nombre, foto y motivos, nunca partidos ni salud; se resuelve a mano y no oculta nada sola.
 
 ## Fotos, moderación y bloqueos
 

@@ -1,0 +1,10 @@
+{% load i18n %}
+{# Balance en amistosos: título, ganados y perdidos y los cinco últimos. Recibe: title y balance. Con menos de tres solo dice cuántos hay. #}
+<div class="z-pf-top"><h3 id="fr-balance">{{ title }}</h3>{% translate "Partidos ganados y perdidos. Sale a partir de tres con resultado." as tip %}{% include 'includes/stat_tip.html' %}</div>
+{% if balance.ready %}
+<div class="z-fr-balance"><b class="z-pf-score is-won">{{ balance.won }}-{{ balance.lost }}</b>
+  <div><small>{% translate "Últimos partidos" %}</small><span class="z-pf-streak">{% for won in balance.form %}<span class="{% if won %}is-won{% else %}is-lost{% endif %}"><span aria-hidden="true">{% if won %}{% translate "G" context "partido ganado" %}{% else %}{% translate "P" context "partido perdido" %}{% endif %}</span><span class="visually-hidden">{% if won %}{% translate "Ganado" %}{% else %}{% translate "Perdido" %}{% endif %}</span></span>{% endfor %}</span></div>
+</div>
+{% else %}
+<p class="z-pf-muted">{% blocktranslate count n=balance.matches %}{{ n }} partido con resultado{% plural %}{{ n }} partidos con resultado{% endblocktranslate %}</p>
+{% endif %}

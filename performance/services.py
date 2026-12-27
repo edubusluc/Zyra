@@ -6,7 +6,7 @@ from django.utils import timezone
 
 from friends import switch as friends_switch
 from friends.models import FriendMatch
-from friends.services import is_private, save_match
+from friends.services import is_private, same_written, save_match
 
 from . import calc
 from .matches import linkable_match
@@ -96,10 +96,20 @@ def link_match(recording, public_id, replace=False):
         recording.friend_match = None
 
 
-def complete_training(recording, **changes):
+class SameMatch(Exception):
+    """Lo que se escribe parece un partido que la persona ya tiene en Amigos (``match``)."""
+
+    def __init__(self, match):
+        """Guarda el partido."""
+        super().__init__(match.public_id)
+        self.match = match
+
+
+def complete_training(recording, confirm=False, **changes):
     """
     Cambia ``sets``, ``partner`` o ``rivals`` de un entrenamiento (lo que no llega se queda igual). Se guardan en su partido, no en la
-    grabación, que solo apunta a él (sin guardarla). Lanza ``SharedMatch`` si en el partido hay más cuentas.
+    grabación, que solo apunta a él (sin guardarla). Lanza ``SharedMatch`` si en el partido hay más cuentas y, con Amigos encendido,
+    ``SameMatch`` si ya tiene allí otro que parece el mismo, salvo con ``confirm``.
     """
     match = recording.friend_match
     if match and match.seen_by(recording.user) is None:
@@ -107,7 +117,22 @@ def complete_training(recording, **changes):
     if match and not is_private(match, recording.user):
         raise SharedMatch
     day = match.played_on if match else timezone.localtime(recording.started_at).date()
-    recording.friend_match = save_match(recording.user, day, match=match, **{**recording.training_data, **changes})
+    written = {**recording.training_data, **changes}
+    changed = match is None or any(written[name] != recording.training_data[name] for name in ("partner", "rivals"))
+    if changed and not confirm and friends_switch.is_enabled() and any(written.values()):
+        same = same_written(recording.user, day, **written, exclude=match.pk if match else None)
+        if same:
+            raise SameMatch(same)
+    recording.friend_match = save_match(recording.user, day, match=match, **written)
+
+
+def link_same(recording, public_id):
+    """La grabación es de ese partido de Amigos, que ya existía: se une a él y desaparece el que solo era un apunte propio."""
+    old = recording.friend_match
+    link_friend_match(recording, public_id)
+    recording.save()
+    if old and old != recording.friend_match and is_private(old, recording.user):
+        old.delete()
 
 
 def link_friend_match(recording, public_id, replace=False):

@@ -16,6 +16,7 @@ from call.models import Call, ReportDelivery
 from core import email_verification
 from core.competitions import CHOICES as COMPETITION_CHOICES
 from core.models import BlockedEmail, Club, Invitation, Membership, PhotoCheck
+from friends.models import Report
 from match.models import Game, Match, MatchResultDelivery, Result
 from players.models import Player, SnpAccount, SnpUpdateRequest
 
@@ -660,7 +661,7 @@ def health_metrics():
 
 def attention_counts():
     """
-    Cuántas cosas esperan al personal: fotos sin validar, cuentas sin confirmar con el plazo
+    Cuántas cosas esperan al personal: fotos sin validar, denuncias sin revisar, cuentas sin confirmar con el plazo
     vencido, procesos con error en 24 h, tareas de hoy o atrasadas, clubes con SNP fallando,
     informes fallidos y avisos de resultado fallidos en 7 días y si el lanzador está parado.
     """
@@ -672,6 +673,7 @@ def attention_counts():
     )
     return {
         "photos": PhotoCheck.objects.filter(status=PhotoCheck.UNCHECKED).in_use().count(),
+        "friend_reports": Report.objects.filter(resolved_at__isnull=True).count(),
         "unverified_overdue": overdue,
         "jobs_failed": JobRun.objects.filter(status=JobRun.ERROR, started_at__gte=now - datetime.timedelta(hours=24)).count(),
         "tasks_due": FollowUpTask.objects.filter(done_at__isnull=True, due_date__lte=timezone.localdate()).count(),
@@ -733,6 +735,8 @@ def attention_items(counts=None, quota=None):
         add("warning", _("%(n)s peticiones de actualización desde SNP.") % {"n": c["snp_requests"]}, reverse("backoffice:snp_request_list"))
     if c["photos"]:
         add("warning", _("%(n)s fotos por validar.") % {"n": c["photos"]}, reverse("backoffice:photo_list"))
+    if c["friend_reports"]:
+        add("warning", _("%(n)s denuncias por revisar en Amigos.") % {"n": c["friend_reports"]}, reverse("backoffice:friend_report_list"))
     if c["unverified_overdue"]:
         add("warning", _("%(n)s cuentas sin confirmar con el plazo vencido.") % {"n": c["unverified_overdue"]}, reverse("backoffice:unverified_list") + "?state=overdue")
     if c["tasks_due"]:

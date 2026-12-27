@@ -1,0 +1,34 @@
+{% load i18n performance_format %}
+{# «Tu reloj» en un partido de Amigos: lo que grabé (data) o mis grabaciones libres para unir una (choices). Con day va en su tarjeta; con match_id, en su propio formulario. #}
+{% if data %}
+<section class="z-pf-card z-pf-pad" aria-labelledby="pf-watch">
+  <div class="z-pf-top"><h2 id="pf-watch">{% translate "Tu reloj" %}</h2><span class="z-pf-chip"><i class="fa-solid fa-lock" aria-hidden="true"></i> {% translate "Solo tú" %}</span></div>
+  <div class="z-pf-figures z-pf-watch-figures">{% for f in data.figures|slice:":4" %}<span><small>{{ f.label }}</small><b>{{ f.value }}</b></span>{% endfor %}</div>
+  {% if data.has_curve %}
+  {{ data.chart|json_script:"performance-recording" }}
+  <div class="z-pf-chart" data-chart="recording" role="img" aria-label="{% translate 'Tu pulso durante el partido' %}"><canvas></canvas></div>
+  {% include 'includes/performance_scripts.html' %}
+  {% endif %}
+  <div class="z-pf-buttons">
+    <a class="btn btn-secondary" href="{% url 'performance_recording' data.id %}">{% translate "Ver en Rendimiento" %}</a>
+    <form method="post" action="{% url 'performance_friend_match' match_id %}" data-loading-text="{% translate 'Guardando…' %}">{% csrf_token %}<button type="submit" class="btn btn-secondary">{% translate "Separar del partido" %}</button></form>
+  </div>
+</section>
+{% elif choices %}
+{% if day %}<section class="z-pf-card z-pf-pad" aria-labelledby="pf-watch">
+  <div class="z-pf-top"><h2 id="pf-watch">{% translate "Tu reloj" %}</h2><span class="z-pf-chip"><i class="fa-solid fa-lock" aria-hidden="true"></i> {% translate "Solo tú" %}</span></div>{% endif %}
+  <div class="z-pf-watch"{% if not day %} data-watch{% endif %} role="group" aria-label="{% translate 'Lo que grabó tu reloj' %}">
+    {% for entry in choices %}
+    <label class="z-pf-watch-option" data-watch-day="{{ entry.recording.started_at|local_day }}">
+      <input type="{% if day and choices|length > 1 %}radio{% else %}checkbox{% endif %}" name="recording" value="{{ entry.id }}"{% if form %} form="{{ form }}"{% endif %}{% if day and choices|length == 1 %} checked{% endif %}>
+      <i class="fa-solid fa-stopwatch" aria-hidden="true"></i>
+      <span><strong>{% if day %}{{ entry.recording.started_at|day_long }}{% else %}{% translate "Tu reloj grabó un partido ese día" %}{% endif %}</strong>
+      <small>{% if not day %}{{ entry.recording.started_at|hour }} · {% endif %}{{ entry.recording.play_seconds|duration }}{% if entry.recording.calories_active is not None %} · {% blocktranslate with n=entry.recording.calories_active|figure %}{{ n }} calorías{% endblocktranslate %}{% endif %}{% if entry.recording.pulse_avg %} · {% blocktranslate with n=entry.recording.pulse_avg %}{{ n }} de pulso medio{% endblocktranslate %}{% endif %}</small></span>
+      {% if not day %}<span class="z-pf-chip"><i class="fa-solid fa-lock" aria-hidden="true"></i> {% translate "Solo tú" %}</span>{% endif %}
+      <span class="z-fp-check" aria-hidden="true"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
+    </label>
+    {% endfor %}
+  </div>
+{% if match_id %}<form method="post" id="{{ form }}" action="{% url 'performance_friend_match' match_id %}" class="z-pf-buttons" data-loading-text="{% translate 'Guardando…' %}">{% csrf_token %}<button type="submit" class="btn btn-secondary">{% translate "Unir a este partido" %}</button></form>{% endif %}
+{% if day %}</section>{% endif %}
+{% endif %}

@@ -1,0 +1,4 @@
+{% load i18n %}
+{# Cabecera de Amigos. Recibe: title y, en las subpantallas, back_url y back_label. #}
+<header class="z-ml-head"><div><h1>{{ title }}</h1></div></header>
+{% if back_url %}<a class="z-pf-back" href="{{ back_url }}"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i> {{ back_label }}</a>{% endif %}

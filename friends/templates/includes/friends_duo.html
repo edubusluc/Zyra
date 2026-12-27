@@ -1,0 +1,8 @@
+{% load i18n %}
+{# Una mitad de «Tú y…». Recibe: label y data (ready, won, lost y matches). #}
+<div>
+  <span>{{ label }}</span>
+  {% if data.ready %}<p><b class="z-fr-score is-won">{{ data.won }}-{{ data.lost }}</b> <small>{% blocktranslate count n=data.matches %}en {{ n }} partido{% plural %}en {{ n }} partidos{% endblocktranslate %}</small></p>
+  <span class="z-fr-bar" aria-hidden="true"><span style="flex-grow:{{ data.won }}"></span><span style="flex-grow:{{ data.lost }}"></span></span>
+  {% else %}<p><b class="z-fr-score">{{ data.matches }}</b> <small>{% blocktranslate count n=data.matches %}partido{% plural %}partidos{% endblocktranslate %}</small></p>{% endif %}
+</div>

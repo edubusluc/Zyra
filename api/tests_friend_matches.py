@@ -2,6 +2,7 @@
 import datetime
 import io
 import json
+import re
 import uuid
 
 from allauth.account.models import EmailAddress
@@ -30,7 +31,9 @@ class MatchCase(FriendsCase):
         """Cuerpo para apuntar: un usuario de las cuentas de prueba va por su id y lo demás, como nombre escrito."""
         def person(value):
             """Un jugador del cuerpo."""
-            return {"id": self.pid(getattr(self, value))} if value in self.NAMES else {"name": value} if value else None
+            if value in self.NAMES:
+                return {"id": self.pid(getattr(self, value))}
+            return {"name": value} if value else None
         return {"date": (self.today - datetime.timedelta(days=days)).isoformat(), "time": "20:00", "place": "Club Los Olivos",
                 "result": [list(s) for s in result], "partner": person(partner), "rivals": [person(r) for r in rivals], **extra}
 
@@ -132,7 +135,7 @@ class NoteTests(MatchCase):
         for user, partner in ((self.eva, "leo"), (self.leo, "eva")):
             response = self.call("post", "api_friend_matches", user, self.body(partner=partner, rivals=("iñigo", "DANI mora")))
             self.assertEqual((response.status_code, response.json()["match_id"]), (409, match["id"]))
-        self.assertEqual(self.note(rivals=("Dani Mora", "Íñigo"), days=1)["state"], "author")
+        self.assertEqual(self.note(rivals=("Dani Mora", "Íñigo"), days=2)["state"], "author")
         self.note(rivals=("Dani Mora", "Íñigo"), confirm=True)
         self.assertEqual(FriendMatch.objects.count(), 3)
 
@@ -269,7 +272,7 @@ class LeaveTests(MatchCase):
 
     def test_block(self):
         """Tras un bloqueo, lo que estaba por aceptar desaparece y en lo compartido no se ven los nombres."""
-        waiting, shared = self.note(partner="", rivals=("sol", "")), self.note(days=1)
+        waiting, shared = self.note(partner="", rivals=("sol", "")), self.note(days=2)
         self.answer(self.sol, shared)
         self.call("post", "api_friends_block", self.sol, args=[self.pid(self.eva)])
         self.assertEqual((self.show(self.sol, waiting), self.mine(self.sol, "requests")), (404, []))
@@ -418,7 +421,9 @@ class WatchBoundaryTests(MatchCase):
         """Ninguna respuesta de Amigos nombra el reloj ni sus datos, ni al propio dueño."""
         match = self.note()
         self.patch(self.eva, self.record(self.eva), friend_match=match["id"])
-        text = "".join(t for v in (self.eva, self.leo) for t in self.everything_about(v, match)).lower()
+        text = "".join(t for v in (self.eva, self.leo) for t in self.everything_about(v, match))
+        # Los identificadores al azar y las horas con microsegundos pueden traer «512» sin que venga del reloj.
+        text = re.sub(r'"[A-Z]{3}[A-Za-z0-9]{12}"|"\d{4}-\d\d-\d\dT[^"]*"', '""', text).lower()
         for word in ("watch", "reloj", "puls", "calor", "record", "graba", "512", "633", "177"):
             self.assertNotIn(word, text)
 

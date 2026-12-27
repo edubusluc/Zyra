@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{{ title }} · {{ back_name }} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'performance.css' %}"><link rel="stylesheet" href="{% static 'friends.css' %}">{% endblock %}
+{# Una lista entera de personas: las mías o las de alguien cuyo perfil puedo ver. #}
+{% block content %}
+<div class="st-page z-pf z-fr">
+  {% include 'includes/friends_head.html' with back_url=back back_label=back_name %}
+  <section class="z-pf-card z-pf-pad" aria-label="{{ title }}">
+    {% if rows %}{% include 'includes/friends_people.html' %}{% include 'includes/pagination.html' %}{% elif not hidden %}<p class="z-pf-empty"><span>{% translate "Todavía no hay nadie." %}</span></p>{% endif %}
+    {% if hidden %}<p class="z-fr-hidden"><i class="fa-solid fa-lock" aria-hidden="true"></i> {% blocktranslate count n=hidden %}{{ n }} perfil privado{% plural %}{{ n }} perfiles privados{% endblocktranslate %}</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

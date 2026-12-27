@@ -1,7 +1,7 @@
 """Rutas del back-office (espacio de nombres ``backoffice``)."""
 from django.urls import path
 
-from . import views, views_crm, views_edit
+from . import views, views_crm, views_edit, views_reports
 
 app_name = "backoffice"
 
@@ -85,6 +85,8 @@ urlpatterns = [
     path("blocked/", views.blocked_email_list, name="blocked_email_list"),
     path("blocked/add/", views.blocked_email_add, name="blocked_email_add"),
     path("blocked/<pid:blocked_id>/delete/", views.blocked_email_delete, name="blocked_email_delete"),
+    path("reports/", views_reports.report_list, name="friend_report_list"),
+    path("reports/<pid:report_id>/resolve/", views_reports.report_resolve, name="friend_report_resolve"),
     path("photos/<pid:check_id>/delete/", views.photo_delete, name="photo_delete"),
     path("photos/<pid:check_id>/approve/", views.photo_approve, name="photo_approve"),
 ]

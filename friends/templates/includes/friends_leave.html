@@ -1,0 +1,3 @@
+{% load i18n %}
+{# «Yo no jugué»: me quita del partido, con confirmación. Recibe: card. #}
+<form method="post" action="{% url 'friends_answer' card.id %}" data-loading-text="{% translate 'Guardando…' %}" data-confirm-danger data-confirm-title="{% translate 'Yo no jugué' %}" data-confirm-action="{% translate 'Quitarme' %}" data-confirm="{% translate 'Se quita de tu lista, tu sitio queda como «Jugador» y no se te puede volver a poner en este partido.' %}">{% csrf_token %}<input type="hidden" name="action" value="leave"><button type="submit" class="btn btn-outline-danger">{% translate "Yo no jugué" %}</button></form>

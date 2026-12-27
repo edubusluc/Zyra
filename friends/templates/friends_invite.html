@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static i18n tz friends_format %}
+{% block page_title %}{% if seat %}{% translate "Invitar al partido" %}{% else %}{% translate "Invitar" %}{% endif %} · {% translate "Amigos" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'performance.css' %}"><link rel="stylesheet" href="{% static 'friends.css' %}">{% endblock %}
+{# Enlace y QR para que alguien me siga o, con seat, para que ocupe su puesto en un partido. #}
+{% block content %}
+<div class="st-page z-pf z-fr">
+  {% translate "Invitar" as title %}
+  {% if seat %}{% url 'friends_match' card.id as back %}{% translate "Partido" as back_name %}{% else %}{% url 'friends' as back %}{% translate "Amigos" as back_name %}{% endif %}
+  {% include 'includes/friends_head.html' with back_url=back back_label=back_name %}
+  <section class="z-pf-card z-pf-pad z-fr-link" aria-labelledby="fr-link">
+    {% if seat %}{% translate "Quien lo abra ocupa su sitio en el partido y lo acepta. Vale para una persona y siete días." as tip %}{% else %}{% translate "Quien lo abra puede seguirte, aunque tu perfil sea privado. Vale 24 horas." as tip %}{% endif %}
+    <div class="z-pf-top"><h2 id="fr-link">{% if seat %}{% blocktranslate with name=seat.name %}Un sitio para {{ name }}{% endblocktranslate %}{% else %}{% translate "Que te sigan" %}{% endif %}</h2>{% include 'includes/stat_tip.html' %}</div>
+    {% if seat %}<p class="z-pf-muted">{{ card.date|day_name }}</p>{% endif %}
+    {% if link %}
+    <svg class="z-fr-qr" viewBox="0 0 {{ link.qr.size }} {{ link.qr.size }}" role="img" aria-label="{% translate 'Código QR del enlace' %}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="{{ link.qr.path }}" fill="#0A0B09"/></svg>
+    {% if seat %}{% translate "Apúntate a nuestro partido en Zyra:" as invite_text %}{% else %}{% translate "Sígueme en Zyra:" as invite_text %}{% endif %}
+    <div class="z-fr-url">
+      <input type="text" value="{{ link.url }}" readonly aria-label="{% translate 'Enlace' %}">
+      <button type="button" class="btn btn-primary" data-copy="{{ link.url }}">{% translate "Copiar" %}</button>
+      <a class="btn btn-secondary" target="_blank" rel="noopener" href="https://wa.me/?text={{ invite_text|urlencode }}%20{{ link.url|urlencode:'' }}" aria-label="{% translate 'Compartir por WhatsApp' %}"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>
+    </div>
+    <p class="z-pf-muted">{% blocktranslate trimmed with date=expires|localtime|date:'d/m' time=expires|localtime|date:'H:i' %}Caduca el {{ date }} a las {{ time }}{% endblocktranslate %}</p>
+    <form method="post" data-loading-text="{% translate 'Generando el enlace…' %}" data-confirm-title="{% translate 'Crear otro enlace' %}" data-confirm-action="{% translate 'Crear otro' %}" data-confirm="{% translate 'El enlace que tienes ahora dejará de funcionar.' %}">{% csrf_token %}<button type="submit" class="btn btn-secondary">{% translate "Crear otro" %}</button></form>
+    {% else %}
+    <form method="post" data-loading-text="{% translate 'Generando el enlace…' %}">{% csrf_token %}<button type="submit" class="btn btn-primary"><i class="fa-solid fa-link" aria-hidden="true"></i> {% translate "Crear enlace" %}</button></form>
+    {% endif %}
+  </section>
+</div>
+<script src="{% static 'js/stats-tips.js' %}" defer></script>
+<script src="{% static 'js/copy-link.js' %}" defer></script>
+{% endblock %}

@@ -2067,6 +2067,23 @@ button.st-chip { font-family: inherit; line-height: inherit; cursor: pointer; }
     .z-header--compact .z-header-dl { margin-top: 6px; }
 }
 
+/* Con «Amigos» hay una pestaña más y la campana: la cápsula se ensancha y la barra inferior apura los márgenes */
+@media (min-width: 1200px) {
+    .z-header--wide .z-header-inner { width: 940px; }
+    .z-header--wide .z-header-dl { left: calc(50% + 482px); }
+}
+@media (min-width: 1200px) and (max-width: 1279.98px) {
+    .z-header--wide .z-header-dl { width: 48px; padding: 0; justify-content: center; gap: 0; }
+    .z-header--wide .z-header-dl span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+.z-bell { position: relative; flex: none; }
+.z-bell > span { position: absolute; top: -4px; right: -4px; display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; font-size: var(--z-fs-xs); font-weight: 800; line-height: 1; color: var(--z-ink); background: var(--z-lime); border-radius: 999px; }
+@media (max-width: 389.98px) {
+    .z-bottom-nav.has-six { width: calc(100% - 10px); padding: 4px; }
+    .z-bottom-nav.has-six .z-bn-label { letter-spacing: -.02em; }
+}
+@media (max-width: 359.98px) { .z-bottom-nav.has-six .z-bn-label { font-size: .66rem; } }
+
 /* Tablet horizontal (992-1199 px): la cabecera de escritorio no cabe, se compacta */
 @media (min-width: 992px) and (max-width: 1199.98px) {
     .z-header-inner { gap: 10px; width: min(calc(100% - 128px), 860px); }

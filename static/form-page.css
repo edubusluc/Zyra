@@ -49,6 +49,10 @@ a.z-fp-team:hover > i { color: var(--z-lime); }
 .z-form-page .z-fp-line input, .z-rival-picker .z-fp-line input { flex: 1; width: 100%; min-width: 0; height: 52px; padding: 0; font-size: 1.06rem; text-overflow: ellipsis; background: none; border: 0; border-radius: 0; box-shadow: none; }
 .z-form-page .z-fp-line.is-big input { height: auto; padding: 2px 0; font: 400 clamp(2rem, 7.4vw, 3.1rem)/1.35 var(--z-display); text-transform: uppercase; }
 .z-fp-line .z-password { flex: 1; }
+/* El calendario dentro de un renglón es un renglón más: sin caja propia; el foco lo marca la línea. */
+.z-fp-line > .z-datepicker { flex: 1; min-width: 0; }
+.z-fp-line .z-datepicker-trigger { width: 100%; min-height: 52px; padding: 0; background: none; border-color: transparent; border-radius: 0; }
+.z-fp-line .z-datepicker.is-open .z-datepicker-trigger, .z-fp-line .z-datepicker-trigger:focus-visible { border-color: transparent; outline: 0; box-shadow: none; }
 .z-fp-label > small { margin-left: 8px; font: 400 var(--z-fs-sm)/1.2 var(--z-body); text-transform: none; color: var(--z-muted); }
 /* Buscador, casilla propia, contador y botón de icono de los formularios con listas */
 .z-fp-find { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid var(--z-border-control); }

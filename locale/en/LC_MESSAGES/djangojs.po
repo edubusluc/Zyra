@@ -531,3 +531,41 @@ msgstr "Opponents"
 
 msgid "Empate"
 msgstr "Draw"
+
+#: static/js/friends-match.js
+msgid "Tu pareja"
+msgstr "Your partner"
+
+#: static/js/friends-match.js
+msgid "Rival 1"
+msgstr "Opponent 1"
+
+#: static/js/friends-match.js
+msgid "Rival 2"
+msgstr "Opponent 2"
+
+#: static/js/friends-match.js
+msgid "Busca o escribe un nombre"
+msgstr "Search or type a name"
+
+#: static/js/friends-match.js
+msgid "Elegir"
+msgstr "Choose"
+
+#: static/js/friends-match.js
+#, c-format
+msgid "Quitar a %s"
+msgstr "Remove %s"
+
+#: static/js/friends-match.js
+msgid "Amigos"
+msgstr "Friends"
+
+#: static/js/friends-match.js
+msgid "Sin cuenta"
+msgstr "No account"
+
+#: static/js/friends-match.js
+#, c-format
+msgid "Poner «%s»"
+msgstr "Add “%s”"

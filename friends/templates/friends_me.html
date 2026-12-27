@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load static i18n friends_format %}
+{% block page_title %}{% translate "Mi perfil" %} · {% translate "Amigos" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'performance.css' %}"><link rel="stylesheet" href="{% static 'friends.css' %}">{% endblock %}
+{# Mi perfil de Amigos: foto, quién lo ve, qué enseña y las cuentas bloqueadas. #}
+{% block content %}
+<div class="st-page z-pf z-fr">
+  {% translate "Mi perfil" as title %}{% url 'friends' as back %}{% translate "Amigos" as back_name %}{% include 'includes/friends_head.html' with back_url=back back_label=back_name %}
+  <div class="z-pf-split z-fr-profile">
+    <div class="z-pf-stack">
+      <section class="z-pf-card z-pf-pad" aria-labelledby="fr-name">
+        <div class="z-fr-who">{% include 'includes/friends_avatar.html' with name=me.name photo=me.photo size='z-avatar--lg' me=True %}
+          <div><h2 id="fr-name" class="z-pf-big">{{ me.name }}</h2><p class="z-pf-muted">{% if me.public %}<i class="fa-solid fa-globe" aria-hidden="true"></i> {% translate "Perfil público" %}{% else %}<i class="fa-solid fa-lock" aria-hidden="true"></i> {% translate "Perfil privado" %}{% endif %}</p></div></div>
+        <dl class="z-fr-counts">
+          <div><dt>{% translate "Seguidores" %}</dt><dd><a href="{% url 'friends_people' 'seguidores' %}">{{ me.counts.followers }}</a></dd></div>
+          <div><dt>{% translate "Siguiendo" %}</dt><dd><a href="{% url 'friends_people' 'siguiendo' %}">{{ me.counts.following }}</a></dd></div>
+        </dl>
+        <div class="z-pf-buttons">
+          <form method="post" action="{% url 'friends_photo' %}" enctype="multipart/form-data" class="z-fr-photo" data-friend-photo data-loading-text="{% translate 'Guardando la foto…' %}">{% csrf_token %}
+            <div class="z-crop-field">
+              <label for="fr-photo" class="btn btn-secondary"><i class="fa-solid fa-camera" aria-hidden="true"></i> {% if me.photo %}{% translate "Cambiar foto" %}{% else %}{% translate "Poner foto" %}{% endif %}</label>
+              <input type="file" id="fr-photo" name="photo" accept="image/*" class="z-file-native" required>
+            </div>
+            <button type="submit" class="btn btn-primary">{% translate "Guardar foto" %}</button>
+          </form>
+          {% if me.photo %}<form method="post" action="{% url 'friends_photo' %}" data-loading-text="{% translate 'Quitando…' %}">{% csrf_token %}<input type="hidden" name="remove" value="1"><button type="submit" class="btn btn-secondary">{% translate "Quitar foto" %}</button></form>{% endif %}
+          <a class="btn btn-secondary" href="{% url 'friends_preview' %}">{% translate "Verlo como otra persona" %}</a>
+        </div>
+      </section>
+      <section class="z-pf-card z-pf-pad" aria-labelledby="fr-balance">{% translate "Mi balance en amistosos" as balance_title %}{% include 'includes/friends_balance.html' with title=balance_title %}</section>
+      {% if blocks %}
+      <section class="z-pf-card z-pf-pad" aria-labelledby="fr-blocked">
+        <h3 id="fr-blocked">{% translate "Cuentas bloqueadas" %}</h3>
+        <ul class="z-fr-people">{% for block in blocks %}<li class="z-fr-person"><div>{% include 'includes/friends_avatar.html' with name=block.name photo='' %}<span><strong>{{ block.name }}</strong></span></div>
+          <form method="post" action="{% url 'friends_unblock' block.id %}" data-loading-text="{% translate 'Guardando…' %}">{% csrf_token %}<button type="submit" class="btn btn-secondary">{% translate "Desbloquear" %}<span class="visually-hidden"> {% blocktranslate with name=block.name %}a {{ name }}{% endblocktranslate %}</span></button></form></li>{% endfor %}</ul>
+      </section>
+      {% endif %}
+    </div>
+    <div class="z-pf-stack">
+      <section class="z-pf-card z-pf-pad" aria-labelledby="fr-visibility">
+        <h2 id="fr-visibility">{% translate "Quién ve tu perfil" %}</h2>
+        <div class="z-fr-choices">
+          <form method="post" action="{% url 'friends_save_option' %}" data-loading-text="{% translate 'Guardando…' %}"{% if waiting %} data-confirm-title="{% translate 'Hacer público tu perfil' %}" data-confirm-action="{% translate 'Hacer público' %}" data-confirm="{% blocktranslate count n=waiting %}Se acepta la solicitud que tienes pendiente.{% plural %}Se aceptan las {{ n }} solicitudes que tienes pendientes.{% endblocktranslate %}"{% endif %}>{% csrf_token %}<input type="hidden" name="option" value="public"><input type="hidden" name="on" value="1">
+            <button type="submit" class="z-fr-choice" aria-pressed="{{ me.public|yesno:'true,false' }}"{% if me.public %} disabled{% endif %}><i class="fa-solid fa-globe" aria-hidden="true"></i><b>{% translate "Público" %}</b><span>{% translate "Cualquiera con cuenta en Zyra puede verlo y seguirte" %}</span></button></form>
+          <form method="post" action="{% url 'friends_save_option' %}" data-loading-text="{% translate 'Guardando…' %}">{% csrf_token %}<input type="hidden" name="option" value="public">
+            <button type="submit" class="z-fr-choice" aria-pressed="{{ me.public|yesno:'false,true' }}"{% if not me.public %} disabled{% endif %}><i class="fa-solid fa-lock" aria-hidden="true"></i><b>{% translate "Privado" %}</b><span>{% translate "Solo quien tú aceptes como seguidor" %}</span></button></form>
+        </div>
+      </section>
+      <section class="z-pf-card z-pf-pad" aria-labelledby="fr-shows">
+        <h2 id="fr-shows">{% translate "Qué enseñas" %}</h2>
+        {% translate "Mis partidos amistosos" as label %}{% translate "Salen el día, el resultado y los nombres de quienes puedan verse. Nunca la hora ni el lugar, y solo los partidos que haya aceptado otra persona." as tip %}{% include 'includes/friends_toggle.html' with option='show_matches' checked=me.show_matches %}
+        {% translate "Mi balance" as label %}{% include 'includes/friends_toggle.html' with option='show_balance' checked=me.show_balance tip='' %}
+        <p class="z-fr-watch"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> <span>{% translate "Pulso, calorías, tiempo y esfuerzo" %}</span> {% include 'includes/friends_only_you.html' %}</p>
+      </section>
+    </div>
+  </div>
+</div>
+<script src="{% static 'js/stats-tips.js' %}" defer></script>
+<script src="{% static 'js/autosave.js' %}" defer></script>
+<script src="{% static 'js/friends-photo.js' %}" defer></script>
+{% endblock %}

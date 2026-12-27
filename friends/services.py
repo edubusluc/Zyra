@@ -8,6 +8,7 @@ import datetime
 import secrets
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.db.models.signals import pre_delete
@@ -17,11 +18,12 @@ from django.utils.translation import gettext as _
 
 from api.errors import ApiError
 from core.email_verification import is_verified
-from players.snp import normalize
 
 from . import notices
+from .duplicates import from_data, from_match, look_the_same, written
 from .models import CREATOR_SLOT, OTHER_SLOTS, PARTNER_SLOT, RIVAL_SLOTS, Block, FriendMatch, FriendMatchPlayer, Notice, Report
 from .people import Circle, blocked_ids, follow_counts, listing, match_names, names, not_found, profile_of
+from .signals import match_replaced
 
 # Días hacia atrás en los que se puede apuntar un partido y días que espera una petición.
 PAST_DAYS = 30
@@ -148,51 +150,112 @@ def _check_players(circle, players, match):
         raise ApiError("email_unverified", _("Confirma tu email para apuntar partidos con otras personas."), 403)
 
 
-def _duplicate(circle, match, players):
-    """Otro partido de ese día con los mismos jugadores en el que ya está la cuenta, o None."""
-    def key(user_id, name):
-        """Identidad de un jugador: su cuenta o su nombre sin tildes ni mayúsculas."""
-        return user_id or normalize(name)
+def find_same(circle, seen, among, exclude=None):
+    """El partido de ``among`` que parece el mismo que ``seen`` (``duplicates``) para la cuenta, o None. El más antiguo primero."""
+    day = datetime.timedelta(days=1)
+    found = list(among.filter(played_on__range=(seen["day"] - day, seen["day"] + day)).exclude(pk=exclude).order_by("pk"))
+    known = names({p.user_id for m in found for p in m.players.all() if p.user_id}) if found else {}
+    return next((m for m in found if look_the_same(seen, from_match(m, m.slot_of(circle.user).slot, known))), None)
 
-    wanted = {circle.user.pk} | {key(None, p) if isinstance(p, str) else p.pk for p in players.values() if p}
-    if len(wanted) < 2:
-        return None
-    for other in FriendMatch.objects.filter(pk__in=_places(circle).values("match"), played_on=match.played_on).exclude(pk=match.pk) \
-            .prefetch_related("players"):
-        if {key(p.user_id, p.name) for p in other.players.all() if p.user_id or p.name} == wanted:
-            return other
-    return None
+
+def _mine(circle):
+    """Todos los partidos de la cuenta, también los que tiene por aceptar."""
+    return FriendMatch.objects.filter(pk__in=_places(circle).values("match")).prefetch_related("players")
+
+
+def same_written(user, played_on, sets, partner, rivals, exclude=None):
+    """El partido de Amigos que parece el mismo que un entrenamiento escrito en Rendimiento, o None."""
+    circle = Circle(user)
+    return find_same(circle, written(played_on, sets, partner, rivals), _mine(circle), exclude)
+
+
+def same_as(circle, match, slot):
+    """Un partido que la cuenta ya tiene y que parece el mismo que este, donde ocupa (o va a ocupar) el puesto ``slot``. Si no, None."""
+    known = names({p.user_id for p in match.players.all() if p.user_id})
+    return find_same(circle, from_match(match, slot, known), matches_of(circle), match.pk)
+
+
+def _duplicate_error(other):
+    """409 ``duplicate_match`` con el partido que ya hay."""
+    return ApiError("duplicate_match", _("Ya tienes un partido que parece el mismo."), 409, extra={"match_id": other.public_id})
+
+
+def _lock_people(user_ids):
+    """
+    Pone en fila a quien escriba un partido con alguna de esas cuentas: si dos lo apuntan a la vez, el segundo ya ve el del primero.
+    Siempre antes de reservar un partido y en el mismo orden, para no quedarse esperando el uno al otro.
+    """
+    list(get_user_model().objects.select_for_update(no_key=True).filter(pk__in=user_ids).order_by("pk").values_list("pk", flat=True))
+
+
+def _settle(circle, match, slot, confirm, same):
+    """
+    Antes de aceptar ``match``: si la cuenta ya tiene otro que parece el mismo, 409 hasta que lo diga. Con ``confirm`` son dos. Con
+    ``same`` es el mismo y se queda uno: este, si el otro lo apuntó ella (se le quita y avisa a Rendimiento con ``match_replaced``); el
+    otro, si se lo había aceptado ya a alguien. Devuelve el que se queda.
+    """
+    other = None if confirm else same_as(circle, match, slot)
+    if other is None:
+        return match
+    if not same:
+        raise _duplicate_error(other)
+    own_name = names([circle.user.pk])[circle.user.pk]
+    if other.creator_id != circle.user.pk:
+        if match.slot_of(circle.user):
+            _leave(match, circle.user, own_name)
+        return other
+    match_replaced.send(sender=None, user=circle.user, old=other, new=match)
+    _leave(other, circle.user, own_name)
+    return match
+
+
+def _own_match(circle, match_id):
+    """El partido que apuntó la cuenta, reservado para cambiarlo; 403 si lo apuntó otra persona."""
+    match, _mine = match_for(circle, match_id, lock=True)
+    if match.creator_id != circle.user.pk:
+        raise ApiError("not_yours", _("Solo puede cambiarlo quien lo apuntó. Puedes proponer otro resultado."), 403)
+    return match
+
+
+def _check_day(day):
+    """400 si el día no es de los últimos ``PAST_DAYS``."""
+    today = timezone.localdate()
+    if not today - datetime.timedelta(days=PAST_DAYS) <= day <= today:
+        raise ApiError("invalid_day", _("El partido tiene que ser de los últimos %(days)s días.") % {"days": PAST_DAYS}, 400)
+
+
+def _check_duplicate(circle, match, data, new_day):
+    """409 ``duplicate_match`` si ya hay otro que parece el mismo. Solo se mira si cambia el día o algún puesto."""
+    current = {p.slot: p for p in match.players.all()} if match.pk else {}
+    if not new_day and all(_same(current.get(slot), value) for slot, value in data["players"].items()):
+        return
+    known = names([p.pk for p in data["players"].values() if not isinstance(p, str)])
+    other = find_same(circle, from_data(data, known), _mine(circle), match.pk)
+    if other:
+        raise _duplicate_error(other)
 
 
 @transaction.atomic
 def note(circle, data, match_id=None, confirm=False):
     """
     Apunta un partido o cambia el que apuntó la cuenta. ``data``: ``played_on``, ``start_time``, ``place``, ``sets`` y ``players``
-    (``{puesto: cuenta o nombre}``). Los que ya lo aceptaron no se pueden cambiar de puesto ni quitar. Con otro igual ese día lanza 409
-    ``duplicate_match``, salvo con ``confirm``.
+    (``{puesto: cuenta o nombre}``). Los que ya lo aceptaron no se pueden cambiar de puesto ni quitar. Con otro que parece el
+    mismo lanza 409 ``duplicate_match``, salvo con ``confirm``.
     """
-    if match_id:
-        match, mine = match_for(circle, match_id, lock=True)
-        if match.creator_id != circle.user.pk:
-            raise ApiError("not_yours", _("Solo puede cambiarlo quien lo apuntó. Puedes proponer otro resultado."), 403)
-    else:
-        match = FriendMatch(creator=circle.user)
+    _lock_people({circle.user.pk, *(p.pk for p in data["players"].values() if not isinstance(p, str))})
+    match = _own_match(circle, match_id) if match_id else FriendMatch(creator=circle.user)
     players = {slot: data["players"].get(slot, "") for slot in OTHER_SLOTS}
     if not data["sets"] and not any(players.values()):
         raise ApiError("empty_match", _("Escribe el resultado o con quién jugaste."), 400)
     new_day = match.pk is None or match.played_on != data["played_on"]
-    today = timezone.localdate()
-    if new_day and not today - datetime.timedelta(days=PAST_DAYS) <= data["played_on"] <= today:
-        raise ApiError("invalid_day", _("El partido tiene que ser de los últimos %(days)s días.") % {"days": PAST_DAYS}, 400)
+    if new_day:
+        _check_day(data["played_on"])
     _check_players(circle, players, match)
     result_changed = match.pk is not None and (new_day or match.sets != data["sets"])
     for name in ("played_on", "start_time", "place", "sets"):
         setattr(match, name, data[name])
-    current = {p.slot: p for p in match.players.all()} if match.pk else {}
-    if not confirm and (new_day or any(not _same(current.get(slot), value) for slot, value in players.items())):
-        other = _duplicate(circle, match, players)
-        if other:
-            raise ApiError("duplicate_match", _("Ya hay un partido ese día con los mismos jugadores."), 409, extra={"match_id": other.public_id})
+    if not confirm:
+        _check_duplicate(circle, match, {**data, "players": players}, new_day)
     match.save()
     _count_for_creator(match)
     seats_changed = _seat(match, players)
@@ -257,14 +320,21 @@ def _check_version(match, version):
 
 
 @transaction.atomic
-def accept(circle, match_id, version):
-    """La cuenta acepta el partido que vio (``version``) y desde ahora le cuenta."""
+def accept(circle, match_id, version, confirm=False, same=False):
+    """
+    La cuenta acepta el partido que vio (``version``) y desde ahora le cuenta. ``confirm`` y ``same``, si ya tenía otro que parece el
+    mismo (``_settle``). Devuelve el partido que se queda.
+    """
+    _lock_people([circle.user.pk])
     match, mine = match_for(circle, match_id, lock=True)
     if mine.state == ACCEPTED:
         return match
     _check_version(match, version)
     if not is_open(mine) or match.creator_id is None or match.creator_id in circle.blocked:
         raise ApiError("cannot_accept", _("Este partido ya no se puede aceptar."), 409)
+    kept = match if mine.counted_on else _settle(circle, match, mine.slot, confirm, same)
+    if kept != match:
+        return kept
     mine.count(match)
     mine.save()
     _forget_notices(match, circle.user.pk)
@@ -273,8 +343,12 @@ def accept(circle, match_id, version):
 
 
 @transaction.atomic
-def propose(circle, match_id, version, sets):
-    """La cuenta propone otro resultado (``sets`` desde su lado). Mientras se resuelve, el partido no le cuenta."""
+def propose(circle, match_id, version, sets, confirm=False, same=False):
+    """
+    La cuenta propone otro resultado (``sets`` desde su lado). Mientras se resuelve, el partido no le cuenta. ``confirm``, ``same`` y lo
+    que devuelve, como en ``accept``.
+    """
+    _lock_people([circle.user.pk])
     match, mine = match_for(circle, match_id, lock=True)
     _check_version(match, version)
     if match.creator_id in {None, circle.user.pk, *circle.blocked} or mine.state == PENDING and not is_open(mine):
@@ -282,6 +356,9 @@ def propose(circle, match_id, version, sets):
     proposed = mine.from_side(sets)
     if not proposed or proposed == match.sets:
         raise ApiError("same_result", _("Ese ya es el resultado del partido."), 409)
+    kept = match if mine.counted_on or mine.state == DISPUTED else _settle(circle, match, mine.slot, confirm, same)
+    if kept != match:
+        return kept
     mine.state, mine.proposed_sets, mine.counted_on, mine.counted_sets = DISPUTED, proposed, None, []
     mine.save()
     notices.notify(match.creator, Notice.PROPOSED, circle.user, match)
@@ -315,14 +392,14 @@ def answer_proposal(circle, match_id, slot, sets, accept_it):
 
 # ---------- Quitarse y borrar ----------
 
-def _vacate(player):
-    """Deja el puesto sin nadie: sale como «Jugador»."""
+def _vacate(player, name=""):
+    """Deja el puesto sin nadie: sale como «Jugador» o, si se queda en otro partido porque era el mismo, con su nombre escrito."""
     _forget_notices(player.match_id, player.user_id)
     FriendMatchPlayer.objects.filter(pk=player.pk).update(
-        user=None, name="", state="", asked_at=None, counted_on=None, counted_sets=[], proposed_sets=[], link_token=None, link_expires_at=None)
+        user=None, name=name[:100], state="", asked_at=None, counted_on=None, counted_sets=[], proposed_sets=[], link_token=None, link_expires_at=None)
 
 
-def _leave(match, user):
+def _leave(match, user, name=""):
     """
     Quita a ``user`` del partido. Si lo apuntó, se borra para él y para quien no lo ha aceptado, y los que lo aceptaron lo conservan
     como lo aceptaron. Sin nadie a quien le cuente, el partido se borra.
@@ -332,12 +409,12 @@ def _leave(match, user):
         match.creator = None
         for player in match.players.all():
             if player.user_id and (player.user_id == user.pk or player.counted_on is None):
-                _vacate(player)
+                _vacate(player, name if player.user_id == user.pk else "")
         FriendMatchPlayer.objects.filter(match=match).update(link_token=None, link_expires_at=None)
         FriendMatchPlayer.objects.filter(match=match, state=PENDING).update(state=ACCEPTED, asked_at=None)
         Notice.objects.filter(match=match).delete()
     else:
-        _vacate(match.slot_of(user))
+        _vacate(match.slot_of(user), name)
     if not FriendMatchPlayer.objects.filter(match=match, counted_on__isnull=False).exists():
         match.delete()
 
@@ -397,10 +474,14 @@ def by_link(circle, token, lock=False):
 
 
 @transaction.atomic
-def join(circle, token, version):
-    """La cuenta ocupa el puesto del enlace y acepta el partido que vio. El enlace deja de valer."""
+def join(circle, token, version, confirm=False, same=False):
+    """La cuenta ocupa el puesto del enlace y acepta el partido que vio. El enlace deja de valer. ``confirm`` y ``same``, como en ``accept``."""
+    _lock_people([circle.user.pk])
     match, place = by_link(circle, token, lock=True)
     _check_version(match, version)
+    kept = _settle(circle, match, place.slot, confirm, same)
+    if kept != match:
+        return kept
     place.user, place.name, place.link_token, place.link_expires_at = circle.user, "", None, None
     place.count(match)
     try:
@@ -425,16 +506,19 @@ def export(user):
     out, found = [], list(matches_of(circle))
     known = names({p.user_id for m in found for p in m.players.all() if p.user_id})
     for match in found:
-        mine = match.slot_of(user)
-        out.append({"date": (mine.counted_on or match.played_on).isoformat(),
-                    "time": match.start_time.strftime("%H:%M") if match.start_time else None, "place": match.place, "state": mine.state,
-                    "noted_by_me": match.creator_id == user.pk, "counted_result": mine.from_side(mine.counted_sets),
+        place = match.slot_of(user)
+        out.append({"date": (place.counted_on or match.played_on).isoformat(),
+                    "time": match.start_time.strftime("%H:%M") if match.start_time else None, "place": match.place, "state": place.state,
+                    "noted_by_me": match.creator_id == user.pk, "counted_result": place.from_side(place.counted_sets),
                     "players": list(match_names(match, user, known, circle.blocked).values())})
     # Solo los bloqueos que hizo: que otra persona le haya bloqueado no se le dice.
     blocked = names(list(Block.objects.filter(blocker=user).values_list("blocked_id", flat=True)))
+    mine = None
+    if profile:
+        mine = {"public": profile.public, "show_matches": profile.show_matches, "show_balance": profile.show_balance,
+                "photo": profile.photo.url if profile.photo else None, "created_at": profile.created_at.isoformat()}
     return {
-        "profile": None if profile is None else {"public": profile.public, "show_matches": profile.show_matches,
-                                                 "show_balance": profile.show_balance, "created_at": profile.created_at.isoformat()},
+        "profile": mine,
         "counts": follow_counts(user), **lists, "blocked": sorted(blocked.values()),
         "reports": [{"reason": r.reason, "created_at": r.created_at.isoformat()} for r in Report.objects.filter(reporter=user)],
         "matches": out,

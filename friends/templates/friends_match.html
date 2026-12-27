@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static i18n friends_format performance_watch %}
+{% block page_title %}{% if card.can_accept %}{% translate "Aceptar partido" %}{% else %}{{ card.date|day_name }}{% endif %} · {% translate "Amigos" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'performance.css' %}"><link rel="stylesheet" href="{% static 'friends.css' %}">{% endblock %}
+{# Un partido con amigos desde mi lado. «Tu reloj» lo pinta Rendimiento con mis grabaciones y no sale para nadie más. #}
+{% block content %}
+<div class="st-page z-pf z-fr">
+  {% if card.can_accept %}{% translate "Aceptar partido" as title %}{% else %}{% translate "Partido" as title %}{% endif %}
+  {% url 'friends' as back %}{% translate "Amigos" as back_name %}{% include 'includes/friends_head.html' with back_url=back back_label=back_name %}
+  <div class="z-pf-split z-fr-game">
+    <section class="z-pf-card z-pf-pad" aria-label="{% translate 'El partido' %}">
+      {% if card.can_accept and author %}<div class="z-fr-by">{% include 'includes/friends_avatar.html' with name=author.name photo=author.photo %}<p><strong>{% blocktranslate with name=author.name %}{{ name }} lo ha apuntado{% endblocktranslate %}</strong><small>{{ card.noted_at|when }}</small></p></div>{% else %}{% translate "Amistoso" as kind_name %}{% include 'includes/performance_type.html' with kind='friendly' name=kind_name %}{% endif %}
+      {% include 'includes/friends_when.html' %}
+      {% include 'includes/friends_board.html' with states=True %}
+      {% if card.previous %}<p class="z-fr-note"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> {% blocktranslate with day=card.previous.date|day_inline %}Lo ha corregido. Hasta que respondas te cuenta como lo aceptaste: {{ day }}{% endblocktranslate %}{% for own, rival in card.previous.result %}{% if forloop.first %}, {% endif %}{{ own }}-{{ rival }} {% endfor %}</p>{% endif %}
+      {% if card.proposed %}<p class="z-fr-note"><i class="fa-regular fa-clock" aria-hidden="true"></i> {% translate "Has propuesto:" %} {% for own, rival in card.proposed %}{{ own }}-{{ rival }} {% endfor %}</p>{% endif %}
+    </section>
+    <div class="z-pf-stack">
+      {% if card.can_accept %}
+      <section class="z-pf-card z-pf-pad" aria-labelledby="fr-ask">
+        {% if not same %}<h2 id="fr-ask">{% translate "¿Jugaste este partido?" %}</h2>{% endif %}
+        <div class="z-fr-answer">
+          <form method="post" id="fr-accept" action="{% url 'friends_answer' card.id %}" data-loading-text="{% translate 'Aceptando…' %}">{% csrf_token %}<input type="hidden" name="action" value="accept"><input type="hidden" name="version" value="{{ card.version }}">{% if same %}{% include 'includes/friends_same.html' with title_id='fr-ask' %}{% else %}<button type="submit" class="btn btn-primary">{% translate "Aceptar partido" %}</button>{% endif %}</form>
+          <a class="btn btn-secondary" href="{% url 'friends_propose' card.id %}">{% translate "Cambiar el resultado" %}</a>
+          {% include 'includes/friends_leave.html' %}
+        </div>
+      </section>
+      {% watch_choices day=card.date form='fr-accept' %}
+      {% else %}
+      {% for proposal in card.proposals %}
+      <section class="z-pf-card z-pf-pad z-fr-ask" aria-labelledby="fr-proposal-{{ proposal.slot }}">
+        <h2 id="fr-proposal-{{ proposal.slot }}">{% blocktranslate with name=proposal.name|first_name %}{{ name }} propone{% endblocktranslate %}</h2>
+        <p class="z-fr-games">{% for own, rival in proposal.result %}<b>{{ own }}-{{ rival }}</b> {% endfor %}</p>
+        <form method="post" action="{% url 'friends_answer' card.id %}" class="z-pf-buttons" data-loading-text="{% translate 'Guardando…' %}">{% csrf_token %}<input type="hidden" name="action" value="resolve"><input type="hidden" name="slot" value="{{ proposal.slot }}"><input type="hidden" name="result" value="{{ proposal.result }}">
+          <button type="submit" class="btn btn-primary">{% translate "Aceptar su resultado" %}</button><button type="submit" name="keep" value="1" class="btn btn-secondary">{% translate "Dejar el mío" %}</button></form>
+      </section>
+      {% endfor %}
+      {% if card.counts %}{% watch_match match_id=card.id day=card.date %}{% endif %}
+      {% if with_you and author %}{% include 'includes/friends_with_you.html' with name=author.name %}{% endif %}
+      <div class="z-pf-buttons">
+        {% if card.can_edit %}<a class="btn btn-secondary" href="{% url 'friends_edit' card.id %}">{% translate "Cambiar partido" %}</a>
+        <form method="post" action="{% url 'friends_answer' card.id %}" data-loading-text="{% translate 'Borrando…' %}" data-confirm-danger data-confirm-title="{% translate 'Borrar partido' %}" data-confirm-action="{% translate 'Borrar' %}" data-confirm="{% translate 'Se quita de tu lista. Quien ya lo aceptó lo conserva, contigo como «Jugador».' %}">{% csrf_token %}<input type="hidden" name="action" value="leave"><button type="submit" class="btn btn-outline-danger">{% translate "Borrar partido" %}</button></form>
+        {% else %}{% if card.can_propose %}<a class="btn btn-secondary" href="{% url 'friends_propose' card.id %}">{% translate "Cambiar el resultado" %}</a>{% endif %}{% include 'includes/friends_leave.html' %}{% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+<script src="{% static 'js/stats-tips.js' %}" defer></script>
+{% endblock %}

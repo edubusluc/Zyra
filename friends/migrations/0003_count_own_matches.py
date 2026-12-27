@@ -4,8 +4,8 @@ from django.db import migrations
 
 def count_own(apps, schema_editor):
     """Marca como aceptado el puesto de quien apuntó cada partido, con su día y su resultado."""
-    Player = apps.get_model("friends", "FriendMatchPlayer")
-    for player in Player.objects.filter(user__isnull=False, state="").select_related("match").iterator():
+    players = apps.get_model("friends", "FriendMatchPlayer")
+    for player in players.objects.filter(user__isnull=False, state="").select_related("match").iterator():
         player.state, player.counted_on, player.counted_sets = "accepted", player.match.played_on, player.match.sets
         player.save(update_fields=["state", "counted_on", "counted_sets"])
 

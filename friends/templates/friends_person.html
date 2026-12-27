@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load static i18n friends_format %}
+{% block page_title %}{{ person.name }} · {% translate "Amigos" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'performance.css' %}"><link rel="stylesheet" href="{% static 'friends.css' %}">{% endblock %}
+{# El perfil de una persona, con lo que enseña y puedo ver. Con previewing, el mío como lo ve alguien que no me conoce. #}
+{% block content %}
+<div class="st-page z-pf z-fr">
+  {% translate "Perfil" as title %}
+  {% if previewing %}{% url 'friends_me' as back %}{% translate "Mi perfil" as back_name %}{% else %}{% url 'friends' as back %}{% translate "Amigos" as back_name %}{% endif %}
+  {% include 'includes/friends_head.html' with back_url=back back_label=back_name %}
+  <div class="z-pf-split z-fr-profile">
+    <div class="z-pf-stack">
+      <section class="z-pf-card z-pf-pad" aria-labelledby="fr-name">
+        <div class="z-fr-who">{% include 'includes/friends_avatar.html' with name=person.name photo=person.photo size='z-avatar--lg' %}
+          <div><h2 id="fr-name" class="z-pf-big">{{ person.name }}</h2>
+          {% if person.friend %}<p class="is-own"><i class="fa-solid fa-check" aria-hidden="true"></i> {% translate "Sois amigos" %}</p>{% elif person.follows_you %}<p class="z-pf-muted">{% translate "Te sigue" %}</p>{% elif not person.has_profile %}<p class="z-pf-muted">{% translate "Todavía no está en Amigos" %}</p>{% elif not person.public %}<p class="z-pf-muted"><i class="fa-solid fa-lock" aria-hidden="true"></i> {% translate "Perfil privado" %}</p>{% endif %}</div></div>
+        {% if person.has_profile %}
+        <dl class="z-fr-counts">
+          <div><dt>{% translate "Seguidores" %}</dt><dd>{% if card.visible and not previewing %}<a href="{% url 'friends_person_people' person.id 'seguidores' %}">{{ card.counts.followers }}</a>{% else %}{{ card.counts.followers }}{% endif %}</dd></div>
+          <div><dt>{% translate "Siguiendo" %}</dt><dd>{% if card.visible and not previewing %}<a href="{% url 'friends_person_people' person.id 'siguiendo' %}">{{ card.counts.following }}</a>{% else %}{{ card.counts.following }}{% endif %}</dd></div>
+        </dl>
+        {% endif %}
+        {% if not previewing %}
+        <div class="z-pf-buttons">
+          {% include 'includes/friends_follow.html' with next=request.get_full_path quiet=can_tag %}
+          {% if can_tag %}<a class="btn btn-primary" href="{% url 'friends_note' %}?con={{ person.id }}">{% blocktranslate with name=person.name|first_name %}Apuntar partido con {{ name }}{% endblocktranslate %}</a>{% endif %}
+          <div class="dropdown z-fr-more">
+            <button type="button" class="btn btn-secondary" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% translate 'Más opciones' %}"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              {% if person.follows_you %}<li><form method="post" action="{% url 'friends_person_action' person.id %}" data-loading-text="{% translate 'Guardando…' %}">{% csrf_token %}<input type="hidden" name="action" value="remove"><button type="submit" class="dropdown-item"><i class="fa-solid fa-user-minus" aria-hidden="true"></i> {% translate "Quitar de mis seguidores" %}</button></form></li>{% endif %}
+              <li><button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#fr-report"><i class="fa-regular fa-flag" aria-hidden="true"></i> {% translate "Denunciar" %}</button></li>
+              <li><form method="post" action="{% url 'friends_person_action' person.id %}" data-loading-text="{% translate 'Bloqueando…' %}" data-confirm-danger data-confirm-title="{% blocktranslate with name=person.name %}Bloquear a {{ name }}{% endblocktranslate %}" data-confirm-action="{% translate 'Bloquear' %}" data-confirm="{% translate 'Dejáis de seguiros y de ver el perfil del otro. No se le avisa.' %}">{% csrf_token %}<input type="hidden" name="action" value="block"><button type="submit" class="dropdown-item text-danger"><i class="fa-solid fa-ban" aria-hidden="true"></i> {% translate "Bloquear" %}</button></form></li>
+            </ul>
+          </div>
+        </div>
+        {% endif %}
+      </section>
+      {% if card.with_you %}{% include 'includes/friends_with_you.html' with with_you=card.with_you name=person.name %}{% endif %}
+    </div>
+    <div class="z-pf-stack">
+      {% if card.balance %}
+      <section class="z-pf-card z-pf-pad" aria-labelledby="fr-balance">{% translate "Balance en amistosos" as balance_title %}{% include 'includes/friends_balance.html' with title=balance_title balance=card.balance %}</section>
+      {% endif %}
+      {% if card.shows_matches %}
+      <section class="z-pf-card z-pf-pad" aria-labelledby="fr-shown">
+        <h3 id="fr-shown">{% translate "Sus partidos" %}</h3>
+        {% if rows %}
+        <ul class="z-fr-matches">
+          {% for row in rows %}
+          <li>{% if row.id %}<a href="{% url 'friends_match' row.id %}">{% else %}<div>{% endif %}
+            <b class="z-fr-score is-{{ row.won|outcome }}">{% if row.result %}<span class="visually-hidden">{% if row.won %}{% translate "Ganado" %}{% elif row.won is None %}{% translate "Empate" %}{% else %}{% translate "Perdido" %}{% endif %} </span>{{ row.result|sets_score }}{% else %}–<span class="visually-hidden">{% translate "Sin resultado" %}</span>{% endif %}</b>
+            <span class="z-fr-row-text"><strong>{% blocktranslate with name=row.partner %}Con {{ name }}{% endblocktranslate %}</strong><small>{% blocktranslate with name=row.rivals|joined %}Ante {{ name }}{% endblocktranslate %}</small><small>{{ row.date|day_name }}</small></span>
+            {% if row.id %}<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>{% else %}</div>{% endif %}</li>
+          {% endfor %}
+        </ul>
+        {% include 'includes/pagination.html' %}
+        {% else %}<p class="z-pf-empty"><span>{% translate "Todavía no hay partidos" %}</span></p>{% endif %}
+      </section>
+      {% elif not card.visible and person.has_profile %}
+      <section class="z-pf-card z-pf-pad z-fr-locked"><i class="fa-solid fa-lock" aria-hidden="true"></i><h3>{% translate "Sus partidos son privados" %}</h3><p class="z-pf-muted">{% translate "Los verás cuando acepte tu solicitud." %}</p></section>
+      {% elif person.has_profile and not card.balance %}
+      <section class="z-pf-card z-pf-pad z-fr-locked"><i class="fa-regular fa-eye-slash" aria-hidden="true"></i><h3>{% translate "No enseña sus partidos" %}</h3></section>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% if not previewing %}
+<div class="modal fade" id="fr-report" tabindex="-1" aria-labelledby="fr-report-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" method="post" action="{% url 'friends_person_action' person.id %}" data-loading-text="{% translate 'Enviando…' %}">
+      {% csrf_token %}<input type="hidden" name="action" value="report">
+      <div class="modal-header"><h2 class="modal-title h5" id="fr-report-title">{% blocktranslate with name=person.name %}Denunciar a {{ name }}{% endblocktranslate %}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Cerrar' %}"></button></div>
+      <fieldset class="modal-body z-pf-options"><legend class="visually-hidden">{% translate "Motivo" %}</legend>
+        {% for code, label in reasons %}<label class="z-pf-option"><input type="radio" name="reason" value="{{ code }}" required><span class="z-fp-check is-round" aria-hidden="true"><i class="fa-solid fa-check" aria-hidden="true"></i></span><span><strong>{{ label }}</strong></span></label>{% endfor %}
+      </fieldset>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% translate "Cancelar" %}</button><button type="submit" class="btn btn-danger">{% translate "Denunciar" %}</button></div>
+    </form>
+  </div>
+</div>
+{% endif %}
+<script src="{% static 'js/stats-tips.js' %}" defer></script>
+{% endblock %}

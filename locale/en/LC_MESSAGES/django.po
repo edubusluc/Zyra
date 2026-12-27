@@ -20308,10 +20308,6 @@ msgstr "Only the person who logged it can change it. You can suggest a different
 msgid "El partido tiene que ser de los últimos %(days)s días."
 msgstr "The match must be from the last %(days)s days."
 
-#: friends/services.py
-msgid "Ya hay un partido ese día con los mismos jugadores."
-msgstr "There is already a match that day with the same players."
-
 #: friends/people.py
 msgid "Es tu propio perfil."
 msgstr "This is your own profile."
@@ -20400,3 +20396,847 @@ msgstr "Turn Friends off"
 #: backoffice/templates/backoffice/services.html
 msgid "Activar Amigos"
 msgstr "Turn Friends on"
+
+#: backoffice/metrics.py
+#, python-format
+msgid "%(n)s denuncias por revisar en Amigos."
+msgstr "%(n)s reports to review in Friends."
+
+#: backoffice/overview.py
+#, python-format
+msgid "%(n)s denuncia por revisar"
+msgid_plural "%(n)s denuncias por revisar"
+msgstr[0] "%(n)s report to review"
+msgstr[1] "%(n)s reports to review"
+
+#: backoffice/overview.py
+msgid "Sin fotos ni denuncias pendientes"
+msgstr "No photos or reports pending"
+
+#: backoffice/templates/backoffice/base.html backoffice/templates/backoffice/report_list.html
+msgid "Denuncias"
+msgstr "Reports"
+
+#: backoffice/templates/backoffice/report_list.html
+msgid "Personas que la denuncian"
+msgstr "People reporting it"
+
+#: backoffice/templates/backoffice/report_list.html
+msgid "Denuncia de"
+msgstr "Reported by"
+
+#: backoffice/templates/backoffice/report_list.html
+#, python-format
+msgid "Ver la foto de %(name)s a tamaño completo"
+msgstr "See the photo of %(name)s at full size"
+
+#: backoffice/templates/backoffice/report_list.html
+msgid "Suspendida"
+msgstr "Suspended"
+
+#: backoffice/templates/backoffice/report_list.html
+#, python-format
+msgid "Revisada el %(date)s"
+msgstr "Reviewed on %(date)s"
+
+#: backoffice/templates/backoffice/report_list.html
+msgid "Revisada"
+msgstr "Reviewed"
+
+#: backoffice/templates/backoffice/report_list.html
+msgid "No hay denuncias en este estado."
+msgstr "There are no reports in this state."
+
+#: backoffice/views_reports.py
+msgid "Por revisar"
+msgstr "To review"
+
+#: backoffice/views_reports.py
+msgid "Revisadas"
+msgstr "Reviewed"
+
+#: backoffice/views_reports.py
+msgid "Denuncia revisada."
+msgstr "Report reviewed."
+
+#: core/models.py
+#, python-format
+msgid "Foto de %(player)s en Amigos"
+msgstr "Photo of %(player)s in Friends"
+
+#: core/templates/base.html
+#, python-format
+msgid "Avisos: %(n)s sin leer"
+msgid_plural "Avisos: %(n)s sin leer"
+msgstr[0] "Notifications: %(n)s unread"
+msgstr[1] "Notifications: %(n)s unread"
+
+#: core/templates/base.html friends/templates/friends_notices.html
+msgid "Avisos"
+msgstr "Notifications"
+
+#: core/templates/no_club.html
+msgid "Ir a Amigos y apuntar partidos"
+msgstr "Go to Friends and note matches"
+
+#: friends/forms.py
+msgid "Escribe el resultado."
+msgstr "Enter the result."
+
+#: friends/forms.py
+msgid "Elige una fecha."
+msgstr "Choose a date."
+
+#: friends/templates/friends.html
+msgid "Mi perfil y privacidad"
+msgstr "My profile and privacy"
+
+#: friends/templates/friends.html friends/templates/friends_note.html
+msgid "Apuntar partido"
+msgstr "Note a match"
+
+#: friends/templates/friends.html
+#, python-format
+msgid "%(n)s persona quiere seguirte"
+msgid_plural "%(n)s personas quieren seguirte"
+msgstr[0] "%(n)s person wants to follow you"
+msgstr[1] "%(n)s people want to follow you"
+
+#: friends/templates/friends.html
+#, python-format
+msgid "Lo ha apuntado %(name)s"
+msgstr "Noted by %(name)s"
+
+#: friends/templates/friends.html friends/templates/friends_join.html friends/templates/friends_match.html
+msgid "Aceptando…"
+msgstr "Accepting…"
+
+#: friends/templates/friends.html friends/templates/friends_join.html friends/templates/friends_match.html
+msgid "Aceptar partido"
+msgstr "Accept match"
+
+#: friends/templates/friends.html
+msgid "Ver partido"
+msgstr "View match"
+
+#: friends/templates/friends.html
+#, python-format
+msgid "Ver los %(n)s partidos por aceptar"
+msgstr "See the %(n)s matches to accept"
+
+#: friends/templates/friends.html
+msgid "Partidos con amigos"
+msgstr "Matches with friends"
+
+#: friends/templates/friends.html
+#, python-format
+msgid "Ver los %(n)s"
+msgstr "See all %(n)s"
+
+#: friends/templates/friends.html
+msgid "Apunta uno y a los demás les llegará para que lo acepten."
+msgstr "Note one and the others will get it to accept."
+
+#: friends/templates/friends.html
+msgid "Busca entre tu equipo y tus amigos"
+msgstr "Search your team and your friends"
+
+#: friends/templates/friends.html
+msgid "Nadie con ese nombre"
+msgstr "Nobody with that name"
+
+#: friends/templates/friends.html
+msgid "Aquí salen tus compañeros de equipo y tus amigos. A los demás, mándales tu enlace."
+msgstr "Your teammates and friends appear here. Send your link to anyone else."
+
+#: friends/templates/friends.html
+msgid "Tus listas"
+msgstr "Your lists"
+
+#: friends/templates/friends.html
+#, python-format
+msgid "Ver a los %(n)s"
+msgstr "See all %(n)s"
+
+#: friends/templates/friends.html
+msgid "Todavía no sigues a nadie."
+msgstr "You don't follow anyone yet."
+
+#: friends/templates/friends.html
+msgid "Todavía no te sigue nadie."
+msgstr "Nobody follows you yet."
+
+#: friends/templates/friends.html
+msgid "Sois amigos cuando os seguís los dos."
+msgstr "You are friends when you both follow each other."
+
+#: friends/templates/friends.html
+msgid "Invitar con enlace o QR"
+msgstr "Invite with a link or QR"
+
+#: friends/templates/friends.html friends/views.py
+msgid "De tu equipo"
+msgstr "From your team"
+
+#: friends/templates/friends_invite.html
+msgid "Invitar al partido"
+msgstr "Invite to the match"
+
+#: friends/templates/friends_invite.html
+msgid "Quien lo abra ocupa su sitio en el partido y lo acepta. Vale para una persona y siete días."
+msgstr "Whoever opens it takes their place in the match and accepts it. Valid for one person and seven days."
+
+#: friends/templates/friends_invite.html
+msgid "Quien lo abra puede seguirte, aunque tu perfil sea privado. Vale 24 horas."
+msgstr "Whoever opens it can follow you, even if your profile is private. Valid for 24 hours."
+
+#: friends/templates/friends_invite.html
+#, python-format
+msgid "Un sitio para %(name)s"
+msgstr "A place for %(name)s"
+
+#: friends/templates/friends_invite.html
+msgid "Que te sigan"
+msgstr "Get followed"
+
+#: friends/templates/friends_invite.html
+msgid "Código QR del enlace"
+msgstr "QR code of the link"
+
+#: friends/templates/friends_invite.html
+msgid "Apúntate a nuestro partido en Zyra:"
+msgstr "Join our match on Zyra:"
+
+#: friends/templates/friends_invite.html
+msgid "Sígueme en Zyra:"
+msgstr "Follow me on Zyra:"
+
+#: friends/templates/friends_invite.html
+msgid "Crear otro enlace"
+msgstr "Create another link"
+
+#: friends/templates/friends_invite.html
+msgid "El enlace que tienes ahora dejará de funcionar."
+msgstr "The link you have now will stop working."
+
+#: friends/templates/friends_join.html friends/templates/friends_match.html
+msgid "El partido"
+msgstr "The match"
+
+#: friends/templates/friends_join.html friends/templates/friends_match.html
+#, python-format
+msgid "%(name)s lo ha apuntado"
+msgstr "%(name)s noted it"
+
+#: friends/templates/friends_join.html friends/templates/friends_match.html
+msgid "¿Jugaste este partido?"
+msgstr "Did you play this match?"
+
+#: friends/templates/friends_join.html
+msgid "No es mío"
+msgstr "Not mine"
+
+#: friends/templates/friends_link.html
+msgid "Te invita a seguirle"
+msgstr "Invites you to follow them"
+
+#: friends/templates/friends_link.html
+msgid "Ver perfil"
+msgstr "View profile"
+
+#: friends/templates/friends_link.html
+#, python-format
+msgid "Seguir a %(name)s"
+msgstr "Follow %(name)s"
+
+#: friends/templates/friends_match.html
+#, python-format
+msgid "Lo ha corregido. Hasta que respondas te cuenta como lo aceptaste: %(day)s"
+msgstr "It has been corrected. Until you answer, it counts for you as you accepted it: %(day)s"
+
+#: friends/templates/friends_match.html
+msgid "Has propuesto:"
+msgstr "You proposed:"
+
+#: friends/templates/friends_match.html friends/templates/friends_propose.html
+msgid "Cambiar el resultado"
+msgstr "Change the result"
+
+#: friends/templates/friends_match.html
+#, python-format
+msgid "%(name)s propone"
+msgstr "%(name)s proposes"
+
+#: friends/templates/friends_match.html
+msgid "Aceptar su resultado"
+msgstr "Accept their result"
+
+#: friends/templates/friends_match.html
+msgid "Dejar el mío"
+msgstr "Keep mine"
+
+#: friends/templates/friends_match.html friends/templates/friends_note.html
+msgid "Cambiar partido"
+msgstr "Change match"
+
+#: friends/templates/friends_match.html
+msgid "Se quita de tu lista. Quien ya lo aceptó lo conserva, contigo como «Jugador»."
+msgstr "It is removed from your list. Anyone who already accepted it keeps it, with you shown as “Player”."
+
+#: friends/templates/friends_matches.html
+msgid "Mis partidos"
+msgstr "My matches"
+
+#: friends/templates/friends_matches.html
+#, python-format
+msgid "Por aceptar (%(n)s)"
+msgstr "To accept (%(n)s)"
+
+#: friends/templates/friends_matches.html
+msgid "No tienes partidos por aceptar."
+msgstr "You have no matches to accept."
+
+#: friends/templates/friends_me.html
+msgid "Perfil público"
+msgstr "Public profile"
+
+#: friends/templates/friends_me.html friends/templates/friends_person.html
+msgid "Perfil privado"
+msgstr "Private profile"
+
+#: friends/templates/friends_me.html friends/templates/friends_person.html friends/views.py
+msgid "Seguidores"
+msgstr "Followers"
+
+#: friends/templates/friends_me.html friends/templates/friends_person.html friends/templates/includes/friends_follow.html friends/views.py
+msgid "Siguiendo"
+msgstr "Following"
+
+#: friends/templates/friends_me.html
+msgid "Guardando la foto…"
+msgstr "Saving the photo…"
+
+#: friends/templates/friends_me.html
+msgid "Cambiar foto"
+msgstr "Change photo"
+
+#: friends/templates/friends_me.html
+msgid "Poner foto"
+msgstr "Add photo"
+
+#: friends/templates/friends_me.html
+msgid "Guardar foto"
+msgstr "Save photo"
+
+#: friends/templates/friends_me.html
+msgid "Quitar foto"
+msgstr "Remove photo"
+
+#: friends/templates/friends_me.html
+msgid "Verlo como otra persona"
+msgstr "See it as someone else"
+
+#: friends/templates/friends_me.html
+msgid "Mi balance en amistosos"
+msgstr "My record in friendlies"
+
+#: friends/templates/friends_me.html
+msgid "Cuentas bloqueadas"
+msgstr "Blocked accounts"
+
+#: friends/templates/friends_me.html friends/templates/friends_requests.html friends/templates/includes/friends_board.html friends/templates/includes/friends_follow.html
+#, python-format
+msgid "a %(name)s"
+msgstr "%(name)s"
+
+#: friends/templates/friends_me.html
+msgid "Quién ve tu perfil"
+msgstr "Who sees your profile"
+
+#: friends/templates/friends_me.html
+msgid "Hacer público tu perfil"
+msgstr "Make your profile public"
+
+#: friends/templates/friends_me.html
+msgid "Hacer público"
+msgstr "Make public"
+
+#: friends/templates/friends_me.html
+#, python-format
+msgid "Se acepta la solicitud que tienes pendiente."
+msgid_plural "Se aceptan las %(n)s solicitudes que tienes pendientes."
+msgstr[0] "The request you have pending is accepted."
+msgstr[1] "The %(n)s requests you have pending are accepted."
+
+#: friends/templates/friends_me.html friends/templates/friends_start.html
+msgid "Público"
+msgstr "Public"
+
+#: friends/templates/friends_me.html friends/templates/friends_start.html
+msgid "Cualquiera con cuenta en Zyra puede verlo y seguirte"
+msgstr "Anyone with a Zyra account can see it and follow you"
+
+#: friends/templates/friends_me.html friends/templates/friends_start.html
+msgid "Privado"
+msgstr "Private"
+
+#: friends/templates/friends_me.html friends/templates/friends_start.html
+msgid "Solo quien tú aceptes como seguidor"
+msgstr "Only people you accept as followers"
+
+#: friends/templates/friends_me.html
+msgid "Qué enseñas"
+msgstr "What you show"
+
+#: friends/templates/friends_me.html
+msgid "Mis partidos amistosos"
+msgstr "My friendly matches"
+
+#: friends/templates/friends_me.html
+msgid "Salen el día, el resultado y los nombres de quienes puedan verse. Nunca la hora ni el lugar, y solo los partidos que haya aceptado otra persona."
+msgstr "The day, the result and the names of those who can be seen are shown. Never the time or the place, and only matches that someone else has accepted."
+
+#: friends/templates/friends_me.html
+msgid "Mi balance"
+msgstr "My record"
+
+#: friends/templates/friends_me.html friends/templates/friends_start.html
+msgid "Pulso, calorías, tiempo y esfuerzo"
+msgstr "Heart rate, calories, time and effort"
+
+#: friends/templates/friends_note.html
+msgid "Guardar partido"
+msgstr "Save match"
+
+#: friends/templates/friends_note.html
+msgid "Ver el que ya hay"
+msgstr "See the existing one"
+
+#: friends/templates/friends_note.html
+msgid "Son dos partidos: guardarlo"
+msgstr "They are two matches: save it"
+
+#: friends/templates/friends_note.html
+msgid "Cuándo y dónde"
+msgstr "When and where"
+
+#: friends/templates/friends_note.html
+msgid "Lo tienen que aceptar"
+msgstr "They have to accept it"
+
+#: friends/templates/friends_notices.html
+msgid "Nuevo:"
+msgstr "New:"
+
+#: friends/templates/friends_notices.html
+#, python-format
+msgid "Partido del %(day)s"
+msgstr "Match on %(day)s"
+
+#: friends/templates/friends_notices.html
+msgid "No hay avisos."
+msgstr "There are no notifications."
+
+#: friends/templates/friends_people.html
+msgid "Todavía no hay nadie."
+msgstr "Nobody yet."
+
+#: friends/templates/friends_people.html
+#, python-format
+msgid "%(n)s perfil privado"
+msgid_plural "%(n)s perfiles privados"
+msgstr[0] "%(n)s private profile"
+msgstr[1] "%(n)s private profiles"
+
+#: friends/templates/friends_person.html
+msgid "Perfil"
+msgstr "Profile"
+
+#: friends/templates/friends_person.html
+msgid "Sois amigos"
+msgstr "You are friends"
+
+#: friends/templates/friends_person.html friends/templatetags/friends_format.py
+msgid "Te sigue"
+msgstr "Follows you"
+
+#: friends/templates/friends_person.html
+msgid "Todavía no está en Amigos"
+msgstr "Not in Friends yet"
+
+#: friends/templates/friends_person.html
+#, python-format
+msgid "Apuntar partido con %(name)s"
+msgstr "Note a match with %(name)s"
+
+#: friends/templates/friends_person.html
+msgid "Quitar de mis seguidores"
+msgstr "Remove from my followers"
+
+#: friends/templates/friends_person.html
+msgid "Denunciar"
+msgstr "Report"
+
+#: friends/templates/friends_person.html
+msgid "Bloqueando…"
+msgstr "Blocking…"
+
+#: friends/templates/friends_person.html
+#, python-format
+msgid "Bloquear a %(name)s"
+msgstr "Block %(name)s"
+
+#: friends/templates/friends_person.html
+msgid "Dejáis de seguiros y de ver el perfil del otro. No se le avisa."
+msgstr "You stop following each other and seeing each other's profile. They are not notified."
+
+#: friends/templates/friends_person.html
+msgid "Balance en amistosos"
+msgstr "Record in friendlies"
+
+#: friends/templates/friends_person.html
+msgid "Sus partidos"
+msgstr "Their matches"
+
+#: friends/templates/friends_person.html
+msgid "Sus partidos son privados"
+msgstr "Their matches are private"
+
+#: friends/templates/friends_person.html
+msgid "Los verás cuando acepte tu solicitud."
+msgstr "You will see them when they accept your request."
+
+#: friends/templates/friends_person.html
+msgid "No enseña sus partidos"
+msgstr "Doesn't show their matches"
+
+#: friends/templates/friends_person.html
+#, python-format
+msgid "Denunciar a %(name)s"
+msgstr "Report %(name)s"
+
+#: friends/templates/friends_propose.html
+msgid "Ahora mismo"
+msgstr "Right now"
+
+#: friends/templates/friends_propose.html
+#, python-format
+msgid "Lo que apuntó %(name)s"
+msgstr "What %(name)s noted"
+
+#: friends/templates/friends_propose.html
+#, python-format
+msgid "Enviar a %(name)s"
+msgstr "Send to %(name)s"
+
+#: friends/templates/friends_requests.html
+msgid "Solicitudes"
+msgstr "Requests"
+
+#: friends/templates/friends_requests.html
+#, python-format
+msgid "%(n)s amigo en común"
+msgid_plural "%(n)s amigos en común"
+msgstr[0] "%(n)s friend in common"
+msgstr[1] "%(n)s friends in common"
+
+#: friends/templates/friends_requests.html
+msgid "Quiere seguirte"
+msgstr "Wants to follow you"
+
+#: friends/templates/friends_requests.html
+msgid "Aceptar"
+msgstr "Accept"
+
+#: friends/templates/friends_requests.html
+msgid "No hay solicitudes."
+msgstr "There are no requests."
+
+#: friends/templates/friends_start.html
+#, python-format
+msgid "Tienes %(n)s partido por aceptar"
+msgid_plural "Tienes %(n)s partidos por aceptar"
+msgstr[0] "You have %(n)s match to accept"
+msgstr[1] "You have %(n)s matches to accept"
+
+#: friends/templates/friends_start.html
+msgid "¿Quién ve tu perfil?"
+msgstr "Who sees your profile?"
+
+#: friends/templates/includes/friends_balance.html
+msgid "Partidos ganados y perdidos. Sale a partir de tres con resultado."
+msgstr "Matches won and lost. Shown from three matches with a result."
+
+#: friends/templates/includes/friends_balance.html
+msgctxt "partido ganado"
+msgid "G"
+msgstr "W"
+
+#: friends/templates/includes/friends_balance.html
+msgctxt "partido perdido"
+msgid "P"
+msgstr "L"
+
+#: friends/templates/includes/friends_balance.html
+#, python-format
+msgid "%(n)s partido con resultado"
+msgid_plural "%(n)s partidos con resultado"
+msgstr[0] "%(n)s match with a result"
+msgstr[1] "%(n)s matches with a result"
+
+#: friends/templates/includes/friends_board.html
+msgid "Lo apuntaste tú"
+msgstr "Noted by you"
+
+#: friends/templates/includes/friends_board.html
+msgid "Lo apuntó"
+msgstr "Noted it"
+
+#: friends/templates/includes/friends_board.html
+msgid "No contestó"
+msgstr "Didn't answer"
+
+#: friends/templates/includes/friends_board.html
+msgid "Juegos por set:"
+msgstr "Games per set:"
+
+#: friends/templates/includes/friends_duo.html
+#, python-format
+msgid "en %(n)s partido"
+msgid_plural "en %(n)s partidos"
+msgstr[0] "in %(n)s match"
+msgstr[1] "in %(n)s matches"
+
+#: friends/templates/includes/friends_follow.html
+msgid "Dejar de seguir"
+msgstr "Unfollow"
+
+#: friends/templates/includes/friends_follow.html
+msgid "Retirar la solicitud"
+msgstr "Withdraw the request"
+
+#: friends/templates/includes/friends_follow.html
+msgid "Retirar"
+msgstr "Withdraw"
+
+#: friends/templates/includes/friends_follow.html
+#, python-format
+msgid "El perfil de %(name)s es privado: para volver a seguirle tendrá que aceptarte."
+msgstr "%(name)s's profile is private: to follow them again they will have to accept you."
+
+#: friends/templates/includes/friends_follow.html
+#, python-format
+msgid "a %(name)s. Dejar de seguir"
+msgstr "%(name)s. Unfollow"
+
+#: friends/templates/includes/friends_follow.html
+msgid "Pedido"
+msgstr "Requested"
+
+#: friends/templates/includes/friends_follow.html
+#, python-format
+msgid "seguir a %(name)s. Retirar la solicitud"
+msgstr "to follow %(name)s. Withdraw the request"
+
+#: friends/templates/includes/friends_follow.html
+msgid "Seguir"
+msgstr "Follow"
+
+#: friends/templates/includes/friends_follow.html
+msgid "Pedir seguir"
+msgstr "Ask to follow"
+
+#: friends/templates/includes/friends_leave.html
+msgid "Yo no jugué"
+msgstr "I didn't play"
+
+#: friends/templates/includes/friends_leave.html
+msgid "Quitarme"
+msgstr "Remove me"
+
+#: friends/templates/includes/friends_leave.html
+msgid "Se quita de tu lista, tu sitio queda como «Jugador» y no se te puede volver a poner en este partido."
+msgstr "It is removed from your list, your place is shown as “Player” and you cannot be added to this match again."
+
+#: friends/templates/includes/friends_only_you.html performance/templates/includes/performance_watch.html
+msgid "Solo tú"
+msgstr "Only you"
+
+#: friends/templates/includes/friends_with_you.html
+#, python-format
+msgid "Tú y %(name)s"
+msgstr "You and %(name)s"
+
+#: friends/templates/includes/friends_with_you.html
+msgid "Cuentan los partidos amistosos que habéis aceptado los dos. El balance sale a partir de tres."
+msgstr "Friendly matches you have both accepted count. The record is shown from three."
+
+#: friends/templates/includes/friends_with_you.html
+msgid "Uno contra otro"
+msgstr "Against each other"
+
+#: friends/templatetags/friends_format.py
+msgid "Le sigues"
+msgstr "You follow them"
+
+#: friends/templatetags/friends_format.py
+msgid "Solicitud enviada"
+msgstr "Request sent"
+
+#: friends/templatetags/friends_format.py
+msgid "te sigue"
+msgstr "follows you"
+
+#: friends/templatetags/friends_format.py
+msgid "aún no está en Amigos"
+msgstr "not in Friends yet"
+
+#: friends/templatetags/friends_format.py
+msgid "Has propuesto otro resultado"
+msgstr "You proposed another result"
+
+#: friends/templatetags/friends_format.py
+#, python-format
+msgid "Falta %(name)s"
+msgstr "%(name)s has yet to accept"
+
+#: friends/templatetags/friends_format.py
+#, python-format
+msgid "Faltan %(n)s por aceptar"
+msgstr "%(n)s have yet to accept"
+
+#: friends/views.py
+msgid "Ya no te sigue."
+msgstr "They no longer follow you."
+
+#: friends/views.py
+msgid "Cuenta bloqueada. Puedes desbloquearla en tu perfil."
+msgstr "Account blocked. You can unblock it in your profile."
+
+#: friends/views.py
+msgid "Elige un motivo."
+msgstr "Choose a reason."
+
+#: friends/views.py
+msgid "Denuncia enviada. La revisará el equipo de Zyra."
+msgstr "Report sent. The Zyra team will review it."
+
+#: friends/views.py
+msgid "Foto quitada."
+msgstr "Photo removed."
+
+#: friends/views.py
+msgid "Elige una foto."
+msgstr "Choose a photo."
+
+#: friends/views.py
+msgid "Foto guardada."
+msgstr "Photo saved."
+
+#: friends/views.py
+msgid "Cuenta desbloqueada."
+msgstr "Account unblocked."
+
+#: friends/views_matches.py
+msgid "Una de las personas ya no está disponible. Quítala o elige a otra."
+msgstr "One of the people is no longer available. Remove them or choose someone else."
+
+#: friends/views_matches.py
+msgid "Partido apuntado."
+msgstr "Match noted."
+
+#: friends/views_matches.py
+#, python-format
+msgid "Partido apuntado. Falta que lo acepte %(names)s."
+msgid_plural "Partido apuntado. Falta que lo acepten %(names)s."
+msgstr[0] "Match noted. %(names)s still has to accept it."
+msgstr[1] "Match noted. %(names)s still have to accept it."
+
+#: friends/views_matches.py
+#, python-format
+msgid "Resultado enviado a %(name)s."
+msgstr "Result sent to %(name)s."
+
+#: friends/views_matches.py
+msgid "Partido aceptado."
+msgstr "Match accepted."
+
+#: friends/views_matches.py
+msgid "Partido quitado de tu lista."
+msgstr "Match removed from your list."
+
+#: performance/templates/includes/performance_watch.html
+msgid "Tu reloj"
+msgstr "Your watch"
+
+#: performance/templates/includes/performance_watch.html
+msgid "Ver en Rendimiento"
+msgstr "View in Performance"
+
+#: performance/templates/includes/performance_watch.html
+msgid "Separar del partido"
+msgstr "Detach from the match"
+
+#: performance/templates/includes/performance_watch.html
+msgid "Tu reloj grabó un partido ese día"
+msgstr "Your watch recorded a match that day"
+
+#: performance/templates/includes/performance_watch.html
+msgid "Unir a este partido"
+msgstr "Attach to this match"
+
+#: performance/templates/performance_recording.html
+msgid "Ver en Amigos"
+msgstr "View in Friends"
+
+#: performance/views.py
+msgid "Tu reloj ya no está unido a este partido."
+msgstr "Your watch is no longer attached to this match."
+
+#: performance/views.py
+msgid "Tu reloj queda unido a este partido."
+msgstr "Your watch is now attached to this match."
+
+#: backoffice/templates/backoffice/audit_list.html friends/forms.py
+msgid "Día"
+msgstr "Day"
+
+#: backoffice/templates/backoffice/audit_list.html friends/templates/friends.html
+msgid "Personas"
+msgstr "People"
+
+#: friends/templates/includes/friends_same.html
+msgid "Te quedas con este y se quita el que apuntaste tú."
+msgstr "You keep this one and the one you noted is removed."
+
+#: friends/templates/includes/friends_same.html
+msgid "Te quedas con el que ya tenías y este se quita."
+msgstr "You keep the one you already had and this one is removed."
+
+#: friends/templates/includes/friends_same.html
+msgid "¿Es el mismo partido?"
+msgstr "Is it the same match?"
+
+#: friends/templates/includes/friends_same.html
+msgid "Es el mismo"
+msgstr "It is the same"
+
+#: friends/templates/includes/friends_same.html
+msgid "Son dos partidos"
+msgstr "They are two matches"
+
+#: friends/views_matches.py
+msgid "Te quedas con el que ya tenías."
+msgstr "You keep the one you already had."
+
+#: friends/services.py
+msgid "Ya tienes un partido que parece el mismo."
+msgstr "You already have a match that looks the same."
+
+#: performance/views.py
+msgid "Tu reloj no se puede unir a ese partido."
+msgstr "Your watch cannot be attached to that match."
+
+#: performance/templates/performance_training.html
+msgid "Es el mismo: unirlo"
+msgstr "It is the same: attach it"

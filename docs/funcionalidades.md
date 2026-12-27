@@ -211,6 +211,18 @@ Con el interruptor del back-office encendido, cada persona ve lo que grabó su r
   Los nombres son libres; se sugieren los de sus entrenamientos anteriores y la plantilla de sus equipos.
 - **Opciones**: qué se guarda, pulso máximo, descargar y borrar (solo el pulso o todo).
 
+### Amigos
+
+Con el interruptor del back-office encendido, con o sin equipo. La primera vez cada persona elige si su perfil es público o privado.
+
+- **Portada**: partidos por aceptar, los últimos partidos, el buscador (solo compañeros de equipo y amigos), a quién sigues y quién te sigue.
+- **Apuntar partido**: día, hora y lugar, los cuatro puestos de la pista y el resultado. A los demás les llega para que lo acepten; quien no
+  tiene cuenta puede ocupar su puesto con un enlace.
+- **Partido**: aceptar, proponer otro resultado o «Yo no jugué». Quien lo apuntó lo cambia, resuelve lo que le proponen o lo borra.
+- **Perfil**: balance en amistosos, el que tenéis juntos y los partidos que enseña. Seguir, quitar de mis seguidores, bloquear y denunciar.
+- **Mi perfil**: foto, público o privado, qué se enseña, cuentas bloqueadas y verlo como otra persona.
+- **Tu reloj**: la grabación de ese partido, solo para quien la grabó. Nadie más sabe que existe.
+
 ## Back-office
 
 Solo para el personal, en `/backoffice/` ([`backoffice`](referencia/backoffice/index.md)):
@@ -229,6 +241,8 @@ Solo para el personal, en `/backoffice/` ([`backoffice`](referencia/backoffice/i
   (superusuario) ([`backoffice.sql`](referencia/backoffice/sql.md)).
 - **Interruptor de Rendimiento** (Servicios): enciende o apaga los datos del reloj. Nace apagado y el personal nunca ve los datos de
   una persona ([`performance`](referencia/performance/index.md)).
+- **Interruptor de Amigos** (Servicios), también apagado al principio, y **Denuncias** de perfiles: motivo, quién denuncia y la foto. De ahí se
+  va a la ficha del usuario para actuar ([`backoffice.views_reports`](referencia/backoffice/views_reports.md)).
 - **Importación CSV** de jugadores, equipos y partidos, todo o nada y con deshacer
   ([`backoffice.importer`](referencia/backoffice/importer.md)).
 
@@ -239,6 +253,7 @@ Solo para el personal, en `/backoffice/` ([`backoffice`](referencia/backoffice/i
 | `run_scheduler` | Lanza los procesos programados; debe ejecutarse cada minuto en el servidor, o una sola vez con `--loop [--interval N]`. |
 | `purge_backoffice_data` | Borra consultas SQL, auditoría, correos, errores y actividad diaria antiguos. |
 | `demo_performance <usuario>` | Solo en local (DEBUG): enciende Rendimiento y le inventa partidos del reloj. `--borrar` los quita. |
+| `demo_friends <usuario>` | Solo en local (DEBUG): enciende Amigos e inventa seis cuentas con partidos; da por confirmado el email del usuario. `--borrar` las quita. |
 | `purge_pending_recordings` | Borra las grabaciones del reloj sin asignar pasados 30 días. |
 | `snapshot_daily_metrics` | Guarda el resumen del día (`DailyMetric`). |
 | `send_staff_alerts` | Avisa por correo al personal de problemas nuevos y resueltos. |

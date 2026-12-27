@@ -61,6 +61,10 @@ EXEMPT = {
     **dict.fromkeys(("performance", "performance_comparison", "performance_recordings", "performance_recording", "performance_identify",
                      "performance_delete", "performance_training", "performance_options", "performance_save_option",
                      "performance_max_pulse", "performance_clear"), "datos de la cuenta"),
+    # Amigos: datos de la propia cuenta, con o sin equipo; las que reciben a otra persona o un partido llevan su id público.
+    **dict.fromkeys(("friends", "friends_start", "friends_people", "friends_requests", "friends_notices", "friends_me", "friends_save_option",
+                     "friends_photo", "friends_preview", "friends_invite", "friends_matches", "friends_note"), "datos de la cuenta"),
+    "friends_link": "token de invitación", "friends_join": "token de invitación",
     # Enlaces con token propio.
     "monthly_unsubscribe": "token", "result_unsubscribe": "token", "news_unsubscribe": "token",
     "invitation": "token de invitación", "availability": "token de disponibilidad", "app_web_session": "ticket de un solo uso de la app",

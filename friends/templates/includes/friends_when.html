@@ -1,0 +1,4 @@
+{% load friends_format %}
+{# Día, hora y lugar de un partido. Recibe: card. #}
+<h2 class="z-pf-big">{{ card.date|day_name }}</h2>
+{% if card.time or card.place %}<p class="z-pf-muted">{{ card.time|default:'' }}{% if card.time and card.place %} · {% endif %}{{ card.place|default:'' }}</p>{% endif %}

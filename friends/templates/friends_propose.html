@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load static i18n friends_format %}
+{% block page_title %}{% translate "Cambiar el resultado" %} · {% translate "Amigos" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'form-page.css' %}"><link rel="stylesheet" href="{% static 'performance.css' %}"><link rel="stylesheet" href="{% static 'friends.css' %}">{% endblock %}
+{# Proponer otro resultado a quien apuntó el partido. #}
+{% block content %}
+<div class="z-form-page z-fr">
+  {% url 'friends_match' card.id as back %}{% translate "Partido" as back_name %}{% translate "Cambiar el resultado" as page_name %}
+  {% include 'includes/form_head.html' with back_url=back back_text=back_name title=page_name %}
+  <form method="post" class="z-pf-form z-fr-form" data-friend-result data-loading-text="{% translate 'Enviando…' %}">
+    {% csrf_token %}<input type="hidden" name="version" value="{{ card.version }}">
+    <div class="z-fp-flow">
+      {% if same %}{% include 'includes/friends_same.html' %}{% else %}{{ form.non_field_errors }}{% endif %}
+      <fieldset class="z-fp-set"><legend class="z-fp-label">{% translate "Resultado" %}</legend>{% include 'includes/set_boxes.html' %}</fieldset>
+    </div>
+    <aside class="z-pf-card z-pf-preview z-pf" aria-label="{% translate 'Ahora mismo' %}">
+      <strong>{% blocktranslate with name=card.noted_by %}Lo que apuntó {{ name }}{% endblocktranslate %}</strong>
+      {% include 'includes/friends_when.html' %}
+      {% include 'includes/friends_board.html' %}
+    </aside>
+    {% blocktranslate asvar submit with name=card.noted_by|first_name %}Enviar a {{ name }}{% endblocktranslate %}
+    {% if not same %}{% include 'includes/form_actions.html' with cancel_url=back %}{% endif %}
+  </form>
+</div>
+<script src="{% static 'js/stats-tips.js' %}" defer></script>
+<script src="{% static 'js/padel-rules.js' %}" defer></script>
+<script src="{% static 'js/set-boxes.js' %}" defer></script>
+<script src="{% static 'js/friends-match.js' %}" defer></script>
+{% endblock %}

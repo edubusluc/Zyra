@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load static i18n friends_format %}
+{% block page_title %}{% translate "Avisos" %} · {% translate "Amigos" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'performance.css' %}"><link rel="stylesheet" href="{% static 'friends.css' %}">{% endblock %}
+{# Avisos de Amigos; los nuevos llevan un punto lima. #}
+{% block content %}
+<div class="st-page z-pf z-fr">
+  {% translate "Avisos" as title %}{% url 'friends' as back %}{% translate "Amigos" as back_name %}{% include 'includes/friends_head.html' with back_url=back back_label=back_name %}
+  <section class="z-pf-card z-pf-pad" aria-label="{{ title }}">
+    {% if rows %}
+    <ul class="z-fr-people">
+      {% for notice in rows %}
+      <li class="z-fr-person{% if not notice.read %} is-new{% endif %}">
+        <a href="{% if notice.match %}{% url 'friends_match' notice.match.id %}{% elif notice.kind == 'follow_request' %}{% url 'friends_requests' %}{% else %}{% url 'friends_person' notice.person.id %}{% endif %}">{% include 'includes/friends_avatar.html' with name=notice.person.name photo=notice.person.photo %}<span><strong>{% if not notice.read %}<span class="visually-hidden">{% translate "Nuevo:" %} </span>{% endif %}{{ notice.text }}</strong><small>{% if notice.match %}{% blocktranslate with day=notice.match.date|day_inline %}Partido del {{ day }}{% endblocktranslate %} · {% endif %}{{ notice.at|when }}</small></span></a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% include 'includes/pagination.html' %}
+    {% else %}<p class="z-pf-empty"><span>{% translate "No hay avisos." %}</span></p>{% endif %}
+  </section>
+</div>
+{% endblock %}

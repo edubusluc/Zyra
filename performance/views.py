@@ -19,7 +19,11 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from core.spaces import user_clubs
 
-from . import matches, panels, queries, services, switch
+from friends import switch as friends_switch
+from friends.models import FriendMatch
+from friends.services import is_private
+
+from . import matches, panels, queries, services, switch, watch
 from .forms import MaxPulseForm, TrainingForm
 from .models import Recording
 
@@ -117,6 +121,12 @@ def recordings(request):
         "pair": panels.pair(entries) if len(entries) == 2 else None, "extra": f"&tipo={kind}{picks}"})
 
 
+def _shared(recording):
+    """True si su partido lo comparten más cuentas y se puede abrir en Amigos: entonces se cambia allí."""
+    match = recording.friend_match
+    return bool(match and friends_switch.is_enabled() and match.seen_by(recording.user) and not is_private(match, recording.user))
+
+
 @performance_view
 @require_GET
 def recording_detail(request, workout_id):
@@ -125,7 +135,7 @@ def recording_detail(request, workout_id):
     if recording.kind == Recording.PENDING:
         return redirect("performance_identify", workout_id)
     return render(request, "performance_recording.html", {
-        "data": panels.detail(request.user, recording),
+        "data": panels.detail(request.user, recording), "shared": _shared(recording),
         "zones_tip": panels.zones_tip(recording.zones_max_pulse) if recording.zones_max_pulse else ""})
 
 
@@ -159,6 +169,40 @@ def identify(request, workout_id):
     return render(request, "performance_identify.html", {"entry": panels.cards(request.user, [recording])[0], "options": options})
 
 
+def _save_training(form, recording):
+    """
+    Guarda como entrenamiento la grabación elegida. Devuelve si lo ha hecho; si no, el motivo queda en el formulario y, si parece un
+    partido que ya tiene en Amigos, también ese partido (``same``). Con ``same`` en lo enviado une la grabación a él.
+    """
+    if recording is None:
+        form.add_error(None, _("Elige lo que grabó tu reloj."))
+        return False
+    if not form.is_valid():
+        return False
+    try:
+        with transaction.atomic():
+            services.make_training(recording)
+            if form.data.get("same"):
+                services.link_same(recording, form.data["same"])
+            else:
+                written = {name: form.cleaned_data[name] for name in ("sets", "partner", "rivals")}
+                services.complete_training(recording, confirm=bool(form.data.get("confirm")), **written)
+                recording.save()
+    except (services.MatchUnavailable, services.MatchTaken):
+        form.add_error(None, _("Tu reloj no se puede unir a ese partido."))
+        return False
+    except services.SameMatch as error:
+        form.add_error(None, _("Ya tienes un partido que parece el mismo."))
+        form.same = error.match
+        form.can_link = error.match.seen_by(recording.user) is not None \
+            and not queries.recordings(recording.user).filter(friend_match=error.match).exists()
+        return False
+    except services.SharedMatch:
+        form.add_error(None, _("Este partido lo compartes con otras personas. Cámbialo en Amigos."))
+        return False
+    return True
+
+
 @performance_view
 @require_http_methods(["GET", "POST"])
 def training(request):
@@ -170,22 +214,14 @@ def training(request):
     pending = list(queries.recordings(request.user).filter(kind=Recording.PENDING))
     current = _by_id(request, asked) if asked else None
     editing = current is not None and current.kind != Recording.PENDING
+    if request.method == "GET" and current and _shared(current):
+        return redirect("friends_match", current.friend_match.public_id)
     choices = [current] if editing else pending
     if request.method == "POST":
         form = TrainingForm(request.POST)
-        if current is None:
-            form.add_error(None, _("Elige lo que grabó tu reloj."))
-        elif form.is_valid():
-            try:
-                with transaction.atomic():
-                    services.make_training(current)
-                    services.complete_training(current, **{name: form.cleaned_data[name] for name in ("sets", "partner", "rivals")})
-                    current.save()
-            except services.SharedMatch:
-                form.add_error(None, _("Este partido lo compartes con otras personas. Cámbialo en Amigos."))
-            else:
-                messages.success(request, _("Entrenamiento guardado."))
-                return redirect("performance_recording", current.workout_id)
+        if _save_training(form, current):
+            messages.success(request, _("Entrenamiento guardado."))
+            return redirect("performance_recording", current.workout_id)
     else:
         saved = current.training_data if current else {"sets": [], "partner": "", "rivals": []}
         form = TrainingForm(sets=saved["sets"],
@@ -196,6 +232,25 @@ def training(request):
         "names": queries.known_names(request.user, user_clubs(request)),
         "figures": figures, "figure_labels": [f["label"] for f in next(iter(figures.values()), [])],
         "has_average": any(f["diff"] for rows in figures.values() for f in rows)})
+
+
+@performance_view
+@require_POST
+def friend_match(request, match_id):
+    """Desde un partido de Amigos: le une una grabación mía de ese día (``recording``) o, si ya tiene una, la separa. Nadie más se entera."""
+    match = FriendMatch.objects.filter(public_id=match_id).first()
+    if match is None or not friends_switch.is_enabled() or match.seen_by(request.user) is None:
+        raise Http404
+    current = queries.recordings(request.user).filter(friend_match=match).first()
+    if current:
+        services.link_friend_match(current, None)
+        current.save()
+        messages.success(request, _("Tu reloj ya no está unido a este partido."))
+    elif watch.link(request.user, request.POST.get("recording", ""), match):
+        messages.success(request, _("Tu reloj queda unido a este partido."))
+    else:
+        messages.error(request, _("Elige lo que grabó tu reloj."))
+    return redirect("friends_match", match_id)
 
 
 def _by_id(request, value):

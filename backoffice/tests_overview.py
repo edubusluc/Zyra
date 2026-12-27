@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from . import overview
 from .audit import audit
+from .middleware import flush_metrics
 from .models import JobRun, ScheduledJob
 
 User = get_user_model()
@@ -54,6 +55,7 @@ class OverviewTests(TestCase):
 
     def test_dashboard_query_budget(self):
         """Los contadores de atención y la cuota se calculan una vez: el dashboard no pasa de un presupuesto de consultas."""
+        flush_metrics()  # Lo que dejaron en memoria otros tests no puede volcarse dentro de esta petición.
         with CaptureQueriesContext(connection) as queries:
             self.client.get(reverse("backoffice:dashboard"))
         self.assertLess(len(queries), 100, len(queries))
@@ -78,7 +80,7 @@ class MenuTests(TestCase):
         from .context_processors import NAV_GROUPS
         names = {n for group in NAV_GROUPS.values() for n in group}
         for name in ("load", "activity", "features", "usage", "health", "technical", "job_list", "email_log", "unverified_list",
-                     "club_list", "user_list", "task_list", "photo_list", "privacy", "audit_list", "sql_console", "competition_list"):
+                     "club_list", "user_list", "task_list", "photo_list", "friend_report_list", "privacy", "audit_list", "sql_console", "competition_list"):
             self.assertIn(name, names)
 
     def test_menu_has_the_toggle_for_small_screens(self):

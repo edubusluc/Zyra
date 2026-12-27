@@ -1,0 +1,12 @@
+{% load i18n friends_format %}
+{# Mis partidos en una lista: resultado, con quién, contra quién, día y qué falta. Recibe: rows. #}
+<ul class="z-fr-matches">
+  {% for card in rows %}
+  <li><a href="{% url 'friends_match' card.id %}">
+    <b class="z-fr-score is-{{ card.won|outcome }}">{% if card.result %}<span class="visually-hidden">{% if card.won %}{% translate "Ganado" %}{% elif card.won is None %}{% translate "Empate" %}{% else %}{% translate "Perdido" %}{% endif %} </span>{{ card.result|sets_score }}{% else %}–<span class="visually-hidden">{% translate "Sin resultado" %}</span>{% endif %}</b>
+    <span class="z-fr-row-text"><strong>{% blocktranslate with name=card|partner_name %}Con {{ name }}{% endblocktranslate %}</strong><small>{% blocktranslate with name=card|rival_names %}Ante {{ name }}{% endblocktranslate %}</small><small>{{ card.date|day_name }}</small></span>
+    {% with state=card|match_state %}{% if state %}<span class="z-fr-state is-{{ state.tone }}"><i class="{% if state.tone == 'done' %}fa-solid fa-check{% else %}fa-regular fa-clock{% endif %}" aria-hidden="true"></i> {{ state.text }}</span>{% endif %}{% endwith %}
+    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+  </a></li>
+  {% endfor %}
+</ul>

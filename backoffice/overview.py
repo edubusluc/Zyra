@@ -23,6 +23,17 @@ def _module(key, name, level, text, url):
     return {"key": key, "name": name, "level": level, "text": text, "url": url}
 
 
+def _moderation(counts):
+    """La fila de moderación: fotos por validar y denuncias por revisar; lleva a lo que haya."""
+    parts = []
+    if counts["photos"]:
+        parts.append(ngettext("%(n)s foto por validar", "%(n)s fotos por validar", counts["photos"]) % {"n": counts["photos"]})
+    if counts["friend_reports"]:
+        parts.append(ngettext("%(n)s denuncia por revisar", "%(n)s denuncias por revisar", counts["friend_reports"]) % {"n": counts["friend_reports"]})
+    url = reverse("backoffice:friend_report_list" if counts["friend_reports"] and not counts["photos"] else "backoffice:photo_list")
+    return _module("photos", _("Moderación"), WARN if parts else OK, " · ".join(parts) or _("Sin fotos ni denuncias pendientes"), url)
+
+
 def modules(counts, quota, health, server=None):
     """
     Estado de cada módulo a partir de los contadores de atención, la cuota de correos y la salud de los endpoints de hoy:
@@ -72,11 +83,7 @@ def modules(counts, quota, health, server=None):
     else:
         rows.append(_module("snp", _("Sincronización SNP"), OK, _("Sin errores ni peticiones"), reverse("backoffice:health")))
 
-    if counts["photos"]:
-        rows.append(_module("photos", _("Moderación"), WARN,
-                            ngettext("%(n)s foto por validar", "%(n)s fotos por validar", counts["photos"]) % {"n": counts["photos"]}, reverse("backoffice:photo_list")))
-    else:
-        rows.append(_module("photos", _("Moderación"), OK, _("Sin fotos pendientes"), reverse("backoffice:photo_list")))
+    rows.append(_moderation(counts))
 
     pending = counts["unverified_overdue"] + counts["tasks_due"]
     if pending:
