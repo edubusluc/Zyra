@@ -27,6 +27,7 @@ COPY core ./core
 COPY data_analyse ./data_analyse
 COPY match ./match
 COPY penalty ./penalty
+COPY performance ./performance
 COPY players ./players
 COPY team ./team
 # Datos de partida (se cargan a mano con `python populate_db.py`, ver docs/despliegue.md).
