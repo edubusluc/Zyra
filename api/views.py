@@ -48,6 +48,7 @@ class MeView(ApiView):
         """``state`` (``ok``, ``no_team``, ``suspended``), ``user``, ``season``, ``teams`` y banderas de la cuenta."""
         from django.db.models import Q
 
+        from friends import switch as friends_switch
         from performance import switch as performance_switch
         from players import snp_service
         from players.models import Player, current_season
@@ -71,7 +72,9 @@ class MeView(ApiView):
                              # False: el personal ha apagado SNP en la app; la app lo oculta y envía a la web.
                              "snp_in_app": snp_service.app_enabled(),
                              # Rendimiento (datos del reloj): False mientras el personal no lo encienda.
-                             "performance": performance_switch.is_enabled()},
+                             "performance": performance_switch.is_enabled(),
+                             # Amigos (perfiles y partidos compartidos): igual.
+                             "friends": friends_switch.is_enabled()},
             "has_player": players.filter(user=user, club__in=[m.club_id for m in active]).exists(),
             "has_history": players.exists(),
         })

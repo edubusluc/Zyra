@@ -58,6 +58,19 @@ va autenticada con un **token de dispositivo**. El código está en `api/`; las 
 | `GET`/`DELETE /me/performance` | no | Rendimiento: comparativa del menú de inicio (con `ETag`) y borrarlo todo |
 | `DELETE /me/performance/pulse` | no | Rendimiento: borrar solo el pulso |
 | `GET`/`PATCH /me/performance/settings` | no | Rendimiento: permiso, pulso máximo e importación automática |
+| `GET /friends` | no | Amigos: portada (perfil, partidos por aceptar, balance, solicitudes y avisos sin leer) |
+| `GET`/`PATCH /friends/profile` | no | Amigos: mi perfil (público o privado y qué enseña); `preview=1`, como lo ve otra persona |
+| `GET /friends/people` | no | Amigos: buscador (`q`, solo equipo y amigos) y mis listas (`list`) |
+| `GET /friends/people/<id>` (`/matches`, `/followers`, `/following`) | no | Amigos: perfil de una persona, los partidos que enseña y sus listas |
+| `POST`/`DELETE /friends/people/<id>/follow` y `DELETE …/follower` | no | Amigos: seguir, dejar de seguir y quitar a un seguidor |
+| `POST /friends/people/<id>/block` y `…/report`; `GET /friends/blocked`, `DELETE /friends/blocked/<id>` | no | Amigos: bloquear, denunciar y desbloquear |
+| `GET /friends/follow-requests` y `POST /friends/follow-requests/<id>` | no | Amigos: quién quiere seguirme y responder |
+| `POST /friends/link` y `GET`/`POST /friends/link/<token>` | no | Amigos: enlace o QR para que alguien me siga (24 horas) |
+| `GET`/`POST /friends/notices` | no | Amigos: avisos y marcarlos como leídos |
+| `GET`/`POST /friends/matches` | no | Amigos: mis partidos (o `list=requests`, por aceptar) y apuntar uno |
+| `GET`/`PUT`/`DELETE /friends/matches/<id>` | no | Amigos: ver un partido, corregirlo y borrarlo o «Yo no jugué» |
+| `POST /friends/matches/<id>/answer` y `…/players/<puesto>/proposal` | no | Amigos: aceptar, proponer otro resultado y resolver la propuesta |
+| `POST /friends/matches/<id>/players/<puesto>/link` y `GET`/`POST /friends/invites/<token>` | no | Amigos: enlace de un solo uso para quien no tiene cuenta |
 | `GET /me/stats` | no | «Yo» (Mis estadísticas): lo de la persona en todas sus fichas (o solo las de un equipo con `team`), con filtros `season` y `match_type`. Con `ETag` |
 | `GET /teams/<id>/stats/team` | no | Estadísticas · Equipo del equipo `<id>` (cualquier miembro): balance, forma, puntos, sets, récords, plantilla, SNP y asistencia. Con `ETag` |
 | `GET /teams/<id>/stats/players/<player_id>` | no | Ficha de un jugador de la plantilla (la de «Yo» si es el propio): cabecera, cifras, temporadas, sets, convocatorias, compañeros, frente a la plantilla, SNP y partidos. Filtros `season` y `match_type`. Con `ETag` |
@@ -90,7 +103,7 @@ va autenticada con un **token de dispositivo**. El código está en `api/`; las 
 ```json
 {"state": "ok", "user": {"username": "capi", "display_name": "Ana", "email": "capi@example.com"}, "season": "2026-2027",
  "teams": [{"id": "CLB…", "name": "Club Norte", "role": "admin", "can_manage": true, "can_admin": true, "competition": "snp", "…": "…"}],
- "suspended_clubs": [], "capabilities": {"can_manage_any": true, "can_admin_any": true, "multi_team": false, "snp_in_app": true, "performance": false}, "has_player": true, "has_history": true}
+ "suspended_clubs": [], "capabilities": {"can_manage_any": true, "can_admin_any": true, "multi_team": false, "snp_in_app": true, "performance": false, "friends": false}, "has_player": true, "has_history": true}
 ```
 
 `state`, `teams` (con los mismos campos que en `/home` más `can_admin`, verdadero para el capitán), `suspended_clubs`, `has_player` y `has_history` se calculan igual que en `/home`.
@@ -120,13 +133,44 @@ Son datos de salud y siempre de quien pregunta. Mientras `capabilities.performan
 - `match_problem`: `null`, `not_available` (no está convocada, es suplente o ya no existe) o `taken` (ya hay otra grabación). En los dos casos la grabación se guarda como pendiente.
 - 410 `recording_discarded`: la persona la borró; no reintentes. `"restore": true` la recupera si ella lo pide.
 
-**Ver.** `GET /me/recordings` da 20 por página con `pending`, `seasons` y, en cada una, `type` (`pending`, `training`, `friendly` o `competitive`), tiempos, `calories` (con `per_hour`), `pulse`, `effort` (% en `low`, `mid`, `high`), `match`, `result` (sets `[propios, rivales]`), `won`, `partner`, `game` y `rivals`. Las pendientes añaden `suggested_matches` (los de ese día) y `expires`. El detalle añade `pulse.curve`, `effort_seconds`, `max_pulse`, `phases` (pulso de inicio, mitad y final), `sets` con `sets_origin` (`adjusted`, `marked`, `estimated` o `null`: enseña `phases`) y `average` (la media de los demás partidos de su lado).
+**Ver.** `GET /me/recordings` da 20 por página con `pending`, `seasons` y, en cada una, `type` (`pending`, `training`, `friendly` o `competitive`), tiempos, `calories` (con `per_hour`), `pulse`, `effort` (% en `low`, `mid`, `high`), `match`, `result` (sets `[propios, rivales]`), `won`, `partner`, `game`, `rivals` y `friend_match`. Filtros: `type`, `season`, `day` (`2026-12-17`: lo grabado ese día, para proponerlo al apuntar un partido) y `friend_match` (la grabación de ese partido). Las pendientes añaden `suggested_matches` (los de ese día) y `expires`. El detalle añade `pulse.curve`, `effort_seconds`, `max_pulse`, `phases` (pulso de inicio, mitad y final), `sets` con `sets_origin` (`adjusted`, `marked`, `estimated` o `null`: enseña `phases`) y `average` (la media de los demás partidos de su lado).
 
-**Completar.** `PATCH /me/recordings/<uuid>`: `kind` (`training`, o `team_match` con `match`); en un entrenamiento, `result` (hasta 3 sets terminados con las reglas del pádel; puede quedarse en uno o en 1-1), `partner` y `rivals` (lista de uno o dos nombres); en cualquiera, `set_starts` (`null` quita el ajuste). 409 `match_not_available` o `match_taken` (con `recording_id`; `"replace": true` deja la otra pendiente). Las pendientes se borran a los 30 días.
+**Completar.** `PATCH /me/recordings/<uuid>`: `kind` (`training`, o `team_match` con `match`); en un entrenamiento, `friend_match` (el `id` de un partido de Amigos que la persona ha aceptado; `null` lo separa; 409 `match_not_available` o `match_taken`) o `result` (hasta 3 sets terminados con las reglas del pádel; puede quedarse en uno o en 1-1), `partner` y `rivals` (lista de uno o dos nombres); en cualquiera, `set_starts` (`null` quita el ajuste). 409 `match_not_available` o `match_taken` (con `recording_id`; `"replace": true` deja la otra pendiente). 409 `match_shared`: en el partido hay más cuentas y se cambia en Amigos. Las pendientes se borran a los 30 días.
 
 **Comparar.** `GET /me/performance` (`season` opcional, `all` por defecto): `competitive` y `friendly` (amistosos y entrenamientos), `all`, `ready` (los dos lados llegan a `min_matches`), `last` (con `average`), `pending` y `settings`. Cada media: `matches`, `with_pulse`, `pulse_avg`, `pulse_max`, `effort`, `thirds`, `play_seconds`, `calories_active`, `calories_total`, `calories_per_hour`, `won` y `decided`.
 
-**Borrar.** `DELETE /me/recordings/<uuid>` (también «No es de pádel»), `DELETE /me/performance/pulse` y `DELETE /me/performance`. Lo borrado no vuelve al reimportar.
+**Borrar.** `DELETE /me/recordings/<uuid>` (también «No es de pádel»), `DELETE /me/performance/pulse` y `DELETE /me/performance`. Lo borrado no vuelve al reimportar. El partido de un entrenamiento se conserva en Amigos si está encendido.
+
+### Amigos (perfiles y partidos compartidos)
+Mientras `capabilities.friends` de `/me` sea falso, todo responde 403 `friends_off`. Funciona sin equipo. **Ninguna respuesta de Amigos lleva datos del reloj ni dice si alguien grabó un partido**: para enseñar «Tu reloj» en la ficha, la app pide `GET /me/recordings?friend_match=<id>`, que solo devuelve lo propio. La hora de un partido la escribe la persona; no la rellenes con la de la grabación.
+
+**Entrar.** Hasta que la persona elige, `GET /friends` da `profile: null`, `name` y `requests_count`, y lo demás responde 409 `choose_visibility`. `PATCH /friends/profile` con `{"public": true|false}` crea el perfil (201); después cambia también `show_matches` y `show_balance`, que nacen apagados. Pasar a público acepta las solicitudes pendientes.
+
+**Personas.** Cada una: `id`, `name`, `photo` (`null` por ahora), `has_profile`, `public`, `following` (`yes`, `requested` o `no`), `follows_you`, `friend` (se siguen los dos), `team` (equipo común o `null`) y `matches` (los aceptados por los dos). El `id` de un compañero que no ha entrado en Amigos es el de su membresía: sirve para apuntarle un partido, no para seguirle (409 `no_profile`). `GET /friends/people?q=` busca solo entre compañeros de equipo y amigos; sin `q`, `list` es `following`, `followers`, `friends` o `team`. Listas de 20 en 20 con `page`, `pages` y `total`.
+
+**Perfil.** `GET /friends/people/<id>`: `person`, `counts`, `visible`, `shows_matches`, `balance` (`null` si no lo enseña) y `with_you` (`together` y `against`, con los partidos que habéis aceptado los dos). Un balance es `matches`, `ready`, `won`, `lost` y `form` (los últimos cinco, `true` si ganó); por debajo de 3 partidos con ganador, `ready` es falso y solo dice cuántos hay. Un perfil privado que no sigues da `visible: false`; sus partidos y listas, 404. En `/matches`, cada fila es `date`, `result`, `won`, `partner`, `rivals` e `id` (solo si lo juegas): sale el nombre de quien aceptó el partido y tiene un perfil que puedes ver; los demás, «Jugador». Solo aparecen partidos que ha aceptado otra cuenta. En las listas de otra persona, `hidden` cuenta los perfiles que no puedes ver.
+
+**Seguir.** `POST …/follow` responde `following`: `yes` (público) o `requested` (privado). Pide el email confirmado (403 `email_unverified`). `POST /friends/link` da `token` y `expires` (24 horas; el anterior deja de valer); quien lo abre con `POST /friends/link/<token>` sigue al momento, aunque el perfil sea privado. Bloquear corta las dos direcciones: para el otro, `not_found`. `reason` de una denuncia: `identity`, `name`, `fake_matches`, `harassment` u `other`.
+
+**Apuntar.** `POST /friends/matches` (y `PUT` para corregir, con el mismo cuerpo entero):
+
+```json
+{"date": "2026-12-17", "time": "20:00", "place": "Club Los Olivos", "result": [[6, 3], [6, 4]],
+ "partner": {"id": "PRO…"}, "rivals": [{"id": "PRO…"}, {"name": "Dani Mora"}]}
+```
+
+- `rivals` son siempre dos; un hueco es `null`. `time`, `place` y `result` son opcionales. Día: de los últimos 30 (`invalid_day`).
+- Por `id` solo compañeros de equipo y amigos (409 `cannot_add_player`), una vez cada uno (400 `repeated_player`).
+- 409 `duplicate_match` (con `match_id`): ya hay uno ese día con los mismos; repite con `"confirm": true`.
+- Al corregir el día o el resultado, los demás lo aceptan otra vez y mientras conservan lo anterior (`previous`). 409 `player_accepted` si se quita a quien ya aceptó.
+
+**Un partido**, desde quien pregunta: `id`, `version`, `date`, `time`, `place`, `result` (`[propios, rivales]`), `won`, `pairs` (su pareja primero, él delante; cada puesto: `slot`, `id`, `name`, `photo`, `me`, `state` y `can_invite`), `noted_by`, `noted_at`, `state` (`author`, `pending`, `accepted` o `disputed`), `counts`, `previous`, `expires`, `proposed`, `proposals` (solo para quien lo apuntó) y `can_accept`, `can_propose`, `can_leave`, `can_edit` y `can_delete`. El `state` de un puesto es además `expired` o `null` (sin cuenta). 404 si no lo juegas.
+
+**Responder.** `POST …/answer` con `{"version"}` acepta; con `result` propone otro, desde su lado (409 `same_result`), y no le cuenta mientras se resuelve. 409 `match_changed`: cambió después de verlo; vuelve a pedirlo. Quien lo apuntó resuelve en `…/players/<puesto>/proposal` con `{"accept", "result"}`, el `result` de `proposals`. Una petición caduca a los 30 días. `DELETE` es «Yo no jugué» o, para quien lo apuntó, «Borrar partido»: quien lo aceptó lo conserva.
+
+**Sin cuenta.** `POST …/players/<puesto>/link` da un `token` de un solo uso (7 días). `GET /friends/invites/<token>` enseña quién lo apuntó, el día y el resultado, sin más nombres; `POST` con `{"version"}` ocupa el puesto y lo acepta (409 `already_in_match`). 410 `link_expired` si caducó.
+
+**Avisos.** `kind`: `follow`, `follow_request`, `follow_accepted`, `match_added`, `match_changed`, `match_accepted`, `match_left`, `proposed`, `proposal_accepted` y `proposal_rejected`; `text` ya viene escrito. Salen también como notificación del iPhone, salvo `match_accepted`, `match_left` y `follow_accepted`. Nunca por correo.
 
 ### `GET /me/stats` y `GET /teams/<id>/stats/team`
 Estadísticas de solo lectura para la app. No calculan nada propio: juntan lo que ya calculan las funciones de `data_analyse` (las mismas que la web), así que las cifras coinciden. Filtros por parámetro (la API no tiene sesión): `season` (`2025-2026` o `all`; sin ella, la temporada actual si hay partidos en ella y, si no, `all`) y `match_type` (`competitivo` por defecto, `todos`, `amistoso` o un tipo concreto); un valor desconocido responde 400 `invalid`. En Equipo, `lado` y `orden` ordenan la tabla de plantilla como en la web. Ambas llevan `ETag`.
@@ -377,6 +421,8 @@ Respuesta 200: `{"deleted": true}`. Revoca todos los dispositivos y borra la cue
 | 403 | `apple_email_unverified`, `google_email_unverified`, `email_blocked` | Ver `/auth/apple` y `/auth/google` |
 | 404 | `not_found` | Ruta desconocida, o Apple o Google sin configurar |
 | 405 | `method_not_allowed` | Método no permitido (`Allow` lo indica) |
+| 403 | `performance_off`, `friends_off` | Rendimiento o Amigos apagados por el personal |
+| 410 | `link_expired` | Enlace de Amigos caducado |
 | 410 | `invitation_invalid` | Invitación usada, caducada o club suspendido |
 | 409 | `invitation_error` | La invitación no se puede aceptar |
 | 409 | `account_blocked`, `apple_account_unconfirmed`, `apple_no_account`, `apple_account_exists`, `space_taken` | Ver cada endpoint |

@@ -15,7 +15,8 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.utils.translation import gettext as _
 
-from performance import calc, matches as performance_matches, queries, results as performance_results, services, switch
+from friends import results as match_results
+from performance import calc, matches as performance_matches, queries, services, switch
 from performance.models import PulseCurve, Recording
 
 from .errors import ApiError
@@ -142,7 +143,7 @@ def _training_sets(value):
         for games in pair:
             _integer(games, "result", 0, 99)
     try:
-        return performance_results.clean_sets(value)
+        return match_results.clean_sets(value)
     except ValidationError as error:
         raise ApiError("invalid_field", error.messages[0], 400) from error
 
@@ -190,6 +191,8 @@ def _row(recording, result):
         "partner": result["partner"] or None,
         "game": result["game"],
         "rivals": result["rivals"],
+        # Solo lo ve el dueño de la grabación; el partido no dice en ningún sitio que se grabó.
+        "friend_match": recording.friend_match.public_id if recording.friend_match and recording.kind == Recording.TRAINING else None,
     }
 
 
@@ -296,14 +299,19 @@ class RecordingsView(PerformanceView):
 
     def get(self, request):
         """
-        Filtros: ``type`` (``competitive``, ``friendly``, ``training`` o ``pending``), ``season`` (``2026-2027`` o ``all``) y
-        ``page``. Responde ``recordings``, ``pending`` (cuántas esperan), ``season``, ``seasons``, ``page`` y ``pages``.
+        Filtros: ``type`` (``competitive``, ``friendly``, ``training`` o ``pending``), ``season`` (``2026-2027`` o ``all``), ``day``
+        (``2026-12-17``: lo grabado ese día, para proponerlo al apuntar un partido), ``friend_match`` (la de ese partido) y ``page``. Responde ``recordings``, ``pending`` (cuántas esperan), ``season``, ``seasons``, ``page`` y ``pages``.
         """
         kind = request.GET.get("type", "")
         if kind and kind not in queries.TYPES:
             raise invalid("type")
         everything = list(queries.recordings(request.user))
         found, season, seasons = _season_filter(request, everything)
+        day, friend_match = request.GET.get("day", ""), request.GET.get("friend_match", "")
+        if day:
+            found = [r for r in found if timezone.localtime(r.started_at).date().isoformat() == day]
+        if friend_match:
+            found = [r for r in found if r.friend_match and r.friend_match.public_id == friend_match]
         page = Paginator([r for r in found if not kind or r.category == kind], PAGE_SIZE).get_page(request.GET.get("page"))
         return json_ok({"recordings": _rows(request.user, list(page)), "season": season, "seasons": seasons, "type": kind,
                         "pending": sum(r.kind == Recording.PENDING for r in everything),
@@ -337,8 +345,9 @@ class RecordingView(PerformanceView):
     def patch(self, request, workout_id):
         """
         Dice qué es la grabación (``kind`` y, si es de equipo, ``match``) y la completa: en un entrenamiento ``result``, ``partner`` y
-        ``rivals``; en cualquiera, ``set_starts`` (null vuelve a los marcados o estimados). 409 ``match_not_available`` o
-        ``match_taken`` (con ``recording_id``); ``replace: true`` deja la otra pendiente.
+        ``rivals``, o ``friend_match`` (el id de un partido de Amigos que ha aceptado; null lo separa); en cualquiera, ``set_starts``
+        (null vuelve a los marcados o estimados). 409 ``match_not_available`` o ``match_taken`` (con ``recording_id``); ``replace:
+        true`` deja la otra pendiente. 409 ``match_shared`` si el partido tiene más cuentas: se cambia en Amigos.
         """
         body = self.json_body(request)
         try:
@@ -352,6 +361,8 @@ class RecordingView(PerformanceView):
         except services.MatchTaken as error:
             raise ApiError("match_taken", _("Ya hay otra grabación de ese enfrentamiento."), 409,
                            extra={"recording_id": str(error.recording.workout_id)}) from error
+        except services.SharedMatch as error:
+            raise ApiError("match_shared", _("Este partido lo compartes con otras personas. Cámbialo en Amigos."), 409) from error
         except IntegrityError as error:
             raise ApiError("match_taken", _("Ya hay otra grabación de ese enfrentamiento."), 409) from error
         return json_ok({"recording": _detail(_own(request, workout_id))})
@@ -377,9 +388,12 @@ class RecordingView(PerformanceView):
     @staticmethod
     def _complete(recording, body):
         """Aplica los datos opcionales; resultado, compañero y rivales solo se escriben en un entrenamiento."""
-        for name in ("result", "partner", "rivals"):
+        for name in ("result", "partner", "rivals", "friend_match"):
             if name in body and recording.kind != Recording.TRAINING:
                 raise invalid(name)
+        if "friend_match" in body:
+            services.link_friend_match(recording, text_field(body, "friend_match", required=False, max_length=40),
+                                       replace=body.get("replace") is True)
         changes = {}
         if "result" in body:
             changes["sets"] = _training_sets(body["result"])

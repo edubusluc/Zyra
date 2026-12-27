@@ -1,5 +1,5 @@
 """
-Resultado de un entrenamiento, con las reglas de ``match.scoring``: al mejor de tres sets. A diferencia de un enfrentamiento puede
+Resultado de un partido apuntado por una persona (un entrenamiento o un partido con amigos), con las reglas de ``match.scoring``: al mejor de tres sets. A diferencia de un enfrentamiento puede
 quedarse en uno o en 1-1, porque se acabó la hora de pista, pero cada set apuntado está terminado.
 """
 from django.core.exceptions import ValidationError
@@ -29,3 +29,9 @@ def clean_sets(pairs):
     if len(played) == MAX_SETS and scoring.set_winner(*played[0]) == scoring.set_winner(*played[1]):
         raise ValidationError(_("Set 3: no se juega si la misma pareja ha ganado los dos primeros sets. Déjalo vacío."))
     return [list(pair) for pair in played]
+
+
+def sets_won(scores):
+    """True, False o None (empate o sin sets) según quién ganó más sets."""
+    own, rival = sum(a > b for a, b in scores), sum(b > a for a, b in scores)
+    return None if own == rival else own > rival

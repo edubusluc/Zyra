@@ -20200,3 +20200,203 @@ msgstr "A match has three sets at most."
 
 msgid "Escribe los juegos de cada set con números."
 msgstr "Enter the games of each set as numbers."
+
+#: friends/notices.py
+#, python-format
+msgid "%(name)s te sigue"
+msgstr "%(name)s follows you"
+
+#: friends/notices.py
+#, python-format
+msgid "%(name)s quiere seguirte"
+msgstr "%(name)s wants to follow you"
+
+#: friends/notices.py
+#, python-format
+msgid "Ya sigues a %(name)s"
+msgstr "You now follow %(name)s"
+
+#: friends/notices.py
+#, python-format
+msgid "%(name)s ha apuntado un partido contigo"
+msgstr "%(name)s logged a match with you"
+
+#: friends/notices.py
+#, python-format
+msgid "%(name)s ha corregido un partido vuestro"
+msgstr "%(name)s corrected a match of yours"
+
+#: friends/notices.py
+#, python-format
+msgid "%(name)s ha aceptado el partido"
+msgstr "%(name)s accepted the match"
+
+#: friends/notices.py
+#, python-format
+msgid "%(name)s dice que no jugó el partido"
+msgstr "%(name)s says they didn't play the match"
+
+#: friends/notices.py
+#, python-format
+msgid "%(name)s propone otro resultado"
+msgstr "%(name)s suggests a different result"
+
+#: friends/notices.py
+#, python-format
+msgid "%(name)s ha aceptado tu resultado"
+msgstr "%(name)s accepted your result"
+
+#: friends/notices.py
+#, python-format
+msgid "%(name)s mantiene el resultado que apuntó"
+msgstr "%(name)s keeps the result they logged"
+
+#: friends/services.py
+msgid "Cada persona solo puede ocupar un puesto."
+msgstr "Each person can only take one place."
+
+#: friends/services.py
+msgid "Confirma tu email para apuntar partidos con otras personas."
+msgstr "Confirm your email to log matches with other people."
+
+#: friends/services.py
+msgid "Escribe el resultado o con quién jugaste."
+msgstr "Enter the result or who you played with."
+
+#: friends/services.py
+msgid "Quien ya aceptó el partido no se puede cambiar."
+msgstr "Someone who has already accepted the match can't be changed."
+
+#: friends/services.py
+msgid "El partido ha cambiado. Míralo otra vez antes de responder."
+msgstr "The match has changed. Look at it again before answering."
+
+#: friends/services.py
+msgid "Este partido ya no se puede aceptar."
+msgstr "This match can no longer be accepted."
+
+#: friends/services.py
+msgid "No se puede proponer otro resultado en este partido."
+msgstr "You can't suggest a different result for this match."
+
+#: friends/services.py
+msgid "Ese ya es el resultado del partido."
+msgstr "That is already the match result."
+
+#: friends/services.py
+msgid "Ese puesto ya lo ocupa alguien con cuenta."
+msgstr "Someone with an account already has that place."
+
+#: friends/services.py
+msgid "Este enlace ha caducado. Pide uno nuevo."
+msgstr "This link has expired. Ask for a new one."
+
+#: friends/services.py
+msgid "Ya estás en este partido."
+msgstr "You are already in this match."
+
+#: friends/services.py
+msgid "Solo puedes poner a compañeros de equipo y amigos. A los demás, escribe su nombre."
+msgstr "You can only add teammates and friends. For anyone else, type their name."
+
+#: friends/services.py
+msgid "Solo puede cambiarlo quien lo apuntó. Puedes proponer otro resultado."
+msgstr "Only the person who logged it can change it. You can suggest a different result."
+
+#: friends/services.py
+#, python-format
+msgid "El partido tiene que ser de los últimos %(days)s días."
+msgstr "The match must be from the last %(days)s days."
+
+#: friends/services.py
+msgid "Ya hay un partido ese día con los mismos jugadores."
+msgstr "There is already a match that day with the same players."
+
+#: friends/people.py
+msgid "Es tu propio perfil."
+msgstr "This is your own profile."
+
+#: friends/people.py
+msgid "Esa persona todavía no ha entrado en Amigos."
+msgstr "That person hasn't joined Friends yet."
+
+#: friends/people.py
+msgid "Confirma tu email para seguir a otras personas."
+msgstr "Confirm your email to follow other people."
+
+#: friends/people.py
+msgid "Elige si tu perfil es público o privado."
+msgstr "Choose whether your profile is public or private."
+
+#: friends/models.py
+msgid "Se hace pasar por otra persona"
+msgstr "Pretends to be someone else"
+
+#: friends/models.py
+msgid "Nombre o foto ofensivos"
+msgstr "Offensive name or photo"
+
+#: friends/models.py
+msgid "Apunta partidos falsos"
+msgstr "Logs fake matches"
+
+#: friends/models.py
+msgid "Me molesta o me acosa"
+msgstr "Bothers or harasses me"
+
+#: friends/models.py
+msgid "Otro motivo"
+msgstr "Another reason"
+
+#: friends/models.py
+msgid "Por aceptar"
+msgstr "To accept"
+
+#: friends/models.py
+msgid "Aceptado"
+msgstr "Accepted"
+
+#: friends/models.py
+msgid "Propone otro resultado"
+msgstr "Suggests a different result"
+
+#: api/push_friends.py
+msgid "Amigos"
+msgstr "Friends"
+
+#: api/push_friends.py
+#, python-format
+msgid "%(day)s de %(month)s"
+msgstr "%(month)s %(day)s"
+
+#: api/views_friends.py
+msgid "Amigos todavía no está disponible."
+msgstr "Friends is not available yet."
+
+#: api/views_performance.py
+msgid "Este partido lo compartes con otras personas. Cámbialo en Amigos."
+msgstr "You share this match with other people. Change it in Friends."
+
+#: backoffice/views.py
+msgid "Amigos activado."
+msgstr "Friends turned on."
+
+#: backoffice/views.py
+msgid "Amigos apagado: nadie puede entrar y no se borra nada."
+msgstr "Friends turned off: nobody can get in and nothing is deleted."
+
+#: backoffice/templates/backoffice/services.html
+msgid "Apagado"
+msgstr "Off"
+
+#: backoffice/templates/backoffice/services.html
+msgid "Son los perfiles, los seguidores y los partidos que unos jugadores apuntan y otros aceptan. Apagado, nadie puede entrar y no se borra nada. El personal no ve los partidos ni a quién sigue cada persona. Antes de activarlo, la política de privacidad debe explicarlo."
+msgstr "These are the profiles, followers and matches that some players log and others accept. When off, nobody can get in and nothing is deleted. Staff can't see the matches or who each person follows. Before turning it on, the privacy policy must explain it."
+
+#: backoffice/templates/backoffice/services.html
+msgid "Apagar Amigos"
+msgstr "Turn Friends off"
+
+#: backoffice/templates/backoffice/services.html
+msgid "Activar Amigos"
+msgstr "Turn Friends on"

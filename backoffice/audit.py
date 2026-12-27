@@ -42,6 +42,7 @@ ACTIONS = {
     "job.run": "Proceso lanzado a mano",
     "service.snp": "Servicio de SNP",
     "service.performance": "Rendimiento (datos del reloj)",
+    "service.friends": "Amigos",
     "photo.approve": "Foto validada",
     "photo.delete": "Foto eliminada",
     "email.block": "Email bloqueado",

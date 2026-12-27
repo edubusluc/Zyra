@@ -75,4 +75,23 @@
         {% endif %}
     </form>
 </section>
+
+<section class="z-panel" id="friends">
+    <h2 class="h5">{% translate "Amigos" %}
+        {% if friends_enabled %}<span class="z-badge z-badge--lime">{% translate "Activo" %}</span>{% else %}<span class="z-badge z-badge--danger">{% translate "Apagado" %}</span>{% endif %}
+    </h2>
+    <p class="text-muted">{% translate "Son los perfiles, los seguidores y los partidos que unos jugadores apuntan y otros aceptan. Apagado, nadie puede entrar y no se borra nada. El personal no ve los partidos ni a quién sigue cada persona. Antes de activarlo, la política de privacidad debe explicarlo." %}</p>
+    {% if friends_switch.changed_at %}<ul class="mb-3"><li>{% blocktranslate with date=friends_switch.changed_at|date_day_time user=friends_switch.changed_by.username|default:"—" %}Último cambio: {{ date }} por {{ user }}.{% endblocktranslate %}{% if friends_switch.reason %} {% translate "Motivo" %}: {{ friends_switch.reason }}{% endif %}</li></ul>{% endif %}
+    <form method="post" action="{% url 'backoffice:service_friends_toggle' %}" class="bo-filters" data-loading-text="{% translate 'Guardando el servicio…' %}">
+        {% csrf_token %}
+        {% if friends_enabled %}
+        <input type="hidden" name="action" value="disable">
+        <input type="text" name="reason" maxlength="300" class="form-control" placeholder="{% translate 'Motivo (opcional, solo lo ve el personal)' %}" aria-label="{% translate 'Motivo' %}">
+        <button class="btn btn-outline-danger"><i class="fa-solid fa-power-off" aria-hidden="true"></i> {% translate "Apagar Amigos" %}</button>
+        {% else %}
+        <input type="hidden" name="action" value="enable">
+        <button class="btn btn-primary"><i class="fa-solid fa-power-off" aria-hidden="true"></i> {% translate "Activar Amigos" %}</button>
+        {% endif %}
+    </form>
+</section>
 {% endblock %}

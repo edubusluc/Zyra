@@ -71,6 +71,7 @@ urlpatterns = [
     path("services/snp/toggle/", views.service_snp_toggle, name="service_snp_toggle"),
     path("services/snp-app/toggle/", views.service_snp_app_toggle, name="service_snp_app_toggle"),
     path("services/performance/toggle/", views.service_performance_toggle, name="service_performance_toggle"),
+    path("services/friends/toggle/", views.service_friends_toggle, name="service_friends_toggle"),
     path("users/", views.user_list, name="user_list"),
     path("users/<int:user_id>/", views.user_detail, name="user_detail"),
     path("users/<int:user_id>/photos/delete/", views.user_photos_delete, name="user_photos_delete"),

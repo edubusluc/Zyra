@@ -19,7 +19,7 @@ User ─┬─< Membership >── Club ──1:1── SnpAccount
 Todos los modelos de dominio heredan `core.public_id.PublicIdModel` (campo `public_id` = prefijo
 de 3 letras + 12 aleatorios; tabla de prefijos en `Readme.md` § Identificadores públicos). El `pk`
 entero sigue siendo la clave de los FK. Excepciones sin `public_id`: `backoffice.UserActivity`,
-`RequestMetric`, `ScheduledJob`, `QueryLog`, `friends.FriendMatchPlayer` y los modelos de `performance`.
+`RequestMetric`, `ScheduledJob`, `QueryLog`, `friends.FriendMatchPlayer`, `friends.Follow`, `friends.Notice` y los modelos de `performance`.
 
 ## Modelos por app
 
@@ -114,10 +114,13 @@ entero sigue siendo la clave de los FK. Excepciones sin `public_id`: `backoffice
 
 ### friends (`friends/models.py`)
 
-Partidos que una persona apunta por su cuenta, sin club. No importa `performance` ni tiene relación con una grabación (`friends/tests.py`), y la consola SQL no puede leer estas tablas.
+Perfiles, seguidores y partidos entre cuentas, sin club. No importa `performance` ni tiene relación con una grabación (`friends/tests.py`), y la consola SQL no puede leer estas tablas.
 
-- **FriendMatch**: `creator` (`CASCADE`), `played_on` (solo el día: la hora grabada diría cuándo empezó a medir el reloj) y `sets` (`[primera pareja, segunda pareja]`). `seen_by(user)` lo da desde el lado de quien lo jugó, o None.
-- **FriendMatchPlayer**: puesto `slot` (1 quien lo apunta, 2 su pareja, 3 y 4 los rivales; único por partido) con cuenta (`user`, `SET_NULL`, una vez por partido) o nombre escrito.
+- **FriendProfile** (`PRO`, 1:1 con la cuenta, solo desde que elige): `public`, `show_matches`, `show_balance` y el enlace para seguirle (`link_token`, `link_expires_at`).
+- **Follow**: `follower` → `followed`, único; sin `accepted` es una solicitud. **Block** (`BLO`): `blocker` y `blocked`, vale en las dos direcciones. **Report** (`DEN`): denuncia con motivo cerrado, sin texto libre. Las tres se borran con cualquiera de las dos cuentas.
+- **FriendMatch**: `creator` (`SET_NULL`: sin él, lo conservan quienes lo aceptaron), `played_on`, `start_time` y `place` (los escribe la persona, nunca salen de la grabación), `sets` (`[primera pareja, segunda pareja]`), `version` y `refused` (quienes dijeron «Yo no jugué»). `seen_by(user)` lo da desde su lado y con lo que aceptó, o None si no le cuenta.
+- **FriendMatchPlayer**: puesto `slot` (1 quien lo apunta, 2 su pareja, 3 y 4 los rivales; único por partido) con cuenta (`user`, `SET_NULL`, una vez por partido) o nombre escrito. Con cuenta: `state` (`pending`, `accepted`, `disputed`), `asked_at`, `counted_on` y `counted_sets` (lo que le cuenta) y `proposed_sets`; sin cuenta puede llevar un enlace de un solo uso.
+- **Notice**: aviso para `user` de lo que hizo `actor`, con el partido si lo hay. Se borra a los 90 días. Al eliminar una cuenta, `friends.services.leave_every_match` (señal) la saca de sus partidos.
 
 ### performance (`performance/models.py`)
 

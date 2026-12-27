@@ -41,6 +41,7 @@ class Recording(models.Model):
     ZYRA, APPLE = "zyra", "apple"
     SOURCES = [(ZYRA, "Zyra"), (APPLE, "Apple")]
     PENDING, TRAINING, TEAM_MATCH = "pending", "training", "team_match"
+    NO_TRAINING_DATA = {"sets": [], "partner": "", "rivals": []}
     KINDS = [(PENDING, _("Pendiente")), (TRAINING, _("Entrenamiento")), (TEAM_MATCH, _("Enfrentamiento"))]
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="recordings")
@@ -112,8 +113,7 @@ class Recording(models.Model):
     @property
     def training_data(self):
         """Resultado y nombres de un entrenamiento, desde su dueño: ``{"sets", "partner", "rivals"}`` (vacíos si no los hay)."""
-        seen = self.friend_match.seen_by(self.user) if self.friend_match else None
-        return seen or {"sets": [], "partner": "", "rivals": []}
+        return (self.friend_match.seen_by(self.user) if self.friend_match else None) or self.NO_TRAINING_DATA
 
     def copy_match(self, match):
         """Guarda la copia de la fecha, el rival y el tipo del enfrentamiento."""

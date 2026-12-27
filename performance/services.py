@@ -4,8 +4,9 @@ import datetime
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
+from friends import switch as friends_switch
 from friends.models import FriendMatch
-from friends.services import save_match
+from friends.services import is_private, save_match
 
 from . import calc
 from .matches import linkable_match
@@ -30,8 +31,12 @@ class MatchUnavailable(Exception):
     """El enfrentamiento no existe o la persona no está convocada."""
 
 
+class SharedMatch(Exception):
+    """El partido del entrenamiento lo comparten más cuentas: se cambia en Amigos."""
+
+
 class MatchTaken(Exception):
-    """Ya hay otra grabación de la persona en ese enfrentamiento (``recording``)."""
+    """Ya hay otra grabación de la persona en ese enfrentamiento o partido (``recording``)."""
 
     def __init__(self, recording):
         """Guarda la grabación que lo ocupa."""
@@ -87,17 +92,48 @@ def link_match(recording, public_id, replace=False):
     recording.kind, recording.pending_since = Recording.TEAM_MATCH, None
     # Lo que se escribió como entrenamiento deja de valer: el resultado es el del enfrentamiento.
     if recording.friend_match:
-        recording.friend_match.delete()
+        _delete_match(recording.friend_match, recording.user)
         recording.friend_match = None
 
 
 def complete_training(recording, **changes):
     """
     Cambia ``sets``, ``partner`` o ``rivals`` de un entrenamiento (lo que no llega se queda igual). Se guardan en su partido, no en la
-    grabación, que solo apunta a él (sin guardarla).
+    grabación, que solo apunta a él (sin guardarla). Lanza ``SharedMatch`` si en el partido hay más cuentas.
     """
-    day = timezone.localtime(recording.started_at).date()
-    recording.friend_match = save_match(recording.user, day, match=recording.friend_match, **{**recording.training_data, **changes})
+    match = recording.friend_match
+    if match and match.seen_by(recording.user) is None:
+        match = None  # se quitó de ese partido: lo que escriba ahora es uno nuevo
+    if match and not is_private(match, recording.user):
+        raise SharedMatch
+    day = match.played_on if match else timezone.localtime(recording.started_at).date()
+    recording.friend_match = save_match(recording.user, day, match=match, **{**recording.training_data, **changes})
+
+
+def link_friend_match(recording, public_id, replace=False):
+    """
+    Une un entrenamiento al partido de Amigos ``public_id``, que la persona ha tenido que aceptar (sin guardar la grabación); con None
+    lo separa. Lanza ``MatchUnavailable`` o ``MatchTaken``; con ``replace``, la otra grabación se queda sin partido. El partido no se
+    entera: nadie más sabe que se grabó.
+    """
+    match = FriendMatch.objects.filter(public_id=public_id).first() if public_id else None
+    if public_id and (match is None or match.seen_by(recording.user) is None):
+        raise MatchUnavailable
+    other = Recording.objects.filter(user=recording.user, friend_match=match).exclude(pk=recording.pk).first() if match else None
+    if other:
+        if not replace:
+            raise MatchTaken(other)
+        Recording.objects.filter(pk=other.pk).update(friend_match=None)
+    recording.friend_match = match
+
+
+def _delete_match(match, user):
+    """
+    Borra el partido de una grabación si solo existía como apunte de ella. Con Amigos encendido se conserva: la persona lo tiene en su
+    lista y lo borra allí. Uno compartido no se borra nunca desde aquí.
+    """
+    if not friends_switch.is_enabled() and is_private(match, user):
+        match.delete()
 
 
 def store(user, workout_id, data, restore=False):
@@ -166,10 +202,15 @@ def _classify(recording, data):
 
 @transaction.atomic
 def delete_recordings(found):
-    """Borra las grabaciones de la consulta y lo que se apuntó en ellas (resultado y nombres); devuelve cuántas."""
-    rows = list(found.values_list("pk", "friend_match_id"))
-    Recording.objects.filter(pk__in=[pk for pk, _match in rows]).delete()
-    FriendMatch.objects.filter(pk__in=[match for _pk, match in rows if match]).delete()
+    """
+    Borra las grabaciones de la consulta y devuelve cuántas. Su partido se conserva si Amigos está encendido; si no, se borra con ellas
+    (``_delete_match``).
+    """
+    rows = list(found.select_related("user", "friend_match"))
+    Recording.objects.filter(pk__in=[r.pk for r in rows]).delete()
+    for r in rows:
+        if r.friend_match:
+            _delete_match(r.friend_match, r.user)
     return len(rows)
 
 
