@@ -179,6 +179,16 @@ def _check_day(day):
         raise ApiError("invalid_day", _("El partido tiene que ser de los últimos %(days)s días.") % {"days": PAST_DAYS}, 400)
 
 
+def _check_duplicate(circle, match, players, new_day):
+    """409 ``duplicate_match`` si ya hay otro igual ese día. Solo se mira si cambia el día o algún puesto."""
+    current = {p.slot: p for p in match.players.all()} if match.pk else {}
+    if not new_day and all(_same(current.get(slot), value) for slot, value in players.items()):
+        return
+    other = _duplicate(circle, match, players)
+    if other:
+        raise ApiError("duplicate_match", _("Ya hay un partido ese día con los mismos jugadores."), 409, extra={"match_id": other.public_id})
+
+
 @transaction.atomic
 def note(circle, data, match_id=None, confirm=False):
     """
@@ -197,11 +207,8 @@ def note(circle, data, match_id=None, confirm=False):
     result_changed = match.pk is not None and (new_day or match.sets != data["sets"])
     for name in ("played_on", "start_time", "place", "sets"):
         setattr(match, name, data[name])
-    current = {p.slot: p for p in match.players.all()} if match.pk else {}
-    if not confirm and (new_day or any(not _same(current.get(slot), value) for slot, value in players.items())):
-        other = _duplicate(circle, match, players)
-        if other:
-            raise ApiError("duplicate_match", _("Ya hay un partido ese día con los mismos jugadores."), 409, extra={"match_id": other.public_id})
+    if not confirm:
+        _check_duplicate(circle, match, players, new_day)
     match.save()
     _count_for_creator(match)
     seats_changed = _seat(match, players)
@@ -434,17 +441,19 @@ def export(user):
     out, found = [], list(matches_of(circle))
     known = names({p.user_id for m in found for p in m.players.all() if p.user_id})
     for match in found:
-        mine = match.slot_of(user)
-        out.append({"date": (mine.counted_on or match.played_on).isoformat(),
-                    "time": match.start_time.strftime("%H:%M") if match.start_time else None, "place": match.place, "state": mine.state,
-                    "noted_by_me": match.creator_id == user.pk, "counted_result": mine.from_side(mine.counted_sets),
+        place = match.slot_of(user)
+        out.append({"date": (place.counted_on or match.played_on).isoformat(),
+                    "time": match.start_time.strftime("%H:%M") if match.start_time else None, "place": match.place, "state": place.state,
+                    "noted_by_me": match.creator_id == user.pk, "counted_result": place.from_side(place.counted_sets),
                     "players": list(match_names(match, user, known, circle.blocked).values())})
     # Solo los bloqueos que hizo: que otra persona le haya bloqueado no se le dice.
     blocked = names(list(Block.objects.filter(blocker=user).values_list("blocked_id", flat=True)))
+    mine = None
+    if profile:
+        mine = {"public": profile.public, "show_matches": profile.show_matches, "show_balance": profile.show_balance,
+                "photo": profile.photo.url if profile.photo else None, "created_at": profile.created_at.isoformat()}
     return {
-        "profile": None if profile is None else {"public": profile.public, "show_matches": profile.show_matches,
-                                                 "show_balance": profile.show_balance,
-                                                 "photo": profile.photo.url if profile.photo else None, "created_at": profile.created_at.isoformat()},
+        "profile": mine,
         "counts": follow_counts(user), **lists, "blocked": sorted(blocked.values()),
         "reports": [{"reason": r.reason, "created_at": r.created_at.isoformat()} for r in Report.objects.filter(reporter=user)],
         "matches": out,

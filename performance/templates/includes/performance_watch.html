@@ -6,7 +6,7 @@
   <div class="z-pf-figures z-pf-watch-figures">{% for f in data.figures|slice:":4" %}<span><small>{{ f.label }}</small><b>{{ f.value }}</b></span>{% endfor %}</div>
   {% if data.has_curve %}
   {{ data.chart|json_script:"performance-recording" }}
-  <div class="z-pf-chart" data-chart="recording" role="img" aria-label="{% translate 'Tu pulso durante el partido' %}"><canvas aria-hidden="true"></canvas></div>
+  <div class="z-pf-chart" data-chart="recording" role="img" aria-label="{% translate 'Tu pulso durante el partido' %}"><canvas></canvas></div>
   {% include 'includes/performance_scripts.html' %}
   {% endif %}
   <div class="z-pf-buttons">

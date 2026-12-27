@@ -7,11 +7,11 @@
 {% if messages %}
 <div class="alert-message">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>
 {% endif %}
-<div class="z-segmented mb-3" role="group" aria-label="{% translate 'Estado' %}">
+<nav class="z-segmented mb-3" aria-label="{% translate 'Estado' %}">
     {% for value, label, n in filters %}
     <a href="?status={{ value }}" class="btn btn-sm {% if value == status %}active{% endif %}"{% if value == status %} aria-current="true"{% endif %}>{{ label }} ({{ n }})</a>
     {% endfor %}
-</div>
+</nav>
 <div class="z-table-wrap"><table class="table align-middle">
     <thead><tr><th>{% translate "Persona" %}</th><th>{% translate "Motivo" %}</th><th>{% translate "Personas que la denuncian" %}</th><th>{% translate "Denuncia de" %}</th><th>{% translate "Fecha" %}</th><th><span class="visually-hidden">{% translate "Acciones" %}</span></th></tr></thead>
     <tbody>
