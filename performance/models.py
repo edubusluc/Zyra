@@ -20,6 +20,8 @@ class PerformanceSettings(models.Model):
     consent_at = models.DateTimeField(null=True, blank=True)
     # Pulso máximo de la persona, para las zonas de esfuerzo. Nunca se guarda la edad ni la fecha de nacimiento.
     max_pulse = models.PositiveSmallIntegerField(null=True, blank=True)
+    # Apagado: de lo que se envíe se guardan el tiempo y las calorías, sin el pulso.
+    save_pulse = models.BooleanField(default=True)
     auto_import = models.BooleanField(default=True)
     # «Borrarlo todo»: los ejercicios terminados antes de este momento no se vuelven a importar solos.
     import_since = models.DateTimeField(null=True, blank=True)

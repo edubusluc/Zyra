@@ -1,0 +1,20 @@
+{% load i18n performance_format %}
+{# Tarjeta «Comparar» de la lista: dos partidos, sus curvas y sus cifras. js/performance-charts.js la cambia sin recargar. Recibe: pair (panels.pair) o nada. #}
+<section class="z-pf-card z-pf-pad z-pf-pair" aria-labelledby="pf-pair" data-compare>
+  <div class="z-pf-top"><h3 id="pf-pair">{% translate "Comparar" %}</h3></div>
+  {% if pair %}
+  {{ pair.chart|json_script:"performance-pair" }}
+  <div class="z-pf-pair-names">
+    <span><strong class="is-own">{{ pair.first.name }}</strong><small>{{ pair.first.type_name }} · {{ pair.first.recording.started_at|day_short }}</small></span>
+    <span><strong>{{ pair.second.name }}</strong><small>{{ pair.second.type_name }} · {{ pair.second.recording.started_at|day_short }}</small></span>
+  </div>
+  {% if pair.has_curves %}<div class="z-pf-chart" data-chart="pair" role="img" aria-label="{% translate 'Pulso de los dos partidos' %}"><canvas aria-hidden="true"></canvas></div>{% endif %}
+  <table class="z-pf-duel-table">
+    <caption class="visually-hidden">{% translate "Cifras de los dos partidos" %}</caption>
+    <thead class="visually-hidden"><tr><th scope="col">{{ pair.first.name }}</th><th scope="col">{% translate "Dato" %}</th><th scope="col">{{ pair.second.name }}</th></tr></thead>
+    <tbody>{% for row in pair.rows %}<tr><td class="is-own">{{ row.own }}</td><th scope="row">{{ row.label }}</th><td>{{ row.other }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% else %}
+  <p class="z-pf-muted">{% translate "Marca dos partidos de la lista" %}</p>
+  {% endif %}
+</section>

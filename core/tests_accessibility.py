@@ -14,7 +14,8 @@ El contraste de color y lo que depende del JavaScript lo revisa
 from html.parser import HTMLParser
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.core.management import call_command
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from call.models import Call
@@ -22,6 +23,8 @@ from core.guides import GUIDES
 from core.unsubscribe import unsubscribe_path
 from core.services import create_club
 from match.models import Game, Match
+from performance import switch as performance_switch
+from performance.models import Recording
 from players.models import Player
 from team.models import Team
 
@@ -183,6 +186,23 @@ class AccessibilityTests(TestCase):
         create_club("Dos LAPI", "Sevilla", other, competition="lapi")
         self.client.login(username="dos", password="pass-12345")
         self._assert_accessible([reverse("my_statistics")])
+
+    def test_performance_pages(self):
+        """Rendimiento, sin datos y con partidos del reloj."""
+        self.client.login(username="capi", password="pass-12345")
+        performance_switch.set_enabled(True)
+        self._assert_accessible([reverse("performance"), reverse("performance_comparison"), reverse("performance_recordings"),
+                                 reverse("performance_training")])
+        with override_settings(DEBUG=True):
+            call_command("demo_performance", "capi", verbosity=0)
+        pending = Recording.objects.filter(kind=Recording.PENDING).first().workout_id
+        played = Recording.objects.filter(kind=Recording.TEAM_MATCH).first().workout_id
+        titles = self._assert_accessible([
+            reverse("performance"), reverse("performance_comparison"), reverse("performance_recordings"),
+            reverse("performance_recording", args=[played]), reverse("performance_identify", args=[pending]),
+            reverse("performance_training"), reverse("performance_options"),
+        ])
+        self.assertEqual({t: urls for t, urls in titles.items() if len(urls) > 1}, {})
 
     def test_public_pages(self):
         self._assert_accessible([

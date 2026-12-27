@@ -99,6 +99,10 @@
                     <li><hr class="dropdown-divider"></li>
                     {% endif %}
                     <li><a class="dropdown-item" href="{% url 'my_profile' %}"><i class="fa-solid fa-id-badge" aria-hidden="true"></i> {% translate "Mi perfil" %}</a></li>
+                    {# Con equipo se llega por la pestaña de Estadísticas. #}
+                    {% if not current_club and performance_tab %}
+                    <li><a class="dropdown-item" href="{% url 'performance' %}"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> {% translate "Rendimiento" %}</a></li>
+                    {% endif %}
                     {% if user.is_staff %}
                     <li><a class="dropdown-item" href="{% url 'backoffice:dashboard' %}"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i> Back-office</a></li>
                     {% endif %}

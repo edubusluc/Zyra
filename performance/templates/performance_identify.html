@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load static i18n performance_format %}
+{% block page_title %}{% translate "¿De qué partido es?" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'form-page.css' %}"><link rel="stylesheet" href="{% static 'performance.css' %}">{% endblock %}
+{# Decir de qué partido es una grabación: un enfrentamiento de ese día o un entrenamiento. #}
+{% block content %}
+<div class="z-form-page is-narrow">
+  {% if entry.type == 'pending' %}{% url 'performance_recordings' as back %}{% translate "Todos los partidos" as back_name %}{% else %}{% url 'performance_recording' entry.id as back %}{% translate "Volver al partido" as back_name %}{% endif %}
+  {% translate "¿De qué partido es?" as page_name %}
+  {% include 'includes/form_head.html' with back_url=back back_text=back_name title=page_name %}
+  <div class="z-pf-card z-pf-pad z-pf-found">
+    <strong>{{ entry.recording.started_at|day_long }}</strong>
+    <dl class="z-pf-mini">
+      <div><dt>{% translate "Tiempo" %}</dt><dd>{{ entry.recording.play_seconds|duration }}</dd></div>
+      <div><dt>{% translate "Calorías" %}</dt><dd>{{ entry.recording.calories_active|figure }}</dd></div>
+      <div><dt>{% translate "Pulso medio" %}</dt><dd>{{ entry.recording.pulse_avg|figure }}</dd></div>
+    </dl>
+  </div>
+  <form method="post" id="identify" data-loading-text="{% translate 'Guardando…' %}">
+    {% csrf_token %}
+    <fieldset class="z-pf-options">
+      <legend class="visually-hidden">{% translate "¿De qué partido es?" %}</legend>
+      {% for match in options %}
+      <label class="z-pf-option"><input type="radio" name="match" value="{{ match.public_id }}" required{% if entry.recording.match_id == match.id or entry.type == 'pending' and forloop.first %} checked{% endif %}>
+        <span class="z-fp-check is-round" aria-hidden="true"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
+        <span><strong>{% blocktranslate with name=match.rival_label %}Ante {{ name }}{% endblocktranslate %}</strong><small>{% if match.is_friendly %}{% translate "Amistoso" %}{% else %}{% translate "Competitivo" %}{% endif %} · {{ match.club.name }}{% if match.start_time %} · {{ match.start_time|time:"H:i" }}{% endif %}</small></span></label>
+      {% endfor %}
+      <label class="z-pf-option"><input type="radio" name="match" value="training" required{% if entry.type == 'training' or not options %} checked{% endif %}>
+        <span class="z-fp-check is-round" aria-hidden="true"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
+        <span><strong>{% translate "Entrenamiento" %}</strong><small>{% translate "Un partido cualquier día" %}</small></span></label>
+    </fieldset>
+  </form>
+  <div class="z-fp-actions">
+    <button type="submit" form="identify" class="btn btn-primary">{% translate "Continuar" %}</button>
+    {% if entry.type == 'pending' %}
+    <form method="post" action="{% url 'performance_delete' entry.id %}" data-loading-text="{% translate 'Borrando…' %}" data-confirm-danger data-confirm-title="{% translate 'Borrar grabación' %}" data-confirm-action="{% translate 'Borrar' %}" data-confirm="{% translate 'Se borra de Zyra y no se vuelve a importar. En Salud sigue estando.' %}">
+      {% csrf_token %}<button type="submit" class="btn btn-outline-danger">{% translate "No es de pádel" %}</button>
+    </form>
+    {% else %}<a href="{{ back }}" class="btn btn-secondary">{% translate "Cancelar" %}</a>{% endif %}
+  </div>
+</div>
+{% endblock %}

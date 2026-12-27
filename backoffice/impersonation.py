@@ -28,6 +28,8 @@ SAFE_METHODS = ("GET", "HEAD", "OPTIONS")
 BLOCKED_PREFIXES = (
     "/accounts/", "/core/profile/", "/core/members/leave/", "/core/invite/", "/core/monthly-report/",
     "/core/switch_club/", "/core/logout/",
+    # Datos de salud: ni siquiera se pueden mirar como otra persona.
+    "/rendimiento/",
 )
 # Cambios en los miembros del club: cambiar sus datos o su rol, nombrar o quitar gestor, traspasar la capitanía y
 # quitar a un miembro (``/core/members/<id>/update|manager|transfer|remove/``). Ver la lista de miembros sí se puede.

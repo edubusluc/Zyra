@@ -495,3 +495,38 @@ msgid "Falta %(n)s resultado"
 msgid_plural "Faltan %(n)s resultados"
 msgstr[0] "%(n)s result missing"
 msgstr[1] "%(n)s results missing"
+
+#, python-format
+msgid "Ante %(name)s"
+msgstr "Against %(name)s"
+
+#, python-format
+msgid "Con %(name)s"
+msgstr "With %(name)s"
+
+msgid "Entrenamiento"
+msgstr "Training match"
+
+msgid "Competitivo"
+msgstr "Competitive"
+
+msgid "Amistoso"
+msgstr "Friendly"
+
+msgid "Ganado"
+msgstr "Won"
+
+msgid "Perdido"
+msgstr "Lost"
+
+msgid "Sin resultado"
+msgstr "No result"
+
+msgid "Pulso"
+msgstr "Heart rate"
+
+msgid "Pulso máximo"
+msgstr "Maximum heart rate"
+
+msgid "EN JUEGO"
+msgstr "PLAYING"

@@ -118,7 +118,7 @@ Datos de salud: cuelgan de la cuenta, no del club, y la consola SQL no puede lee
 
 - **Recording**: `user` (`CASCADE`), `workout_id` (UUID, único por cuenta), `source` (`zyra`/`apple`), `kind` (`pending`/`training`/`team_match`), `match` (`SET_NULL`; único por cuenta) con copia de fecha, rival y tipo que se actualiza justo antes de borrar el enfrentamiento (señal `keep_match_copy`), tiempos, calorías, pulso, `zones` y `thirds` (calculados de la curva), `set_marks`/`set_adjusted` y los datos opcionales del entrenamiento.
 - **PulseCurve** (1:1, `CASCADE`): la curva, aparte para no leerla en listas ni medias.
-- **PerformanceSettings** (1:1 con la cuenta): `consent_at` (permiso), `max_pulse`, `auto_import`, `import_since`. **DiscardedWorkout**: ids borrados, para no reimportarlos.
+- **PerformanceSettings** (1:1 con la cuenta): `consent_at` (permiso), `max_pulse`, `save_pulse`, `auto_import`, `import_since`. **DiscardedWorkout**: ids borrados, para no reimportarlos.
 
 ### backoffice (`backoffice/models.py`)
 

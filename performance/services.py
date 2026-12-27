@@ -117,7 +117,7 @@ def _store(user, workout_id, data, restore):
                  "watch_model", "app_version"):
         setattr(recording, name, data[name])
     problem = _classify(recording, data) if recording.kind == Recording.PENDING else None
-    pulse = None if recording.pulse_removed else data["pulse"]
+    pulse = None if recording.pulse_removed or not prefs.save_pulse else data["pulse"]
     if pulse:
         recording.pulse_avg, recording.pulse_max, recording.pulse_min = pulse["avg"], pulse["max"], pulse["min"]
         curve = PulseCurve(every_seconds=pulse["every_seconds"], points=pulse["curve"])
@@ -174,14 +174,16 @@ def delete_pulse(user):
 
 
 @transaction.atomic
-def update_settings(user, consent=None, max_pulse=..., auto_import=None):
+def update_settings(user, consent=None, max_pulse=..., auto_import=None, save_pulse=None):
     """
     Cambia los ajustes recibidos. Al cambiar el pulso máximo se recalculan las zonas de todas las grabaciones, para que la
-    comparativa use la misma escala. Retirar el permiso no borra nada: eso se pide aparte.
+    comparativa use la misma escala. Retirar el permiso o dejar de guardar el pulso no borra nada: eso se pide aparte.
     """
     prefs, _created = PerformanceSettings.objects.select_for_update().get_or_create(user=user)
     if consent is not None:
         prefs.consent_at = (prefs.consent_at or timezone.now()) if consent else None
+    if save_pulse is not None:
+        prefs.save_pulse = save_pulse
     if auto_import is not None:
         prefs.auto_import = auto_import
     if max_pulse is not ... and max_pulse != prefs.max_pulse:
@@ -211,7 +213,7 @@ def export(user):
     prefs = settings_for(user)
     return {
         "settings": {"consent_at": prefs.consent_at.isoformat() if prefs.consent_at else None, "max_pulse": prefs.max_pulse,
-                     "auto_import": prefs.auto_import},
+                     "save_pulse": prefs.save_pulse, "auto_import": prefs.auto_import},
         "recordings": [_export_recording(r) for r in Recording.objects.filter(user=user)
                        .select_related("curve", "match__club", "match__local", "match__visiting").order_by("started_at")],
         "discarded_workouts": [str(i) for i in DiscardedWorkout.objects.filter(user=user).values_list("workout_id", flat=True)],

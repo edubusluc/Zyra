@@ -1,0 +1,10 @@
+{% load i18n %}
+{# Interruptor de Opciones; se guarda al moverlo (js/autosave.js). Recibe: option, label, checked y, si procede, tip. #}
+<form method="post" action="{% url 'performance_save_option' %}" class="z-pf-toggle" data-autosave data-loading-text="{% translate 'Guardando…' %}">
+  {% csrf_token %}
+  <input type="hidden" name="option" value="{{ option }}">
+  <label for="pf-{{ option }}">{{ label }}</label>{% if tip %}{% include 'includes/stat_tip.html' %}{% endif %}
+  <output class="z-autosave" data-autosave-status></output>
+  <span class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="pf-{{ option }}" name="on" value="1"{% if checked %} checked{% endif %}></span>
+  <button type="submit" class="btn btn-secondary btn-sm">{% translate "Guardar" %}</button>
+</form>

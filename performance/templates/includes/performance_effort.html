@@ -1,0 +1,2 @@
+{# Barra de esfuerzo (suave, medio y alto). Recibe: zones (panels.effort_rows). #}
+<span class="z-pf-effort" aria-hidden="true">{% for z in zones %}<span class="is-{{ z.zone }}" style="flex-grow:{{ z.pct }}"{% if not z.pct %} hidden{% endif %}></span>{% endfor %}</span>

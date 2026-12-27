@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load static i18n performance_format %}
+{% block page_title %}{% translate "Opciones" %} · {% translate "Rendimiento" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'performance.css' %}">{% endblock %}
+{# Opciones de Rendimiento: qué se guarda, pulso máximo y borrar los datos. #}
+{% block content %}
+<div class="st-page z-pf">
+  {% url 'performance' as menu_url %}{% translate "Rendimiento" as menu_name %}
+  {% include 'includes/performance_head.html' with back_url=menu_url back_label=menu_name %}
+  <div class="z-pf-stage" data-performance-stage data-three-src="{% static 'vendor/three/three.min.js' %}">
+    <div class="z-pf-menu">
+      <section class="z-pf-card z-pf-main" aria-labelledby="pf-main">
+        <div class="z-pf-main-head"><h2 id="pf-main">{% translate "Apple Watch" %}</h2>{% if last and prefs.consent_at %}<span class="z-pf-chip is-on">{% translate "Conectado" %}</span>{% endif %}</div>
+        <div class="z-pf-main-body"><span class="z-pf-object is-big" data-object="watch" data-turn="-0.28"></span></div>
+        {% if last %}<p class="z-pf-note">{% blocktranslate with day=last.created_at|day_long %}Último partido recibido: {{ day }}{% endblocktranslate %}</p>{% endif %}
+      </section>
+      <div class="z-pf-cards">
+        <section class="z-pf-card z-pf-pad" aria-labelledby="pf-saved">
+          <h2 id="pf-saved">{% translate "Qué se guarda" %}</h2>
+          {% translate "Tiempo de juego y calorías" as label %}{% translate "Sin este permiso Zyra no guarda nada de lo que grabe tu reloj. Lo que ya tienes no se borra." as tip %}{% include 'includes/performance_toggle.html' with option='consent' checked=prefs.consent_at %}
+          {% translate "Pulso" as label %}{% translate "Apagado, de los próximos partidos se guardan solo el tiempo y las calorías." as tip %}{% include 'includes/performance_toggle.html' with option='save_pulse' checked=prefs.save_pulse %}
+          {% translate "Traer lo grabado con Entrenamiento" as label %}{% translate "Los partidos que grabes con la app de ejercicio de Apple llegan solos a Zyra desde tu iPhone." as tip %}{% include 'includes/performance_toggle.html' with option='auto_import' checked=prefs.auto_import %}
+        </section>
+        <section class="z-pf-card z-pf-pad" aria-labelledby="pf-max">
+          <div class="z-pf-top"><h2 id="pf-max"><label for="pf-max-pulse">{% translate "Pulso máximo" %}</label></h2>{% include 'includes/stat_tip.html' with tip=zones_tip %}</div>
+          <form method="post" action="{% url 'performance_max_pulse' %}" class="z-pf-max" data-loading-text="{% translate 'Guardando…' %}">
+            {% csrf_token %}<input type="text" inputmode="numeric" maxlength="3" id="pf-max-pulse" name="max_pulse" value="{{ prefs.max_pulse|default_if_none:'' }}" placeholder="–" autocomplete="off">
+            <button type="submit" class="btn btn-secondary">{% translate "Guardar" %}</button>
+          </form>
+        </section>
+        <section class="z-pf-card z-pf-pad" aria-labelledby="pf-data">
+          <h2 id="pf-data">{% translate "Tus datos" %}</h2>
+          <p><i class="fa-solid fa-lock z-pf-muted" aria-hidden="true"></i> {% translate "Solo tú los ves" %}</p>
+          <div class="z-pf-buttons">
+            <a class="btn btn-secondary" href="{% url 'export_my_data' %}">{% translate "Descargar mis datos" %}</a>
+            {% if last %}
+            <form method="post" action="{% url 'performance_clear' %}" data-loading-text="{% translate 'Borrando…' %}" data-confirm-danger data-confirm-title="{% translate 'Borrar solo el pulso' %}" data-confirm-action="{% translate 'Borrar pulso' %}" data-confirm="{% translate 'Se borra el pulso de todos tus partidos y no se puede recuperar. Se conservan el tiempo, las calorías y los resultados.' %}">{% csrf_token %}<input type="hidden" name="what" value="pulse"><button type="submit" class="btn btn-outline-danger">{% translate "Borrar solo el pulso" %}</button></form>
+            <form method="post" action="{% url 'performance_clear' %}" data-loading-text="{% translate 'Borrando…' %}" data-confirm-danger data-confirm-title="{% translate 'Borrar todo' %}" data-confirm-action="{% translate 'Borrar todo' %}" data-confirm="{% translate 'Se borran de Zyra todos tus partidos grabados y tu pulso máximo, y no se puede recuperar. En Salud no cambia nada.' %}">{% csrf_token %}<input type="hidden" name="what" value="all"><button type="submit" class="btn btn-outline-danger">{% translate "Borrar todo" %}</button></form>
+            {% endif %}
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="{% static 'js/stats-tips.js' %}" defer></script>
+<script src="{% static 'js/autosave.js' %}" defer></script>
+<script src="{% static 'js/performance-stage.js' %}" defer></script>
+{% endblock %}

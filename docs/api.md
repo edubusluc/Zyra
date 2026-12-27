@@ -100,7 +100,7 @@ El resto de respuestas siguen con `Cache-Control: no-store`.
 ### Rendimiento (datos del reloj)
 Son datos de salud y siempre de quien pregunta. Mientras `capabilities.performance` de `/me` sea falso, todo responde 403 `performance_off` salvo los `DELETE`. Funciona igual sin equipo.
 
-**Permiso.** `PATCH /me/performance/settings` con `{"consent": true}` antes del primer envío (sin él, 403 `consent_required`). También `max_pulse` (120 a 230 o `null`; al cambiarlo se recalculan las zonas de todo) y `auto_import`. Retirar el permiso no borra: para eso están los `DELETE`. La respuesta añade `zone_limits` (`[70, 85]`, en % del pulso máximo) e `import_since`.
+**Permiso.** `PATCH /me/performance/settings` con `{"consent": true}` antes del primer envío (sin él, 403 `consent_required`). También `max_pulse` (120 a 230 o `null`; al cambiarlo se recalculan las zonas de todo) `auto_import` y `save_pulse` (`true` por defecto; en `false`, los envíos siguientes se guardan sin pulso). Retirar el permiso no borra: para eso están los `DELETE`. La respuesta añade `zone_limits` (`[70, 85]`, en % del pulso máximo) e `import_since`.
 
 **Reloj.** `GET /me/watch/matches` devuelve hasta 10 `matches`: abiertos, de hoy en adelante, con la convocatoria cerrada y la persona convocada. Un suplente no los recibe. Cada uno: `id`, `date`, `time`, `start` (ISO con zona o `null`), `rival`, `team`, `kind_label`, `friendly`, `location`, `partner` y `recorded`.
 

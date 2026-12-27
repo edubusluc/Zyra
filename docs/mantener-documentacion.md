@@ -62,7 +62,7 @@ Una sola página para que todas las pantallas hablen igual.
 | Menú de equipo | **Club** (Miembros e invitaciones, Mi equipo, Equipos rivales, Cuenta SNP) | Equipos |
 | Catálogo de equipos contra los que se juega | **Equipos rivales** (el balance contra cada uno es la pestaña **Rivales** de Estadísticas) | Equipos |
 | Estados del enfrentamiento | Borrador · Convocado · Alineado · Jugado · Acta cerrada | otros sinónimos |
-| Pestañas de Estadísticas | Yo · Equipo · Jugadores · Parejas · Rivales | Mis estadísticas, Jugador |
+| Pestañas de Estadísticas | Yo · Rendimiento (si está encendido) · Equipo · Jugadores · Parejas · Rivales | Mis estadísticas, Jugador |
 
 Formatos comunes:
 

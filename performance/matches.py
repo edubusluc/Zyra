@@ -21,7 +21,7 @@ from . import calc
 WATCH_LIMIT = 10
 
 
-def _sheets(user):
+def sheets_of(user):
     """Fichas de la cuenta, también las de equipos que dejó."""
     return Player.objects.filter(Q(user=user) | Q(past_user=user))
 
@@ -65,7 +65,7 @@ def watch_matches(user, clubs):
 
 def linkable_match(user, public_id):
     """El enfrentamiento ``public_id`` si la cuenta fue convocada y puede unirle una grabación; si no, None."""
-    own = set(_sheets(user).values_list("pk", flat=True))
+    own = set(sheets_of(user).values_list("pk", flat=True))
     match = Match.objects.filter(public_id=public_id).select_related("club", "local", "visiting").first()
     return match if match and called_matches([match], own) else None
 
@@ -78,7 +78,7 @@ def suggestions(user, recordings):
     days = {r.id: timezone.localtime(r.started_at).date() for r in recordings}
     if not days:
         return {}
-    own = set(_sheets(user).values_list("pk", flat=True))
+    own = set(sheets_of(user).values_list("pk", flat=True))
     taken = user.recordings.filter(match__isnull=False).values("match_id")
     matches = list(Match.objects.filter(start_date__in=set(days.values()), match__players__in=own).exclude(pk__in=taken)
                    .select_related("club", "local", "visiting").distinct())
@@ -129,7 +129,7 @@ def results(user, recordings):
     enfrentamiento es el de su partido en Zyra; el de un entrenamiento, el que escribió. ``incomplete``: hubo una lesión y Zyra
     completó el marcador.
     """
-    own = set(_sheets(user).values_list("pk", flat=True))
+    own = set(sheets_of(user).values_list("pk", flat=True))
     match_ids = {r.match_id for r in recordings if r.match_id}
     mine = own_games(Match.objects.filter(pk__in=match_ids), own)[0] if match_ids else {}
     out = {}

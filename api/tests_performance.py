@@ -116,9 +116,17 @@ class SwitchAndConsentTests(PerformanceCase):
         self.assertEqual((response.status_code, response.json()["error"]), (403, "consent_required"))
         self.assertEqual(Recording.objects.count(), 1)
 
+    def test_pulse_can_be_left_out(self):
+        """Con «Pulso» apagado los envíos siguientes se guardan sin él; los anteriores no cambian."""
+        self.send()
+        self.assertFalse(self.call("patch", "api_performance_settings", {"save_pulse": False}).json()["settings"]["save_pulse"])
+        self.assertEqual(self.send(days_ago=1).status_code, 201)
+        self.assertEqual(list(Recording.objects.order_by("started_at").values_list("pulse_avg", flat=True)), [None, 140])
+        self.assertEqual(PulseCurve.objects.count(), 1)
+
     def test_settings_validation(self):
         """Un pulso máximo imposible o un permiso que no es booleano: 400."""
-        for body in ({"max_pulse": 300}, {"max_pulse": True}, {"consent": "sí"}):
+        for body in ({"max_pulse": 300}, {"max_pulse": True}, {"consent": "sí"}, {"save_pulse": 1}):
             self.assertEqual(self.call("patch", "api_performance_settings", body).status_code, 400, body)
 
 

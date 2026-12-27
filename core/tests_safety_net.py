@@ -57,6 +57,10 @@ EXEMPT = {
     # Acceso y alta: crean cuentas o clubes nuevos, no escriben en uno existente.
     "login": "acceso", "logout": "acceso", "register_club": "alta de un club nuevo", "register": "alta",
     "register_account": "alta", "switch_club": "elige el equipo de forma explícita (id en el POST)",
+    # Rendimiento: datos del reloj de la propia cuenta, con o sin equipo; ninguna recibe otra persona.
+    **dict.fromkeys(("performance", "performance_comparison", "performance_recordings", "performance_recording", "performance_identify",
+                     "performance_delete", "performance_training", "performance_options", "performance_save_option",
+                     "performance_max_pulse", "performance_clear"), "datos de la cuenta"),
     # Enlaces con token propio.
     "monthly_unsubscribe": "token", "result_unsubscribe": "token", "news_unsubscribe": "token",
     "invitation": "token de invitación", "availability": "token de disponibilidad", "app_web_session": "ticket de un solo uso de la app",

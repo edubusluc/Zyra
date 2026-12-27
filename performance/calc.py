@@ -11,6 +11,8 @@ ZONE_LIMITS = (70, 85)
 MIN_MATCHES = 3
 # Un super tie-break se juega a puntos: seis puntos duran más o menos lo que un juego.
 POINTS_PER_GAME = 6
+# Tramos en los que se reparte cada partido para dibujar la curva media.
+CURVE_BINS = 60
 
 
 def mean(values):
@@ -51,6 +53,36 @@ def thirds(points, every, seconds):
         return None
     edges = [seconds * i / 3 for i in range(3)] + [float("inf")]
     return [pulse_between(points, every, edges[i], edges[i + 1])[0] for i in range(3)]
+
+
+def resample(points, every, seconds, bins=CURVE_BINS):
+    """
+    La curva en ``bins`` tramos iguales de la duración, para juntar partidos que no duran lo mismo. Un tramo sin lecturas toma el valor
+    que le corresponde entre los de al lado. ``None`` si no hay ninguna lectura.
+    """
+    if not seconds or not any(p is not None for p in points):
+        return None
+    groups = [[] for _ in range(bins)]
+    for i, p in enumerate(points):
+        if p is not None:
+            groups[min(bins - 1, i * every * bins // seconds)].append(p)
+    out = [mean(g) for g in groups]
+    known = [i for i, v in enumerate(out) if v is not None]
+    for i, value in enumerate(out):
+        if value is None:
+            left = max((k for k in known if k < i), default=None)
+            right = min((k for k in known if k > i), default=None)
+            if left is None or right is None:
+                out[i] = out[right if left is None else left]
+            else:
+                out[i] = out[left] + (out[right] - out[left]) * (i - left) / (right - left)
+    return out
+
+
+def average_curve(curves):
+    """Media, tramo a tramo, de varias curvas ya repartidas con ``resample`` (``None`` si no queda ninguna)."""
+    curves = [c for c in curves if c]
+    return [round(mean(values), 1) for values in zip(*curves)] if curves else None
 
 
 def set_weight(own, rival):
