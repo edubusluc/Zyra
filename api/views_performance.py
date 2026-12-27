@@ -8,13 +8,14 @@ import datetime
 import math
 import uuid
 
+from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.utils.translation import gettext as _
 
-from performance import calc, matches as performance_matches, queries, services, switch
+from performance import calc, matches as performance_matches, queries, results as performance_results, services, switch
 from performance.models import PulseCurve, Recording
 
 from .errors import ApiError
@@ -132,17 +133,27 @@ def _recording_data(body):
 
 
 def _training_sets(value):
-    """Resultado de un entrenamiento: hasta cinco sets ``[propios, rivales]`` ([] para quitarlo)."""
+    """Resultado de un entrenamiento: hasta tres sets terminados ``[propios, rivales]`` ([] para quitarlo)."""
     if value is None:
         return []
-    if not isinstance(value, list) or len(value) > queries.MAX_SETS:
+    if not isinstance(value, list) or not all(isinstance(pair, list) and len(pair) == 2 for pair in value):
         raise invalid("result")
     for pair in value:
-        if not isinstance(pair, list) or len(pair) != 2:
-            raise invalid("result")
         for games in pair:
-            _integer(games, "result", 0, queries.MAX_GAMES)
-    return value
+            _integer(games, "result", 0, 99)
+    try:
+        return performance_results.clean_sets(value)
+    except ValidationError as error:
+        raise ApiError("invalid_field", error.messages[0], 400) from error
+
+
+def _training_rivals(value):
+    """Los rivales de un entrenamiento: una lista de uno o dos nombres ([] o null para quitarlos)."""
+    if value is None:
+        return []
+    if not isinstance(value, list) or len(value) > 2 or not all(isinstance(n, str) and len(n.strip()) <= 100 for n in value):
+        raise invalid("rivals")
+    return [n.strip() for n in value if n.strip()]
 
 
 # ---------- Forma de las respuestas ----------
@@ -178,7 +189,7 @@ def _row(recording, result):
         "won": result["won"],
         "partner": result["partner"] or None,
         "game": result["game"],
-        "rivals": recording.training_rivals or None,
+        "rivals": recording.training_rivals,
     }
 
 
@@ -374,7 +385,7 @@ class RecordingView(PerformanceView):
         if "partner" in body:
             recording.training_partner = text_field(body, "partner", required=False, max_length=100).strip()
         if "rivals" in body:
-            recording.training_rivals = text_field(body, "rivals", required=False, max_length=200).strip()
+            recording.training_rivals = _training_rivals(body["rivals"])
         if "set_starts" in body:
             recording.set_adjusted = _starts(body["set_starts"], "set_starts", recording.elapsed_seconds)
 

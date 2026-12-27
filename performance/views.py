@@ -182,9 +182,13 @@ def training(request):
             return redirect("performance_recording", current.workout_id)
     else:
         form = TrainingForm(sets=current.training_sets if current else (),
-                            initial={"partner": current.training_partner, "rivals": current.training_rivals} if current else None)
+                            initial=dict(zip(("partner", "rival_a", "rival_b"), [current.training_partner, *current.training_rivals]))
+                            if current else None)
+    figures = panels.training_figures(request.user, choices)
     return render(request, "performance_training.html", {
-        "form": form, "choices": choices, "current": current or (choices[0] if choices else None), "editing": editing})
+        "form": form, "choices": choices, "current": current or (choices[0] if choices else None), "editing": editing,
+        "figures": figures, "figure_labels": [f["label"] for f in next(iter(figures.values()), [])],
+        "has_average": any(f["diff"] for rows in figures.values() for f in rows)})
 
 
 def _by_id(request, value):

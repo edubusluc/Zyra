@@ -19868,9 +19868,6 @@ msgstr "Optional"
 msgid "Vosotros"
 msgstr "You"
 
-msgid "Añadir set"
-msgstr "Add set"
-
 msgid "Así quedará"
 msgstr "How it will look"
 
@@ -20143,16 +20140,6 @@ msgstr "of the time in high effort, against %(pct)s in friendlies"
 msgid "es donde más cambia: %(diff)s de pulso"
 msgstr "is where it changes most: %(diff)s heart rate"
 
-msgid "Con quién"
-msgstr "Partner"
-
-msgid "Contra quién"
-msgstr "Opponents"
-
-#, python-format
-msgid "Revisa el set %(n)s: escribe los juegos de las dos parejas."
-msgstr "Check set %(n)s: enter the games of both pairs."
-
 msgid "3 meses"
 msgstr "3 months"
 
@@ -20198,3 +20185,18 @@ msgstr "Training match saved."
 
 msgid "l j \\d\\e F"
 msgstr "l j F"
+
+msgid "Tu pareja"
+msgstr "Your partner"
+
+msgid "Rival 1"
+msgstr "Opponent 1"
+
+msgid "Rival 2"
+msgstr "Opponent 2"
+
+msgid "Un partido tiene tres sets como mucho."
+msgstr "A match has three sets at most."
+
+msgid "Escribe los juegos de cada set con números."
+msgstr "Enter the games of each set as numbers."

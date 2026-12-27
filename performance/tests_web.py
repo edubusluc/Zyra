@@ -297,11 +297,11 @@ class TrainingTests(WebCase):
     def test_save_and_edit(self):
         """Se guarda desde una pendiente y después se puede cambiar."""
         recording = self.record(kind=Recording.PENDING)
-        self.assertRedirects(self.save(recording, own_1="6", rival_1="3", own_2="4", rival_2="6", partner="Marta", rivals="Leo y Dani"),
+        self.assertRedirects(self.save(recording, own_1="6", rival_1="3", own_2="4", rival_2="6", partner="Marta", rival_a="Leo", rival_b="Dani"),
                              reverse("performance_recording", args=[recording.workout_id]))
         recording.refresh_from_db()
         self.assertEqual((recording.kind, recording.training_sets, recording.training_partner, recording.training_rivals),
-                         (Recording.TRAINING, [[6, 3], [4, 6]], "Marta", "Leo y Dani"))
+                         (Recording.TRAINING, [[6, 3], [4, 6]], "Marta", ["Leo", "Dani"]))
         response = self.page("performance_training", query=f"?grabacion={recording.workout_id}")
         self.assertTrue(response.context["editing"])
         self.assertContains(response, 'value="Marta"')
@@ -310,12 +310,25 @@ class TrainingTests(WebCase):
         self.assertEqual((recording.training_sets, recording.training_partner), ([], ""))
 
     def test_set_errors(self):
-        """Un set a medias, con letras o con demasiados juegos se avisa y no se guarda."""
+        """Un set a medias, con letras, imposible o de más se avisa y no se guarda."""
         recording = self.record(kind=Recording.PENDING)
-        for own, rival in (("6", ""), ("a", "3"), ("31", "3"), ("-1", "3")):
-            self.assertContains(self.save(recording, own_1=own, rival_1=rival), "Revisa el set 1")
+        cases = (({"own_1": "6"}, "Set 1: falta el resultado."), ({"own_1": "a", "rival_1": "3"}, "con números"),
+                 ({"own_1": "-1", "rival_1": "3"}, "con números"), ({"own_1": "6", "rival_1": "5"}, "Set 1: 6-5 no es un resultado válido"),
+                 ({"own_2": "6", "rival_2": "3"}, "Set 1: falta el resultado."),
+                 ({"own_1": "6", "rival_1": "1", "own_2": "6", "rival_2": "1", "own_3": "6", "rival_3": "1"}, "Set 3: no se juega"))
+        for data, text in cases:
+            self.assertContains(self.save(recording, **data), text)
         recording.refresh_from_db()
         self.assertEqual(recording.kind, Recording.PENDING)
+
+    def test_figures_against_the_average(self):
+        """La ficha de la derecha compara lo que grabó el reloj con la media de los demás amistosos y entrenamientos."""
+        pending = self.record(kind=Recording.PENDING, pulse=150)
+        self.assertFalse(self.page("performance_training").context["has_average"])
+        self.record(days_ago=4, pulse=130)
+        context = self.page("performance_training").context
+        self.assertEqual(context["figures"][str(pending.workout_id)][2]["diff"], "+20")
+        self.assertTrue(context["has_average"])
 
     def test_nothing_chosen_or_pending(self):
         """Sin grabación no se guarda nada, y sin pendientes se explica."""

@@ -6,7 +6,7 @@ añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la docume
 ## 27/12/2026 · Rendimiento: las pantallas de la web
 
 - **Estadísticas › Rendimiento, apagado hasta nuevo aviso:** menú con piezas en 3D, comparativa de competitivos frente a amistosos y entrenamientos, todos los partidos, ficha de cada uno y opciones (`performance/views.py`, `static/performance.css`). Sin equipo se entra desde el menú de la cuenta.
-- **Por identificar y entrenamientos:** lo que grabó el reloj se une al enfrentamiento de ese día o se guarda como entrenamiento, con resultado y jugadores.
+- **Por identificar y entrenamientos:** lo que grabó el reloj se une al enfrentamiento de ese día o se guarda como entrenamiento, con resultado y jugadores. El resultado se escribe seguido y se valida como el de un enfrentamiento, aunque puede quedarse en un set o en 1-1.
 - **Opciones:** permiso, guardar o no el pulso (nuevo, también en la [API](api.md): `save_pulse`), pulso máximo y borrado. «Entrar como» no puede abrir estas páginas.
 - **Para probar en local:** `python manage.py demo_performance <usuario>` inventa partidos y `--borrar` los quita.
 

@@ -496,14 +496,6 @@ msgid_plural "Faltan %(n)s resultados"
 msgstr[0] "%(n)s result missing"
 msgstr[1] "%(n)s results missing"
 
-#, python-format
-msgid "Ante %(name)s"
-msgstr "Against %(name)s"
-
-#, python-format
-msgid "Con %(name)s"
-msgstr "With %(name)s"
-
 msgid "Entrenamiento"
 msgstr "Training match"
 
@@ -530,3 +522,12 @@ msgstr "Maximum heart rate"
 
 msgid "EN JUEGO"
 msgstr "PLAYING"
+
+msgid "Tú"
+msgstr "You"
+
+msgid "Rivales"
+msgstr "Opponents"
+
+msgid "Empate"
+msgstr "Draw"

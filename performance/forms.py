@@ -2,39 +2,36 @@
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
-from . import queries
+from . import queries, results
 
 
 class TrainingForm(forms.Form):
-    """Un entrenamiento: con quién, contra quién y el resultado, todo opcional. Los sets llegan en ``own_1``, ``rival_1``…"""
-    partner = forms.CharField(label=_("Con quién"), max_length=100, required=False)
-    rivals = forms.CharField(label=_("Contra quién"), max_length=200, required=False)
+    """Un entrenamiento: con quién, contra qué dos y el resultado, todo opcional. Los sets llegan en ``own_1``, ``rival_1``…"""
+    partner = forms.CharField(label=_("Tu pareja"), max_length=100, required=False)
+    rival_a = forms.CharField(label=_("Rival 1"), max_length=100, required=False)
+    rival_b = forms.CharField(label=_("Rival 2"), max_length=100, required=False)
 
     def __init__(self, *args, sets=(), **kwargs):
-        """Prepara las filas de sets: las recibidas, las guardadas (``sets``) o una vacía."""
+        """Prepara las filas de sets: las recibidas o las guardadas (``sets``)."""
         super().__init__(*args, **kwargs)
-        self.fields["partner"].widget.attrs["autocomplete"] = self.fields["rivals"].widget.attrs["autocomplete"] = "off"
+        for field in self.fields.values():
+            field.widget.attrs["autocomplete"] = "off"
+        numbers = range(1, results.MAX_SETS + 1)
         if self.is_bound:
-            pairs = [(self.data.get(f"own_{n}", "").strip(), self.data.get(f"rival_{n}", "").strip())
-                     for n in range(1, queries.MAX_SETS + 1)]
+            pairs = [(self.data.get(f"own_{n}", "").strip(), self.data.get(f"rival_{n}", "").strip()) for n in numbers]
         else:
-            pairs = [(str(own), str(rival)) for own, rival in sets]
-        used = max((n for n, pair in enumerate(pairs, 1) if any(pair)), default=0)
-        pairs = pairs + [("", "")] * (queries.MAX_SETS - len(pairs))
-        # Sin JavaScript se ven todas las filas; con él, las que se usan y «Añadir set».
-        self.set_rows = [{"n": n, "own": own, "rival": rival, "shown": n <= max(1, used)} for n, (own, rival) in enumerate(pairs, 1)]
+            pairs = [(str(own), str(rival)) for own, rival in sets][:results.MAX_SETS]
+        pairs += [("", "")] * (results.MAX_SETS - len(pairs))
+        self.set_rows = [{"n": n, "own": own, "rival": rival} for n, (own, rival) in zip(numbers, pairs)]
 
     def clean(self):
-        """Los sets escritos, en orden; un set a medias o fuera de rango es un error."""
-        data, sets = super().clean(), []
-        for row in self.set_rows:
-            values = (row["own"], row["rival"])
-            if not any(values):
-                continue
-            if not all(v.isascii() and v.isdigit() and int(v) <= queries.MAX_GAMES for v in values):
-                raise forms.ValidationError(_("Revisa el set %(n)s: escribe los juegos de las dos parejas.") % {"n": row["n"]})
-            sets.append([int(v) for v in values])
-        data["sets"] = sets
+        """Los sets, con las reglas del pádel, y los rivales en una lista sin huecos."""
+        data = super().clean()
+        values = [(row["own"], row["rival"]) for row in self.set_rows]
+        if any(v and not (v.isascii() and v.isdigit() and len(v) <= 2) for pair in values for v in pair):
+            raise forms.ValidationError(_("Escribe los juegos de cada set con números."))
+        data["sets"] = results.clean_sets([tuple(int(v) if v else None for v in pair) for pair in values])
+        data["rivals"] = [name for name in (data.get("rival_a"), data.get("rival_b")) if name]
         return data
 
 

@@ -14,8 +14,6 @@ SIDES = ("competitive", "friendly")
 TYPES = ("competitive", *FRIENDLY_SIDE, Recording.PENDING)
 # Límites de lo que la persona puede escribir, iguales en la app y en la web.
 MAX_PULSE_RANGE = (120, 230)
-MAX_SETS = 5
-MAX_GAMES = 30
 
 
 def recordings(user):

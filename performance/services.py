@@ -83,7 +83,7 @@ def link_match(recording, public_id, replace=False):
     recording.copy_match(match)
     recording.kind, recording.pending_since = Recording.TEAM_MATCH, None
     # Lo que se escribió como entrenamiento deja de valer: el resultado es el del enfrentamiento.
-    recording.training_sets, recording.training_partner, recording.training_rivals = [], "", ""
+    recording.training_sets, recording.training_partner, recording.training_rivals = [], "", []
 
 
 def store(user, workout_id, data, restore=False):

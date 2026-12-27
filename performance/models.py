@@ -72,10 +72,10 @@ class Recording(models.Model):
     # Segundo en el que empieza cada set: los marcados en el reloj y los que la persona ajustó después (mandan estos).
     set_marks = models.JSONField(default=list, blank=True)
     set_adjusted = models.JSONField(default=list, blank=True)
-    # Datos opcionales de un entrenamiento; ``training_sets`` son pares [propios, rivales].
+    # Datos opcionales de un entrenamiento; ``training_sets`` son pares [propios, rivales] y ``training_rivals``, uno o dos nombres.
     training_sets = models.JSONField(default=list, blank=True)
     training_partner = models.CharField(max_length=100, blank=True, default="")
-    training_rivals = models.CharField(max_length=200, blank=True, default="")
+    training_rivals = models.JSONField(default=list, blank=True)
 
     watch_model = models.CharField(max_length=60, blank=True, default="")
     app_version = models.CharField(max_length=32, blank=True, default="")

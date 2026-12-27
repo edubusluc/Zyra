@@ -137,13 +137,23 @@ class SendTests(PerformanceCase):
         """Una cuenta sin equipo guarda su entrenamiento y lo completa."""
         workout = uuid.uuid4()
         self.assertEqual(self.send(workout, user=self.loner).status_code, 201)
-        response = self.call("patch", "api_recording", {"result": [[6, 4], [3, 6], [7, 5]], "partner": "Leo", "rivals": "Ana y Mar"},
+        response = self.call("patch", "api_recording", {"result": [[6, 4], [3, 6], [7, 5]], "partner": "Leo", "rivals": ["Ana", "Mar"]},
                              user=self.loner, args=[workout])
         data = response.json()["recording"]
-        self.assertEqual((data["type"], data["won"], data["partner"], data["rivals"]), ("training", True, "Leo", "Ana y Mar"))
+        self.assertEqual((data["type"], data["won"], data["partner"], data["rivals"]), ("training", True, "Leo", ["Ana", "Mar"]))
         self.assertEqual((data["sets_origin"], len(data["sets"]), data["sets"][0]["score"], data["sets"][0]["pulse_avg"]),
                          ("estimated", 3, [6, 4], 140))
         self.assertEqual(data["calories"], {"active": 500, "total": 620, "per_hour": 500})
+
+    def test_training_result_follows_the_rules(self):
+        """Hasta tres sets terminados y dos rivales; un 1-1 vale porque se acaba la hora de pista."""
+        workout = uuid.uuid4()
+        self.send(workout)
+        for body in ({"result": [[6, 5]]}, {"result": [[10, 8]]}, {"result": [[6, 1], [6, 1], [6, 1]]}, {"result": [[6, 4]] * 4},
+                     {"result": [[6]]}, {"rivals": "Ana y Mar"}, {"rivals": ["Ana", "Mar", "Eva"]}):
+            self.assertEqual(self.call("patch", "api_recording", body, args=[workout]).status_code, 400, body)
+        for sets in ([[6, 4]], [[6, 4], [4, 6]], [[6, 4], [4, 6], [10, 8]], []):
+            self.assertEqual(self.call("patch", "api_recording", {"result": sets}, args=[workout]).status_code, 200, sets)
 
     def test_resend_does_not_duplicate_nor_undo(self):
         """Repetir el envío actualiza los datos del reloj y conserva lo que la persona decidió."""

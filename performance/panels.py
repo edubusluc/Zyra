@@ -62,7 +62,7 @@ def name_of(recording, partner=""):
         if partner:
             return _("Con %(name)s") % {"name": partner}
         if recording.training_rivals:
-            return _("Ante %(name)s") % {"name": recording.training_rivals}
+            return _("Ante %(name)s") % {"name": " / ".join(recording.training_rivals)}
         return _("Entrenamiento")
     return _("Partido grabado")
 
@@ -84,7 +84,7 @@ def card(recording, result):
     effort = calc.percentages(recording.zones)
     return {
         "recording": recording, "id": recording.workout_id, "name": name_of(recording, result["partner"]),
-        "title": title_of(recording, result["partner"]), "partner": result["partner"], "rivals": recording.training_rivals,
+        "title": title_of(recording, result["partner"]), "partner": result["partner"], "rivals": " / ".join(recording.training_rivals),
         "type": recording.category, "type_name": type_name(recording.category), "side": queries.side_of(recording),
         "sets": sets, "won": result["won"], "outcome": outcome(result["won"]),
         "score": f"{sum(a > b for a, b in sets)}-{sum(b > a for a, b in sets)}" if sets else "",
@@ -126,6 +126,14 @@ def against_average(entry, average):
         {"label": HIGH_EFFORT, "value": percent(entry["high"]),
          "diff": signed(_difference(entry["high"], _effort(average) if average else None))},
     ]
+
+
+def training_figures(user, choices):
+    """``{id: cifras}`` de las grabaciones que se pueden guardar como entrenamiento, frente a la media de los demás amistosos."""
+    skip = {r.id for r in choices}
+    items = queries.by_side(queries.with_results(user, list(queries.recordings(user))))["friendly"]
+    average = calc.averages([i for i in items if i[0].id not in skip])
+    return {str(entry["id"]): [{**f, "label": str(f["label"])} for f in against_average(entry, average)] for entry in cards(user, choices)}
 
 
 def side_text(side):

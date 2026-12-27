@@ -20,7 +20,7 @@ EVERY = 10
 MAX_PULSE = 188
 COMPETITIVE, FRIENDLY = 9, 3
 RIVALS = ("Club Ribera", "Atlético Sierra", "Pádel Centro", "Real Sur", "Pádel Norte", "La Nave")
-TRAININGS = (([[6, 3], [6, 4]], "Marta Gil", "Leo y Dani"), ([[4, 6], [6, 3], [3, 6]], "Pablo Vidal", ""), ([], "Marta Gil", ""))
+TRAININGS = (([[6, 3], [6, 4]], "Marta Gil", ["Leo Ruiz", "Dani Mora"]), ([[4, 6], [6, 3], [3, 6]], "Pablo Vidal", []), ([], "Marta Gil", []))
 
 
 def curve(rng, minutes, base):

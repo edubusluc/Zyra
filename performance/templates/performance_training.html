@@ -18,7 +18,7 @@
         <legend class="z-fp-label">{% translate "Lo que grabó tu reloj" %}</legend>
         <div class="z-pf-options">
           {% for r in choices %}
-          <label class="z-pf-option"><input type="radio" name="grabacion" value="{{ r.workout_id }}" required{% if r.workout_id == current.workout_id %} checked{% endif %} data-day="{{ r.started_at|day_long }}" data-time="{{ r.play_seconds|duration }}" data-calories="{{ r.calories_active|figure }}" data-pulse="{{ r.pulse_avg|figure }}">
+          <label class="z-pf-option"><input type="radio" name="grabacion" value="{{ r.workout_id }}" required{% if r.workout_id == current.workout_id %} checked{% endif %} data-day="{{ r.started_at|day_long }}">
             <span class="z-fp-check is-round" aria-hidden="true"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
             <span><strong>{{ r.started_at|day_long }}</strong><small>{{ r.play_seconds|duration }}{% if r.calories_active is not None %} · {% blocktranslate with n=r.calories_active|figure %}{{ n }} calorías{% endblocktranslate %}{% endif %}{% if r.pulse_avg %} · {% blocktranslate with n=r.pulse_avg %}{{ n }} de pulso medio{% endblocktranslate %}{% endif %}</small></span></label>
           {% endfor %}
@@ -29,38 +29,44 @@
         <div class="z-pf-set-inputs" data-sets>
           <span class="z-pf-set-head" aria-hidden="true"><span></span><span>{% translate "Vosotros" %}</span><span>{% translate "Rivales" %}</span></span>
           {% for row in form.set_rows %}
-          <div class="z-pf-set-input" data-set{% if not row.shown %} data-extra{% endif %}>
+          <div class="z-pf-set-input" data-set>
             <span>{% blocktranslate with n=row.n %}Set {{ n }}{% endblocktranslate %}</span>
-            <input type="text" inputmode="numeric" maxlength="2" name="own_{{ row.n }}" value="{{ row.own }}" autocomplete="off" aria-label="{% blocktranslate with n=row.n %}Set {{ n }}: vuestros juegos{% endblocktranslate %}">
-            <input type="text" inputmode="numeric" maxlength="2" name="rival_{{ row.n }}" value="{{ row.rival }}" autocomplete="off" aria-label="{% blocktranslate with n=row.n %}Set {{ n }}: juegos de los rivales{% endblocktranslate %}">
+            <input type="text" inputmode="numeric" maxlength="{% if row.n == 3 %}2{% else %}1{% endif %}" name="own_{{ row.n }}" value="{{ row.own }}" autocomplete="off" aria-label="{% blocktranslate with n=row.n %}Set {{ n }}: vuestros juegos{% endblocktranslate %}">
+            <input type="text" inputmode="numeric" maxlength="{% if row.n == 3 %}2{% else %}1{% endif %}" name="rival_{{ row.n }}" value="{{ row.rival }}" autocomplete="off" aria-label="{% blocktranslate with n=row.n %}Set {{ n }}: juegos de los rivales{% endblocktranslate %}">
           </div>
           {% endfor %}
         </div>
-        <button type="button" class="btn btn-outline-secondary" data-add-set hidden><i class="fa-solid fa-plus" aria-hidden="true"></i> {% translate "Añadir set" %}</button>
+        <output class="z-pf-set-status" data-set-status></output>
       </fieldset>
       <fieldset class="z-fp-set">
         <legend class="z-fp-label">{% translate "Jugadores" %} <small>{% translate "Opcional" %}</small></legend>
-        <div class="z-fp-two">
+        <div class="z-pf-people">
           {% include 'includes/form_line.html' with field=form.partner icon='fa-solid fa-user' %}
-          {% include 'includes/form_line.html' with field=form.rivals icon='fa-solid fa-user-group' %}
+          {% include 'includes/form_line.html' with field=form.rival_a icon='fa-solid fa-user' %}
+          {% include 'includes/form_line.html' with field=form.rival_b icon='fa-solid fa-user' %}
         </div>
       </fieldset>
     </div>
     <aside class="z-pf-card z-pf-preview" aria-label="{% translate 'Así quedará' %}">
       {% include 'includes/performance_type.html' with kind='training' name=_('Entrenamiento') %}
-      <strong class="z-pf-big" data-preview="partner">{% translate "Entrenamiento" %}</strong>
-      <span data-preview="rivals" hidden></span>
-      <span class="z-pf-muted" data-preview="day">{{ current.started_at|day_long }}</span>
-      <span class="z-pf-preview-score" data-preview="result" hidden><b class="z-pf-score"></b><span></span></span>
-      <dl class="z-pf-mini">
-        <div><dt>{% translate "Tiempo" %}</dt><dd data-preview="time">{{ current.play_seconds|duration }}</dd></div>
-        <div><dt>{% translate "Calorías" %}</dt><dd data-preview="calories">{{ current.calories_active|figure }}</dd></div>
-        <div><dt>{% translate "Pulso medio" %}</dt><dd data-preview="pulse">{{ current.pulse_avg|figure }}</dd></div>
-      </dl>
+      <strong data-preview="day">{{ current.started_at|day_long }}</strong>
+      <div class="z-pf-board">
+        <span data-preview="own">{% translate "Tú" %}</span><span class="z-pf-board-sets" data-preview="own-sets"></span>
+        <span data-preview="rival">{% translate "Rivales" %}</span><span class="z-pf-board-sets" data-preview="rival-sets"></span>
+      </div>
+      <b class="z-pf-outcome" data-preview="outcome" hidden></b>
+      <div class="z-pf-against">
+        {% if has_average %}<strong>{% translate "Frente a tu media en amistosos" %}</strong>{% endif %}
+        <div class="z-pf-figures" data-preview="figures">
+          {% for label in figure_labels %}<span data-figure><small>{{ label }}</small><span><b></b> <span class="z-pf-diff" hidden></span></span></span>{% endfor %}
+        </div>
+      </div>
     </aside>
     {% translate "Guardar entrenamiento" as submit %}
     {% include 'includes/form_actions.html' with cancel_url=back %}
   </form>
+  {{ figures|json_script:"training-figures" }}
+  <script src="{% static 'js/padel-rules.js' %}" defer></script>
   <script src="{% static 'js/performance-training.js' %}" defer></script>
   {% endif %}
 </div>
