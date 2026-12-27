@@ -56,4 +56,23 @@
         {% endif %}
     </form>
 </section>
+
+<section class="z-panel" id="performance">
+    <h2 class="h5">{% translate "Rendimiento" %}
+        {% if performance_enabled %}<span class="z-badge z-badge--lime">{% translate "Activo" %}</span>{% else %}<span class="z-badge z-badge--danger">{% translate "Apagado" %}</span>{% endif %}
+    </h2>
+    <p class="text-muted">{% translate "Son los datos del reloj de cada jugador: tiempo, calorías y pulso de sus partidos. Apagado, nadie puede enviarlos ni verlos, y no se borra nada. El personal nunca ve los datos de una persona. Antes de activarlo, la política de privacidad debe explicar estos datos de salud." %}</p>
+    {% if performance_switch.changed_at %}<ul class="mb-3"><li>{% blocktranslate with date=performance_switch.changed_at|date_day_time user=performance_switch.changed_by.username|default:"—" %}Último cambio: {{ date }} por {{ user }}.{% endblocktranslate %}{% if performance_switch.reason %} {% translate "Motivo" %}: {{ performance_switch.reason }}{% endif %}</li></ul>{% endif %}
+    <form method="post" action="{% url 'backoffice:service_performance_toggle' %}" class="bo-filters" data-loading-text="{% translate 'Guardando el servicio…' %}">
+        {% csrf_token %}
+        {% if performance_enabled %}
+        <input type="hidden" name="action" value="disable">
+        <input type="text" name="reason" maxlength="300" class="form-control" placeholder="{% translate 'Motivo (opcional, solo lo ve el personal)' %}" aria-label="{% translate 'Motivo' %}">
+        <button class="btn btn-outline-danger"><i class="fa-solid fa-power-off" aria-hidden="true"></i> {% translate "Apagar Rendimiento" %}</button>
+        {% else %}
+        <input type="hidden" name="action" value="enable">
+        <button class="btn btn-primary"><i class="fa-solid fa-power-off" aria-hidden="true"></i> {% translate "Activar Rendimiento" %}</button>
+        {% endif %}
+    </form>
+</section>
 {% endblock %}

@@ -21,6 +21,7 @@ APPS = {
     "callLog": "Registro de convocatorias",
     "penalty": "Sanciones",
     "data_analyse": "Estadísticas",
+    "performance": "Rendimiento (datos del reloj)",
     "backoffice": "Back-office",
     "api": "API de la app iOS",
     "zyra": "Configuración del proyecto",

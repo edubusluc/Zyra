@@ -2,7 +2,7 @@
 from django.urls import re_path
 
 from . import (views, views_access, views_account, views_apple, views_auth, views_call, views_lineup, views_results, views_club, views_devices, views_google, views_home,
-               views_create_match, views_invitations, views_legal, views_match, views_members, views_notices, views_profile, views_own_team, views_penalties, views_rivals, views_roster, views_setup, views_snp, views_stats)
+               views_create_match, views_invitations, views_legal, views_match, views_members, views_notices, views_profile, views_own_team, views_penalties, views_performance, views_rivals, views_roster, views_setup, views_snp, views_stats)
 
 urlpatterns = [
     re_path(r"^auth/login/?$", views_auth.LoginView.as_view(), name="api_login"),
@@ -118,6 +118,13 @@ urlpatterns = [
     re_path(r"^players/(?P<player_id>[\w-]+)/?$", views_roster.PlayerView.as_view(), name="api_player"),
     re_path(r"^teams/(?P<team_id>[\w-]+)/me/player/?$", views_profile.OwnPlayerView.as_view(), name="api_own_player"),
     re_path(r"^teams/(?P<team_id>[\w-]+)/me/player/link/?$", views_profile.LinkPlayerView.as_view(), name="api_link_player"),
+    re_path(r"^me/watch/matches/?$", views_performance.WatchMatchesView.as_view(), name="api_watch_matches"),
+    re_path(r"^me/recordings/?$", views_performance.RecordingsView.as_view(), name="api_recordings"),
+    re_path(r"^me/recordings/(?P<workout_id>[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12})/?$",
+            views_performance.RecordingView.as_view(), name="api_recording"),
+    re_path(r"^me/performance/settings/?$", views_performance.PerformanceSettingsView.as_view(), name="api_performance_settings"),
+    re_path(r"^me/performance/pulse/?$", views_performance.PulseView.as_view(), name="api_performance_pulse"),
+    re_path(r"^me/performance/?$", views_performance.ComparisonView.as_view(), name="api_performance"),
     re_path(r"^me/stats/?$", views_stats.MyStatsView.as_view(), name="api_my_stats"),
     re_path(r"^me/?$", views.MeView.as_view(), name="api_me"),
     re_path(r"^ping/?$", views.PingView.as_view(), name="api_ping"),

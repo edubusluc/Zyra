@@ -32,6 +32,8 @@ SCREENS = {
     "Estadísticas": ("team_statistics", "player_statistics", "pair_statistics", "rival_statistics", "my_statistics",
                      "warnings_statistics", "api_team_stats", "api_player_stats", "api_pairs_stats", "api_pair_stats",
                      "api_rivals_stats", "api_rival_stats"),
+    "Rendimiento": ("api_performance", "api_recordings", "api_recording", "api_watch_matches", "api_performance_settings",
+                    "api_performance_pulse"),
     "Plantilla": ("list_players", "manage_roster", "show_player", "api_roster"),
     "Club y equipos": ("club_home", "club_members", "list_teams", "manage_teams", "api_own_team", "api_rivals", "api_rival"),
     "Importar SNP": ("snp_account", "complete_team_start", "complete_team_status", "complete_team_confirm", "api_snp_account",

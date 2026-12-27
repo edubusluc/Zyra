@@ -36,6 +36,11 @@ HIDDEN_TABLES = {
     "socialaccount_socialtoken",
     "socialaccount_socialapp",
     "account_emailconfirmation",
+    # Rendimiento: datos de salud de cada persona; el personal no los puede leer.
+    "performance_recording",
+    "performance_pulsecurve",
+    "performance_performancesettings",
+    "performance_discardedworkout",
 }
 # Palabras que no pueden aparecer en la consulta: columnas sensibles y funciones
 # peligrosas de SQLite.

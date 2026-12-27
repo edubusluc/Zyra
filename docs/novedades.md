@@ -3,6 +3,12 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 27/12/2026 · Rendimiento: el servidor de los datos del reloj
+
+- **App, apagado hasta nuevo aviso:** Zyra ya puede guardar el tiempo, las calorías y el pulso de cada partido grabado con el reloj, con o sin equipo, y comparar los competitivos con los amistosos y entrenamientos (`performance/`, `api/views_performance.py`; contrato en [API](api.md)). Todavía no hay pantallas en la app ni en la web.
+- **Privacidad:** los datos son de cada persona y solo los ve ella. Pide un permiso propio, van en «Descargar mis datos» y se borran con la cuenta. La consola SQL del back-office no los puede leer.
+- **Back-office, Servicios:** interruptor «Rendimiento», apagado por defecto. Las grabaciones sin asignar se borran a los 30 días (`purge_pending_recordings`).
+
 ## 26/12/2026 · Los escudos llegan a la app
 
 - **App:** cada enfrentamiento dice el escudo de los dos equipos (`crest` en `local` y `visiting`) y la lista de rivales al crear uno, el de cada rival. Con ellos la próxima versión de la app enseña la foto del equipo en lugar de sus iniciales (`api/views_home.py`, `api/views_create_match.py`).
