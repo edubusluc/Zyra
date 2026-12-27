@@ -54,22 +54,22 @@ def zones_tip(max_pulse):
 
 # ---------- Una grabación ----------
 
-def name_of(recording, partner=""):
+def name_of(recording, result):
     """Nombre en una lista: el rival o, en un entrenamiento, con quién jugó o contra quién."""
     if recording.kind == Recording.TEAM_MATCH:
         return recording.match.rival_label if recording.match else recording.match_rival
     if recording.kind == Recording.TRAINING:
-        if partner:
-            return _("Con %(name)s") % {"name": partner}
-        if recording.training_rivals:
-            return _("Ante %(name)s") % {"name": " / ".join(recording.training_rivals)}
+        if result["partner"]:
+            return _("Con %(name)s") % {"name": result["partner"]}
+        if result["rivals"]:
+            return _("Ante %(name)s") % {"name": " / ".join(result["rivals"])}
         return _("Entrenamiento")
     return _("Partido grabado")
 
 
-def title_of(recording, partner=""):
+def title_of(recording, result):
     """Título de su ficha: «Ante Club Ribera» o el nombre del entrenamiento."""
-    name = name_of(recording, partner)
+    name = name_of(recording, result)
     return _("Ante %(name)s") % {"name": name} if recording.kind == Recording.TEAM_MATCH else name
 
 
@@ -83,8 +83,8 @@ def card(recording, result):
     sets = result["sets"]
     effort = calc.percentages(recording.zones)
     return {
-        "recording": recording, "id": recording.workout_id, "name": name_of(recording, result["partner"]),
-        "title": title_of(recording, result["partner"]), "partner": result["partner"], "rivals": " / ".join(recording.training_rivals),
+        "recording": recording, "id": recording.workout_id, "name": name_of(recording, result),
+        "title": title_of(recording, result), "partner": result["partner"], "rivals": " / ".join(result["rivals"]),
         "type": recording.category, "type_name": type_name(recording.category), "side": queries.side_of(recording),
         "sets": sets, "won": result["won"], "outcome": outcome(result["won"]),
         "score": f"{sum(a > b for a, b in sets)}-{sum(b > a for a, b in sets)}" if sets else "",

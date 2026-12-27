@@ -21,6 +21,7 @@ APPS = {
     "callLog": "Registro de convocatorias",
     "penalty": "Sanciones",
     "data_analyse": "Estadísticas",
+    "friends": "Amigos (partidos apuntados por cada persona)",
     "performance": "Rendimiento (datos del reloj)",
     "backoffice": "Back-office",
     "api": "API de la app iOS",

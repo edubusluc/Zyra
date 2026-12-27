@@ -16,6 +16,7 @@ from call.models import Call
 from core.data_export import export_user_data
 from core.models import Membership
 from core.services import create_club, delete_account, delete_club
+from friends.models import FriendMatch, FriendMatchPlayer
 from match import outcomes
 from match.models import Game, Match, Result
 from performance import switch
@@ -376,7 +377,10 @@ class ComparisonTests(PerformanceCase):
             return len(captured)
 
         def add(days):
-            """Un enfrentamiento jugado y grabado, y otra grabación pendiente."""
+            """Un enfrentamiento jugado y grabado, un entrenamiento con jugadores y otra grabación pendiente."""
+            workout = uuid.uuid4()
+            self.send(workout, days_ago=days)
+            self.call("patch", "api_recording", {"result": [[6, 4]], "partner": "Leo", "rivals": ["Ana", "Mar"]}, args=[workout])
             match = self.match(days=-days)
             self.play(match, (6, 4), (6, 4))
             self.send(days_ago=days, kind="team_match", match=str(match.public_id))
@@ -387,6 +391,49 @@ class ComparisonTests(PerformanceCase):
         for days in (2, 3, 4):
             add(days)
         self.assertEqual(queries(), before)
+
+
+class TrainingMatchTests(PerformanceCase):
+    """El resultado y los nombres de un entrenamiento viven en su partido, aparte de los datos del reloj."""
+
+    def setUp(self):
+        """Un entrenamiento completo de la jugadora."""
+        super().setUp()
+        self.workout = uuid.uuid4()
+        self.send(self.workout)
+        self.call("patch", "api_recording", {"result": [[6, 4]], "partner": "Leo", "rivals": ["Ana", "Mar"]}, args=[self.workout])
+
+    def test_patch_changes_only_what_it_brings(self):
+        """Cambiar un dato conserva los demás y el mismo partido."""
+        match = FriendMatch.objects.get()
+        data = self.call("patch", "api_recording", {"partner": "Eva"}, args=[self.workout]).json()["recording"]
+        self.assertEqual((data["result"], data["partner"], data["rivals"]), ([[6, 4]], "Eva", ["Ana", "Mar"]))
+        self.assertEqual(FriendMatch.objects.get().pk, match.pk)
+        self.call("patch", "api_recording", {"result": None, "partner": "", "rivals": None}, args=[self.workout])
+        self.assertFalse(FriendMatch.objects.exists())
+
+    def test_no_watch_data_in_the_match(self):
+        """El partido guarda el día, no la hora grabada, ni nada que diga que hay una grabación."""
+        match = FriendMatch.objects.get()
+        self.assertEqual(match.played_on, timezone.localtime(Recording.objects.get().started_at).date())
+        before = [list(model.objects.values()) for model in (FriendMatch, FriendMatchPlayer)]
+        Recording.objects.all().delete()
+        self.assertEqual([list(model.objects.values()) for model in (FriendMatch, FriendMatchPlayer)], before)
+
+    def test_becomes_a_team_match(self):
+        """Al unir la grabación a un enfrentamiento, lo escrito como entrenamiento se borra."""
+        self.call("patch", "api_recording", {"kind": "team_match", "match": str(self.match().public_id)}, args=[self.workout])
+        self.assertEqual((Recording.objects.get().kind, FriendMatch.objects.count()), ("team_match", 0))
+
+    def test_deleted_with_the_recording(self):
+        """Borrar la grabación, o todas, borra también su resultado y sus nombres; los de otra cuenta se quedan."""
+        other = uuid.uuid4()
+        self.send(other, user=self.loner)
+        self.call("patch", "api_recording", {"partner": "Luz"}, user=self.loner, args=[other])
+        self.call("delete", "api_recording", args=[self.workout])
+        self.assertEqual(FriendMatch.objects.get().creator, self.loner)
+        self.call("delete", "api_performance", user=self.loner)
+        self.assertEqual((FriendMatch.objects.count(), FriendMatchPlayer.objects.count()), (0, 0))
 
 
 class PrivacyTests(PerformanceCase):
@@ -418,10 +465,12 @@ class PrivacyTests(PerformanceCase):
         """«Descargar mis datos» incluye la curva y borrar la cuenta lo borra todo."""
         workout = uuid.uuid4()
         self.send(workout)
+        self.call("patch", "api_recording", {"result": [[6, 4]], "partner": "Leo"}, args=[workout])
         data = export_user_data(self.user)["performance"]
+        self.assertEqual(data["recordings"][0]["training"], {"sets": [[6, 4]], "partner": "Leo", "rivals": []})
         self.assertEqual((data["recordings"][0]["id"], len(data["recordings"][0]["pulse"]["curve"])), (str(workout), 360))
         delete_account(self.user)
-        self.assertEqual((Recording.objects.count(), PulseCurve.objects.count()), (0, 0))
+        self.assertEqual((Recording.objects.count(), PulseCurve.objects.count(), FriendMatch.objects.count()), (0, 0, 0))
 
     def test_sql_console_cannot_read_it(self):
         """La consola SQL del personal no puede leer ninguna tabla de Rendimiento, ni enseñarla en el esquema."""

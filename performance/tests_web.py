@@ -12,9 +12,10 @@ from django.utils import timezone
 from api.tests_performance import PerformanceCase
 from backoffice.impersonation import SESSION_KEY
 
+from friends.models import FriendMatch
 from players.models import Player
 
-from . import calc, switch
+from . import calc, services, switch
 from .models import DiscardedWorkout, PerformanceSettings, PulseCurve, Recording
 
 
@@ -27,7 +28,11 @@ class WebCase(PerformanceCase):
         self.client.force_login(self.user)
 
     def record(self, user=None, days_ago=1, pulse=140, **values):
-        """Una grabación de una hora guardada tal cual, con pulso constante si se da."""
+        """
+        Una grabación de una hora guardada tal cual, con pulso constante si se da. ``sets``, ``partner`` y ``rivals`` son los datos de
+        un entrenamiento.
+        """
+        training = {name: values.pop(name) for name in ("sets", "partner", "rivals") if name in values}
         start = timezone.now() - datetime.timedelta(days=days_ago, hours=1)
         recording = Recording.objects.create(**{
             "user": user or self.user, "workout_id": uuid.uuid4(), "source": Recording.ZYRA, "kind": Recording.TRAINING,
@@ -36,6 +41,9 @@ class WebCase(PerformanceCase):
             "zones": pulse and {"low": 900, "mid": 1800, "high": 900}, "zones_max_pulse": pulse and 190, **values})
         if pulse:
             PulseCurve.objects.create(recording=recording, every_seconds=10, points=[pulse] * 360)
+        if training:
+            services.complete_training(recording, **training)
+            recording.save()
         return recording
 
     def team_match(self, days_ago, friendly=False, **values):
@@ -104,7 +112,7 @@ class AccessTests(WebCase):
         """Una cuenta sin equipo entra desde la pantalla de espera y ve sus entrenamientos."""
         self.client.force_login(self.loner)
         self.assertContains(self.client.get(reverse("no_club")), reverse("performance"))
-        self.record(user=self.loner, training_partner="Marta")
+        self.record(user=self.loner, partner="Marta")
         self.assertContains(self.page("performance"), "Con Marta")
 
 
@@ -302,20 +310,21 @@ class TrainingTests(WebCase):
         self.assertRedirects(self.save(recording, own_1="6", rival_1="3", own_2="4", rival_2="6", partner="Marta", rival_a="Leo", rival_b="Dani"),
                              reverse("performance_recording", args=[recording.workout_id]))
         recording.refresh_from_db()
-        self.assertEqual((recording.kind, recording.training_sets, recording.training_partner, recording.training_rivals),
-                         (Recording.TRAINING, [[6, 3], [4, 6]], "Marta", ["Leo", "Dani"]))
+        self.assertEqual((recording.kind, recording.training),
+                         (Recording.TRAINING, {"sets": [[6, 3], [4, 6]], "partner": "Marta", "rivals": ["Leo", "Dani"]}))
         response = self.page("performance_training", query=f"?grabacion={recording.workout_id}")
         self.assertTrue(response.context["editing"])
         self.assertContains(response, 'value="Marta"')
         self.save(recording)
         recording.refresh_from_db()
-        self.assertEqual((recording.training_sets, recording.training_partner), ([], ""))
+        self.assertIsNone(recording.friend_match)
+        self.assertFalse(FriendMatch.objects.exists())
 
     def test_suggested_names(self):
         """Se sugieren los nombres de sus entrenamientos, el último primero, y su plantilla; ni repetidos, ni ella, ni otros equipos."""
         Player.objects.create(club=self.club, name="Ex", last_name="Jugadora", in_team=False)
-        self.record(days_ago=9, training_partner="luz mora", training_rivals=["Leo", "Eva Sanz"])
-        self.record(days_ago=3, training_partner="Marta", training_rivals=["Dani", "leo"])
+        self.record(days_ago=9, partner="luz mora", rivals=["Leo", "Eva Sanz"])
+        self.record(days_ago=3, partner="Marta", rivals=["Dani", "leo"])
         self.record(kind=Recording.PENDING)
         self.assertEqual(self.page("performance_training").context["names"], ["Marta", "Dani", "leo", "Luz Mora", "Ana Ruiz"])
 

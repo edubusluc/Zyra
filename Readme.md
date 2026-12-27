@@ -224,7 +224,7 @@ El id numérico sigue siendo la clave interna de la base de datos y de las relac
 | `SNH` | Histórico de puntos SNP | `IMP` | Importación (back-office) |
 | `SNI` | Completar equipo | `RUN` | Ejecución de proceso (back-office) |
 | `DVT` | Token de dispositivo de la API | | |
-| | | `QRY` | Consulta guardada (back-office) |
+| `FRM` | Partido apuntado por una persona | `QRY` | Consulta guardada (back-office) |
 
 Los objetos nuevos lo reciben al guardarse (`core/public_id.py`). Los enlaces antiguos
 con números dejan de funcionar (dan 404). Las páginas de usuarios del back-office
