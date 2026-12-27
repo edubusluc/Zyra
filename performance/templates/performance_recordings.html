@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load static i18n performance_format %}
+{% block page_title %}{% translate "Todos los partidos" %} · {% translate "Rendimiento" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'performance.css' %}">{% endblock %}
+{# Todos los partidos grabados, con filtro de tipo y dos marcados para compararlos. #}
+{% block content %}
+<div class="st-page z-pf">
+  {% url 'performance' as menu_url %}{% translate "Rendimiento" as menu_name %}
+  {% include 'includes/performance_head.html' with back_url=menu_url back_label=menu_name %}
+  <div class="{% if can_compare and kind != 'pending' %}z-pf-split{% endif %}">
+    <section class="z-pf-card z-pf-pad" aria-labelledby="pf-title">
+      <div class="z-pf-top">
+        <h2 id="pf-title" class="z-pf-big">{% translate "Todos los partidos" %}</h2>
+        <a class="btn btn-primary" href="{% url 'performance_training' %}">{% translate "Añadir entrenamiento" %}</a>
+      </div>
+      <nav class="z-pf-chips" aria-label="{% translate 'Tipo de partido' %}">
+        {% for code, name in chips %}<a href="?tipo={{ code }}"{% if code == kind %} aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}
+        {% if pending or kind == 'pending' %}<a class="is-pending" href="?tipo=pending"{% if kind == 'pending' %} aria-current="page"{% endif %}>{% blocktranslate trimmed with n=pending %}Por identificar ({{ n }}){% endblocktranslate %}</a>{% endif %}
+      </nav>
+      {% if rows %}
+      <form method="get" class="z-pf-list" data-compare-form>
+        <input type="hidden" name="tipo" value="{{ kind }}">
+        {% if page.number > 1 %}<input type="hidden" name="page" value="{{ page.number }}">{% endif %}
+        {# Elegidos que están en otra página de la lista. #}
+        {% for id in off_page %}<input type="hidden" name="c" value="{{ id }}">{% endfor %}
+        <ul>
+          {% for row in rows %}
+          <li class="z-pf-row">
+            {% if row.type == 'pending' %}
+            <span class="z-pf-pick is-pending" aria-hidden="true"><i class="fa-solid fa-question" aria-hidden="true"></i></span>
+            {% elif can_compare %}
+            <label class="z-pf-pick"><input type="checkbox" name="c" value="{{ row.id }}"{% if row.id in chosen_ids %} checked{% endif %} aria-label="{% blocktranslate with name=row.name date=row.recording.started_at|day_short %}Comparar {{ name }}, {{ date }}{% endblocktranslate %}"><span class="z-fp-check" aria-hidden="true"><i class="fa-solid fa-check" aria-hidden="true"></i></span></label>
+            {% endif %}
+            <a href="{% if row.type == 'pending' %}{% url 'performance_identify' row.id %}{% else %}{% url 'performance_recording' row.id %}{% endif %}">
+              <span class="z-pf-row-text">
+                <strong>{{ row.name }}</strong>
+                <span>{% include 'includes/performance_type.html' with kind=row.type name=row.type_name %} <small>{{ row.recording.started_at|day_short }}</small></span>
+                {% if row.score %}<span class="z-pf-outcome is-{{ row.outcome|default:'even' }}">{% if row.outcome == 'won' %}{% translate "Ganado" %}{% elif row.outcome == 'lost' %}{% translate "Perdido" %}{% else %}{% translate "Empate" %}{% endif %} {{ row.score }}</span>{% endif %}
+              </span>
+              <span class="z-pf-row-figures">
+                <span><b>{{ row.recording.play_seconds|duration }}</b><small>{% translate "tiempo" %}</small></span>
+                <span><b>{{ row.recording.calories_active|figure }}</b><small>{% translate "calorías" %}</small></span>
+                <span><b>{{ row.recording.pulse_avg|figure }}</b><small>{% translate "pulso medio" %}</small></span>
+              </span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+        {% if can_compare and kind != 'pending' %}<noscript><button type="submit" class="btn btn-secondary">{% translate "Comparar" %}</button></noscript>{% endif %}
+      </form>
+      {% include 'includes/pagination.html' %}
+      {% else %}
+      <div class="z-pf-empty"><strong>{% if kind == 'pending' %}{% translate "Nada por identificar" %}{% else %}{% translate "Todavía no hay partidos" %}{% endif %}</strong></div>
+      {% endif %}
+    </section>
+    {% if can_compare and kind != 'pending' %}{% include 'includes/performance_pair.html' %}{% endif %}
+  </div>
+</div>
+{% if can_compare and kind != 'pending' %}{% include 'includes/performance_scripts.html' %}{% endif %}
+{% endblock %}

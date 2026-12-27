@@ -7,13 +7,7 @@
   if (!form) return;
 
   /* ---- Reglas de un partido ---- */
-  const VALID = ['6-0', '6-1', '6-2', '6-3', '6-4', '7-5', '7-6'];
-  const validSet = (a, b) => VALID.includes(`${Math.max(a, b)}-${Math.min(a, b)}`);
-  function validTieBreak(a, b) {
-    const high = Math.max(a, b);
-    const gap = Math.abs(a - b);
-    return high === 10 ? gap >= 2 : high > 10 && gap === 2;
-  }
+  const { validSet, validTieBreak } = globalThis.ZyraPadel;
   const isEmpty = (set) => set[0] === null && set[1] === null;
   const isHalf = (set) => set[0] === null || set[1] === null;
   const winnerOfSet = ([a, b]) => (a > b ? 0 : 1);

@@ -199,6 +199,18 @@ Las reglas de sets están en [`data_analyse.sets`](referencia/data_analyse/sets.
 set 7-6, el tercer set puede ser un super tie-break a 10 y un 0-0 antiguo en el tercer set se ignora.
 - **Avisos**: sanciones por jugador y temporada.
 
+### Rendimiento
+
+Con el interruptor del back-office encendido, cada persona ve lo que grabó su reloj, tenga equipo o no. Nadie más lo ve.
+
+- **Menú**: la media de sus partidos competitivos frente a los amistosos y entrenamientos (pulso y esfuerzo), el último partido frente a
+  su media, todos los partidos y las opciones. Con menos de 3 partidos de cada lado compara el último con la media de los demás.
+- **Comparativa**: 3 meses, temporada o todo; qué cambia más, pulso durante el partido, medias, esfuerzo y cada partido.
+- **Todos los partidos**: por tipo, y dos marcados se comparan al lado. La ficha trae el pulso con los sets, su tabla y el esfuerzo.
+- **Por identificar**: se une al enfrentamiento de ese día en el que estaba convocado o se guarda como entrenamiento, con resultado y jugadores.
+  Los nombres son libres; se sugieren los de sus entrenamientos anteriores y la plantilla de sus equipos.
+- **Opciones**: qué se guarda, pulso máximo, descargar y borrar (solo el pulso o todo).
+
 ## Back-office
 
 Solo para el personal, en `/backoffice/` ([`backoffice`](referencia/backoffice/index.md)):
@@ -226,6 +238,7 @@ Solo para el personal, en `/backoffice/` ([`backoffice`](referencia/backoffice/i
 |---|---|
 | `run_scheduler` | Lanza los procesos programados; debe ejecutarse cada minuto en el servidor, o una sola vez con `--loop [--interval N]`. |
 | `purge_backoffice_data` | Borra consultas SQL, auditoría, correos, errores y actividad diaria antiguos. |
+| `demo_performance <usuario>` | Solo en local (DEBUG): enciende Rendimiento y le inventa partidos del reloj. `--borrar` los quita. |
 | `purge_pending_recordings` | Borra las grabaciones del reloj sin asignar pasados 30 días. |
 | `snapshot_daily_metrics` | Guarda el resumen del día (`DailyMetric`). |
 | `send_staff_alerts` | Avisa por correo al personal de problemas nuevos y resueltos. |

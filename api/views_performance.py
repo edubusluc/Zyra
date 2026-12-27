@@ -8,15 +8,15 @@ import datetime
 import math
 import uuid
 
+from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.utils.translation import gettext as _
 
-from performance import calc, matches as performance_matches, services, switch
+from performance import calc, matches as performance_matches, queries, results as performance_results, services, switch
 from performance.models import PulseCurve, Recording
-from players.models import SEASON_START_MONTH, current_season
 
 from .errors import ApiError
 from .fields import choice_field, invalid, text_field
@@ -27,15 +27,11 @@ from .views_home import _kind_label
 
 PAGE_SIZE = 20
 MAX_HOURS = 12
-MAX_SETS = 5
 MAX_MARKS = 10
 PULSE_RANGE = (25, 250)
-MAX_PULSE_RANGE = (120, 230)
 EVERY_RANGE = (5, 60)
 CLOCK_SLACK = datetime.timedelta(minutes=5)
 ALL = "all"
-FRIENDLY_SIDE = ("friendly", Recording.TRAINING)
-TYPES = ("competitive", *FRIENDLY_SIDE, Recording.PENDING)
 
 
 # ---------- Lectura del cuerpo ----------
@@ -137,17 +133,27 @@ def _recording_data(body):
 
 
 def _training_sets(value):
-    """Resultado de un entrenamiento: hasta cinco sets ``[propios, rivales]`` ([] para quitarlo)."""
+    """Resultado de un entrenamiento: hasta tres sets terminados ``[propios, rivales]`` ([] para quitarlo)."""
     if value is None:
         return []
-    if not isinstance(value, list) or len(value) > MAX_SETS:
+    if not isinstance(value, list) or not all(isinstance(pair, list) and len(pair) == 2 for pair in value):
         raise invalid("result")
     for pair in value:
-        if not isinstance(pair, list) or len(pair) != 2:
-            raise invalid("result")
         for games in pair:
-            _integer(games, "result", 0, 30)
-    return value
+            _integer(games, "result", 0, 99)
+    try:
+        return performance_results.clean_sets(value)
+    except ValidationError as error:
+        raise ApiError("invalid_field", error.messages[0], 400) from error
+
+
+def _training_rivals(value):
+    """Los rivales de un entrenamiento: una lista de uno o dos nombres ([] o null para quitarlos)."""
+    if value is None:
+        return []
+    if not isinstance(value, list) or len(value) > 2 or not all(isinstance(n, str) and len(n.strip()) <= 100 for n in value):
+        raise invalid("rivals")
+    return [n.strip() for n in value if n.strip()]
 
 
 # ---------- Forma de las respuestas ----------
@@ -183,7 +189,7 @@ def _row(recording, result):
         "won": result["won"],
         "partner": result["partner"] or None,
         "game": result["game"],
-        "rivals": recording.training_rivals or None,
+        "rivals": recording.training_rivals,
     }
 
 
@@ -213,88 +219,43 @@ def _rows(user, recordings):
     return rows
 
 
-def _sets(recording, result, curve):
-    """Los sets con su tramo y su pulso: ``(origen, [set])``."""
-    seconds = recording.elapsed_seconds
-    origin, starts = calc.split_sets(seconds, result["sets"], recording.set_marks, recording.set_adjusted, result["incomplete"])
-    scored = result["sets"] if len(result["sets"]) == len(starts) and not result["incomplete"] else [None] * len(starts)
-    out = []
-    for i, (start, end) in enumerate(zip(starts, starts[1:] + [seconds])):
-        avg, high = calc.pulse_between(curve.points, curve.every_seconds, start, end) if curve else (None, None)
-        out.append({"start": start, "end": end, "score": list(scored[i]) if scored[i] else None, "pulse_avg": avg, "pulse_max": high})
-    return origin, out
-
-
 def _detail(recording):
     """Una grabación completa: la fila de la lista más curva, zonas, tramos, sets y la media de los demás partidos de su lado."""
     user = recording.user
     row = _rows(user, [recording])[0]
     result = performance_matches.results(user, [recording])[recording.id]
     curve = PulseCurve.objects.filter(recording=recording).first()
-    origin, sets = _sets(recording, result, curve)
+    origin, sets = queries.sets_of(recording, result, curve)
     if row["pulse"] and curve:
         row["pulse"].update(every_seconds=curve.every_seconds, curve=curve.points)
-    side = _side(recording)
-    others = [i for i in _items(user) if _side(i[0]) == side and i[0].id != recording.id] if side else []
     return {**row, "effort_seconds": recording.zones, "max_pulse": recording.zones_max_pulse, "phases": recording.thirds,
-            "sets": sets, "sets_origin": origin, "average": calc.averages(others)}
+            "sets": sets, "sets_origin": origin, "average": queries.average_of_side(user, recording)}
 
 
 # ---------- Consultas ----------
 
-def _recordings(user):
-    """Grabaciones de la cuenta, la más reciente primero, con lo que hace falta para pintarlas."""
-    return Recording.objects.filter(user=user).select_related("user", "match__club", "match__local", "match__visiting") \
-        .order_by("-started_at", "-id")
-
-
 def _own(request, workout_id):
     """La grabación de la cuenta con ese id; 404 si no existe o es de otra persona."""
-    recording = _recordings(request.user).filter(workout_id=workout_id).first()
+    recording = queries.recordings(request.user).filter(workout_id=workout_id).first()
     if recording is None:
         raise ApiError("not_found", _("No encontrado."), 404)
     return recording
 
 
-def _season_of(recording):
-    """Temporada en la que se grabó (de agosto a julio), como ``2026-2027``."""
-    day = timezone.localtime(recording.started_at).date()
-    first = day.year if day.month >= SEASON_START_MONTH else day.year - 1
-    return f"{first}-{first + 1}"
-
-
 def _season_filter(request, recordings):
     """``(grabaciones de la temporada pedida, temporada, temporadas con datos)``; sin ``season``, todas."""
-    seasons = sorted({_season_of(r) for r in recordings} | {current_season()}, reverse=True)
+    seasons = queries.seasons(recordings)
     season = request.GET.get("season") or ALL
     if season != ALL and season not in seasons:
         raise invalid("season")
-    return [r for r in recordings if season in (ALL, _season_of(r))], season, seasons
-
-
-def _side(recording):
-    """Lado de la comparativa: ``competitive`` o ``friendly`` (amistosos y entrenamientos); None si está pendiente."""
-    if recording.category == "competitive":
-        return "competitive"
-    return "friendly" if recording.category in FRIENDLY_SIDE else None
-
-
-def _with_results(user, recordings):
-    """``[(grabación, ganado)]`` de las que no están pendientes."""
-    known = [r for r in recordings if r.kind != Recording.PENDING]
-    results = performance_matches.results(user, known)
-    return [(r, results[r.id]["won"]) for r in known]
-
-
-def _items(user):
-    """``[(grabación, ganado)]`` de toda la cuenta."""
-    return _with_results(user, list(_recordings(user)))
+    return [r for r in recordings if season in (ALL, queries.season_of(r))], season, seasons
 
 
 def _settings(prefs):
     """Ajustes de Rendimiento como los ve la app."""
     return {"consent": prefs.consent_at is not None, "consent_at": prefs.consent_at.isoformat() if prefs.consent_at else None,
-            "max_pulse": prefs.max_pulse, "auto_import": prefs.auto_import, "zone_limits": list(calc.ZONE_LIMITS),
+            "save_pulse": prefs.save_pulse, "max_pulse": prefs.max_pulse, "auto_import": prefs.auto_import,
+            "zone_limits": list(calc.ZONE_LIMITS),
             "import_since": prefs.import_since.isoformat() if prefs.import_since else None}
 
 
@@ -339,9 +300,9 @@ class RecordingsView(PerformanceView):
         ``page``. Responde ``recordings``, ``pending`` (cuántas esperan), ``season``, ``seasons``, ``page`` y ``pages``.
         """
         kind = request.GET.get("type", "")
-        if kind and kind not in TYPES:
+        if kind and kind not in queries.TYPES:
             raise invalid("type")
-        everything = list(_recordings(request.user))
+        everything = list(queries.recordings(request.user))
         found, season, seasons = _season_filter(request, everything)
         page = Paginator([r for r in found if not kind or r.category == kind], PAGE_SIZE).get_page(request.GET.get("page"))
         return json_ok({"recordings": _rows(request.user, list(page)), "season": season, "seasons": seasons, "type": kind,
@@ -424,7 +385,7 @@ class RecordingView(PerformanceView):
         if "partner" in body:
             recording.training_partner = text_field(body, "partner", required=False, max_length=100).strip()
         if "rivals" in body:
-            recording.training_rivals = text_field(body, "rivals", required=False, max_length=200).strip()
+            recording.training_rivals = _training_rivals(body["rivals"])
         if "set_starts" in body:
             recording.set_adjusted = _starts(body["set_starts"], "set_starts", recording.elapsed_seconds)
 
@@ -440,14 +401,14 @@ class ComparisonView(PerformanceView):
         ``pending``: cuántas grabaciones esperan. Filtro ``season`` (``all`` por defecto).
         """
         user = request.user
-        everything = list(_recordings(user))
+        everything = list(queries.recordings(user))
         found, season, seasons = _season_filter(request, everything)
-        items = _with_results(user, found)
-        sides = {side: [i for i in items if _side(i[0]) == side] for side in ("competitive", "friendly")}
+        items = queries.with_results(user, found)
+        sides = queries.by_side(items)
         last = None
         if items:
             recording = items[0][0]
-            others = [i for i in sides[_side(recording)] if i[0].id != recording.id]
+            others = [i for i in sides[queries.side_of(recording)] if i[0].id != recording.id]
             last = {**_rows(user, [recording])[0], "average": calc.averages(others)}
         prefs = services.settings_for(user)
         return json_ok({
@@ -481,16 +442,16 @@ class PerformanceSettingsView(PerformanceView):
 
     def patch(self, request):
         """
-        Cuerpo con cualquiera de ``consent``, ``auto_import`` (booleanos) y ``max_pulse`` (120 a 230 o null). Retirar el permiso deja
+        Cuerpo con cualquiera de ``consent``, ``save_pulse``, ``auto_import`` (booleanos) y ``max_pulse`` (120 a 230 o null). Retirar el permiso deja
         de aceptar envíos y no borra lo guardado.
         """
         body = self.json_body(request)
         values = {}
-        for name in ("consent", "auto_import"):
+        for name in ("consent", "save_pulse", "auto_import"):
             if name in body:
                 if not isinstance(body[name], bool):
                     raise invalid(name)
                 values[name] = body[name]
         if "max_pulse" in body:
-            values["max_pulse"] = _integer(body["max_pulse"], "max_pulse", *MAX_PULSE_RANGE, optional=True)
+            values["max_pulse"] = _integer(body["max_pulse"], "max_pulse", *queries.MAX_PULSE_RANGE, optional=True)
         return json_ok({"settings": _settings(services.update_settings(request.user, **values))})

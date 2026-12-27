@@ -100,7 +100,7 @@ El resto de respuestas siguen con `Cache-Control: no-store`.
 ### Rendimiento (datos del reloj)
 Son datos de salud y siempre de quien pregunta. Mientras `capabilities.performance` de `/me` sea falso, todo responde 403 `performance_off` salvo los `DELETE`. Funciona igual sin equipo.
 
-**Permiso.** `PATCH /me/performance/settings` con `{"consent": true}` antes del primer envío (sin él, 403 `consent_required`). También `max_pulse` (120 a 230 o `null`; al cambiarlo se recalculan las zonas de todo) y `auto_import`. Retirar el permiso no borra: para eso están los `DELETE`. La respuesta añade `zone_limits` (`[70, 85]`, en % del pulso máximo) e `import_since`.
+**Permiso.** `PATCH /me/performance/settings` con `{"consent": true}` antes del primer envío (sin él, 403 `consent_required`). También `max_pulse` (120 a 230 o `null`; al cambiarlo se recalculan las zonas de todo) `auto_import` y `save_pulse` (`true` por defecto; en `false`, los envíos siguientes se guardan sin pulso). Retirar el permiso no borra: para eso están los `DELETE`. La respuesta añade `zone_limits` (`[70, 85]`, en % del pulso máximo) e `import_since`.
 
 **Reloj.** `GET /me/watch/matches` devuelve hasta 10 `matches`: abiertos, de hoy en adelante, con la convocatoria cerrada y la persona convocada. Un suplente no los recibe. Cada uno: `id`, `date`, `time`, `start` (ISO con zona o `null`), `rival`, `team`, `kind_label`, `friendly`, `location`, `partner` y `recorded`.
 
@@ -122,7 +122,7 @@ Son datos de salud y siempre de quien pregunta. Mientras `capabilities.performan
 
 **Ver.** `GET /me/recordings` da 20 por página con `pending`, `seasons` y, en cada una, `type` (`pending`, `training`, `friendly` o `competitive`), tiempos, `calories` (con `per_hour`), `pulse`, `effort` (% en `low`, `mid`, `high`), `match`, `result` (sets `[propios, rivales]`), `won`, `partner`, `game` y `rivals`. Las pendientes añaden `suggested_matches` (los de ese día) y `expires`. El detalle añade `pulse.curve`, `effort_seconds`, `max_pulse`, `phases` (pulso de inicio, mitad y final), `sets` con `sets_origin` (`adjusted`, `marked`, `estimated` o `null`: enseña `phases`) y `average` (la media de los demás partidos de su lado).
 
-**Completar.** `PATCH /me/recordings/<uuid>`: `kind` (`training`, o `team_match` con `match`); en un entrenamiento, `result`, `partner` y `rivals`; en cualquiera, `set_starts` (`null` quita el ajuste). 409 `match_not_available` o `match_taken` (con `recording_id`; `"replace": true` deja la otra pendiente). Las pendientes se borran a los 30 días.
+**Completar.** `PATCH /me/recordings/<uuid>`: `kind` (`training`, o `team_match` con `match`); en un entrenamiento, `result` (hasta 3 sets terminados con las reglas del pádel; puede quedarse en uno o en 1-1), `partner` y `rivals` (lista de uno o dos nombres); en cualquiera, `set_starts` (`null` quita el ajuste). 409 `match_not_available` o `match_taken` (con `recording_id`; `"replace": true` deja la otra pendiente). Las pendientes se borran a los 30 días.
 
 **Comparar.** `GET /me/performance` (`season` opcional, `all` por defecto): `competitive` y `friendly` (amistosos y entrenamientos), `all`, `ready` (los dos lados llegan a `min_matches`), `last` (con `average`), `pending` y `settings`. Cada media: `matches`, `with_pulse`, `pulse_avg`, `pulse_max`, `effort`, `thirds`, `play_seconds`, `calories_active`, `calories_total`, `calories_per_hour`, `won` y `decided`.
 

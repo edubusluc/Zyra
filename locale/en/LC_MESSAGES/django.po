@@ -19710,3 +19710,493 @@ msgstr "Turn Performance on"
 
 msgid "Entrenamiento"
 msgstr "Training match"
+
+msgid "Conecta tu Apple Watch"
+msgstr "Connect your Apple Watch"
+
+msgid "Descarga Zyra en el iPhone"
+msgstr "Get Zyra on your iPhone"
+
+msgid "Entra con tu cuenta de siempre y da permiso para leer tus partidos"
+msgstr "Sign in with your usual account and allow it to read your matches"
+
+msgid "Graba como prefieras"
+msgstr "Record it your way"
+
+msgid "Desde Zyra en el reloj o con la app de ejercicio de Apple"
+msgstr "From Zyra on the watch or with Apple's Workout app"
+
+msgid "Con Zyra puedes marcar cada set"
+msgstr "With Zyra you can mark each set"
+
+msgid "Qué verás aquí"
+msgstr "What you'll see here"
+
+msgid "Tiempo de juego, calorías y tu pulso en cada set, comparados entre amistosos y competitivos"
+msgstr "Playing time, calories and your heart rate in each set, compared between friendlies and competitive matches"
+
+msgid "Opciones"
+msgstr "Options"
+
+msgid "Añadir entrenamiento"
+msgstr "Add training match"
+
+msgid "tiempo"
+msgstr "time"
+
+msgid "calorías"
+msgstr "calories"
+
+msgid "pulso medio"
+msgstr "average heart rate"
+
+msgid "Comparar"
+msgstr "Compare"
+
+msgid "Nada por identificar"
+msgstr "Nothing to identify"
+
+msgid "Todavía no hay partidos"
+msgstr "No matches yet"
+
+#, python-format
+msgid "Por identificar (%(n)s)"
+msgstr "To identify (%(n)s)"
+
+#, python-format
+msgid "Comparar %(name)s, %(date)s"
+msgstr "Compare %(name)s, %(date)s"
+
+msgid "¿De qué partido es?"
+msgstr "Which match is it?"
+
+msgid "Volver al partido"
+msgstr "Back to the match"
+
+msgid "Calorías"
+msgstr "Calories"
+
+msgid "Pulso medio"
+msgstr "Average heart rate"
+
+msgid "Un partido cualquier día"
+msgstr "A match on any day"
+
+msgid "Borrar grabación"
+msgstr "Delete recording"
+
+msgid "Se borra de Zyra y no se vuelve a importar. En Salud sigue estando."
+msgstr "It is deleted from Zyra and won't be imported again. It stays in Health."
+
+msgid "No es de pádel"
+msgstr "It isn't padel"
+
+#, python-format
+msgid "Ante %(name)s"
+msgstr "Against %(name)s"
+
+msgid "Apple Watch"
+msgstr "Apple Watch"
+
+msgid "Conectado"
+msgstr "Connected"
+
+msgid "Qué se guarda"
+msgstr "What is saved"
+
+msgid "Tiempo de juego y calorías"
+msgstr "Playing time and calories"
+
+msgid "Sin este permiso Zyra no guarda nada de lo que grabe tu reloj. Lo que ya tienes no se borra."
+msgstr "Without this permission Zyra saves nothing your watch records. What you already have is not deleted."
+
+msgid "Pulso"
+msgstr "Heart rate"
+
+msgid "Apagado, de los próximos partidos se guardan solo el tiempo y las calorías."
+msgstr "When off, only time and calories are saved from your next matches."
+
+msgid "Traer lo grabado con Entrenamiento"
+msgstr "Import what Workout records"
+
+msgid "Los partidos que grabes con la app de ejercicio de Apple llegan solos a Zyra desde tu iPhone."
+msgstr "Matches you record with Apple's Workout app reach Zyra from your iPhone by themselves."
+
+msgid "Pulso máximo"
+msgstr "Maximum heart rate"
+
+msgid "Tus datos"
+msgstr "Your data"
+
+msgid "Solo tú los ves"
+msgstr "Only you can see them"
+
+msgid "Borrar solo el pulso"
+msgstr "Delete heart rate only"
+
+msgid "Borrar pulso"
+msgstr "Delete heart rate"
+
+msgid "Se borra el pulso de todos tus partidos y no se puede recuperar. Se conservan el tiempo, las calorías y los resultados."
+msgstr "The heart rate of all your matches is deleted and can't be recovered. Time, calories and results are kept."
+
+msgid "Borrar todo"
+msgstr "Delete everything"
+
+msgid "Se borran de Zyra todos tus partidos grabados y tu pulso máximo, y no se puede recuperar. En Salud no cambia nada."
+msgstr "All your recorded matches and your maximum heart rate are deleted from Zyra and can't be recovered. Nothing changes in Health."
+
+#, python-format
+msgid "Último partido recibido: %(day)s"
+msgstr "Last match received: %(day)s"
+
+msgid "Editar entrenamiento"
+msgstr "Edit training match"
+
+msgid "No hay nada por identificar"
+msgstr "There is nothing to identify"
+
+msgid "Graba el partido con el reloj y aparecerá aquí."
+msgstr "Record the match with your watch and it will appear here."
+
+msgid "Lo que grabó tu reloj"
+msgstr "What your watch recorded"
+
+msgid "Opcional"
+msgstr "Optional"
+
+msgid "Vosotros"
+msgstr "You"
+
+msgid "Así quedará"
+msgstr "How it will look"
+
+msgid "Guardar entrenamiento"
+msgstr "Save training match"
+
+#, python-format
+msgid "%(n)s calorías"
+msgstr "%(n)s calories"
+
+#, python-format
+msgid "%(n)s de pulso medio"
+msgstr "%(n)s average heart rate"
+
+#, python-format
+msgid "Set %(n)s"
+msgstr "Set %(n)s"
+
+#, python-format
+msgid "Set %(n)s: vuestros juegos"
+msgstr "Set %(n)s: your games"
+
+#, python-format
+msgid "Set %(n)s: juegos de los rivales"
+msgstr "Set %(n)s: opponents' games"
+
+msgid "Competitivo y amistoso"
+msgstr "Competitive and friendly"
+
+msgid "Tus partidos de entrenamiento cuentan como los amistosos de equipo."
+msgstr "Your training matches count like team friendlies."
+
+msgid "Faltan partidos para comparar"
+msgstr "More matches are needed to compare"
+
+msgid "Pulso durante el partido"
+msgstr "Heart rate during the match"
+
+msgid "Media de todos tus partidos. Como no duran lo mismo, cada uno se reparte en inicio, mitad y final."
+msgstr "Average of all your matches. As they don't last the same, each one is split into start, middle and end."
+
+msgid "Pulso medio durante el partido"
+msgstr "Average heart rate during the match"
+
+msgid "Tu media en cifras"
+msgstr "Your average in figures"
+
+msgid "Tu media en competitivos y en amistosos"
+msgstr "Your average in competitive matches and friendlies"
+
+msgid "Diferencia"
+msgstr "Difference"
+
+msgid "Esfuerzo"
+msgstr "Effort"
+
+msgid "Partido a partido"
+msgstr "Match by match"
+
+msgid "Cada punto es un partido, colocado según su pulso medio. La línea vertical es la media. Arriba, competitivos; abajo, amistosos y entrenamientos."
+msgstr "Each dot is a match, placed by its average heart rate. The vertical line is the average. Top, competitive; bottom, friendlies and training matches."
+
+msgid "Pulso medio de cada partido"
+msgstr "Average heart rate of each match"
+
+msgid "Sin resultado"
+msgstr "No result"
+
+#, python-format
+msgid "Hacen falta %(min)s de cada lado. Tienes %(own)s en competitivos y %(other)s en amistosos y entrenamientos."
+msgstr "You need %(min)s on each side. You have %(own)s competitive and %(other)s friendlies and training matches."
+
+#, python-format
+msgid "%(n)s compet."
+msgstr "%(n)s comp."
+
+#, python-format
+msgid "%(n)s amist."
+msgstr "%(n)s friendly"
+
+msgid "Tu media"
+msgstr "Your average"
+
+msgid "Tu evolución"
+msgstr "Your progress"
+
+msgid "Qué ver"
+msgstr "What to show"
+
+msgid "Ver la comparativa completa"
+msgstr "See the full comparison"
+
+msgid "Guarda un partido de cualquier día y únelo a lo que grabó tu reloj"
+msgstr "Save a match from any day and link it to what your watch recorded"
+
+msgctxt "ganado"
+msgid "G"
+msgstr "W"
+
+msgctxt "perdido"
+msgid "P"
+msgstr "L"
+
+msgid "Reloj conectado"
+msgstr "Watch connected"
+
+msgid "Permisos, pulso máximo y tus datos"
+msgstr "Permissions, maximum heart rate and your data"
+
+#, python-format
+msgid "%(n)s partido por identificar"
+msgid_plural "%(n)s partidos por identificar"
+msgstr[0] "%(n)s match to identify"
+msgstr[1] "%(n)s matches to identify"
+
+#, python-format
+msgid "%(n)s competitivo"
+msgid_plural "%(n)s competitivos"
+msgstr[0] "%(n)s competitive"
+msgstr[1] "%(n)s competitive"
+
+#, python-format
+msgid "%(n)s amistoso"
+msgid_plural "%(n)s amistosos"
+msgstr[0] "%(n)s friendly"
+msgstr[1] "%(n)s friendlies"
+
+#, python-format
+msgid "%(n)s entrenamiento"
+msgid_plural "%(n)s entrenamientos"
+msgstr[0] "%(n)s training match"
+msgstr[1] "%(n)s training matches"
+
+msgid "Cambiar de partido"
+msgstr "Change match"
+
+msgid "Borrar partido"
+msgstr "Delete match"
+
+msgid "Se borran de Zyra su tiempo, sus calorías y su pulso, y no se vuelve a importar. En Salud y en el enfrentamiento del equipo no cambia nada."
+msgstr "Its time, calories and heart rate are deleted from Zyra, and it won't be imported again. Nothing changes in Health or in the team match."
+
+msgid "Tu pulso"
+msgstr "Your heart rate"
+
+msgid "El reloj no guardó cuándo empezó cada set. Se reparte el tiempo según los juegos de cada uno."
+msgstr "The watch didn't save when each set started. Time is shared out by the games in each one."
+
+msgid "Tu pulso durante el partido"
+msgstr "Your heart rate during the match"
+
+msgid "Set a set"
+msgstr "Set by set"
+
+msgid "Tiempo y pulso de cada set"
+msgstr "Time and heart rate of each set"
+
+msgid "Máximo"
+msgstr "Maximum"
+
+#, python-format
+msgid "Con %(name)s"
+msgstr "With %(name)s"
+
+#, python-format
+msgid "Tu media: %(value)s"
+msgstr "Your average: %(value)s"
+
+msgid "Pulso de los dos partidos"
+msgstr "Heart rate of both matches"
+
+msgid "Cifras de los dos partidos"
+msgstr "Figures of both matches"
+
+msgid "Dato"
+msgstr "Figure"
+
+msgid "Marca dos partidos de la lista"
+msgstr "Tick two matches in the list"
+
+msgid "Ver mi rendimiento con el reloj"
+msgstr "See my watch performance"
+
+msgid "Partido grabado"
+msgstr "Recorded match"
+
+msgctxt "tramo del partido"
+msgid "Inicio"
+msgstr "Start"
+
+msgid "Mitad"
+msgstr "Middle"
+
+msgid "Final"
+msgstr "End"
+
+#, python-format
+msgid "Suave: menos de %(low)s pulsaciones. Medio: de %(low)s a %(high)s. Alto: más de %(high)s. Se calcula con tu pulso máximo, %(max)s."
+msgstr "Light: under %(low)s beats. Medium: %(low)s to %(high)s. High: over %(high)s. It is worked out from your maximum heart rate, %(max)s."
+
+msgid "Frente a tu media en competitivos"
+msgstr "Against your competitive average"
+
+msgid "Frente a tu media en amistosos"
+msgstr "Against your friendly average"
+
+msgid "Sets marcados en el reloj"
+msgstr "Sets marked on the watch"
+
+msgid "Sets ajustados por ti"
+msgstr "Sets adjusted by you"
+
+msgid "Sets estimados por los juegos"
+msgstr "Sets estimated from the games"
+
+msgid "Suave"
+msgstr "Light"
+
+msgid "Medio"
+msgstr "Medium"
+
+msgid "Alto"
+msgstr "High"
+
+msgid "Por identificar"
+msgstr "To identify"
+
+msgid "Tiempo de juego"
+msgstr "Playing time"
+
+msgid "Esfuerzo alto"
+msgstr "High effort"
+
+msgid "Calorías por hora"
+msgstr "Calories per hour"
+
+msgid "Calorías por partido"
+msgstr "Calories per match"
+
+msgid "Calorías activas"
+msgstr "Active calories"
+
+msgid "Media de tus demás partidos competitivos"
+msgstr "Average of your other competitive matches"
+
+msgid "Media de tus demás amistosos y entrenamientos"
+msgstr "Average of your other friendlies and training matches"
+
+msgid "Grabado con Zyra"
+msgstr "Recorded with Zyra"
+
+msgid "Grabado con Entrenamiento"
+msgstr "Recorded with Workout"
+
+msgid "en esfuerzo alto"
+msgstr "in high effort"
+
+msgid "de pulso medio cuando el partido es competitivo"
+msgstr "average heart rate when the match is competitive"
+
+#, python-format
+msgid "%(won)s de %(total)s"
+msgstr "%(won)s of %(total)s"
+
+#, python-format
+msgid "del tiempo en esfuerzo alto, frente a un %(pct)s en amistosos"
+msgstr "of the time in high effort, against %(pct)s in friendlies"
+
+#, python-format
+msgid "es donde más cambia: %(diff)s de pulso"
+msgstr "is where it changes most: %(diff)s heart rate"
+
+msgid "3 meses"
+msgstr "3 months"
+
+msgid "Todo"
+msgstr "All"
+
+msgid "Partido borrado de Zyra."
+msgstr "Match deleted from Zyra."
+
+msgid "Guardado"
+msgstr "Saved"
+
+msgid "Entrenamientos"
+msgstr "Training matches"
+
+msgid "Pulso máximo guardado."
+msgstr "Maximum heart rate saved."
+
+msgid "Pulso borrado. Se conservan el tiempo, las calorías y los resultados."
+msgstr "Heart rate deleted. Time, calories and results are kept."
+
+msgid "Datos de Rendimiento borrados."
+msgstr "Performance data deleted."
+
+msgid "Partido guardado."
+msgstr "Match saved."
+
+msgid "Elige lo que grabó tu reloj."
+msgstr "Choose what your watch recorded."
+
+msgid "Con él se calcula tu esfuerzo en cada partido: suave, medio y alto."
+msgstr "It is used to work out your effort in each match: light, medium and high."
+
+#, python-format
+msgid "El pulso máximo va de %(low)s a %(high)s."
+msgstr "Maximum heart rate goes from %(low)s to %(high)s."
+
+msgid "Elige un partido de la lista."
+msgstr "Choose a match from the list."
+
+msgid "Entrenamiento guardado."
+msgstr "Training match saved."
+
+msgid "l j \\d\\e F"
+msgstr "l j F"
+
+msgid "Tu pareja"
+msgstr "Your partner"
+
+msgid "Rival 1"
+msgstr "Opponent 1"
+
+msgid "Rival 2"
+msgstr "Opponent 2"
+
+msgid "Un partido tiene tres sets como mucho."
+msgstr "A match has three sets at most."
+
+msgid "Escribe los juegos de cada set con números."
+msgstr "Enter the games of each set as numbers."

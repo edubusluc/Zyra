@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block page_title %}{% translate "Rendimiento" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'performance.css' %}">{% endblock %}
+{# Rendimiento sin ninguna grabación: cómo conectar el reloj y qué se verá. #}
+{% block content %}
+<div class="st-page z-pf">
+  {% include 'includes/performance_head.html' %}
+  <div class="z-pf-stage" data-performance-stage data-three-src="{% static 'vendor/three/three.min.js' %}">
+    <div class="z-pf-menu">
+      <section class="z-pf-card z-pf-main" aria-labelledby="pf-main">
+        <div class="z-pf-main-head"><h2 id="pf-main">{% translate "Conecta tu Apple Watch" %}</h2></div>
+        <div class="z-pf-main-body"><span class="z-pf-object is-big" data-object="watch" data-turn="-0.28"></span></div>
+      </section>
+      <div class="z-pf-cards">
+        <{% if app_store_url %}a href="{{ app_store_url }}" rel="noopener"{% else %}div{% endif %} class="z-pf-card z-pf-tile is-first">
+          <div class="z-pf-tile-top"><div class="z-pf-tile-text"><h2>{% translate "Descarga Zyra en el iPhone" %}</h2><span>{% translate "Entra con tu cuenta de siempre y da permiso para leer tus partidos" %}</span></div><span class="z-pf-object" data-object="phone"></span></div>
+        </{% if app_store_url %}a{% else %}div{% endif %}>
+        <div class="z-pf-card z-pf-tile">
+          <div class="z-pf-tile-top"><div class="z-pf-tile-text"><h2>{% translate "Graba como prefieras" %}</h2><span>{% translate "Desde Zyra en el reloj o con la app de ejercicio de Apple" %}</span><span class="z-pf-muted">{% translate "Con Zyra puedes marcar cada set" %}</span></div><span class="z-pf-object" data-object="racket" data-turn="-0.3"></span></div>
+        </div>
+        <div class="z-pf-card z-pf-tile">
+          <div class="z-pf-tile-top"><div class="z-pf-tile-text"><h2>{% translate "Qué verás aquí" %}</h2><span class="z-pf-muted">{% translate "Tiempo de juego, calorías y tu pulso en cada set, comparados entre amistosos y competitivos" %}</span></div><span class="z-pf-object" data-object="heart"></span></div>
+        </div>
+        <a class="z-pf-more" href="{% url 'performance_options' %}"><i class="fa-solid fa-gear" aria-hidden="true"></i> {% translate "Opciones" %}</a>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="{% static 'js/performance-stage.js' %}" defer></script>
+{% endblock %}

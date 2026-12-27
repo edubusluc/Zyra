@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load static i18n performance_format %}
+{% block page_title %}{% translate "Rendimiento" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'performance.css' %}">{% endblock %}
+{# Menú de Rendimiento, al estilo de un videojuego: la media a la izquierda y tres tarjetas a la derecha, con piezas en 3D. #}
+{% block content %}
+<div class="st-page z-pf">
+  {% include 'includes/performance_head.html' %}
+  {% if menu.versus.drawing %}{{ menu.versus.drawing|json_script:"performance-drawing" }}{% endif %}
+  <div class="z-pf-stage" data-performance-stage data-three-src="{% static 'vendor/three/three.min.js' %}">
+    <div class="z-pf-menu">
+      {% if menu.versus %}{% with vs=menu.versus %}
+      <section class="z-pf-card z-pf-main" aria-labelledby="pf-main">
+        <div class="z-pf-main-head">
+          <h2 id="pf-main">{% if menu.ready %}{% translate "Tu media" %}{% else %}{% translate "Tu evolución" %}{% endif %}</h2>
+          {% if vs.views|length > 1 %}
+          <div class="z-pf-switch" role="group" aria-label="{% translate 'Qué ver' %}">
+            {% for view in vs.views %}<button type="button" data-show="{{ view.key }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ view.name }}</button>{% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        {% if menu.ready %}
+        <a class="z-pf-main-body" href="{% url 'performance_comparison' %}">{% include 'includes/performance_versus.html' %}<span class="visually-hidden">{% translate "Ver la comparativa completa" %}</span></a>
+        {% else %}
+        <div class="z-pf-main-body">{% include 'includes/performance_versus.html' %}{% if not vs.views %}<span class="z-pf-object is-big" data-object="watch" data-turn="-0.28"></span>{% endif %}</div>
+        {% endif %}
+        <dl class="z-pf-foot">
+          {% for row in vs.foot %}<div><dt>{{ row.label }}</dt><dd class="z-pf-two"><b class="is-own">{{ row.own }}</b>{% if row.other %} <b class="is-other">{{ row.other }}</b>{% endif %}</dd></div>{% endfor %}
+        </dl>
+      </section>
+      {% endwith %}{% else %}
+      <section class="z-pf-card z-pf-main" aria-labelledby="pf-main">
+        <div class="z-pf-main-head"><h2 id="pf-main">{% translate "Tu media" %}</h2></div>
+        <div class="z-pf-main-body"><span class="z-pf-object is-big" data-object="watch" data-turn="-0.28"></span></div>
+      </section>
+      {% endif %}
+
+      <div class="z-pf-cards">
+        {% if menu.pending %}
+        <a class="z-pf-pending" href="{% url 'performance_recordings' %}?tipo=pending"><i class="fa-solid fa-circle-question" aria-hidden="true"></i> <span>{% blocktranslate trimmed count n=menu.pending %}{{ n }} partido por identificar{% plural %}{{ n }} partidos por identificar{% endblocktranslate %}</span> <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
+        {% endif %}
+        {% if menu.last %}{% with last=menu.last %}
+        <a class="z-pf-card z-pf-tile is-first" href="{% url 'performance_recording' last.id %}">
+          <div class="z-pf-tile-top">
+            <div class="z-pf-tile-text">
+              <h2>{% translate "Último partido" %}</h2>
+              <span class="z-pf-last">
+                {% if last.score %}<b class="z-pf-score is-{{ last.outcome|default:'even' }}">{{ last.score }}</b>{% endif %}
+                <span><strong>{{ last.title }}</strong><span class="z-pf-muted">{% if last.sets_text %}{{ last.sets_text }} · {% endif %}{{ last.recording.started_at|day_long }}</span>{% include 'includes/performance_type.html' with kind=last.type name=last.type_name %}</span>
+              </span>
+            </div>
+            <span class="z-pf-object is-racket" data-object="racket" data-turn="-0.3"></span>
+          </div>
+          <span class="z-pf-against">
+            {% if last.has_average %}<strong>{{ last.average_text }}</strong>{% endif %}
+            <span class="z-pf-figures">
+              {% for f in last.figures %}<span><small>{{ f.label }}</small><span><b>{{ f.value }}</b>{% if f.diff %} <span class="z-pf-diff">{{ f.diff }}</span>{% endif %}</span></span>{% endfor %}
+            </span>
+          </span>
+        </a>
+        {% endwith %}{% endif %}
+        {% if not current_club %}
+        <a class="z-pf-card z-pf-tile" href="{% url 'performance_training' %}">
+          <div class="z-pf-tile-top"><div class="z-pf-tile-text"><h2>{% translate "Añadir entrenamiento" %}</h2><span class="z-pf-muted">{% translate "Guarda un partido de cualquier día y únelo a lo que grabó tu reloj" %}</span></div>{% if not menu.last %}<span class="z-pf-object" data-object="racket" data-turn="-0.3"></span>{% endif %}</div>
+        </a>
+        {% endif %}
+        <a class="z-pf-card z-pf-tile" href="{% url 'performance_recordings' %}">
+          <div class="z-pf-tile-top">
+            <div class="z-pf-tile-text">
+              <h2>{% translate "Todos los partidos" %}</h2>
+              {% for row in menu.types %}
+              <span class="z-pf-count">
+                <span class="z-pf-type is-{{ row.type }}">{% if row.type == 'competitive' %}{% blocktranslate trimmed count n=row.count %}{{ n }} competitivo{% plural %}{{ n }} competitivos{% endblocktranslate %}{% elif row.type == 'friendly' %}{% blocktranslate trimmed count n=row.count %}{{ n }} amistoso{% plural %}{{ n }} amistosos{% endblocktranslate %}{% else %}{% blocktranslate trimmed count n=row.count %}{{ n }} entrenamiento{% plural %}{{ n }} entrenamientos{% endblocktranslate %}{% endif %}</span>
+                <span class="z-pf-streak">{% for o in row.form %}<span class="is-{{ o|default:'none' }}"><span aria-hidden="true">{% if o == 'won' %}{% translate "G" context "ganado" %}{% elif o == 'lost' %}{% translate "P" context "perdido" %}{% else %}–{% endif %}</span><span class="visually-hidden">{% if o == 'won' %}{% translate "Ganado" %}{% elif o == 'lost' %}{% translate "Perdido" %}{% else %}{% translate "Sin resultado" %}{% endif %}</span></span>{% endfor %}</span>
+              </span>
+              {% endfor %}
+            </div>
+            <span class="z-pf-object" data-object="plaques" data-turn="-0.25"></span>
+          </div>
+        </a>
+        <a class="z-pf-card z-pf-tile" href="{% url 'performance_options' %}">
+          <div class="z-pf-tile-top">
+            <div class="z-pf-tile-text">
+              <h2>{% translate "Opciones" %}</h2>
+              {% if connected %}<span class="z-pf-chip is-on">{% translate "Reloj conectado" %}</span>{% else %}<span class="z-pf-chip is-off">{% translate "Sin permiso" %}</span>{% endif %}
+              <span class="z-pf-muted">{% translate "Permisos, pulso máximo y tus datos" %}</span>
+            </div>
+            <span class="z-pf-object" data-object="gear"></span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="{% static 'js/performance-stage.js' %}" defer></script>
+{% endblock %}

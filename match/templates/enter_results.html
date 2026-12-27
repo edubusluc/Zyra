@@ -39,6 +39,7 @@
 <form id="delete-result-{{ row.game.n_game }}" method="post" action="{% url 'delete_result' row.game.public_id %}" data-no-submit-lock data-delete-result="{{ row.game.n_game }}">{% csrf_token %}<input type="hidden" name="next" value="results"></form>
 {% endif %}{% endfor %}
 </div>
+<script src="{% static 'js/padel-rules.js' %}" defer></script>
 <script src="{% static 'js/result-form.js' %}" defer></script>
 <script src="{% static 'js/delete-result.js' %}" defer></script>
 <script src="{% static 'js/stats-tips.js' %}" defer></script>

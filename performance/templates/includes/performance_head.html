@@ -1,0 +1,12 @@
+{% load i18n static %}
+{# Cabecera de Rendimiento. Con equipo es la de Estadísticas con sus pestañas; sin equipo, solo «Rendimiento». Recibe: back_url y back_label para volver (en las subpantallas). #}
+{% if current_club %}
+<header class="z-ml-head"><div>
+  <span class="z-eyebrow">{{ current_club.name }} {% include 'includes/competition_badge.html' with code=current_club.competition name=current_club.rules.name %}</span>
+  <h1>{% translate "Estadísticas" %}</h1>
+</div></header>
+<div class="z-ml-bar">{% include 'includes/stats_tabs.html' with in_performance=True %}</div>
+{% else %}
+<header class="z-ml-head"><div><h1>{% translate "Rendimiento" %}</h1></div></header>
+{% endif %}
+{% if back_url %}<a class="z-pf-back" href="{{ back_url }}"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i> {{ back_label }}</a>{% endif %}

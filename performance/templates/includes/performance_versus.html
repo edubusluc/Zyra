@@ -1,0 +1,25 @@
+{% load i18n %}
+{# Contenido del panel de medias: dos cifras, el dibujo (que js/performance-stage.js pone en relieve) y el detalle por tramos. Recibe: vs (panels.versus). #}
+{% for view in vs.views %}
+<span class="z-pf-view" data-view="{{ view.key }}"{% if not forloop.first %} hidden{% endif %}>
+  <span class="z-pf-duel">
+    <span class="is-own"><b>{{ view.own }}</b><small>{{ vs.own_name }}</small></span>
+    {% if vs.other_name %}
+    <span class="z-pf-duel-diff">{% if view.diff %}<span class="z-pf-diff">{{ view.diff }}</span>{% endif %}<small>{{ view.unit }}</small></span>
+    <span class="is-other"><b>{{ view.other }}</b><small>{{ vs.other_name }}</small></span>
+    {% endif %}
+  </span>
+</span>
+{% endfor %}
+{% if vs.views %}
+<span class="z-pf-drawing" data-drawing>
+  {# Dibujo plano: se ve hasta que llega el 3D, y siempre si el navegador no puede con él. #}
+  {% if vs.ridges %}<svg viewBox="0 45 600 315" data-view="pulse" aria-hidden="true">{% for ridge in vs.ridges %}<polygon class="{% if ridge.main %}is-own{% else %}is-other{% endif %}" points="{{ ridge.svg }}"/>{% endfor %}</svg>{% endif %}
+  {% if vs.bars %}<svg viewBox="0 45 600 315" data-view="effort" aria-hidden="true"{% if vs.ridges %} hidden{% endif %}>{% for bar in vs.bars %}<rect class="is-own" x="{{ bar.x|add:-50 }}" y="{{ bar.own|stringformat:'s' }}" width="47" height="{{ bar.own_height|stringformat:'s' }}"/><rect class="is-other" x="{{ bar.x|add:3 }}" y="{{ bar.other|stringformat:'s' }}" width="47" height="{{ bar.other_height|stringformat:'s' }}"/>{% endfor %}</svg>{% endif %}
+</span>
+{% endif %}
+{% for view in vs.views %}
+<span class="z-pf-parts" data-view="{{ view.key }}"{% if not forloop.first %} hidden{% endif %}>
+  {% for part in view.parts %}<span><span class="z-pf-two"><b class="is-own">{{ part.own }}</b>{% if vs.other_name %} <b class="is-other">{{ part.other }}</b>{% endif %}</span><small>{{ part.label }}</small></span>{% endfor %}
+</span>
+{% endfor %}

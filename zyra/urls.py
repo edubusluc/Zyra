@@ -11,6 +11,7 @@ Mapa de URLs del proyecto.
 - team/: equipos (app team).
 - callLog/: registro de convocatorias (app callLog).
 - penalty/: sanciones (app penalty).
+- rendimiento/: datos del reloj de la cuenta (app performance); 404 con el interruptor apagado.
 - api/v1/: API JSON de la app iOS, con tokens de dispositivo y sin sesión (app api).
 - app/: canje del ticket de un solo uso con el que la app abre la web (app api, api/web_urls.py).
 - core/: inicio de sesión, alta de club, miembros e invitaciones (app core).
@@ -65,6 +66,7 @@ urlpatterns = [
     path('team/',include('team.urls')),
     path('callLog/',include('callLog.urls')),
     path('penalty/',include('penalty.urls')),
+    path('rendimiento/', include('performance.urls')),
     path('api/v1/', include('api.urls')),
     path('app/', include('api.web_urls')),
     path('core/', include('core.urls')),

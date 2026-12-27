@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% load static i18n performance_format %}
+{% block page_title %}{% translate "Competitivo y amistoso" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'performance.css' %}">{% endblock %}
+{# La comparativa completa de Rendimiento en el periodo elegido. #}
+{% block content %}
+<div class="st-page z-pf">
+  {% url 'performance' as menu_url %}{% translate "Rendimiento" as menu_name %}
+  {% include 'includes/performance_head.html' with back_url=menu_url back_label=menu_name %}
+  <section class="z-pf-card z-pf-pad" aria-labelledby="pf-title">
+    <div class="z-pf-top">
+      <h2 id="pf-title" class="z-pf-big">{% translate "Competitivo y amistoso" %}</h2>{% translate "Tus partidos de entrenamiento cuentan como los amistosos de equipo." as tip %}{% include 'includes/stat_tip.html' %}
+      <nav class="z-pf-chips" aria-label="{% translate 'Periodo' %}">{% for code, name in periods %}<a href="?periodo={{ code }}"{% if code == period %} aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}</nav>
+    </div>
+    {% if data.ready %}
+    {% if data.findings %}<ul class="z-pf-findings">{% for f in data.findings %}<li><b>{{ f.value }}</b> <span>{{ f.text }}</span></li>{% endfor %}</ul>{% endif %}
+    {% else %}
+    <div class="z-pf-empty">
+      <strong>{% translate "Faltan partidos para comparar" %}</strong>
+      <span>{% blocktranslate trimmed with own=data.counts.competitive other=data.counts.friendly min=data.min %}Hacen falta {{ min }} de cada lado. Tienes {{ own }} en competitivos y {{ other }} en amistosos y entrenamientos.{% endblocktranslate %}</span>
+    </div>
+    {% endif %}
+  </section>
+  {% if data.ready %}
+  {{ data.charts|json_script:"performance-comparison" }}
+  {% if data.has_lines %}
+  <section class="z-pf-card z-pf-pad" aria-labelledby="pf-lines">
+    <div class="z-pf-top"><h3 id="pf-lines">{% translate "Pulso durante el partido" %}</h3>{% translate "Media de todos tus partidos. Como no duran lo mismo, cada uno se reparte en inicio, mitad y final." as tip %}{% include 'includes/stat_tip.html' %}</div>
+    <div class="z-pf-chart is-tall" data-chart="lines" role="img" aria-label="{% translate 'Pulso medio durante el partido' %}"><canvas aria-hidden="true"></canvas></div>
+    <p class="z-pf-legend"><span class="z-pf-type is-competitive">{% translate "Competitivo" %}</span><span class="z-pf-type is-friendly">{% translate "Amistoso" %}</span></p>
+  </section>
+  {% endif %}
+  <div class="z-pf-split">
+    <section class="z-pf-card z-pf-pad" aria-labelledby="pf-table">
+      <div class="z-pf-top"><h3 id="pf-table">{% translate "Tu media en cifras" %}</h3></div>
+      <table class="z-pf-table">
+        <caption class="visually-hidden">{% translate "Tu media en competitivos y en amistosos" %}</caption>
+        <thead><tr><td></td><th scope="col" class="is-own">{% blocktranslate trimmed with n=data.counts.competitive %}{{ n }} compet.{% endblocktranslate %}</th><th scope="col" class="is-other">{% blocktranslate trimmed with n=data.counts.friendly %}{{ n }} amist.{% endblocktranslate %}</th><th scope="col">{% translate "Diferencia" %}</th></tr></thead>
+        <tbody>{% for row in data.table %}<tr><th scope="row">{{ row.label }}</th><td class="is-own">{{ row.own }}</td><td class="is-other">{{ row.other }}</td><td>{% if row.diff %}<span class="z-pf-diff">{{ row.diff }}</span>{% endif %}</td></tr>{% endfor %}</tbody>
+      </table>
+    </section>
+    <div class="z-pf-stack">
+      {% if data.effort %}
+      <section class="z-pf-card z-pf-pad" aria-labelledby="pf-effort">
+        <div class="z-pf-top"><h3 id="pf-effort">{% translate "Esfuerzo" %}</h3>{% if zones_tip %}{% include 'includes/stat_tip.html' with tip=zones_tip %}{% endif %}</div>
+        {% for side in data.effort %}
+        <div class="z-pf-effort-side">
+          {% include 'includes/performance_type.html' with kind=side.side name=side.name %}
+          {% include 'includes/performance_effort.html' with zones=side.zones %}
+          <ul class="z-pf-zones">{% for z in side.zones %}<li class="is-{{ z.zone }}">{{ z.name }} <b>{{ z.pct|percent }}</b></li>{% endfor %}</ul>
+        </div>
+        {% endfor %}
+      </section>
+      {% endif %}
+      {% if data.has_dots %}
+      <section class="z-pf-card z-pf-pad" aria-labelledby="pf-dots">
+        <div class="z-pf-top"><h3 id="pf-dots">{% translate "Partido a partido" %}</h3>{% translate "Cada punto es un partido, colocado según su pulso medio. La línea vertical es la media. Arriba, competitivos; abajo, amistosos y entrenamientos." as tip %}{% include 'includes/stat_tip.html' %}</div>
+        <div class="z-pf-chart" data-chart="dots" role="img" aria-label="{% translate 'Pulso medio de cada partido' %}"><canvas aria-hidden="true"></canvas></div>
+        <p class="z-pf-legend"><span class="z-pf-dot is-won">{% translate "Ganado" %}</span><span class="z-pf-dot is-lost">{% translate "Perdido" %}</span><span class="z-pf-dot">{% translate "Sin resultado" %}</span></p>
+      </section>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+<script src="{% static 'js/stats-tips.js' %}" defer></script>
+{% if data.ready %}{% include 'includes/performance_scripts.html' %}{% endif %}
+{% endblock %}

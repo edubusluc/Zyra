@@ -7,6 +7,7 @@ from django.utils.text import get_text_list
 from django.utils.translation import gettext as _
 
 from api import apple
+from performance import switch as performance_switch
 
 from . import seo
 from .competitions import COMPETITIONS
@@ -55,6 +56,8 @@ def club(request):
         # explica cómo enlazarla, Z-05).
         "my_stats_tab": lambda: len(memberships) > 1 or bool(my_players(request)),
         "my_stats_available": lambda: len(memberships) > 1 and len(linked_players(request)) > 1,
+        # Pestaña «Rendimiento»: solo con el interruptor encendido y nunca al ver Zyra como otra persona.
+        "performance_tab": lambda: not getattr(request, "impersonator", None) and performance_switch.is_enabled(),
         "leaving_deletes_club": lambda: bool(membership and is_last_admin(membership) and is_only_member(membership)),
     }
 
@@ -81,6 +84,7 @@ NAV_SECTIONS = {
     "callLog": "matches",
     "penalty": "matches",
     "data_analyse": "stats",
+    "performance": "stats",
 }
 
 

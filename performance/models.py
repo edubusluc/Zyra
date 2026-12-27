@@ -20,6 +20,8 @@ class PerformanceSettings(models.Model):
     consent_at = models.DateTimeField(null=True, blank=True)
     # Pulso máximo de la persona, para las zonas de esfuerzo. Nunca se guarda la edad ni la fecha de nacimiento.
     max_pulse = models.PositiveSmallIntegerField(null=True, blank=True)
+    # Apagado: de lo que se envíe se guardan el tiempo y las calorías, sin el pulso.
+    save_pulse = models.BooleanField(default=True)
     auto_import = models.BooleanField(default=True)
     # «Borrarlo todo»: los ejercicios terminados antes de este momento no se vuelven a importar solos.
     import_since = models.DateTimeField(null=True, blank=True)
@@ -70,10 +72,10 @@ class Recording(models.Model):
     # Segundo en el que empieza cada set: los marcados en el reloj y los que la persona ajustó después (mandan estos).
     set_marks = models.JSONField(default=list, blank=True)
     set_adjusted = models.JSONField(default=list, blank=True)
-    # Datos opcionales de un entrenamiento; ``training_sets`` son pares [propios, rivales].
+    # Datos opcionales de un entrenamiento; ``training_sets`` son pares [propios, rivales] y ``training_rivals``, uno o dos nombres.
     training_sets = models.JSONField(default=list, blank=True)
     training_partner = models.CharField(max_length=100, blank=True, default="")
-    training_rivals = models.CharField(max_length=200, blank=True, default="")
+    training_rivals = models.JSONField(default=list, blank=True)
 
     watch_model = models.CharField(max_length=60, blank=True, default="")
     app_version = models.CharField(max_length=32, blank=True, default="")

@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% load static i18n performance_format %}
+{% block page_title %}{{ data.title }} · {% translate "Rendimiento" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'performance.css' %}">{% endblock %}
+{# La ficha de un partido grabado: marcador, cifras frente a la media, pulso, sets y esfuerzo. #}
+{% block content %}
+<div class="st-page z-pf">
+  {% url 'performance_recordings' as list_url %}{% translate "Todos los partidos" as list_name %}
+  {% include 'includes/performance_head.html' with back_url=list_url back_label=list_name %}
+  <section class="z-pf-card z-pf-pad" aria-labelledby="pf-title">
+    <div class="z-pf-match">
+      <div>
+        <h2 id="pf-title" class="z-pf-big">{{ data.title }}</h2>
+        <p class="z-pf-muted">{{ data.recording.started_at|day_long }}</p>
+        <ul class="z-pf-tags">
+          <li>{% include 'includes/performance_type.html' with kind=data.type name=data.type_name %}</li>
+          <li><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> {{ data.source }}</li>
+          {% if data.partner and data.type != 'training' %}<li><i class="fa-solid fa-user-group" aria-hidden="true"></i> {% blocktranslate with name=data.partner %}Con {{ name }}{% endblocktranslate %}</li>{% endif %}
+          {% if data.rivals and data.partner %}<li><i class="fa-solid fa-user-group" aria-hidden="true"></i> {% blocktranslate with name=data.rivals %}Ante {{ name }}{% endblocktranslate %}</li>{% endif %}
+        </ul>
+      </div>
+      {% if data.score %}
+      <div class="z-pf-result">
+        <b class="z-pf-score is-{{ data.outcome|default:'even' }}"><span class="visually-hidden">{% if data.outcome == 'won' %}{% translate "Ganado" %}{% elif data.outcome == 'lost' %}{% translate "Perdido" %}{% else %}{% translate "Empate" %}{% endif %} </span>{{ data.score }}</b>
+        <ol class="z-pf-sets">{% for own, rival in data.sets %}<li><b{% if own > rival %} class="is-won"{% endif %}>{{ own }}</b><span class="visually-hidden">-</span><b>{{ rival }}</b></li>{% endfor %}</ol>
+      </div>
+      {% endif %}
+    </div>
+    <dl class="z-pf-kpis">
+      {% for f in data.figures %}<div><dt>{{ f.label }}</dt><dd><b>{{ f.value }}</b>{% if f.average %}<small>{% blocktranslate with value=f.average %}Tu media: {{ value }}{% endblocktranslate %}</small>{% endif %}</dd></div>{% endfor %}
+    </dl>
+    <div class="z-pf-actions">
+      {% if data.has_average %}<p class="z-pf-muted">{{ data.average_text }}</p>{% endif %}
+      {% if data.type == 'training' %}<a class="btn btn-secondary" href="{% url 'performance_training' %}?grabacion={{ data.id }}">{% translate "Editar" %}</a>{% endif %}
+      <a class="btn btn-secondary" href="{% url 'performance_identify' data.id %}">{% translate "Cambiar de partido" %}</a>
+      <form method="post" action="{% url 'performance_delete' data.id %}" data-loading-text="{% translate 'Borrando…' %}" data-confirm-danger data-confirm-title="{% translate 'Borrar partido' %}" data-confirm-action="{% translate 'Borrar' %}" data-confirm="{% translate 'Se borran de Zyra su tiempo, sus calorías y su pulso, y no se vuelve a importar. En Salud y en el enfrentamiento del equipo no cambia nada.' %}">
+        {% csrf_token %}<button type="submit" class="btn btn-outline-danger">{% translate "Borrar" %}</button>
+      </form>
+    </div>
+  </section>
+  {% if data.has_curve %}
+  {{ data.chart|json_script:"performance-recording" }}
+  <section class="z-pf-card z-pf-pad" aria-labelledby="pf-pulse">
+    <div class="z-pf-top"><h3 id="pf-pulse">{% translate "Tu pulso" %}</h3>{% if data.origin %}<span class="z-pf-chip"><i class="fa-regular fa-flag" aria-hidden="true"></i> {{ data.origin }}</span>{% if data.estimated %}{% translate "El reloj no guardó cuándo empezó cada set. Se reparte el tiempo según los juegos de cada uno." as tip %}{% include 'includes/stat_tip.html' %}{% endif %}{% endif %}</div>
+    <div class="z-pf-chart is-tall" data-chart="recording" role="img" aria-label="{% translate 'Tu pulso durante el partido' %}"><canvas aria-hidden="true"></canvas></div>
+  </section>
+  {% endif %}
+  <div class="z-pf-split">
+    {% if data.set_rows %}
+    <section class="z-pf-card z-pf-pad" aria-labelledby="pf-sets">
+      <div class="z-pf-top"><h3 id="pf-sets">{% translate "Set a set" %}</h3></div>
+      <table class="z-pf-table is-sets">
+        <caption class="visually-hidden">{% translate "Tiempo y pulso de cada set" %}</caption>
+        <thead><tr><td></td><th scope="col">{% translate "Tiempo" %}</th><th scope="col">{% translate "Pulso medio" %}</th><th scope="col">{% translate "Máximo" %}</th></tr></thead>
+        <tbody>{% for s in data.set_rows %}<tr><th scope="row">{% blocktranslate with n=s.n %}Set {{ n }}{% endblocktranslate %}{% if s.score %}<small>{{ s.score }}</small>{% endif %}</th><td>{{ s.time }}</td><td>{{ s.pulse_avg }}</td><td>{{ s.pulse_max }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </section>
+    {% endif %}
+    {% if data.effort %}
+    <section class="z-pf-card z-pf-pad" aria-labelledby="pf-effort">
+      <div class="z-pf-top"><h3 id="pf-effort">{% translate "Esfuerzo" %}</h3>{% if zones_tip %}{% include 'includes/stat_tip.html' with tip=zones_tip %}{% endif %}</div>
+      {% include 'includes/performance_effort.html' with zones=data.effort %}
+      <ul class="z-pf-zone-rows">{% for z in data.effort reversed %}<li class="is-{{ z.zone }}"><span>{{ z.name }}</span><small>{{ z.pct|percent }}</small><b>{{ z.time }}</b></li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+  </div>
+</div>
+<script src="{% static 'js/stats-tips.js' %}" defer></script>
+{% if data.has_curve %}{% include 'includes/performance_scripts.html' %}{% endif %}
+{% endblock %}
