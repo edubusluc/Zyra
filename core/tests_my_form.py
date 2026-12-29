@@ -218,7 +218,7 @@ class HomeTests(MyFormBase):
             SnpScoreHistory.objects.create(player=self.me, date=self.day - datetime.timedelta(days=days), score=score)
         self.client.login(username="jugador", password=PASSWORD)
         page = self.client.get(reverse("home"), headers={"accept-language": "es"}).content.decode()
-        self.assertIn('stroke-dasharray="108.9 163.4"', page)
+        self.assertIn('stroke-dasharray="105.9 163.4"', page)
         self.assertRegex(page, r'left: \d+\.\d%')
 
     def test_toggle_needs_post_and_login(self):
@@ -275,4 +275,4 @@ class SeveralCompetitionsTests(MyFormBase):
             page = self.client.get(reverse("home"))
             self.assertEqual((page.context["my_form"]["wins"], page.context["my_form"]["called"]), (2, 2))
             self.assertEqual(page.context["form_player"], self.me)
-            self.assertContains(page, "z-myform-pip--lapi")
+            self.assertContains(page, "z-dot z-dot--lapi")

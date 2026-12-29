@@ -1,6 +1,8 @@
 {% extends 'base.html' %}
 {% load static i18n l10n zyra_format %}
 
+{% block extra_head %}{% if my_form %}<link rel="stylesheet" href="{% static 'charts.css' %}">{% endif %}{% endblock %}
+
 {% block content %}
 {% if home_teams %}
 {# Con equipos en varias competiciones el banner los enseña todos y no cambia con el último enfrentamiento abierto. #}
@@ -290,7 +292,7 @@
     <div class="z-myform-head">
         <div>
             <span class="z-eyebrow">{% blocktranslate with season=season %}Temporada {{ season }}{% endblocktranslate %}</span>
-            <h2 id="my-form-title" class="z-section-title">{% translate "Mi forma" %}</h2>
+            <h2 id="my-form-title" class="z-section-title">{% translate "Mi forma" %}{% translate "Solo cuentan los partidos competitivos." as tip_text %}{% include 'includes/stat_tip.html' with tip=tip_text %}</h2>
         </div>
         <div class="d-flex flex-wrap gap-2">
             <a class="btn btn-secondary btn-sm" href="{% url 'player_statistics' %}?en={{ form_player.club.competition }}&amp;player={{ form_player.public_id }}">{% translate "Mis estadísticas" %}</a>
@@ -306,8 +308,10 @@
     <div class="z-myform-zones">
         <div class="z-myform-zone z-myform-balance">
             <svg class="z-myform-ring" viewBox="0 0 64 64" role="img" aria-label="{% blocktranslate with w=my_form.wins l=my_form.losses %}{{ w }} victorias y {{ l }} derrotas{% endblocktranslate %}">
-                <circle cx="32" cy="32" r="26" fill="none" class="z-myform-ring-l" stroke-width="8"/>
-                {% if my_form.wins %}<circle cx="32" cy="32" r="26" fill="none" class="z-myform-ring-w" stroke-width="8" stroke-linecap="round" stroke-dasharray="{{ my_form.win_arc|unlocalize }} 163.4" transform="rotate(-90 32 32)"/>{% endif %}
+                {% with ring=my_form.ring %}
+                {% if my_form.losses %}<circle cx="32" cy="32" r="26" fill="none" class="z-myform-ring-l" stroke-width="8" stroke-dasharray="{{ ring.loss|unlocalize }} 163.4" stroke-dashoffset="{{ ring.offset|unlocalize }}" transform="rotate(-90 32 32)"/>{% endif %}
+                {% if my_form.wins %}<circle cx="32" cy="32" r="26" fill="none" class="z-myform-ring-w" stroke-width="8" stroke-dasharray="{{ ring.win|unlocalize }} 163.4" transform="rotate(-90 32 32)"/>{% endif %}
+                {% endwith %}
                 <text x="32" y="38" text-anchor="middle" class="z-myform-ring-t">{{ my_form.wins }}–{{ my_form.losses }}</text>
             </svg>
             <div>
@@ -321,17 +325,32 @@
             </div>
         </div>
         <div class="z-myform-zone">
-            <p class="z-form-strip" aria-label="{% translate 'Últimos partidos' %}">
-                <span class="z-eyebrow">{% translate "Últimos partidos" %}</span>
-                <span class="z-myform-pips">{% for g in my_form.last_games %}<span class="st-pip st-pip--{% if g.won %}w{% else %}l{% endif %}{% if my_form.by_competition %} z-myform-pip z-myform-pip--{{ g.code }}{% endif %}"{% if my_form.by_competition %} title="{{ g.code|upper }}"{% endif %}>{% if g.won %}{% translate "V" context "victoria" %}{% else %}{% translate "D" context "derrota" %}{% endif %}</span>{% endfor %}</span>
-            </p>
+            <span class="z-eyebrow">{% translate "Últimos partidos" %}</span>
+            <div data-chart>
+                <div class="z-ch-cols is-form is-compact" role="group" aria-label="{% translate 'Últimos partidos, el más reciente a la derecha' %}">
+                    {% for g in my_form.form_games %}
+                    <button type="button" class="z-ch-col" data-chart-item aria-pressed="{{ forloop.last|yesno:'true,false' }}" aria-label="{% if g.won %}{% translate 'Victoria' %}{% else %}{% translate 'Derrota' %}{% endif %}, {{ g.rival }}, {{ g.score }}{% if my_form.by_competition %}, {{ g.name }}{% endif %}">
+                        <span class="z-ch-track"><i class="z-ch-result is-{{ g.won|yesno:'w,l' }}{% if g.three_sets %} is-short{% endif %}">{% if g.won %}{% translate "V" context "abreviatura de victoria" %}{% else %}{% translate "D" context "abreviatura de derrota" %}{% endif %}</i></span>
+                        <span class="z-ch-label">{% if my_form.by_competition %}<i class="z-dot z-dot--{{ g.code }}"></i>{% else %}{{ g.date|date:"j" }}<br>{{ g.date|date:"b" }}{% endif %}</span>
+                    </button>
+                    {% endfor %}
+                </div>
+                <div class="z-ch-details" aria-live="polite">
+                    {% for g in my_form.form_games %}
+                    <div class="z-ch-detail" data-chart-detail{% if not forloop.last %} hidden{% endif %}>
+                        {% if g.score %}<b class="z-ch-figure is-sets">{{ g.score }}</b>{% endif %}
+                        <p><strong>{{ g.rival }}</strong><small>{{ g.date|date_day }}{% if g.partner %} · {% blocktranslate with name=g.partner %}con {{ name }}{% endblocktranslate %}{% endif %}</small></p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
             {% if my_form.run.1 > 1 %}<p class="z-myform-run">{% if my_form.run.0 == 'V' %}{% translate "Racha de victorias" %}{% else %}{% translate "Racha de derrotas" %}{% endif %} · <strong>{{ my_form.run.1 }}</strong></p>{% endif %}
         </div>
         {% if my_form.called %}
         <div class="z-myform-zone z-myform-seg-wrap">
-            <span class="z-eyebrow">{% translate "Jugaste, de las convocatorias a las que te apuntaste" %}</span>
-            <span class="z-myform-big">{{ my_form.played }} <small>{% blocktranslate with total=my_form.called %}de las {{ total }} a las que te apuntaste{% endblocktranslate %}</small></span>
-            <span class="z-myform-seg" role="img" aria-label="{% blocktranslate with played=my_form.played total=my_form.called %}Has jugado en {{ played }} de las {{ total }} convocatorias en las que te apuntaste{% endblocktranslate %}">{% if my_form.by_competition %}{% for c in my_form.by_competition %}<i class="z-myform-seg-w z-myform-seg--{{ c.code }}" style="width: {{ c.played_pct|unlocalize }}%"></i>{% endfor %}{% else %}<i class="z-myform-seg-w" style="width: {{ my_form.played_pct|unlocalize }}%"></i>{% endif %}</span>
+            <span class="z-eyebrow">{% translate "Jugaste, de las que te apuntaste" %}</span>
+            <span class="z-myform-big">{% blocktranslate with played=my_form.played total=my_form.called %}{{ played }} de {{ total }}{% endblocktranslate %}</span>
+            <span class="z-ch-pips is-calls" role="img" aria-label="{% blocktranslate with played=my_form.played total=my_form.called %}Has jugado en {{ played }} de las {{ total }} convocatorias en las que te apuntaste{% endblocktranslate %}">{% for q in my_form.squares %}<i class="{% if not q.played %}is-off{% elif my_form.by_competition %}z-dot--{{ q.code }}{% else %}is-w{% endif %}"></i>{% endfor %}</span>
             {% if my_form.by_competition %}<span class="z-myform-seg-detail">{% for c in my_form.by_competition %}{% blocktranslate with competition=c.name played=c.played total=c.called %}{{ competition }}: {{ played }} de {{ total }}{% endblocktranslate %}{% if not forloop.last %} · {% endif %}{% endfor %}</span>{% endif %}
         </div>
         {% endif %}
@@ -339,20 +358,21 @@
         <div class="z-myform-zone z-myform-snp">
             <div class="z-myform-snp-head">
                 <span class="z-eyebrow">{% translate "Puntos SNP" %} <span class="z-myform-snp-period">· {% translate "últimos 30 días" %}</span></span>
-                <span class="z-myform-big">{{ my_form.snp.score|snp_points }}{% if my_form.snp.delta %} <small class="{% if my_form.snp.delta > 0 %}z-myform-up{% else %}z-myform-down{% endif %}">{% if my_form.snp.delta > 0 %}+{% endif %}{{ my_form.snp.delta|floatformat:"-1" }} <span class="visually-hidden">{% translate "respecto a la actualización anterior" %}</span></small>{% endif %}</span>
+                <span class="z-myform-big">{{ my_form.snp.score|snp_points }}{% if my_form.snp.delta %} <small class="{% if my_form.snp.delta > 0 %}z-myform-up{% else %}z-myform-down{% endif %}">{% if my_form.snp.delta > 0 %}▲{% else %}▼{% endif %} {% blocktranslate with n=my_form.snp.delta|abs_points %}{{ n }} desde la última actualización{% endblocktranslate %}</small>{% endif %}</span>
             </div>
             {% with chart=my_form.snp.chart %}
             {% if chart %}
             <div class="z-myform-chart" role="img" aria-label="{% blocktranslate with low=chart.low|snp_points high=chart.high|snp_points %}Evolución de tus puntos SNP en los últimos 30 días, entre {{ low }} y {{ high }}{% endblocktranslate %}">
                 <svg viewBox="0 0 300 80" preserveAspectRatio="none" focusable="false" aria-hidden="true">
-                    <polygon points="{{ chart.area }}" class="z-myform-area"/>
-                    <polyline points="{{ chart.line }}" class="z-myform-line" vector-effect="non-scaling-stroke"/>
+                    <polygon points="{{ chart.route_area }}" class="z-myform-area"/>
+                    <polyline points="{{ chart.route }}" class="z-myform-line" vector-effect="non-scaling-stroke"/>
                 </svg>
+                {% for p in chart.points %}<i class="z-myform-point" style="left: {{ p.x|unlocalize }}%; top: {{ p.y|unlocalize }}%"></i>{% endfor %}
                 <i class="z-myform-end" style="left: {{ chart.dot.x|unlocalize }}%; top: {{ chart.dot.y|unlocalize }}%"></i>
                 <i class="z-myform-hover" hidden></i>
                 <span class="z-myform-tip" hidden></span>
-                <span class="z-myform-ymax">{{ chart.high|snp_points }}</span>
-                <span class="z-myform-ymin">{{ chart.low|snp_points }}</span>
+                <span class="z-myform-ymax" style="--x: {{ chart.high_at.x|unlocalize }}; top: {{ chart.high_at.y|unlocalize }}%">{{ chart.high|snp_points }}</span>
+                {% if chart.low != chart.high %}<span class="z-myform-ymin" style="--x: {{ chart.low_at.x|unlocalize }}; top: {{ chart.low_at.y|unlocalize }}%">{{ chart.low|snp_points }}</span>{% endif %}
             </div>
             <ol class="visually-hidden" data-myform-points>{% for p in chart.points %}<li data-x="{{ p.x|unlocalize }}" data-y="{{ p.y|unlocalize }}" data-score="{{ p.score|snp_points }}" data-date="{{ p.date|date:'j M' }}">{{ p.date|date:"j M" }}: {{ p.score|snp_points }}</li>{% endfor %}</ol>
             <div class="z-myform-xaxis"><span>{{ chart.start|date:"j M" }}</span><span>{% translate "Hoy" %}</span></div>
@@ -363,7 +383,6 @@
         </div>
         {% endif %}
     </div>
-    <p class="small text-muted mb-0">{% translate "Solo cuentan los partidos competitivos." %}</p>
     {% endif %}
 </section>
 {% elif my_form_hidden %}
@@ -377,5 +396,7 @@
 
 <script src="{% static 'js/next-match-deck.js' %}"></script>
 <script src="{% static 'js/pending-pages.js' %}"></script>
+{% if my_form %}<script src="{% static 'js/charts.js' %}"></script>
+<script src="{% static 'js/stats-tips.js' %}"></script>{% endif %}
 {% if my_form.snp.chart %}<script src="{% static 'js/my-form-chart.js' %}"></script>{% endif %}
 {% endblock %}

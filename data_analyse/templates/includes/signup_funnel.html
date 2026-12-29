@@ -1,0 +1,12 @@
+{% load i18n %}
+{# «Convocatorias» de la ficha del jugador. Recibe signup_rate (views.signup_summary) y lineup_rate (views.lineup_summary). #}
+{% if signup_rate.total %}
+<ul class="z-ch-legend">
+  <li><i class="is-w"></i>{% translate "Juega" %}</li>
+  <li><i class="is-w2"></i>{% translate "Se apunta y no juega" %}</li>
+  <li><i class="is-off"></i>{% translate "No se apunta" %}</li>
+</ul>
+{% include 'includes/calls_card.html' with calls=signup_rate lineup=lineup_rate %}
+{% else %}
+<p class="st-muted mt-3 mb-0">{% translate "Todavía no se ha apuntado a ninguna convocatoria cerrada." %}</p>
+{% endif %}

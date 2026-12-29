@@ -1,13 +1,11 @@
 {% extends 'base.html' %}
-{% load static i18n %}
+{% load static i18n charts %}
 {% block page_title %}{% translate "Estadísticas" %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'charts.css' %}">{% endblock %}
 
 
 {% block content %}
-{{ spaces_chart|json_script:"spaces-chart-data" }}
-<script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
-<script src="{% static 'js/chart-style.js' %}"></script>
-{# «Mis estadísticas · Todas» (data_analyse.views.my_statistics): tus partidos de todas tus competiciones y gráficos con cada una al lado de la otra (stats_spaces.js), sin sumar puntos. #}
+{# «Mis estadísticas · Todas» (data_analyse.views.my_statistics): tus partidos de todas tus competiciones y gráficos con cada una al lado de la otra, sin sumar puntos. #}
 <div class="st-page st-page--mine">
     {% translate "Todas tus competiciones" as all_comps %}
     {% include 'includes/stats_head.html' with eyebrow=all_comps %}
@@ -33,70 +31,78 @@
     </section>
 
     {# Cada gráfico pone las competiciones una al lado de la otra, con su color; nunca suma puntos de una con otra. #}
-    <section aria-labelledby="charts-title" class="st-section mt-4" data-level="compare">
+    <section aria-labelledby="charts-title" class="st-section mt-4" data-level="understand">
       <h2 class="st-section-title" id="charts-title">{% translate "Gráficos" %}</h2>
       <ul class="z-comp-legend z-comp-legend--dots" aria-label="{% translate 'Competiciones' %}">
         {% for c in spaces_chart.comps %}<li><i class="z-dot z-dot--{{ c.code }}" aria-hidden="true"></i> {{ c.name }}</li>{% endfor %}
       </ul>
-      <div class="st-grid st-grid--2">
+      <div class="z-ch-split-row">
         <article class="st-card">
           <h3 class="st-card-title">{% translate "Sets" %}</h3>
           {% if set_compare %}
-          <div class="z-set-compare">
-            {% for item in set_compare %}
-            <div class="z-set-row">
-              <b>{{ item.label }}<small>{{ item.hint }}</small><small class="st-bar-base">{% for c in item.comps %}{% if c.r.total %}{% if not forloop.first %} · {% endif %}{{ c.name }} {% blocktranslate with w=c.r.wins t=c.r.total %}{{ w }} de {{ t }}{% endblocktranslate %}{% endif %}{% endfor %}</small></b>
-              <div class="z-set-bars">
-                {% for c in item.comps %}<div class="z-set-bar" title="{{ c.name }}: {% if c.r.total %}{% blocktranslate with w=c.r.wins t=c.r.total %}{{ w }} de {{ t }}{% endblocktranslate %}{% else %}—{% endif %}"><span class="z-set-bar--{{ c.code }}" style="width: {{ c.r.pct|default:0 }}%"></span></div>{% endfor %}
-              </div>
-              <em>{% for c in item.comps %}{% if not forloop.first %} / {% endif %}{% if c.r.pct is None %}—{% else %}{{ c.r.pct }}%{% endif %}{% endfor %}</em>
-            </div>
-            {% endfor %}
-          </div>
+          {% include 'includes/set_compare.html' %}
           {% else %}
           <p class="st-muted st-nodata">{% translate "Todavía no hay resultados set a set." %}</p>
           {% endif %}
         </article>
-
+        <div class="z-ch-stack-col">
         {% if has_local or has_visiting %}
-        <section class="st-card st-card--venue-mine">
+        <section class="st-card">
           <h3 class="st-card-title">{% translate "Local y visitante" %}</h3>
-          <div class="st-chart st-chart--mine" role="img" aria-label="{% translate 'Porcentaje de victorias en casa y fuera por competición' %}"><canvas id="spacesSidesChart" aria-hidden="true"></canvas></div>
-          <ul class="z-commit-list z-venue-notes">
-            {% for v in venue_notes %}<li><span><i class="z-dot z-dot--{{ v.code }}" aria-hidden="true"></i> {{ v.name }}</span><small>{% translate "Local" %} {{ v.local.won }}V – {{ v.local.lost }}D · {% translate "Visitante" %} {{ v.visiting.won }}V – {{ v.visiting.lost }}D</small></li>{% endfor %}
-          </ul>
+          <div class="z-ch-court">
+            <div class="z-ch-court-half"><h4>{% translate "En casa" %}</h4>{% for v in venue_notes %}{% include 'includes/court_line.html' with r=v.home code=v.code name=v.name %}{% endfor %}</div>
+            <div class="z-ch-court-half"><h4>{% translate "Fuera" context "partidos fuera de casa" %}</h4>{% for v in venue_notes %}{% include 'includes/court_line.html' with r=v.away code=v.code name=v.name %}{% endfor %}</div>
+          </div>
         </section>
         {% endif %}
-
-        {% if spaces_chart.years.labels %}
-        <section class="st-card st-card--years-mine">
-          <h3 class="st-card-title">{% translate "% de victorias por temporada" %}</h3>
-          <div class="st-chart st-chart--mine" role="img" aria-label="{% translate '% de victorias por temporada y competición' %}"><canvas id="spacesYearsChart" aria-hidden="true"></canvas></div>
-          {# Con una sola temporada, stats_spaces.js oculta la línea y rellena estas barras (ganados/perdidos por competición). #}
-          <div class="z-yr-rows" id="spacesYearsRows" hidden></div>
-        </section>
-        {% endif %}
-
         {% if spaces_chart.attendance.labels %}
-        <section class="st-card st-card--years-mine">
-          {% translate "% de las convocatorias cerradas, por competición." as tip_text %}
-          {% if spaces_chart.attendance.labels|length > 1 %}
-          {# Con varias temporadas, el total de cada competición va en el «i» (no hay leyenda sobre el gráfico). #}
-          <h3 class="st-card-title">{% translate "Convocatorias en las que te apuntas" %}<button type="button" class="z-tip" data-tip="{{ tip_text }}{% for c in comp_calls %}{% if c.calls.total %} {{ c.name }}: {% widthratio c.calls.signed c.calls.total 100 %}% · {{ c.calls.signed }}/{{ c.calls.total }}.{% endif %}{% endfor %}" aria-label="{{ tip_text }}{% for c in comp_calls %}{% if c.calls.total %} {{ c.name }}: {% widthratio c.calls.signed c.calls.total 100 %}% · {{ c.calls.signed }}/{{ c.calls.total }}.{% endif %}{% endfor %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></h3>
-          <div class="st-chart st-chart--mine" role="img" aria-label="{% translate 'Convocatorias en las que te apuntas' %}"><canvas id="spacesAttendanceChart" aria-hidden="true"></canvas></div>
-          {% else %}
-          <h3 class="st-card-title">{% translate "Convocatorias en las que te apuntas" %}{% include 'includes/stat_tip.html' with tip=tip_text %}</h3>
-          <ul class="z-commit-list">
-            {% for c in comp_calls %}{% if c.calls.total %}
-            <li><span><i class="z-dot z-dot--{{ c.code }}" aria-hidden="true"></i> {{ c.name }}</span><b>{% widthratio c.calls.signed c.calls.total 100 %}%</b><small>{{ c.calls.signed }}/{{ c.calls.total }}</small></li>
-            {% endif %}{% endfor %}
+        <section class="st-card">
+          <h3 class="st-card-title">{% translate "Convocatorias" %}</h3>
+          <ul class="z-ch-legend">
+            <li><i class="is-w"></i>{% translate "Jugaste" %}</li>
+            <li><i class="is-w2"></i>{% translate "Te apuntaste y no jugaste" %}</li>
+            <li><i class="is-off"></i>{% translate "No te apuntaste" %}</li>
           </ul>
+          {% for c in comp_calls %}{% if c.calls.total %}{% include 'includes/calls_card.html' with code=c.code name=c.name calls=c.calls lineup=c.lineup %}{% endif %}{% endfor %}
+        </section>
+        {% endif %}
+        </div>
+      </div>
+      {% if spaces_chart.years.labels or spaces_chart.attendance.labels|length > 1 %}
+      <div class="st-row st-row--pair mt-3">
+        {% if spaces_chart.years.labels %}
+        <section class="st-card">
+          <h3 class="st-card-title">{% translate "% de victorias por temporada" %}</h3>
+          {% if years_chart.cols|length > 1 %}
+          {% translate "% de victorias por temporada y competición" as chart_name %}
+          {% include 'includes/season_lines.html' with chart=years_chart kind='games' name=chart_name current=spaces_chart.currentSeason %}
+          {% else %}
+          {# Con una sola temporada no hay línea que dibujar: ganados y perdidos de cada competición. #}
+          <div class="z-yr-rows">
+            {% for m in years_chart.cols.0.marks %}{% if m.played %}
+            <div class="z-yr-row">
+              <span class="z-yr-comp"><i class="z-dot z-dot--{{ m.code }}" aria-hidden="true"></i>{{ m.name }}</span>
+              {% split_bar 'is-w' m.won 'is-l' m.lost %}
+              <span class="visually-hidden">{% blocktranslate with w=m.won l=m.lost %}{{ w }} ganados y {{ l }} perdidos{% endblocktranslate %}</span>
+              <span class="z-yr-pct"><b>{{ m.value }}%</b><small>{% blocktranslate with n=m.played %}{{ n }} part.{% endblocktranslate %}</small></span>
+            </div>
+            {% endif %}{% endfor %}
+          </div>
           {% endif %}
         </section>
         {% endif %}
+        {% if spaces_chart.attendance.labels|length > 1 %}
+        <section class="st-card">
+          {% translate "% de las convocatorias cerradas a las que te apuntas." as tip_text %}
+          {% translate "Convocatorias por temporada" as chart_name %}
+          <h3 class="st-card-title">{{ chart_name }}{% include 'includes/stat_tip.html' with tip=tip_text %}</h3>
+          {% include 'includes/season_lines.html' with chart=calls_chart kind='calls' name=chart_name current=spaces_chart.currentSeason %}
+        </section>
+        {% endif %}
       </div>
+      {% endif %}
     </section>
 </div>
-<script src="{% static 'js/stats_spaces.js' %}"></script>
+<script src="{% static 'js/charts.js' %}"></script>
 <script src="{% static 'js/stats-tips.js' %}"></script>
 {% endblock %}

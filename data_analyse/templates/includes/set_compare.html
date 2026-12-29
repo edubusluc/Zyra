@@ -1,0 +1,15 @@
+{% load i18n charts %}
+{# Sets de «Yo»: cada situación con una columna por competición (%, casos y la barra común). Recibe set_compare (views.players_charts). Los roscos se cuentan, sin barra. #}
+<ul class="z-ch-duel">
+  {% for item in set_compare %}
+  <li>
+    <span class="z-ch-duel-name"><b>{{ item.label }}</b>{% include 'includes/stat_tip.html' with tip=item.hint %}</span>
+    {% for c in item.comps %}
+    <span class="z-ch-duel-side">
+      <span class="z-ch-duel-fig"><i class="z-dot z-dot--{{ c.code }}" aria-hidden="true"></i><span class="visually-hidden">{{ c.name }}:</span><b>{% if not c.r.total %}—{% elif item.key == 'bagels' %}{{ c.r.wins }}{% else %}{{ c.r.pct }}%{% endif %}</b>{% if c.r.total %}{% include 'includes/set_base.html' with r=c.r %}{% endif %}</span>
+      {% if item.key != 'bagels' %}{% split_bar 'is-w' c.r.wins 'is-l' c.r.losses %}{% endif %}
+    </span>
+    {% endfor %}
+  </li>
+  {% endfor %}
+</ul>

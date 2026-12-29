@@ -3,6 +3,23 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 29/12/2026 · Estadísticas, segunda vuelta
+
+- **Una sola barra** para sets, partidos, compañeros y convocatorias, con la cifra dentro de cada tramo. Es igual con cuatro sets que con seiscientos. Los sets estrenan la fila «Sets ganados».
+- **Yo:** «Convocatorias» dice cuántas jugaste, a cuántas te apuntaste sin jugar y a cuántas no te apuntaste. Va con «Local y visitante», ahora más bajo, al lado de los sets. En móvil los gráficos salen desplegados.
+- **Ficha del jugador y de la pareja:** «Temporada a temporada» es una columna por temporada repartida entre ganados y perdidos, con el % encima y el detalle al lado; con muchas temporadas, en móvil se deslizan empezando por la última. «Forma reciente» dice el año.
+- **Equipo:** las columnas llenan su carril y la plantilla enseña los cinco primeros, con enlace a la tabla completa.
+- **Jugadores y Rivales:** el buscador va en la barra de «Filtrar» y la tabla empieza más arriba. El % de victorias solo sale en lima desde el 50 %, la evolución SNP se lee también en móvil y cada rival ocupa una línea por resultado.
+
+## 29/12/2026 · Gráficos más visuales
+
+- **Todos los gráficos de Estadísticas** se eligen con el ratón, el dedo o las flechas y enseñan debajo a qué enfrentamiento, partido o temporada corresponde cada cifra, con su enlace. Lima es ganado y rojo es perdido en todos (`static/charts.css`, `static/js/charts.js`).
+- **Equipo:** los puntos por enfrentamiento se comparan con la mitad de los que hay en juego (con «Todas», la media de cada temporada); la asistencia vuelve a ser de columnas, con la media marcada; el balance por jugador parte de un eje común, perdidos a un lado y ganados al otro, y las filas se deslizan al ordenar.
+- **Yo:** los sets de cada competición van en la misma escala, «Local y visitante» se dibuja sobre media pista y las líneas por temporada enseñan los partidos de cada una.
+- **Ficha del jugador y de la pareja:** «Temporada a temporada» reúne el % de victorias y los partidos ganados y perdidos (con la tabla plegada debajo), «Por número de partido» incluye el anillo, los compañeros llevan un cuadro por partido y «Frente a la plantilla» un punto por compañero, sin nombre.
+- **Inicio, «Mi forma»:** las derrotas salen en rojo en el anillo, cada partido dice rival, sets y compañero, y las cifras de los puntos SNP ya no pisan la línea.
+- Chart.js deja de usarse y se retira de la web.
+
 ## 26/12/2026 · Los escudos llegan a la app
 
 - **App:** cada enfrentamiento dice el escudo de los dos equipos (`crest` en `local` y `visiting`) y la lista de rivales al crear uno, el de cada rival. Con ellos la próxima versión de la app enseña la foto del equipo en lugar de sus iniciales (`api/views_home.py`, `api/views_create_match.py`).

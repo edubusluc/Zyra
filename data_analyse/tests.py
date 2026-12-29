@@ -217,10 +217,11 @@ class PairStatisticsTests(TestCase):
         self.assertNotIn("C Cson", names)
         self.assertIn("A Ason", names)
 
-    def test_team_statistics_chart_data_is_json_script(self):
-        # Los datos de los gráficos van en json_script: un </script> en ellos no puede cortar el script.
+    def test_team_statistics_charts_carry_no_script_data(self):
+        # Los gráficos van dibujados en la plantilla, sin datos dentro de un script.
         html = self.client.get(reverse("team_statistics")).content.decode()
-        self.assertIn('id="points-card-data"', html)
+        self.assertIn('js/charts.js', html)
+        self.assertNotIn('type="application/json"', html)
         self.assertNotIn("const teamData", html)
 
     def test_player_streak_follows_match_date(self):
@@ -475,7 +476,7 @@ class SeasonFilterTests(TestCase):
         self.assertEqual(response.context["s"]["played"], 1)
         self.assertEqual(response.context["selected_season"], "2025-2026")
         # La evolución por temporadas sigue mostrando todas
-        self.assertEqual(len(response.context["seasons_asc"]), 4)
+        self.assertEqual(len(response.context["season_chart"]), 4)
         self.assertEqual(response.context["season_all"]["url"], f"{url}?player={self.a.public_id}&season=all&match_type={pair_stats.COMPETITIVE}")
 
     def test_degree_of_affinity_by_season(self):
@@ -531,7 +532,7 @@ class AffinityScopeTests(TestCase):
         # Compañeros con su % real y enlace a la pareja; Local y visitante con su unidad; sin jerga.
         self.assertContains(response, "Compañeros")
         self.assertContains(response, f"{reverse('pair_statistics')}?p1={self.a.public_id}&p2=")
-        self.assertContains(response, "Como local")
+        self.assertContains(response, "En casa")
         self.assertNotContains(response, "st-card-note")  # sin notas descriptivas: solo tooltips «i»
         self.assertContains(response, 'data-level="compare"')
         self.assertContains(response, "Partidos jugados")  # la unidad junto a la cifra
@@ -591,10 +592,10 @@ class OnlyClosedMatchesTests(TestCase):
     def test_player_charts_hidden_with_a_season(self):
         url = reverse("player_statistics")
         all_page = self.client.get(url, {"player": self.a.public_id})
-        self.assertContains(all_page, 'id="data-snp-seasons"')
+        self.assertContains(all_page, "Temporada a temporada")
         # Con una sola temporada con puntos no hay evolución que dibujar y la tarjeta no sale.
         self.assertNotContains(all_page, "Puntos SNP por temporada")
         # El gráfico por temporada solo se ve con «Todas»
         season_page = self.client.get(url, {"player": self.a.public_id, "season": "2024-2025"})
         self.assertNotContains(season_page, "Puntos SNP por temporada")
-        self.assertNotContains(season_page, 'id="chartPct"')
+        self.assertNotContains(season_page, "Temporada a temporada")

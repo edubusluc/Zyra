@@ -1,0 +1,39 @@
+{% load i18n l10n zyra_format %}
+{# «Asistencia a las convocatorias»: una columna por convocatoria (o por temporada con «Todas») con la línea de la media. Recibe attendance (data_analyse.attendance.signup_attendance). Detalle de la elegida: static/js/charts.js. #}
+<p class="z-ch-big"><strong>{{ attendance.average|floatformat:0 }}%</strong> <span>{% blocktranslate count n=attendance.calls with s=attendance.signed e=attendance.eligible %}de la plantilla se apunta, de media · {{ s }} apuntados de {{ e }} posibles en {{ n }} convocatoria{% plural %}de la plantilla se apunta, de media · {{ s }} apuntados de {{ e }} posibles en {{ n }} convocatorias{% endblocktranslate %}</span></p>
+{% if attendance.rows|length > 1 %}
+<ul class="z-ch-legend">
+  <li><i class="is-w"></i>{% translate "La media o más" %}</li>
+  <li><i class="is-w2"></i>{% translate "Por debajo" %}</li>
+  <li><i class="is-dash"></i>{% translate "Media" %}</li>
+</ul>
+<div data-chart{% if attendance.mode != 'calls' and attendance.rows|length < 8 %} class="z-ch-aside"{% endif %} style="--n: {{ attendance.rows|length }}">
+  <div{% if attendance.mode != 'calls' %} class="z-ch-scroll"{% endif %}><div class="z-ch-cols{% if attendance.rows|length > 24 %} is-packed{% elif attendance.rows|length > 12 %} is-dense{% endif %}" role="group" aria-label="{% translate 'Asistencia a las convocatorias' %}">
+    {% for r in attendance.rows %}
+    <button type="button" class="z-ch-col" data-chart-item aria-pressed="{{ forloop.last|yesno:'true,false' }}" aria-label="{{ r.label }}: {{ r.pct }}%">
+      <span class="z-ch-track"><i class="z-ch-bar {% if r.pct >= attendance.average %}is-w{% else %}is-w2{% endif %}" style="height: {{ r.pct|unlocalize }}%"></i><b class="z-ch-num{% if r.pct >= 20 %} is-in{% endif %}{% if r.pct < attendance.average %} is-light{% endif %}" style="bottom: {% if r.pct >= 20 %}0{% else %}{{ r.pct|unlocalize }}%{% endif %}">{{ r.pct }}</b></span>
+      <span class="z-ch-label">{% if attendance.mode == 'calls' %}{{ r.date|date:"j" }}<br>{{ r.date|date:"b" }}{% else %}{{ r.label|season_short }}{% endif %}</span>
+    </button>
+    {% endfor %}
+    <span class="z-ch-ref" style="--ref: {{ attendance.average|unlocalize }}" aria-hidden="true"></span>
+  </div></div>
+  <div class="z-ch-details" aria-live="polite">
+    {% for r in attendance.rows %}
+    <div class="z-ch-detail" data-chart-detail{% if not forloop.last %} hidden{% endif %}>
+      {% if attendance.mode == 'calls' %}<b class="z-ch-figure">{{ r.pct }}%</b>
+      <p><strong>{{ r.rival }}</strong><small>{% blocktranslate with s=r.signed e=r.eligible %}{{ s }} apuntados de {{ e }}{% endblocktranslate %} · {{ r.date|date_day }}</small></p>
+      <a href="{% url 'call_for_match' r.match %}">{% translate "Ver enfrentamiento" %} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
+      {% else %}
+      <p><strong>{% blocktranslate with season=r.label %}Temporada {{ season }}{% endblocktranslate %}</strong></p>
+      <ul class="z-ch-facts">
+        <li><b>{{ r.pct }}%</b>{% translate "de asistencia" %}</li>
+        <li><b>{{ r.calls }}</b>{% blocktranslate count n=r.calls %}convocatoria{% plural %}convocatorias{% endblocktranslate %}</li>
+        <li><b>{{ r.signed }}</b>{% translate "apuntados" %}</li>
+        <li><b>{{ r.eligible }}</b>{% translate "posibles" %}</li>
+      </ul>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}

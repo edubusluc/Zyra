@@ -1,0 +1,9 @@
+{% load i18n %}
+{# Buscador de rivales de la barra común (bar_search de includes/filter_bar.html); static/js/live-search.js lo hace al escribir. #}
+    <form method="get" class="st-search" role="search" data-live-search action="{% url 'rival_statistics' %}">
+      {% for name, value in season_keep_fields %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+      <label class="visually-hidden" for="rival-q">{% translate "Buscar rival por nombre" %}</label>
+      <input class="st-input" type="search" id="rival-q" name="q" value="{{ search }}" placeholder="{% translate 'Buscar rival por nombre…' %}" autocomplete="off">
+      <noscript><button class="st-btn" type="submit">{% translate "Buscar" %}</button></noscript>
+      <span id="rival-clear" data-live-part>{% if search %}<a class="st-chip" href="{% url 'rival_statistics' %}?match_type={{ match_type_param }}{% if selected_season %}&amp;season={{ selected_season|urlencode:'' }}{% endif %}">{% translate "Quitar búsqueda" %}</a>{% endif %}</span>
+    </form>

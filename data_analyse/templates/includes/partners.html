@@ -1,0 +1,16 @@
+{% load i18n l10n charts %}
+{# «Compañeros»: la barra común con los partidos juntos, ganados y perdidos (el ancho, según los que han jugado). Recibe partners (data_analyse.comparison.partner_rows). Con más de seis, static/js/charts.js deja el resto tras «Ver los N». #}
+<ul class="z-ch-legend">
+  <li><i class="is-w"></i>{% translate "Ganados" %}</li>
+  <li><i class="is-l"></i>{% translate "Perdidos" %}</li>
+</ul>
+<ul class="z-ch-partners"{% if partners|length > 6 %} data-chart-more="6"{% endif %}>
+  {% for a in partners %}
+  <li>
+    <span class="z-ch-partner-name">{% if a.public_id and not history_view %}<a href="{% url 'pair_statistics' %}?p1={{ selected_player }}&p2={{ a.public_id }}{% if selected_season %}&season={{ selected_season|urlencode:'' }}{% endif %}{{ match_type_qs }}">{{ a.name }}</a>{% else %}<span>{{ a.name }}</span>{% endif %}{% if a.best %}<span class="st-partner-tag st-partner-tag--best">{% translate "Mejor" %}</span>{% elif a.worst %}<span class="st-partner-tag st-partner-tag--worst">{% translate "Peor" %}</span>{% endif %}</span>
+    <span class="z-ch-game-bar"><span class="visually-hidden">{% blocktranslate count n=a.games %}{{ n }} partido{% plural %}{{ n }} partidos{% endblocktranslate %}</span><span class="z-ch-fit" style="width: {% widthratio a.games partners.0.games 100 %}%">{% split_bar 'is-w' a.wins 'is-l' a.losses %}</span></span>
+    <span class="z-ch-total"><small>{{ a.wins }}-{{ a.losses }}</small>{{ a.pct }}%</span>
+  </li>
+  {% endfor %}
+</ul>
+{% if partners|length > 6 %}<button type="button" class="z-ch-more" data-chart-toggle aria-expanded="true" data-less="{% translate 'Ver menos' %}" data-more="{% blocktranslate with n=partners|length %}Ver los {{ n }}{% endblocktranslate %}" hidden></button>{% endif %}

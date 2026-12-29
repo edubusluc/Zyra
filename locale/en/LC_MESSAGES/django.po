@@ -19671,3 +19671,298 @@ msgstr "SNP account saved"
 
 msgid "Volver a la app"
 msgstr "Back to the app"
+
+#, python-format
+msgid "%(date)s, %(rival)s: %(n)s puntos"
+msgstr "%(date)s, %(rival)s: %(n)s points"
+
+#, python-format
+msgid "%(n)s desde la última actualización"
+msgstr "%(n)s since the last update"
+
+#, python-format
+msgid "%(n)s empatado"
+msgid_plural "%(n)s empatados"
+msgstr[0] "%(n)s drawn"
+msgstr[1] "%(n)s drawn"
+
+#, python-format
+msgid "%(n)s ganado"
+msgid_plural "%(n)s ganados"
+msgstr[0] "%(n)s won"
+msgstr[1] "%(n)s won"
+
+#, python-format
+msgid "%(n)s perdido"
+msgid_plural "%(n)s perdidos"
+msgstr[0] "%(n)s lost"
+msgstr[1] "%(n)s lost"
+
+#, python-format
+msgid "%(n)s part."
+msgstr "%(n)s matches"
+
+#, python-format
+msgid "%(n)s puntos"
+msgstr "%(n)s points"
+
+#, python-format
+msgid "%(pct)s%% de las convocatorias"
+msgstr "%(pct)s%% of call-ups"
+
+#, python-format
+msgid "%(pct)s%% de las veces que se apunta"
+msgstr "%(pct)s%% of the times they sign up"
+
+#, python-format
+msgid "%(played)s de %(total)s"
+msgstr "%(played)s of %(total)s"
+
+#, python-format
+msgid "%(s)s apuntados de %(e)s"
+msgstr "%(s)s of %(e)s signed up"
+
+#, python-format
+msgid "%(season)s: %(pct)s%% de victorias, %(w)s ganados y %(l)s perdidos"
+msgstr "%(season)s: %(pct)s%% wins, %(w)s won and %(l)s lost"
+
+#, python-format
+msgid "%(total)s puntos en %(n)s enfrentamiento"
+msgid_plural "%(total)s puntos en %(n)s enfrentamientos"
+msgstr[0] "%(total)s points in %(n)s fixture"
+msgstr[1] "%(total)s points in %(n)s fixtures"
+
+msgid "2 puntos"
+msgstr "2 points"
+
+msgid "3 puntos"
+msgstr "3 points"
+
+#, python-format
+msgid "Ganados: %(w)s. Perdidos: %(l)s."
+msgstr "Won: %(w)s. Lost: %(l)s."
+
+msgid "Juega"
+msgstr "Plays"
+
+msgid "Jugaste, de las que te apuntaste"
+msgstr "Played, of those you signed up for"
+
+msgid "La media o más"
+msgstr "Average or more"
+
+msgid "La mitad"
+msgstr "Half"
+
+msgid "La mitad de los puntos o más"
+msgstr "Half the points or more"
+
+msgid "Las parejas se alinean por puntos SNP."
+msgstr "Pairs are lined up by SNP points."
+
+#, python-format
+msgid "Menos de %(n)s partidos"
+msgstr "Fewer than %(n)s matches"
+
+msgid "Menos de la mitad"
+msgstr "Less than half"
+
+msgid "Más alto si acabó en dos sets, más corto si llegó al tercero."
+msgstr "Taller if it ended in two sets, shorter if it went to a third."
+
+msgid "Por debajo"
+msgstr "Below"
+
+#, python-format
+msgid "Punto hueco: temporada con menos de %(n)s partidos."
+msgstr "Hollow point: season with fewer than %(n)s matches."
+
+#, python-format
+msgid "Página %(n)s de %(total)s"
+msgstr "Page %(n)s of %(total)s"
+
+msgid "Página anterior"
+msgstr "Previous page"
+
+msgid "Página siguiente"
+msgstr "Next page"
+
+#, python-format
+msgid "Temporada %(season)s: media de %(avg)s puntos"
+msgstr "Season %(season)s: average of %(avg)s points"
+
+msgid "Temporada a temporada"
+msgstr "Season by season"
+
+msgid "Ver en tabla"
+msgstr "View as a table"
+
+#, python-format
+msgid "Ver los %(n)s"
+msgstr "See all %(n)s"
+
+msgid "Ver temporada"
+msgstr "View season"
+
+#, python-format
+msgid "alineado %(aligned)s de %(present)s"
+msgstr "lined up for %(aligned)s of %(present)s"
+
+#, python-format
+msgid "de la plantilla se apunta, de media · %(s)s apuntados de %(e)s posibles en %(n)s convocatoria"
+msgid_plural "de la plantilla se apunta, de media · %(s)s apuntados de %(e)s posibles en %(n)s convocatorias"
+msgstr[0] "of the squad signs up on average · %(s)s of %(e)s possible in %(n)s call-up"
+msgstr[1] "of the squad signs up on average · %(s)s of %(e)s possible in %(n)s call-ups"
+
+#, python-format
+msgid "en %(n)s set"
+msgid_plural "en %(n)s sets"
+msgstr[0] "in %(n)s set"
+msgstr[1] "in %(n)s sets"
+
+msgid "en casa"
+msgstr "at home"
+
+msgid "fuera"
+msgstr "away"
+
+msgid "en curso"
+msgstr "in progress"
+
+#, python-format
+msgid "puntos de %(max)s posibles · media %(avg)s"
+msgstr "points of %(max)s possible · average %(avg)s"
+
+#, python-format
+msgid "puntos de media · %(total)s en %(n)s enfrentamiento"
+msgid_plural "puntos de media · %(total)s en %(n)s enfrentamientos"
+msgstr[0] "points on average · %(total)s in %(n)s fixture"
+msgstr[1] "points on average · %(total)s in %(n)s fixtures"
+
+#, python-format
+msgid "se apuntó a %(present)s de %(total)s"
+msgstr "signed up for %(present)s of %(total)s"
+
+msgid "sin convocatorias"
+msgstr "no call-ups"
+
+msgid "Últimos partidos, el más reciente a la derecha"
+msgstr "Latest matches, most recent on the right"
+
+msgid "%% de victorias"
+msgstr "%% of wins"
+
+msgid "%% de victorias por temporada"
+msgstr "%% of wins by season"
+
+msgid "%% de victorias por mes"
+msgstr "%% of wins by month"
+
+msgid "%% de victorias por temporada y competición"
+msgstr "%% of wins by season and competition"
+
+msgid "%% de las convocatorias cerradas, por competición."
+msgstr "%% of closed call-ups, by competition."
+
+msgctxt "partidos fuera de casa"
+msgid "Fuera"
+msgstr "Away"
+
+msgctxt "abreviatura de empate"
+msgid "E"
+msgstr "D"
+
+#, python-format
+msgid "La línea marca el 50 %%."
+msgstr "The line marks 50%%."
+
+msgid "de asistencia"
+msgstr "attendance"
+
+msgid "Jugaste"
+msgstr "You played"
+
+msgid "Sets ganados"
+msgstr "Sets won"
+
+msgid "jugó"
+msgstr "played"
+
+msgid "Compañeros y puntos SNP"
+msgstr "Partners and SNP points"
+
+msgid "se apunta"
+msgstr "signs up"
+
+msgid "Convocatorias por temporada"
+msgstr "Call-ups by season"
+
+msgid "puntos de media"
+msgstr "points on average"
+
+msgid "se apuntó"
+msgstr "signed up"
+
+msgid "No se apunta"
+msgstr "Does not sign up"
+
+#, python-format
+msgid "%% de las convocatorias cerradas a las que te apuntas."
+msgstr "%% of closed call-ups you sign up for."
+
+msgid "jugaste"
+msgstr "you played"
+
+msgid "te apuntaste"
+msgstr "you signed up"
+
+msgid "Te apuntaste y no jugaste"
+msgstr "You signed up and did not play"
+
+msgid "Se apunta y no juega"
+msgstr "Signs up and does not play"
+
+msgid "De todos los sets jugados."
+msgstr "Of all the sets played."
+
+msgid "juega"
+msgstr "plays"
+
+msgid "No te apuntaste"
+msgstr "You did not sign up"
+
+msgid "posibles"
+msgstr "possible"
+
+msgid "apuntados"
+msgstr "signed up"
+
+msgid "ganados y perdidos"
+msgstr "won and lost"
+
+#, python-format
+msgid "%(n)s set"
+msgid_plural "%(n)s sets"
+msgstr[0] "%(n)s set"
+msgstr[1] "%(n)s sets"
+
+msgid "enfrentamiento"
+msgid_plural "enfrentamientos"
+msgstr[0] "match"
+msgstr[1] "matches"
+
+msgid "convocatoria"
+msgid_plural "convocatorias"
+msgstr[0] "call-up"
+msgstr[1] "call-ups"
+
+msgid "punto"
+msgid_plural "puntos"
+msgstr[0] "point"
+msgstr[1] "points"
+
+msgctxt "recuento"
+msgid "ganado"
+msgid_plural "ganados"
+msgstr[0] "won"
+msgstr[1] "won"

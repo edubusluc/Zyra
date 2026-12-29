@@ -9,7 +9,7 @@ import datetime
 
 from call.models import Call
 from match.models import Match
-from players.models import current_season
+from players.models import Player, current_season
 
 from . import pairs
 
@@ -20,6 +20,8 @@ CHART_HEIGHT = 80
 CHART_PAD = 8
 # Perímetro del anillo del balance (SVG, radio 26).
 RING_LENGTH = 163.4
+# Hueco entre victorias y derrotas en el anillo.
+RING_GAP = 3
 
 
 def _snp(player, today):
@@ -72,7 +74,16 @@ def _snp(player, today):
         path += [(x, path[-1][1]), (x, y)]
     path.append((CHART_WIDTH, ys[-1]))
     line = " ".join(f"{x:.1f},{y:.1f}" for x, y in path)
+    # La web une las actualizaciones con una línea recta, con un punto en cada una; el último valor sigue hasta hoy.
+    route = " ".join(f"{x:.1f},{y:.1f}" for x, y in [*zip(xs, ys), (CHART_WIDTH, ys[-1])])
+
+    def spot(i):
+        """Posición en % de la actualización ``i``, sin que su cifra se salga por los lados."""
+        return {"x": round(min(max(xs[i] / CHART_WIDTH * 100, 8), 92), 1), "y": round(ys[i] / CHART_HEIGHT * 100, 1)}
+
     data["chart"] = {
+        "route": route, "route_area": f"{route} {CHART_WIDTH},{CHART_HEIGHT} {xs[0]:.1f},{CHART_HEIGHT}",
+        "high_at": spot(scores.index(high)), "low_at": spot(scores.index(low)),
         "line": line,
         "area": f"{line} {CHART_WIDTH},{CHART_HEIGHT} {path[0][0]:.1f},{CHART_HEIGHT}",
         "dot": {"x": 100.0, "y": round(ys[-1] / CHART_HEIGHT * 100, 1)},
@@ -82,6 +93,31 @@ def _snp(player, today):
                    for x, y, h in zip(xs, ys, known) if h.date >= window_start],
     }
     return data
+
+
+def _ring(wins, losses):
+    """
+    Trazos del anillo del balance: ``{"win", "loss", "offset"}`` (largo de cada arco y desplazamiento del de derrotas),
+    con un hueco entre los dos si hay victorias y derrotas. None sin partidos.
+    """
+    total = wins + losses
+    if not total:
+        return None
+    gap = RING_GAP if wins and losses else 0
+    won = RING_LENGTH * wins / total
+    return {"win": round(max(won - gap, 0), 1), "loss": round(max(RING_LENGTH - won - gap, 0), 1), "offset": round(-won, 1)}
+
+
+def _form_games(entries, mine):
+    """
+    Los últimos partidos con lo que enseña la web al elegir cada uno: ``won``, ``code``, ``name`` (competición), ``rival``,
+    ``date``, ``match`` (id público), ``score`` (sets), ``three_sets`` y ``partner`` (compañero; ``mine``: ids del propio jugador).
+    """
+    partner_of = {id(g): next((pid for pid in g["pair"] if pid not in mine), None) for g in entries}
+    names = {p.id: p.short_name for p in Player.objects.filter(id__in=[pid for pid in partner_of.values() if pid])}
+    return [{"won": g["won"], "code": g["code"], "name": g["name"], "rival": g["rival"], "date": g["date"],
+             "match": str(g["match_public_id"]), "score": " ".join(f"{a}-{b}" for a, b in g["sets"]),
+             "three_sets": len(g["sets"]) > 2, "partner": names.get(partner_of[id(g)], "")} for g in entries]
 
 
 def _season_entries(club, player, season):
@@ -106,7 +142,8 @@ def my_form(club, player, today=None, others=()):
     convocatorias se suman (son partidos ganados y perdidos, no puntos); entonces ``last_games`` dice la
     competición de cada uno de los últimos partidos (y siempre su enfrentamiento, ``match_id``) y ``by_competition`` trae el desglose (``code``,
     ``name``, ``wins``, ``losses``, ``called``, ``played``, ``called_pct``: tramo de la barra). Los puntos
-    SNP son del jugador de la SNP.
+    SNP son del jugador de la SNP. Solo para la web: ``form_games`` (``_form_games``), ``ring`` (``_ring``) y ``squares`` (una por
+    convocatoria a la que se apuntó, con su competición y si jugó).
     """
     today = today or datetime.date.today()
     season = current_season()
@@ -115,7 +152,7 @@ def my_form(club, player, today=None, others=()):
         season_log, called = _season_entries(p.club, p, season)
         played = called & {g["match_id"] for g in season_log}
         code = p.club.competition
-        entries += [{**g, "code": code} for g in season_log]
+        entries += [{**g, "code": code, "name": p.club.rules.name} for g in season_log]
         wins = sum(g["won"] for g in season_log)
         by_competition.append({"code": code, "name": p.club.rules.name, "wins": wins,
                                "losses": len(season_log) - wins, "called": len(called), "played": len(played)})
@@ -132,6 +169,9 @@ def my_form(club, player, today=None, others=()):
         "last_games": [{"won": g["won"], "code": g["code"], "rival": g["rival"], "date": g["date"].isoformat() if g["date"] else None,
                         "match_id": str(g["match_public_id"])}
                        for g in entries[-LAST_GAMES:]],
+        "form_games": _form_games(entries[-LAST_GAMES:], {p.id for p in [player, *others]}),
+        "ring": _ring(wins, len(entries) - wins),
+        "squares": [{"code": row["code"], "played": i < row["played"]} for row in by_competition for i in range(row["called"])],
         "by_competition": by_competition if others else [],
         "run": pairs._current_run(results),
         "wins": wins,

@@ -5,7 +5,7 @@ from whitenoise.storage import CompressedManifestStaticFilesStorage
 class TolerantManifestStaticFilesStorage(CompressedManifestStaticFilesStorage):
     """Igual que el almacenamiento con manifiesto, pero sin abortar por referencias que no existen.
 
-    Las librerías de ``static/vendor/`` (Font Awesome, Chart.js...) traen referencias a ficheros que
+    Las librerías de ``static/vendor/`` (Font Awesome, Bootstrap...) traen referencias a ficheros que
     no se incluyen (fuentes ``.ttf`` de respaldo, ``sourceMappingURL``). ``collectstatic`` las trata
     como error con el almacenamiento estándar; aquí se dejan tal cual, porque el navegador solo pide
     lo que necesita (``.woff2``) y los mapas son opcionales.

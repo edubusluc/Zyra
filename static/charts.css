@@ -1,0 +1,297 @@
+/* Gráficos de Estadísticas y de «Mi forma» (Inicio): columnas, temporadas, balance, barras de ganados y perdidos, pista y convocatorias.
+   Se dibujan en la plantilla (data_analyse/templates/includes/*_chart.html); js/charts.js solo cambia el elemento elegido.
+   El color es el estado: lima ganado, rojo perdido, gris empate; las competiciones llevan el suyo (.z-dot--snp, .z-dot--lapi). */
+@layer screens {
+:root { --z-ch-lime-2: #6E9400; --z-ch-red-2: #9E3A3F; --z-ch-even: #C9CBC4; --z-ch-hover: #3A3D35; }
+
+/* Colores de las piezas */
+:is(.z-ch-legend, .z-ch-cols, .z-ch-plot, .z-ch-stack, .z-ch-split, .z-ch-court, .z-ch-detail) {
+  .is-w { color: var(--z-ink); background: var(--z-lime); }
+  .is-l { color: var(--z-ink); background: var(--z-danger); }
+  .is-w2 { color: var(--z-ink); background: var(--z-ch-lime-2); }
+  .is-l2 { color: var(--z-text); background: var(--z-ch-red-2); }
+  .is-d { color: var(--z-ink); background: var(--z-ch-even); }
+  .is-off { color: var(--z-text); box-shadow: inset 0 0 0 2px var(--z-border-control); }
+}
+
+/* Cifra principal y leyenda */
+.z-ch-big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 6px 0 0; font-size: var(--z-fs-md); color: var(--z-muted); }
+.z-ch-big strong { font: 400 clamp(2.6rem, 7vw, 3.4rem)/1.15 var(--z-display); color: var(--z-text); font-variant-numeric: tabular-nums; }
+.z-ch-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 0; padding: 0; list-style: none; font-size: var(--z-fs-sm); color: var(--z-muted); }
+.z-ch-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.z-ch-legend i { width: 10px; height: 10px; border-radius: 3px; }
+.z-ch-legend .is-dash { width: 18px; height: 0; border-top: 2px dashed var(--z-text); border-radius: 0; }
+
+/* Columnas que se eligen: el carril llena todo el alto para que se pueda pulsar aunque la barra sea baja, y la barra llena el carril */
+.z-ch-cols { --h: 150px; --gap: 10px; position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 132px); gap: var(--gap); max-width: 1100px; margin-top: 14px; }
+.z-ch-col { display: grid; grid-template-rows: var(--h) auto; gap: 8px; min-width: 0; padding: 0; font: inherit; color: inherit; text-align: center; background: none; border: 0; border-radius: var(--z-radius-sm); cursor: pointer; }
+.z-ch-track { position: relative; background-color: var(--z-surface-2); border-radius: var(--z-radius-sm); transition: background-color var(--z-dur-1) var(--z-ease); }
+.z-ch-col:hover .z-ch-track { background-color: var(--z-surface-3); }
+.z-ch-cols.is-dense { --gap: 5px; }
+.z-ch-cols.is-packed { --gap: 2px; }
+/* Una columna por temporada (--n): cuando no caben con 44 px cada una, se deslizan dentro de la tarjeta. Con rtl empieza por
+   la última temporada sin JavaScript, también dentro de una sección plegada. El margen deja sitio al borde de la elegida. */
+.z-ch-scroll { direction: rtl; min-width: 0; margin: 10px -4px -4px; padding: 4px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--z-border) transparent; }
+.z-ch-scroll > .z-ch-cols { direction: ltr; min-width: calc(var(--n) * (44px + var(--gap)) - var(--gap)); margin: 0 auto 0 0; }
+.z-ch-scroll:has(> .z-ch-plot) { margin-top: 0; padding-top: 0; }
+.z-ch-scroll > .z-ch-plot { direction: ltr; min-width: calc(var(--n) * 44px + 44px); }
+.z-ch-scroll > .is-score { min-width: calc(var(--n) * 52px); }
+.z-ch-scroll.has-more { mask-image: linear-gradient(to right, transparent, #000 44px); }
+.z-ch-col[aria-pressed="true"] .z-ch-track { box-shadow: 0 0 0 2px var(--z-surface), 0 0 0 4px var(--z-text); }
+.z-ch-bar { position: absolute; inset: auto 0 0; min-height: 4px; border-radius: var(--z-radius-sm) var(--z-radius-sm) 4px 4px; transform-origin: bottom; animation: z-ch-up var(--z-dur-3) var(--z-ease) both; }
+.z-ch-num { position: absolute; left: 0; right: 0; padding-bottom: 8px; font: 400 var(--z-fs-lg)/1 var(--z-display); color: var(--z-text); }
+.z-ch-num.is-in { color: var(--z-ink); }
+.z-ch-label { min-height: 1.25em; font-size: var(--z-fs-xs); font-weight: 700; line-height: 1.25; white-space: nowrap; color: var(--z-muted); }
+:is(.z-ch-col, .z-ch-season)[aria-pressed="true"] .z-ch-label { color: var(--z-text); }
+.z-ch-ref { position: absolute; left: 0; right: 0; top: calc(var(--h) * (100 - var(--ref)) / 100); border-top: 2px dashed var(--z-text); opacity: .75; pointer-events: none; }
+:is(.z-ch-col, .z-ch-season, .z-ch-game):focus-visible { outline: 2px solid var(--z-lime); outline-offset: 2px; }
+
+/* Forma: los ganados hacia arriba y los perdidos hacia abajo de una línea */
+.z-ch-cols.is-form { --h: 112px; grid-auto-columns: minmax(0, 72px); --gap: 6px; }
+.is-form .z-ch-col[aria-pressed="true"] .z-ch-track { background-color: var(--z-ch-hover); box-shadow: none; }
+.is-form .z-ch-track { background-image: linear-gradient(var(--z-border-control), var(--z-border-control)); background-position: 0 50%; background-size: 100% 2px; background-repeat: no-repeat; }
+.z-ch-result { position: absolute; inset: auto 0; display: flex; align-items: center; justify-content: center; height: 48px; max-width: 48px; margin: auto; font: 400 var(--z-fs-lg)/1 var(--z-display); border-radius: 8px; }
+.z-ch-result.is-w { bottom: calc(50% + 1px); }
+.z-ch-result.is-l { top: calc(50% + 1px); }
+.z-ch-result.is-short { height: 32px; }
+
+.is-form.is-compact { justify-content: start; grid-auto-columns: minmax(0, 48px); }
+
+/* Detalle del elemento elegido */
+.z-ch-details { min-height: 60px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--z-border); }
+.z-ch-detail { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-height: 44px; }
+.z-ch-detail[hidden] { display: none; }
+.z-ch-detail p { min-width: 0; margin: 0; font-size: var(--z-fs-md); line-height: 1.35; }
+.z-ch-detail p small { display: block; }
+.z-ch-detail small { font-size: var(--z-fs-sm); color: var(--z-muted); }
+.z-ch-detail a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-left: auto; font-size: var(--z-fs-md); font-weight: 700; text-decoration: none; }
+.z-ch-detail a i { font-size: .7em; }
+.z-ch-figure { font: 400 var(--z-fs-2xl)/1.15 var(--z-display); font-variant-numeric: tabular-nums; }
+.z-ch-figure.is-sets { word-spacing: .25em; }
+.z-ch-pill { padding: 4px 10px; font-size: var(--z-fs-xs); font-weight: 800; border-radius: 999px; }
+.z-ch-detail-comp { display: inline-flex; align-items: center; gap: 8px; line-height: 1.3; }
+.z-ch-detail-comp .z-dot { flex: none; }
+
+/* Con pocas temporadas, el detalle va a la derecha de las columnas en lugar de debajo (--n: cuántas columnas) */
+.z-ch-aside { display: grid; grid-template-columns: minmax(0, calc(var(--n) * 142px - 10px)) minmax(230px, 1fr); gap: 32px; align-items: center; margin-top: 16px; }
+.z-ch-aside .z-ch-scroll { margin-top: -4px; }
+.z-ch-aside .z-ch-details { margin: 0; padding: 0 0 0 32px; border-top: 0; border-left: 1px solid var(--z-border); }
+.z-ch-aside .z-ch-detail p { white-space: nowrap; }
+.z-ch-aside .z-ch-detail a { width: 100%; margin: 0; }
+.z-ch-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; width: 100%; margin: 4px 0 0; padding: 0; list-style: none; font-size: var(--z-fs-sm); color: var(--z-muted); }
+.z-ch-facts b { display: block; font: 400 var(--z-fs-2xl)/1.2 var(--z-display); color: var(--z-text); white-space: nowrap; }
+
+/* Líneas por temporada: cada temporada es una franja que se elige y las líneas pasan por detrás de sus puntos */
+.z-ch-plot { --zone: 170px; --head: 14px; position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-top: 16px; }
+.z-ch-lines .z-ch-plot { padding-left: 44px; }
+.z-ch-plot svg { position: absolute; left: 0; top: var(--head); width: 100%; height: var(--zone); overflow: visible; pointer-events: none; z-index: 1; }
+.z-ch-lines .z-ch-plot svg { left: 44px; width: calc(100% - 44px); }
+.z-ch-line { fill: none; stroke: var(--z-text); stroke-width: 2.5; stroke-linejoin: round; }
+.z-ch-line.is-lime { stroke: var(--z-lime); }
+.z-ch-line.is-snp { stroke: var(--z-snp); }
+.z-ch-line.is-lapi { stroke: var(--z-lapi); }
+.z-ch-season { display: grid; justify-items: center; align-content: start; min-width: 0; padding: var(--head) 0 8px; font: inherit; color: inherit; background: none; border: 0; border-radius: var(--z-radius-sm); }
+button.z-ch-season { cursor: pointer; transition: background-color var(--z-dur-1) var(--z-ease); }
+button.z-ch-season:hover { background: rgba(255, 255, 255, .04); }
+button.z-ch-season[aria-pressed="true"] { background: rgba(255, 255, 255, .08); }
+.z-ch-zone { position: relative; z-index: 2; width: 100%; height: var(--zone); }
+.z-ch-zone b { position: absolute; left: 0; right: 0; margin-top: -34px; font: 400 var(--z-fs-lg)/1 var(--z-display); text-align: center; font-variant-numeric: tabular-nums; }
+.z-ch-mark { position: absolute; left: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 2px solid var(--z-surface); border-radius: 50%; transition: transform var(--z-dur-1) var(--z-ease); }
+.z-ch-season[aria-pressed="true"] .z-ch-mark { transform: scale(1.35); }
+.z-ch-mark.is-close-1 { margin-left: -13px; }
+.z-ch-mark.is-close-2 { margin-left: -1px; }
+.z-ch-season > .z-ch-label { margin-top: 14px; }
+.z-ch-grid { position: absolute; left: 0; right: 0; top: var(--head); height: var(--zone); pointer-events: none; }
+.z-ch-grid i { position: absolute; left: 0; right: 0; height: 0; font-size: var(--z-fs-xs); font-style: normal; font-weight: 700; line-height: 0; color: var(--z-muted); }
+.z-ch-grid i::after { content: ""; position: absolute; left: 44px; right: 0; border-top: 1px solid var(--z-border); }
+.z-ch-grid i:nth-child(2) { top: 50%; }
+.z-ch-grid i:nth-child(3) { top: 100%; }
+
+/* Temporada a temporada: cada columna se reparte entre ganados y perdidos, con el % encima y la marca del 50 % */
+.is-seasons .z-ch-col { grid-template: auto var(--h) auto / minmax(0, 1fr); gap: 10px; }
+.z-ch-cols.is-seasons::after { content: ""; position: absolute; left: 0; right: 0; top: calc(1.5rem + 10px + var(--h) / 2); border-top: 2px dashed var(--z-text); opacity: .75; pointer-events: none; }
+.z-ch-top { justify-self: center; font: 400 var(--z-fs-lg)/1.5rem var(--z-display); }
+.is-seasons .z-ch-track { display: flex; flex-direction: column; gap: 2px; overflow: hidden; background: none; }
+.is-seasons .z-ch-track i { display: flex; flex: 1 1 0; justify-content: center; min-height: 28px; font: 400 var(--z-fs-lg)/1 var(--z-display); }
+.is-seasons .z-ch-track .is-w { align-items: flex-end; padding-bottom: 5px; }
+.is-seasons .z-ch-track .is-l { align-items: flex-start; padding-top: 5px; }
+
+/* Puntos SNP por temporada */
+.z-ch-plot.is-score { --zone: 88px; --head: 38px; }
+.z-ch-change { min-height: 1.4em; margin-top: 4px; font-size: var(--z-fs-xs); font-weight: 700; line-height: 1.4; white-space: nowrap; color: var(--z-muted); }
+
+.z-ch-table { margin-top: 14px; border-top: 1px solid var(--z-border); }
+.z-ch-table > summary { display: flex; align-items: center; min-height: 44px; font-size: var(--z-fs-md); font-weight: 700; color: var(--z-muted); cursor: pointer; }
+.z-ch-table > summary::before { content: "\f078"; margin-right: 8px; font: 900 .7em "Font Awesome 6 Free", sans-serif; transition: transform var(--z-dur-1) var(--z-ease); }
+.z-ch-table[open] > summary::before { transform: rotate(180deg); }
+.z-ch-table > summary:hover { color: var(--z-text); }
+
+/* Balance por jugador: un eje común, lo perdido a la izquierda y lo ganado a la derecha */
+.z-ch-balance { margin-top: 10px; min-height: calc((var(--rows, 0) + 1) * 42px - 16px); }
+.z-ch-balance-row { display: grid; grid-template-columns: 200px minmax(0, 1fr) 92px; gap: 14px; align-items: center; height: 42px; }
+.z-ch-balance-row[hidden] { display: none; }
+.z-ch-balance-row.is-head { height: 26px; font-size: var(--z-fs-sm); font-weight: 700; color: var(--z-muted); }
+.z-ch-name { overflow: hidden; font-size: var(--z-fs-md); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.z-ch-name span:last-child { display: none; }
+.z-ch-axis { display: flex; height: 28px; }
+.is-head .z-ch-axis { height: auto; }
+:is(.z-ch-lost, .z-ch-won) { display: flex; min-width: 0; }
+.z-ch-lost { justify-content: flex-end; width: var(--lost); padding-right: 2px; border-right: 2px solid var(--z-text); }
+.z-ch-won { width: var(--won); padding-left: 2px; }
+.is-head .z-ch-lost { border-color: transparent; }
+.z-ch-stack { display: flex; gap: 2px; min-width: 0; height: 100%; }
+.z-ch-stack b { container-type: size; overflow: hidden; display: flex; flex: 1 1 0; align-items: center; justify-content: center; min-width: 0; font: 400 var(--z-fs-base)/1 var(--z-display); }
+/* El número solo se escribe si cabe en su tramo; el total va siempre a la derecha. */
+@container (max-width: 15px) { .z-ch-axis .z-ch-stack b > span { display: none; } }
+.z-ch-lost .z-ch-stack b:first-child { border-radius: 9px 0 0 9px; }
+.z-ch-won .z-ch-stack b:last-child { border-radius: 0 9px 9px 0; }
+.z-ch-total { font: 400 var(--z-fs-lg)/1 var(--z-display); text-align: right; white-space: nowrap; }
+.z-ch-total small { margin-right: 8px; font: 700 var(--z-fs-sm)/1 var(--z-body); color: var(--z-muted); }
+
+/* Barra común (etiqueta split_bar): ganados y perdidos, o jugadas y no jugadas, con la cifra dentro de cada tramo */
+.z-ch-split { display: flex; gap: 2px; width: 100%; height: 24px; }
+.z-ch-split b { flex: 1 1 0; display: flex; align-items: center; justify-content: center; min-width: 22px; font: 400 var(--z-fs-base)/1 var(--z-display); border-radius: 5px; }
+.z-ch-fit { display: block; min-width: min-content; }
+
+/* Sets: el nombre y la cifra arriba y la barra a todo el ancho */
+.z-ch-rates { margin: 8px 0 0; padding: 0; list-style: none; }
+.z-ch-rate { padding: 10px 0; border-bottom: 1px solid var(--z-border); }
+.z-ch-rate:last-child { padding-bottom: 0; border: 0; }
+.z-ch-rate-head { display: flex; flex-wrap: wrap; align-items: center; font-size: var(--z-fs-md); }
+.z-ch-rate-value { display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 0 16px; margin-left: auto; font: 400 var(--z-fs-xl)/1.3 var(--z-display); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.z-ch-rate-value small { margin-left: 6px; font: 400 var(--z-fs-sm)/1 var(--z-body); color: var(--z-muted); }
+.z-ch-rate-value .z-dot { margin-right: 4px; vertical-align: 2px; }
+.z-ch-rate .z-ch-split { margin-top: 6px; }
+
+/* Sets de «Yo»: una columna por competición */
+.z-ch-duel { flex: 1; display: grid; grid-auto-rows: minmax(66px, auto); align-content: space-between; margin: 6px 0 0; padding: 0; list-style: none; }
+.z-ch-duel li { display: grid; grid-template-columns: 190px repeat(auto-fit, minmax(120px, 1fr)); gap: 6px 24px; align-items: center; padding: 8px 0; border-top: 1px solid var(--z-border); }
+.z-ch-duel li:first-child { border: 0; }
+.z-ch-duel-name { display: flex; align-items: center; font-size: var(--z-fs-md); }
+.z-ch-duel-side { display: grid; gap: 4px; min-width: 0; }
+.z-ch-duel-fig { display: flex; align-items: baseline; gap: 8px; }
+.z-ch-duel-fig b { font: 400 var(--z-fs-xl)/1.2 var(--z-display); font-variant-numeric: tabular-nums; }
+.z-ch-duel-fig small { margin-left: auto; font-size: var(--z-fs-sm); color: var(--z-muted); }
+.z-ch-duel-fig .z-dot { flex: none; align-self: center; }
+
+/* Convocatorias */
+.z-ch-calls { padding: 12px 0; }
+.z-ch-calls + .z-ch-calls { border-top: 1px solid var(--z-border); }
+.z-ch-calls:last-child { padding-bottom: 0; }
+.z-ch-calls-figs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; margin: 0 0 8px; }
+.z-ch-calls-figs > span { display: inline-flex; align-items: baseline; gap: 6px; }
+.z-ch-calls-figs b { font: 400 var(--z-fs-xl)/1.2 var(--z-display); }
+.z-ch-calls-figs small { font-size: var(--z-fs-sm); color: var(--z-muted); }
+.z-ch-calls-figs > .z-ch-calls-comp { align-items: center; width: 100%; font-size: var(--z-fs-md); font-weight: 700; }
+
+/* Una tarjeta alta junto a dos apiladas */
+.z-ch-split-row { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 14px; }
+.z-ch-stack-col { display: grid; gap: 14px; min-width: 0; }
+.st-row--pair:has(> .z-ch-stack-col) > .st-card .z-ch-rates { flex: 1; display: grid; align-content: space-between; }
+
+/* Local y visitante: media pista para cada sitio y la red como eje */
+.z-ch-court { --line: var(--z-border-strong); position: relative; display: grid; grid-template-columns: 1fr 1fr; margin-top: 20px; background: linear-gradient(var(--line), var(--line)) 16% 0 / 2px 100% no-repeat, linear-gradient(var(--line), var(--line)) 84% 0 / 2px 100% no-repeat, var(--z-surface-2); border: 2px solid var(--line); border-radius: 4px; }
+.z-ch-court::after { content: ""; position: absolute; z-index: 2; top: -10px; bottom: -10px; left: 50%; width: 4px; margin-left: -2px; background: var(--z-text); border-radius: 2px; }
+.z-ch-court-half { display: flex; flex-direction: column; min-width: 0; padding: 10px 0 16px; }
+.z-ch-court-half > :is(h3, h4) { width: fit-content; margin: 0 6px; padding: 0 10px; background: var(--z-surface-2); font: 700 var(--z-fs-sm)/1.3 var(--z-body); letter-spacing: 0; text-transform: none; color: var(--z-text); }
+.z-ch-court-half:last-child > :is(h3, h4) { margin-left: auto; }
+.z-ch-court-line { margin-top: 6px; }
+.z-ch-court-line p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; margin: 0 0 3px; padding: 0 16px; }
+.z-ch-court-half:last-child p { flex-direction: row-reverse; }
+.z-ch-court-line p b { background: var(--z-surface-2); font: 400 clamp(1.5rem, 4vw, 1.9rem)/1.2 var(--z-display); }
+.z-ch-court-line p small { padding: 2px; font-size: var(--z-fs-sm); color: var(--z-muted); background: var(--z-surface-2); }
+.z-ch-court-line .z-dot { flex: none; }
+.z-ch-court-bar { display: flex; height: 14px; }
+.z-ch-court-half:first-child .z-ch-court-bar { justify-content: flex-end; }
+.z-ch-court-bar i { transform-origin: left; animation: z-ch-right var(--z-dur-3) var(--z-ease) both; border-radius: 0 7px 7px 0; }
+.z-ch-court-half:first-child .z-ch-court-bar i { transform-origin: right; border-radius: 7px 0 0 7px; }
+
+/* Por número de partido: anillo y filas (static/style.css, .st-gs) */
+.z-ch-row { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+.z-ch-games { flex: 1 1 auto; display: grid; grid-auto-rows: 1fr; align-self: stretch; margin: 10px 0 0; padding: 0; list-style: none; }
+.z-ch-games > li:not(.z-ch-game) { display: grid; }
+.z-ch-games > li + li { border-top: 1px solid var(--z-border); }
+.z-ch-game { display: grid; grid-template-columns: 104px minmax(0, 1fr) 84px; gap: 12px; align-items: center; width: 100%; min-height: 52px; padding: 4px 6px; font: inherit; text-align: left; color: inherit; background: none; border: 0; border-radius: var(--z-radius-xs); }
+button.z-ch-game { cursor: pointer; transition: background-color var(--z-dur-1) var(--z-ease); }
+button.z-ch-game:is(:hover, .is-on) { background: var(--z-surface-2); }
+.z-ch-game-name b { display: flex; align-items: center; gap: 7px; font-size: var(--z-fs-md); white-space: nowrap; }
+:is(.z-ch-game-name, .z-ch-game-pct) small { display: block; font: 400 var(--z-fs-sm)/1.4 var(--z-body); color: var(--z-muted); }
+.z-ch-game-bar { height: 24px; }
+.z-ch-game-pct { font: 400 var(--z-fs-xl)/1.1 var(--z-display); text-align: right; }
+.st-card--gshare .st-gs { flex: 1; flex-direction: row; align-items: center; gap: 28px; }
+.st-card--gshare .st-gs-ring { flex: none; width: 178px; height: 178px; }
+.st-card--gshare .z-ch-games { margin: 0; }
+
+/* Compañeros */
+.z-ch-partners { margin: 6px 0 0; padding: 0; list-style: none; }
+.z-ch-partners li { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 48px; padding: 4px 0; border-bottom: 1px solid var(--z-border); }
+.z-ch-partners li[hidden] { display: none; }
+.z-ch-partners li:last-child { border: 0; }
+.z-ch-partner-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; min-width: 0; font-size: var(--z-fs-md); font-weight: 700; line-height: 1.25; }
+.z-ch-partner-name a { display: flex; align-items: center; min-height: 44px; color: var(--z-text); text-decoration: none; }
+.z-ch-partner-name a:hover { color: var(--z-lime); }
+.z-ch-partner-name .st-partner-tag { margin-left: 0; }
+.z-ch-more { align-self: flex-start; min-height: 44px; margin-top: 8px; padding: 0; font: 700 var(--z-fs-md) var(--z-body); color: var(--z-lime); background: none; border: 0; cursor: pointer; }
+.z-ch-more:hover { color: var(--z-lime-hover); }
+
+@keyframes z-ch-up { from { transform: scaleY(0); } }
+@keyframes z-ch-right { from { transform: scaleX(0); } }
+
+@media (max-width: 991.98px) {
+  .z-ch-row, .z-ch-split-row { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 992px) {
+  .st-row--pair .z-ch-plot.is-score { --zone: 180px; margin-top: 40px; }
+  .st-row > .st-card .is-form { --h: 140px; }
+}
+@media (max-width: 767.98px) {
+  .z-ch-cols { --gap: 5px; }
+  .z-ch-aside { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .z-ch-aside .z-ch-details { padding: 14px 0 0; border: 0; border-top: 1px solid var(--z-border); }
+}
+@media (max-width: 640px) {
+  .z-ch-cols.is-form { --gap: 3px; }
+  .z-ch-num { font-size: var(--z-fs-md); }
+  /* Con muchas columnas, una fecha de cada dos (o de cada cuatro); la elegida siempre la dice el detalle. */
+  :not(.z-ch-scroll) > .is-dense .z-ch-col:nth-of-type(even) .z-ch-label, :not(.z-ch-scroll) > .is-packed .z-ch-col:not(:nth-of-type(4n + 1)) .z-ch-label { visibility: hidden; }
+  .z-ch-cols.is-packed { --gap: 1px; }
+  .is-packed .z-ch-num { display: none; }
+  .z-ch-balance-row { grid-template-columns: 92px minmax(0, 1fr) 76px; gap: 8px; }
+  .z-ch-name { font-size: var(--z-fs-sm); }
+  .z-ch-name span:first-child { display: none; }
+  .z-ch-name span:last-child { display: inline; }
+  .z-ch-total { font-size: var(--z-fs-base); }
+  .z-ch-total small { margin-right: 5px; }
+  .z-ch-zone b { font-size: var(--z-fs-md); }
+  .st-card--gshare .st-gs { flex-direction: column; gap: 14px; }
+  .z-ch-game { grid-template-columns: 92px minmax(0, 1fr) 70px; gap: 8px; }
+  .z-ch-partners li { grid-template-columns: minmax(0, 116px) minmax(0, 1fr) auto; gap: 8px; }
+  .z-ch-court-half > :is(h3, h4) { margin-inline: 2px; padding-inline: 8px; }
+  .z-ch-court-line p { padding-inline: 10px; }
+}
+@media (max-width: 575.98px) {
+  .z-ch-duel li { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px 16px; }
+  .z-ch-duel-name { grid-column: 1 / -1; }
+  .z-ch-calls-figs { gap: 2px 12px; }
+}
+@media (max-width: 479.98px) {
+  /* Balance en el móvil: nombre y total arriba y la barra a todo el ancho, para que se lean sus números. */
+  .z-ch-balance { min-height: calc(var(--rows, 0) * 68px + 26px); }
+  .z-ch-balance-row { grid-template: "name total" auto "axis axis" 28px / minmax(0, 1fr) auto; gap: 4px 8px; height: 68px; }
+  .z-ch-balance-row.is-head { grid-template: "axis" auto / 1fr; }
+  .z-ch-balance-row.is-head > span:empty { display: none; }
+  .z-ch-axis { grid-area: axis; }
+  .z-ch-name { font-size: var(--z-fs-md); }
+  .z-ch-name span:first-child { display: inline; }
+  .z-ch-name span:last-child { display: none; }
+  .z-ch-detail a { width: 100%; margin-left: 0; }
+}
+@media (max-width: 379.98px) {
+  .z-ch-rate-value { flex: 1 0 100%; justify-content: flex-start; margin: 2px 0 0; }
+  .z-ch-top { font-size: var(--z-fs-md); }
+  .is-form .z-ch-label small { letter-spacing: -.04em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.z-ch-bar, .z-ch-court-bar i) { animation: none; }
+}
+}

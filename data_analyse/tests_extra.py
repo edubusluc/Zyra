@@ -184,13 +184,13 @@ class ClubSetsTests(ClubDataMixin, TestCase):
     def test_player_page_all_seasons_shows_charts_and_detail(self):
         url = reverse('player_statistics')
         response = self.client.get(url, {'player': self.a.public_id})
-        self.assertContains(response, 'id="chartPlayed"')
-        self.assertContains(response, "Detalle por temporada")
+        self.assertContains(response, "Temporada a temporada")
+        self.assertContains(response, "Ver en tabla")
         self.assertNotContains(response, 'st-table--links')
         response = self.client.get(url, {'player': self.a.public_id, 'season': '2025-2026'})
         self.assertContains(response, 'st-table--links')
-        self.assertNotContains(response, 'id="chartPlayed"')
-        self.assertNotContains(response, "Detalle por temporada")
+        self.assertNotContains(response, "Temporada a temporada")
+        self.assertNotContains(response, "Ver en tabla")
 
     def test_pair_page_without_best_pairs_and_season_detail(self):
         url = reverse('pair_statistics')
@@ -324,6 +324,6 @@ class ClubSetsTests(ClubDataMixin, TestCase):
         response = self.client.get(reverse('pair_statistics'), {'p1': self.a.public_id, 'p2': self.b.public_id})
         # Con 2 partidos juntos ya salen los sets, la forma y Local y visitante (comparison.MIN_PAIR_SHEET_GAMES).
         self.assertFalse(response.context['compact'])
-        self.assertContains(response, "Sets de la pareja")
+        self.assertContains(response, "Tras perder el 1.er set")
         st = response.context['pair_sets']
         self.assertEqual((st['played'], st['comeback']['wins'], st['bagels_for']), (2, 1, 1))

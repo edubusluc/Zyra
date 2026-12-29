@@ -186,7 +186,7 @@ Todas con filtro Todos / Competitivos / Amistosos y selector de temporada
   ([`data_analyse.records`](referencia/data_analyse/records.md)) y ranking SNP de la plantilla con
   la media del equipo en cada actualización.
 - **Jugador**: balance, con quién juega mejor, grado de afinidad (en el equipo o incluyendo
-  antiguos), evolución de puntos SNP, por número de partido, **sets clutch** y **apuntado y
+  antiguos), «Frente a la plantilla», temporada a temporada, evolución de puntos SNP, por número de partido, **sets clutch** y **apuntado y
   alineado** (en cuántas convocatorias a las que se apunta acaba jugando).
 - **Parejas**: mejores y peores parejas y detalle de una pareja (rachas, temporadas, sets, últimos
   partidos).
@@ -198,6 +198,7 @@ Todas con filtro Todos / Competitivos / Amistosos y selector de temporada
 Las reglas de sets están en [`data_analyse.sets`](referencia/data_analyse/sets.md): tie-break es un
 set 7-6, el tercer set puede ser un super tie-break a 10 y un 0-0 antiguo en el tercer set se ignora.
 - **Avisos**: sanciones por jugador y temporada.
+- **Gráficos**: cada columna, partido o temporada se elige con el ratón, el dedo o las flechas y enseña debajo su detalle.
 
 ## Back-office
 

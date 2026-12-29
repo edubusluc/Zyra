@@ -13,9 +13,10 @@ MIN_TREND_GAMES = 5
 # Partidos juntos que necesita una pareja para que su ficha enseñe más que el resumen y los últimos partidos.
 MIN_PAIR_SHEET_GAMES = 2
 
-# Situaciones de set que ve cada vista: (clave de set_stats, título literal, explicación). «bagels» no sale de
-# set_stats: su % es sobre los sets jugados (ver set_situation_rows).
+# Situaciones de set que ve cada vista: (clave de set_stats, título literal, explicación). «sets» y «bagels» no
+# salen de set_stats: su % es sobre los sets jugados (ver situation).
 SET_ROWS = (
+    ('sets', _("Sets ganados"), _("De todos los sets jugados.")),
     ('first_set', _("Tras ganar el 1.er set"), _("Partidos ganados tras ganar el primer set.")),
     ('comeback', _("Tras perder el 1.er set"), _("Partidos ganados tras perder el primer set.")),
     ('tiebreak', _("Tie-breaks"), _("Sets que llegan a 6-6 y acaban 7-6.")),
@@ -35,8 +36,22 @@ def bagels_situation(st):
             'pct': round(100 * wins / total) if total else None}
 
 
+def sets_situation(st):
+    """Sets ganados sobre los jugados, con el formato de una situación de set, a partir de un set_stats ``st``."""
+    wins, losses = st['sets_won'], st['sets_lost']
+    total = wins + losses
+    return {'wins': wins, 'losses': losses, 'total': total, 'pct': round(100 * wins / total) if total else None}
+
+
+def situation(st, key):
+    """Situación de set ``key`` (``SET_ROWS``) de un set_stats ``st``: las que no trae se calculan aquí."""
+    own = {'sets': sets_situation, 'bagels': bagels_situation}
+    return own[key](st) if key in own else st[key]
+
+
 # Unidad sobre la que se cuenta cada situación de set («N de M <unidad>»): partidos o sets.
-SET_UNITS = {'first_set': 'games', 'comeback': 'games', 'third': 'games', 'tiebreak': 'sets', 'bagels': 'sets'}
+SET_UNITS = {'sets': 'sets', 'first_set': 'games', 'comeback': 'games', 'third': 'games', 'tiebreak': 'sets',
+             'bagels': 'sets'}
 
 
 def set_situation_rows(st):
@@ -47,8 +62,8 @@ def set_situation_rows(st):
     """
     rows = []
     for key, label, hint in SET_ROWS:
-        situation = bagels_situation(st) if key == 'bagels' else st[key]
-        rows.append((label, hint, dict(situation, unit=SET_UNITS[key], empty=not situation['total'])))
+        row = situation(st, key)
+        rows.append((label, hint, dict(row, key=key, unit=SET_UNITS[key], empty=not row['total'])))
     return rows if any(not r['empty'] for _l, _h, r in rows) else []
 
 
@@ -86,6 +101,67 @@ def trend(rows):
     if len(valid) < 2:
         return None
     return {'labels': [r['season'] for r in valid], 'pct': [r['pct'] for r in valid], 'played': [r['played'] for r in valid]}
+
+
+def _css(value):
+    """Número con punto decimal, apto para CSS y SVG en cualquier idioma."""
+    return f"{value:.2f}"
+
+
+def _center(i, n):
+    """Centro de la columna ``i`` de ``n`` columnas iguales, en % del ancho."""
+    return 100 * (i + .5) / n
+
+
+def season_chart(rows):
+    """
+    «Temporada a temporada» de las fichas de jugador y pareja. ``rows``: temporadas ascendentes con ``season``,
+    ``played``, ``wins``, ``losses`` y ``pct``. Salen todas: las que tienen menos de ``MIN_TREND_GAMES`` partidos llevan
+    ``few`` (su detalle lo avisa).
+    """
+    return [{**r, 'few': not is_reliable(r['played'])} for r in rows]
+
+
+def score_chart(labels, scores):
+    """
+    «Puntos SNP por temporada»: ``{'cols', 'line'}`` con una columna por temporada (``season``, ``score``, ``change``
+    respecto a la anterior, None en la primera, e ``y``, su altura entre el menor y el mayor) y los puntos de la línea.
+    None con menos de dos temporadas.
+    """
+    if len(scores) < 2:
+        return None
+    low, high = min(scores), max(scores)
+    span = high - low
+    cols = [{'season': season, 'score': score, 'change': round(score - scores[i - 1]) if i else None,
+             'y': _css(100 * (high - score) / span if span else 50)}
+            for i, (season, score) in enumerate(zip(labels, scores))]
+    return {'cols': cols, 'line': ' '.join(f"{_css(_center(i, len(cols)))},{c['y']}" for i, c in enumerate(cols))}
+
+
+# Diferencia (en puntos de %) por debajo de la cual dos puntos de una misma escala se separan para que se vean los dos.
+OVERLAP = 5
+
+
+def season_lines(labels, comps, values, extra):
+    """
+    Gráfico de líneas por temporada de «Yo», una línea por competición. ``values[c][i]`` es el % (o None) de la
+    competición ``c`` en la temporada ``i`` y ``extra[c][i]``, los datos que se añaden a su detalle.
+
+    Devuelve ``{'cols', 'lines'}``: cada columna lleva ``season`` y ``marks`` (una por competición: ``code``, ``name``,
+    ``value``, ``y``, ``close``, si se pisa con otra, y lo de ``extra``); cada línea, ``code`` y ``points``.
+    """
+    n = len(labels)
+    cols = []
+    for i, season in enumerate(labels):
+        shown = [v[i] for v in values if v[i] is not None]
+        close = len(shown) > 1 and max(shown) - min(shown) < OVERLAP
+        cols.append({'season': season, 'marks': [
+            {**extra[c][i], 'code': comp['code'], 'name': comp['name'], 'value': values[c][i], 'close': close,
+             'y': None if values[c][i] is None else _css(100 - values[c][i])} for c, comp in enumerate(comps)]})
+    lines = [{'code': comp['code'], 'points': ' '.join(
+        f"{_css(_center(i, n))},{_css(100 - v)}" for i, v in enumerate(values[c]) if v is not None)}
+        for c, comp in enumerate(comps)]
+    return {'cols': cols, 'lines': lines}
 
 
 def partner_rows(affinity, limit=None):
