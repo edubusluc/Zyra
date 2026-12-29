@@ -3691,6 +3691,7 @@ a.z-eyebrow { display: inline-flex; align-items: center; min-height: 24px; }
 .st-kpi-tile--down b { color: var(--st-loss); }
 .st-kpi-tile span { font-size: var(--z-fs-xs); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--st-muted); }
 .st-kpi-tile small { font-size: var(--z-fs-xs); color: var(--st-muted); }
+@media (max-width: 359.98px) { .st-kpi-tile { padding-inline: 12px; } .st-kpi-tile span { letter-spacing: .03em; } }
 .st-form--lg .st-pip { width: 40px; height: 40px; font-size: var(--z-fs-md); }
 .st-venue-label { margin: 10px 0 6px; font-size: var(--z-fs-xs); font-weight: 800; color: #FFFFFF; }
 .st-venue-label span { color: var(--z-muted); }
