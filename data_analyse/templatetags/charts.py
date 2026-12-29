@@ -19,3 +19,10 @@ def split_bar(*parts):
         return ''
     cells = format_html_join('', '<b class="{}" style="flex-grow: {}">{}</b>', ((css, str(n), str(n)) for css, n in pairs))
     return format_html('<span class="z-ch-split" aria-hidden="true">{}</span>', cells)
+
+
+@register.simple_tag
+def round_pips(played, minimum):
+    """Una marca por jornada exigida para las fases finales, llenas las ya jugadas. Decorativa: el texto lo dice al lado."""
+    marks = format_html_join('', '<i class="{}"></i>', (('is-on' if i < played else '',) for i in range(minimum)))
+    return format_html('<span class="z-ch-pips" aria-hidden="true">{}</span>', marks)

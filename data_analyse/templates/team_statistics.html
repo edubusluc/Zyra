@@ -69,25 +69,7 @@
           </article>
           {% endif %}
           {% if league or finals %}
-          <article class="st-card">
-            <span class="z-comp-badge z-comp-badge--lapi st-only">{% translate "Solo LAPI" %}</span>
-            <h2 class="st-card-title">{% translate "Liga" %} · {{ league_season }}</h2>
-            <div class="st-kpi-row {% if finals %}st-kpi-row--three{% else %}st-kpi-row--two{% endif %}">
-              {% if league %}
-              <div class="st-kpi-tile"><b>{{ league.last.points }}</b><span>{% translate "Puntos última jornada" %}</span><small>{{ league.last.label }}{% if league.last.rival %} · {{ league.last.rival }}{% endif %}</small></div>
-              <div class="st-kpi-tile"><b>{{ league.played }}</b><span>{% translate "Jornadas jugadas" %}</span></div>
-              {% endif %}
-              {% if finals %}
-              <div class="st-kpi-tile"><b>{{ finals.eligible }} {% translate "de" %} {{ finals.squad }}</b><span>{% translate "Elegibles" %}<button type="button" class="z-tip" data-tip="{% blocktranslate with n=finals.minimum %}Reglamento 8.2: en Playoffs y Fase final solo juega quien ha jugado {{ n }} enfrentamientos de liga.{% endblocktranslate %}" aria-label="{% blocktranslate with n=finals.minimum %}Reglamento 8.2: en Playoffs y Fase final solo juega quien ha jugado {{ n }} enfrentamientos de liga.{% endblocktranslate %}" aria-expanded="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></span>{% if finals.max %}<small>{% blocktranslate with squad=finals.squad n=finals.max %}plantilla {{ squad }} de {{ n }} (máximo LAPI){% endblocktranslate %}</small>{% endif %}</div>
-              {% endif %}
-            </div>
-            {% if finals.missing %}
-            <details class="st-missing">
-              <summary>{% blocktranslate count n=finals.missing|length %}{{ n }} jugador sin elegibilidad todavía{% plural %}{{ n }} jugadores sin elegibilidad todavía{% endblocktranslate %}</summary>
-              <ul>{% for m in finals.missing %}<li><span>{{ m.name }}</span><small>{% blocktranslate count n=m.left %}le falta {{ n }} jornada{% plural %}le faltan {{ n }} jornadas{% endblocktranslate %}</small></li>{% endfor %}</ul>
-            </details>
-            {% endif %}
-          </article>
+          <article class="st-card{% if not finals.missing %} st-card--slim{% endif %}">{% include 'includes/league_card.html' %}</article>
           {% endif %}
         </div>
       </section>

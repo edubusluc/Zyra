@@ -1,0 +1,28 @@
+{% load i18n charts %}
+{# «Liga» de Equipo (solo competiciones con liga): última jornada, jornadas jugadas y plantilla y, en la temporada en curso, quién puede jugar las fases finales. Recibe league (data_analyse.team_card.league_summary), finals (team_card.finals_roster) y league_season. #}
+<span class="z-comp-badge z-comp-badge--{{ current_club.competition }} st-only">{% blocktranslate with name=current_club.rules.name %}Solo {{ name }}{% endblocktranslate %}</span>
+<h2 class="st-card-title">{% translate "Liga" %} · {{ league_season }}</h2>
+<ul class="z-ch-facts z-ch-league-facts">
+  {% if league %}
+  <li><b>{{ league.last.points }}</b>{% translate "puntos última jornada" %}<small>{{ league.last.label }}{% if league.last.rival %} · {{ league.last.rival }}{% endif %}</small></li>
+  <li><b>{{ league.played }}</b>{% blocktranslate count n=league.played %}jornada jugada{% plural %}jornadas jugadas{% endblocktranslate %}</li>
+  {% endif %}
+  {% if finals %}<li><b>{{ finals.squad }}{% if finals.max %} {% translate "de" %} {{ finals.max }}{% endif %}</b>{% translate "en plantilla" %}{% if finals.max %}<small>{% translate "máximo LAPI" %}</small>{% endif %}</li>{% endif %}
+</ul>
+{% if finals %}
+<div class="z-ch-finals">
+  {% blocktranslate asvar tip_text with n=finals.minimum %}Reglamento 8.2: en Playoffs y Fase final solo juega quien ha jugado {{ n }} enfrentamientos de liga.{% endblocktranslate %}
+  <h3>{% translate "Fases finales" %}{% include 'includes/stat_tip.html' with tip=tip_text %}</h3>
+  <p class="z-ch-calls-figs">
+    <span><b>{{ finals.eligible }}</b><small>{% blocktranslate count n=finals.eligible %}elegible{% plural %}elegibles{% endblocktranslate %}</small></span>
+    {% if finals.missing %}<span><b>{{ finals.missing|length }}</b><small>{% translate "sin elegibilidad todavía" %}</small></span>{% endif %}
+  </p>
+  {% split_bar 'is-w' finals.eligible 'is-p' finals.missing|length %}
+  {% if finals.missing %}
+  <ul class="z-ch-pending" data-chart-more="6">
+    {% for m in finals.missing %}<li><span>{{ m.name }}</span>{% round_pips m.played finals.minimum %}<small>{% blocktranslate count n=m.left %}le falta {{ n }} jornada{% plural %}le faltan {{ n }} jornadas{% endblocktranslate %}</small></li>{% endfor %}
+  </ul>
+  {% if finals.missing|length > 6 %}<button type="button" class="z-ch-more" data-chart-toggle hidden data-more="{% blocktranslate with n=finals.missing|length %}Ver los {{ n }}{% endblocktranslate %}" data-less="{% translate 'Ver menos' %}"></button>{% endif %}
+  {% endif %}
+</div>
+{% endif %}
