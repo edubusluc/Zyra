@@ -7,7 +7,7 @@ añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la docume
 
 - **Una sola barra** para sets, partidos, compañeros y convocatorias, con la cifra dentro de cada tramo. Es igual con cuatro sets que con seiscientos. Los sets estrenan la fila «Sets ganados».
 - **Yo:** «Convocatorias» dice cuántas jugaste, a cuántas te apuntaste sin jugar y a cuántas no te apuntaste. Va con «Local y visitante», ahora más bajo, al lado de los sets. En móvil los gráficos salen desplegados.
-- **Ficha del jugador y de la pareja:** «Temporada a temporada» es una columna por temporada repartida entre ganados y perdidos, con el % encima y el detalle al lado. «Forma reciente» dice el año.
+- **Ficha del jugador y de la pareja:** «Temporada a temporada» es una columna por temporada repartida entre ganados y perdidos, con el % encima y el detalle al lado; con muchas temporadas, en móvil se deslizan empezando por la última. «Forma reciente» dice el año.
 - **Equipo:** las columnas llenan su carril y la plantilla enseña los cinco primeros, con enlace a la tabla completa.
 - **Jugadores y Rivales:** el buscador va en la barra de «Filtrar» y la tabla empieza más arriba. El % de victorias solo sale en lima desde el 50 %, la evolución SNP se lee también en móvil y cada rival ocupa una línea por resultado.
 

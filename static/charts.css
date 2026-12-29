@@ -23,12 +23,20 @@
 .z-ch-legend .is-dash { width: 18px; height: 0; border-top: 2px dashed var(--z-text); border-radius: 0; }
 
 /* Columnas que se eligen: el carril llena todo el alto para que se pueda pulsar aunque la barra sea baja, y la barra llena el carril */
-.z-ch-cols { --h: 150px; position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 132px); gap: 10px; max-width: 1100px; margin-top: 14px; }
+.z-ch-cols { --h: 150px; --gap: 10px; position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 132px); gap: var(--gap); max-width: 1100px; margin-top: 14px; }
 .z-ch-col { display: grid; grid-template-rows: var(--h) auto; gap: 8px; min-width: 0; padding: 0; font: inherit; color: inherit; text-align: center; background: none; border: 0; border-radius: var(--z-radius-sm); cursor: pointer; }
 .z-ch-track { position: relative; background-color: var(--z-surface-2); border-radius: var(--z-radius-sm); transition: background-color var(--z-dur-1) var(--z-ease); }
 .z-ch-col:hover .z-ch-track { background-color: var(--z-surface-3); }
-.z-ch-cols.is-dense { gap: 5px; }
-.z-ch-cols.is-packed { gap: 2px; }
+.z-ch-cols.is-dense { --gap: 5px; }
+.z-ch-cols.is-packed { --gap: 2px; }
+/* Una columna por temporada (--n): cuando no caben con 44 px cada una, se deslizan dentro de la tarjeta. Con rtl empieza por
+   la última temporada sin JavaScript, también dentro de una sección plegada. El margen deja sitio al borde de la elegida. */
+.z-ch-scroll { direction: rtl; min-width: 0; margin: 10px -4px -4px; padding: 4px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--z-border) transparent; }
+.z-ch-scroll > .z-ch-cols { direction: ltr; min-width: calc(var(--n) * (44px + var(--gap)) - var(--gap)); margin: 0 auto 0 0; }
+.z-ch-scroll:has(> .z-ch-plot) { margin-top: 0; padding-top: 0; }
+.z-ch-scroll > .z-ch-plot { direction: ltr; min-width: calc(var(--n) * 44px + 44px); }
+.z-ch-scroll > .is-score { min-width: calc(var(--n) * 52px); }
+.z-ch-scroll.has-more { mask-image: linear-gradient(to right, transparent, #000 44px); }
 .z-ch-col[aria-pressed="true"] .z-ch-track { box-shadow: 0 0 0 2px var(--z-surface), 0 0 0 4px var(--z-text); }
 .z-ch-bar { position: absolute; inset: auto 0 0; min-height: 4px; border-radius: var(--z-radius-sm) var(--z-radius-sm) 4px 4px; transform-origin: bottom; animation: z-ch-up var(--z-dur-3) var(--z-ease) both; }
 .z-ch-num { position: absolute; left: 0; right: 0; padding-bottom: 8px; font: 400 var(--z-fs-lg)/1 var(--z-display); color: var(--z-text); }
@@ -39,7 +47,7 @@
 :is(.z-ch-col, .z-ch-season, .z-ch-game):focus-visible { outline: 2px solid var(--z-lime); outline-offset: 2px; }
 
 /* Forma: los ganados hacia arriba y los perdidos hacia abajo de una línea */
-.z-ch-cols.is-form { --h: 112px; grid-auto-columns: minmax(0, 72px); gap: 6px; }
+.z-ch-cols.is-form { --h: 112px; grid-auto-columns: minmax(0, 72px); --gap: 6px; }
 .is-form .z-ch-col[aria-pressed="true"] .z-ch-track { background-color: var(--z-ch-hover); box-shadow: none; }
 .is-form .z-ch-track { background-image: linear-gradient(var(--z-border-control), var(--z-border-control)); background-position: 0 50%; background-size: 100% 2px; background-repeat: no-repeat; }
 .z-ch-result { position: absolute; inset: auto 0; display: flex; align-items: center; justify-content: center; height: 48px; max-width: 48px; margin: auto; font: 400 var(--z-fs-lg)/1 var(--z-display); border-radius: 8px; }
@@ -66,7 +74,7 @@
 
 /* Con pocas temporadas, el detalle va a la derecha de las columnas en lugar de debajo (--n: cuántas columnas) */
 .z-ch-aside { display: grid; grid-template-columns: minmax(0, calc(var(--n) * 142px - 10px)) minmax(230px, 1fr); gap: 32px; align-items: center; margin-top: 16px; }
-.z-ch-aside .z-ch-cols { margin-top: 0; }
+.z-ch-aside .z-ch-scroll { margin-top: -4px; }
 .z-ch-aside .z-ch-details { margin: 0; padding: 0 0 0 32px; border-top: 0; border-left: 1px solid var(--z-border); }
 .z-ch-aside .z-ch-detail p { white-space: nowrap; }
 .z-ch-aside .z-ch-detail a { width: 100%; margin: 0; }
@@ -100,13 +108,13 @@ button.z-ch-season[aria-pressed="true"] { background: rgba(255, 255, 255, .08); 
 .z-ch-grid i:nth-child(3) { top: 100%; }
 
 /* Temporada a temporada: cada columna se reparte entre ganados y perdidos, con el % encima y la marca del 50 % */
-.is-seasons .z-ch-col { grid-template-rows: auto var(--h) auto; gap: 10px; }
+.is-seasons .z-ch-col { grid-template: auto var(--h) auto / minmax(0, 1fr); gap: 10px; }
 .z-ch-cols.is-seasons::after { content: ""; position: absolute; left: 0; right: 0; top: calc(1.5rem + 10px + var(--h) / 2); border-top: 2px dashed var(--z-text); opacity: .75; pointer-events: none; }
-.z-ch-top { font: 400 var(--z-fs-lg)/1.5rem var(--z-display); }
+.z-ch-top { justify-self: center; font: 400 var(--z-fs-lg)/1.5rem var(--z-display); }
 .is-seasons .z-ch-track { display: flex; flex-direction: column; gap: 2px; overflow: hidden; background: none; }
-.is-seasons .z-ch-track i { display: flex; flex: 1 1 0; justify-content: center; min-height: 20px; font: 400 var(--z-fs-lg)/1 var(--z-display); }
-.is-seasons .z-ch-track .is-w { align-items: flex-end; padding-bottom: 8px; }
-.is-seasons .z-ch-track .is-l { align-items: flex-start; padding-top: 8px; }
+.is-seasons .z-ch-track i { display: flex; flex: 1 1 0; justify-content: center; min-height: 28px; font: 400 var(--z-fs-lg)/1 var(--z-display); }
+.is-seasons .z-ch-track .is-w { align-items: flex-end; padding-bottom: 5px; }
+.is-seasons .z-ch-track .is-l { align-items: flex-start; padding-top: 5px; }
 
 /* Puntos SNP por temporada */
 .z-ch-plot.is-score { --zone: 88px; --head: 38px; }
@@ -237,16 +245,16 @@ button.z-ch-game:is(:hover, .is-on) { background: var(--z-surface-2); }
   .st-row > .st-card .is-form { --h: 140px; }
 }
 @media (max-width: 767.98px) {
-  .z-ch-cols { gap: 5px; }
+  .z-ch-cols { --gap: 5px; }
   .z-ch-aside { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .z-ch-aside .z-ch-details { padding: 14px 0 0; border: 0; border-top: 1px solid var(--z-border); }
 }
 @media (max-width: 640px) {
-  .z-ch-cols.is-form { gap: 3px; }
+  .z-ch-cols.is-form { --gap: 3px; }
   .z-ch-num { font-size: var(--z-fs-md); }
   /* Con muchas columnas, una fecha de cada dos (o de cada cuatro); la elegida siempre la dice el detalle. */
-  .is-dense .z-ch-col:nth-of-type(even) .z-ch-label, .is-packed .z-ch-col:not(:nth-of-type(4n + 1)) .z-ch-label { visibility: hidden; }
-  .z-ch-cols.is-packed { gap: 1px; }
+  :not(.z-ch-scroll) > .is-dense .z-ch-col:nth-of-type(even) .z-ch-label, :not(.z-ch-scroll) > .is-packed .z-ch-col:not(:nth-of-type(4n + 1)) .z-ch-label { visibility: hidden; }
+  .z-ch-cols.is-packed { --gap: 1px; }
   .is-packed .z-ch-num { display: none; }
   .z-ch-balance-row { grid-template-columns: 92px minmax(0, 1fr) 76px; gap: 8px; }
   .z-ch-name { font-size: var(--z-fs-sm); }
@@ -255,7 +263,6 @@ button.z-ch-game:is(:hover, .is-on) { background: var(--z-surface-2); }
   .z-ch-total { font-size: var(--z-fs-base); }
   .z-ch-total small { margin-right: 5px; }
   .z-ch-zone b { font-size: var(--z-fs-md); }
-  .z-ch-plot.is-dense .z-ch-season:nth-of-type(even) :is(.z-ch-zone b, .z-ch-label, .z-ch-change) { visibility: hidden; }
   .st-card--gshare .st-gs { flex-direction: column; gap: 14px; }
   .z-ch-game { grid-template-columns: 92px minmax(0, 1fr) 70px; gap: 8px; }
   .z-ch-partners li { grid-template-columns: minmax(0, 116px) minmax(0, 1fr) auto; gap: 8px; }
@@ -278,12 +285,6 @@ button.z-ch-game:is(:hover, .is-on) { background: var(--z-surface-2); }
   .z-ch-name span:first-child { display: inline; }
   .z-ch-name span:last-child { display: none; }
   .z-ch-detail a { width: 100%; margin-left: 0; }
-}
-@media (max-width: 359.98px) {
-  /* A 320 px las temporadas no caben una junto a otra: se escribe una de cada dos y la elegida. */
-  .z-ch-lines .z-ch-season:nth-last-of-type(even):not([aria-pressed="true"]) .z-ch-label { visibility: hidden; }
-  .is-score .z-ch-zone b { font-size: var(--z-fs-sm); }
-  .is-score .z-ch-season:nth-last-of-type(even) .z-ch-change { margin-top: 1.6em; }
 }
 @media (max-width: 379.98px) {
   .z-ch-rate-value { flex: 1 0 100%; justify-content: flex-start; margin: 2px 0 0; }

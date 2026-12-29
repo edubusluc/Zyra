@@ -7,8 +7,8 @@
   <li><i class="is-w2"></i>{% translate "Por debajo" %}</li>
   <li><i class="is-dash"></i>{% translate "Media" %}</li>
 </ul>
-<div data-chart{% if attendance.mode != 'calls' and attendance.rows|length < 8 %} class="z-ch-aside" style="--n: {{ attendance.rows|length }}"{% endif %}>
-  <div class="z-ch-cols{% if attendance.rows|length > 24 %} is-packed{% elif attendance.rows|length > 12 %} is-dense{% endif %}" role="group" aria-label="{% translate 'Asistencia a las convocatorias' %}">
+<div data-chart{% if attendance.mode != 'calls' and attendance.rows|length < 8 %} class="z-ch-aside"{% endif %} style="--n: {{ attendance.rows|length }}">
+  <div{% if attendance.mode != 'calls' %} class="z-ch-scroll"{% endif %}><div class="z-ch-cols{% if attendance.rows|length > 24 %} is-packed{% elif attendance.rows|length > 12 %} is-dense{% endif %}" role="group" aria-label="{% translate 'Asistencia a las convocatorias' %}">
     {% for r in attendance.rows %}
     <button type="button" class="z-ch-col" data-chart-item aria-pressed="{{ forloop.last|yesno:'true,false' }}" aria-label="{{ r.label }}: {{ r.pct }}%">
       <span class="z-ch-track"><i class="z-ch-bar {% if r.pct >= attendance.average %}is-w{% else %}is-w2{% endif %}" style="height: {{ r.pct|unlocalize }}%"></i><b class="z-ch-num{% if r.pct >= 20 %} is-in{% endif %}{% if r.pct < attendance.average %} is-light{% endif %}" style="bottom: {% if r.pct >= 20 %}0{% else %}{{ r.pct|unlocalize }}%{% endif %}">{{ r.pct }}</b></span>
@@ -16,7 +16,7 @@
     </button>
     {% endfor %}
     <span class="z-ch-ref" style="--ref: {{ attendance.average|unlocalize }}" aria-hidden="true"></span>
-  </div>
+  </div></div>
   <div class="z-ch-details" aria-live="polite">
     {% for r in attendance.rows %}
     <div class="z-ch-detail" data-chart-detail{% if not forloop.last %} hidden{% endif %}>

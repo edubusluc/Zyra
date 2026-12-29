@@ -1,6 +1,6 @@
 {% load i18n zyra_format %}
 {# «Puntos SNP por temporada»: cada temporada con su cifra y su cambio respecto a la anterior. Recibe snp_chart (data_analyse.comparison.score_chart). #}
-<div class="z-ch-plot is-score{% if snp_chart.cols|length > 8 %} is-dense{% endif %}">
+<div class="z-ch-scroll" style="--n: {{ snp_chart.cols|length }}"><div class="z-ch-plot is-score">
   <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polyline class="z-ch-line is-lime" points="{{ snp_chart.line }}" vector-effect="non-scaling-stroke"/></svg>
   {% for c in snp_chart.cols %}
   <div class="z-ch-season">
@@ -9,4 +9,4 @@
     <span class="z-ch-change">{% if c.change is None %}{% elif c.change > 0 %}<span class="st-up">▲ {{ c.change|snp_points }}</span>{% elif c.change < 0 %}<span class="st-down">▼ {{ c.change|abs_points }}</span>{% else %}={% endif %}</span>
   </div>
   {% endfor %}
-</div>
+</div></div>

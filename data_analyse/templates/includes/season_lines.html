@@ -1,7 +1,7 @@
 {% load i18n l10n zyra_format %}
 {# Líneas por temporada de «Yo», una por competición, sin cifras encima: las de la temporada elegida salen debajo (static/js/charts.js). Recibe chart (data_analyse.comparison.season_lines), kind ('games' o 'calls') y name. #}
-<div class="z-ch-lines" data-chart>
-  <div class="z-ch-plot{% if chart.cols|length > 8 %} is-dense{% endif %}" role="group" aria-label="{{ name }}">
+<div class="z-ch-lines" data-chart style="--n: {{ chart.cols|length }}">
+  <div class="z-ch-scroll"><div class="z-ch-plot" role="group" aria-label="{{ name }}">
     <span class="z-ch-grid" aria-hidden="true"><i>100%</i><i>50%</i><i>0%</i></span>
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">{% for l in chart.lines %}<polyline class="z-ch-line is-{{ l.code }}" points="{{ l.points }}" vector-effect="non-scaling-stroke"/>{% endfor %}</svg>
     {% for col in chart.cols %}
@@ -10,7 +10,7 @@
       <span class="z-ch-label">{{ col.season|season_short }}</span>
     </button>
     {% endfor %}
-  </div>
+  </div></div>
   <div class="z-ch-details" aria-live="polite">
     {% for col in chart.cols %}
     <div class="z-ch-detail" data-chart-detail{% if not forloop.last %} hidden{% endif %}>

@@ -41,6 +41,16 @@
 
   document.querySelectorAll('[data-chart]').forEach(setup);
 
+  // Con muchas temporadas las columnas se deslizan (de derecha a izquierda): el borde se difumina mientras queden anteriores.
+  document.querySelectorAll('.z-ch-scroll').forEach((scroller) => {
+    const mark = () => {
+      const hidden = scroller.scrollWidth - scroller.clientWidth - Math.abs(scroller.scrollLeft);
+      scroller.classList.toggle('has-more', hidden > 4);
+    };
+    scroller.addEventListener('scroll', mark, { passive: true });
+    new ResizeObserver(mark).observe(scroller);
+  });
+
   // Listas largas (Compañeros): se ven las primeras y el botón de debajo enseña el resto.
   document.querySelectorAll('[data-chart-more]').forEach((list) => {
     const button = list.parentElement.querySelector('[data-chart-toggle]');

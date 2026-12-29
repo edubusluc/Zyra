@@ -29,6 +29,13 @@ class SeasonChartTests(SimpleTestCase):
     def test_no_seasons_no_chart(self):
         self.assertEqual(comparison.season_chart([]), [])
 
+    def test_columns_slide_when_there_are_many_seasons(self):
+        seasons = [{**season(f'{year}-{year + 1}', 6, 2), 'matches': 8, 'points': 17} for year in range(2006, 2026)]
+        page = render_to_string('includes/season_chart.html', {'season_chart': comparison.season_chart(seasons)})
+        self.assertEqual(page.count('data-chart-item'), 20)
+        self.assertIn('style="--n: 20"', page)
+        self.assertIn('class="z-ch-scroll"', page)
+
 
 class ScoreChartTests(SimpleTestCase):
     """«Puntos SNP por temporada»: cada cifra con su cambio."""

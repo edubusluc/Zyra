@@ -12,8 +12,8 @@
   {% endif %}
   <li><i class="is-dash"></i>{% translate "La mitad" %}</li>
 </ul>
-<div data-chart{% if points_card.by_season and points_card.bars|length < 8 %} class="z-ch-aside" style="--n: {{ points_card.bars|length }}"{% endif %}>
-  <div class="z-ch-cols{% if points_card.bars|length > 24 %} is-packed{% elif points_card.bars|length > 12 %} is-dense{% endif %}" role="group" aria-label="{{ points_title }}">
+<div data-chart{% if points_card.by_season and points_card.bars|length < 8 %} class="z-ch-aside"{% endif %} style="--n: {{ points_card.bars|length }}">
+  <div{% if points_card.by_season %} class="z-ch-scroll"{% endif %}><div class="z-ch-cols{% if points_card.bars|length > 24 %} is-packed{% elif points_card.bars|length > 12 %} is-dense{% endif %}" role="group" aria-label="{{ points_title }}">
     {% for r in points_card.bars %}
     <button type="button" class="z-ch-col" data-chart-item aria-pressed="{{ forloop.last|yesno:'true,false' }}" aria-label="{% if points_card.by_season %}{% blocktranslate with season=r.season avg=r.value|floatformat:1 %}Temporada {{ season }}: media de {{ avg }} puntos{% endblocktranslate %}{% else %}{% blocktranslate with date=r.date|date_day rival=r.rival n=r.value %}{{ date }}, {{ rival }}: {{ n }} puntos{% endblocktranslate %}{% endif %}">
       <span class="z-ch-track"><i class="z-ch-bar is-{{ r.tone }}" style="height: {{ r.height }}%"></i><b class="z-ch-num{% if r.inside %} is-in{% endif %}" style="bottom: {% if r.inside %}0{% else %}{{ r.height }}%{% endif %}">{% if points_card.by_season %}{{ r.value|floatformat:1 }}{% else %}{{ r.value }}{% endif %}</b></span>
@@ -21,7 +21,7 @@
     </button>
     {% endfor %}
     <span class="z-ch-ref" style="--ref: 50" aria-hidden="true"></span>
-  </div>
+  </div></div>
   <div class="z-ch-details" aria-live="polite">
     {% for r in points_card.bars %}
     <div class="z-ch-detail" data-chart-detail{% if not forloop.last %} hidden{% endif %}>
