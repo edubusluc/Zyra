@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static i18n l10n %}{% load zyra_format %}
+{% load static i18n l10n %}{% load zyra_format charts %}
 {% block page_title %}{% if selected_player %}{% blocktranslate with name=player.full_name %}Estadísticas de {{ name }}{% endblocktranslate %}{% else %}{% translate "Estadísticas de jugadores" %}{% endif %} · {% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'charts.css' %}">{% endblock %}
 
@@ -97,12 +97,12 @@
             {% include 'includes/set_situations.html' with rows=clutch_rows %}
           </article>
           {% if finals_eligibility %}
-          <article class="st-card">
+          <article class="st-card st-card--slim">
             <span class="z-comp-badge z-comp-badge--lapi st-only">{% translate "Solo LAPI" %}</span>
             {% blocktranslate asvar tip_text with n=finals_eligibility.minimum %}Reglamento 8.2: mínimo {{ n }} enfrentamientos de liga.{% endblocktranslate %}
             <h3 class="st-card-title">{% translate "¿Puede jugar fases finales?" %}{% include 'includes/stat_tip.html' with tip=tip_text %}</h3>
             <div class="st-eligible">
-              <b class="{% if finals_eligibility.eligible %}is-ok{% endif %}">{{ finals_eligibility.played }}</b>
+              {% round_pips finals_eligibility.played finals_eligibility.minimum %}
               <p><strong>{% if finals_eligibility.eligible %}{% translate "Elegible para Playoffs y Fase final" %}{% else %}{% translate "Todavía no es elegible" %}{% endif %}</strong>
               <small>{% blocktranslate with n=finals_eligibility.played total=finals_eligibility.total %}Ha jugado {{ n }} de {{ total }} jornadas de liga.{% endblocktranslate %}</small></p>
             </div>

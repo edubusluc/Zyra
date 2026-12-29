@@ -3,6 +3,11 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 29/12/2026 · Tarjeta «Liga» de Equipo (LAPI)
+
+- **Equipo:** las cifras de la liga y la plantilla van sin caja, y los elegibles para las fases finales, en la barra común: lima quien ya puede jugar y ámbar quien está pendiente. Los pendientes se ven sin desplegar, con una marca por cada jornada exigida. Sin pendientes, o en una temporada pasada, la tarjeta es una franja a todo el ancho.
+- **Ficha del jugador:** «¿Puede jugar fases finales?» usa las mismas marcas y va en una franja debajo de «Sets».
+
 ## 29/12/2026 · Estadísticas, segunda vuelta
 
 - **Una sola barra** para sets, partidos, compañeros y convocatorias, con la cifra dentro de cada tramo. Es igual con cuatro sets que con seiscientos. Los sets estrenan la fila «Sets ganados».

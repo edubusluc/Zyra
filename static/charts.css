@@ -11,6 +11,7 @@
   .is-w2 { color: var(--z-ink); background: var(--z-ch-lime-2); }
   .is-l2 { color: var(--z-text); background: var(--z-ch-red-2); }
   .is-d { color: var(--z-ink); background: var(--z-ch-even); }
+  .is-p { color: var(--z-ink); background: var(--z-warning); }
   .is-off { color: var(--z-text); box-shadow: inset 0 0 0 2px var(--z-border-control); }
 }
 
@@ -106,6 +107,34 @@ button.z-ch-season[aria-pressed="true"] { background: rgba(255, 255, 255, .08); 
 .z-ch-grid i::after { content: ""; position: absolute; left: 44px; right: 0; border-top: 1px solid var(--z-border); }
 .z-ch-grid i:nth-child(2) { top: 50%; }
 .z-ch-grid i:nth-child(3) { top: 100%; }
+
+/* Liga: cifras sin caja y quién puede jugar las fases finales, con una marca por jornada exigida */
+.z-ch-league-facts { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); margin: 16px 0 0; }
+.z-ch-league-facts small { display: block; font-size: var(--z-fs-sm); }
+.z-ch-finals { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--z-border); }
+.z-ch-finals h3 { margin: 0 0 6px; font: 400 var(--z-fs-xl)/1.2 var(--z-display); text-transform: uppercase; }
+.z-ch-pending { margin: 12px 0 0; padding: 0; list-style: none; }
+.z-ch-pending li { display: grid; grid-template-columns: minmax(0, 1fr) auto 9.5em; align-items: center; gap: 12px; min-height: 40px; border-top: 1px solid var(--z-border); font-weight: 700; }
+.z-ch-pending li:first-child { border-top: 0; }
+.z-ch-pending li[hidden] { display: none; }
+.z-ch-pending small { font-size: var(--z-fs-sm); font-weight: 400; text-align: right; color: var(--z-muted); }
+.z-ch-pips { display: inline-flex; gap: 4px; }
+.z-ch-pips i { width: 22px; height: 12px; border: 2px solid var(--z-warning); border-radius: 4px; }
+.z-ch-pips .is-on { background: var(--z-lime); border-color: var(--z-lime); }
+.st-eligible .z-ch-pips i { width: 40px; height: 24px; border-radius: 6px; }
+@media (min-width: 992px) { .st-row--pair:has(.z-ch-pending) .z-ch-cols { --h: 230px; } }
+@media (max-width: 640px) {
+  .z-ch-pending li { grid-template: "name pips" auto "left pips" auto / minmax(0, 1fr) auto; gap: 0 12px; padding: 8px 0; }
+  .z-ch-pending .z-ch-pips { grid-area: pips; }
+  .z-ch-pending small { grid-area: left; text-align: left; }
+}
+/* Sin lista de pendientes la tarjeta es una franja a todo el ancho, para no dejar hueco al lado de otra más alta */
+.st-row--pair:has(> .st-card--slim) { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 768px) {
+  .st-card--slim:has(.z-ch-finals) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
+  .st-card--slim > .st-card-title { grid-column: 1 / -1; }
+  .st-card--slim .z-ch-finals { margin-top: 16px; padding: 0 0 0 32px; border-top: 0; border-left: 1px solid var(--z-border); }
+}
 
 /* Temporada a temporada: cada columna se reparte entre ganados y perdidos, con el % encima y la marca del 50 % */
 .is-seasons .z-ch-col { grid-template: auto var(--h) auto / minmax(0, 1fr); gap: 10px; }

@@ -14977,9 +14977,6 @@ msgstr "Best of %(n)s games worth 1 point each."
 msgid "Apuntados"
 msgstr "Signed up"
 
-msgid "Elegibles"
-msgstr "Eligible"
-
 #, python-format
 msgid "Eliminatorias 6-6 (Reto / Play Off) · %(a)s a favor · %(b)s en contra"
 msgstr "6-6 tie-breakers (Challenge / Play Off) · %(a)s for · %(b)s against"
@@ -15203,14 +15200,8 @@ msgstr "Percentage of wins at home and away by competition"
 msgid "de victorias"
 msgstr "wins"
 
-msgid "Jornadas jugadas"
-msgstr "Rounds played"
-
 msgid "Última jornada"
 msgstr "Last round"
-
-msgid "Puntos última jornada"
-msgstr "Last round points"
 
 msgid "Racha: %(n)s%(k)s"
 msgstr "Streak: %(n)s%(k)s"
@@ -15226,18 +15217,10 @@ msgid_plural "de %(n)s enfrentamientos"
 msgstr[0] "of %(n)s matchup"
 msgstr[1] "of %(n)s matchups"
 
-msgid "%(n)s jugador sin elegibilidad todavía"
-msgid_plural "%(n)s jugadores sin elegibilidad todavía"
-msgstr[0] "%(n)s player not eligible yet"
-msgstr[1] "%(n)s players not eligible yet"
-
 msgid "le falta %(n)s jornada"
 msgid_plural "le faltan %(n)s jornadas"
 msgstr[0] "%(n)s round to go"
 msgstr[1] "%(n)s rounds to go"
-
-msgid "plantilla %(squad)s de %(n)s (máximo LAPI)"
-msgstr "squad of %(squad)s out of %(n)s (LAPI maximum)"
 
 msgid "actualizado el %(date)s"
 msgstr "updated on %(date)s"
@@ -19966,3 +19949,28 @@ msgid "ganado"
 msgid_plural "ganados"
 msgstr[0] "won"
 msgstr[1] "won"
+
+msgid "puntos última jornada"
+msgstr "points last round"
+
+msgid "en plantilla"
+msgstr "in the squad"
+
+msgid "máximo LAPI"
+msgstr "LAPI maximum"
+
+msgid "Fases finales"
+msgstr "Final stages"
+
+msgid "sin elegibilidad todavía"
+msgstr "not eligible yet"
+
+msgid "jornada jugada"
+msgid_plural "jornadas jugadas"
+msgstr[0] "round played"
+msgstr[1] "rounds played"
+
+msgid "elegible"
+msgid_plural "elegibles"
+msgstr[0] "eligible"
+msgstr[1] "eligible"

@@ -167,7 +167,8 @@ def finals_roster(club, season):
     ``finals_min_regular`` enfrentamientos de liga con el equipo esa temporada).
 
     ``{'season', 'squad', 'max', 'eligible', 'minimum', 'missing'}``; ``missing`` son quienes aún no llegan,
-    ``{'name', 'left'}`` con las jornadas que les faltan. None si la competición no tiene esa regla.
+    ``{'name', 'played', 'left'}`` con las jornadas de liga jugadas y las que les faltan. None si la competición no
+    tiene esa regla.
     """
     rules = club.rules
     if not (rules.finals_min_regular and rules.league_type):
@@ -189,7 +190,8 @@ def finals_roster(club, season):
         'max': rules.max_roster,
         'eligible': len(squad) - len(short),
         'minimum': rules.finals_min_regular,
-        'missing': [{'name': p.short_name, 'left': rules.finals_min_regular - len(played.get(p.id, ()))} for p in short],
+        'missing': [{'name': p.short_name, 'played': n, 'left': rules.finals_min_regular - n}
+                    for p in short for n in [len(played.get(p.id, ()))]],
     }
 
 

@@ -182,11 +182,24 @@ class LapiMatchTests(TestCase):
             page = self.client.get(url, {"season": "all"})
             self.assertEqual(page.context["finals"]["season"], season)
             self.assertContains(page, f"Liga · {season}")
-            self.assertContains(page, "Elegibles")
+            self.assertContains(page, "z-ch-finals")
         with patch("data_analyse.views.current_season", return_value="2030-2031"):
             page = self.client.get(url, {"season": season})
             self.assertIsNone(page.context["finals"])
-            self.assertNotContains(page, "Elegibles")
+            self.assertNotContains(page, "z-ch-finals")
+
+    def test_league_card_is_a_strip_without_pending_players(self):
+        """Con toda la plantilla elegible no hay lista: la tarjeta queda en una franja con la barra entera."""
+        season = self._close(self._match(), 2, 1).season
+        self._close(self._match(days=7), 2, 1)
+        self.players[6].in_team = False
+        self.players[6].save()
+        with patch("data_analyse.views.current_season", return_value=season):
+            page = self.client.get(reverse("team_statistics"))
+        self.assertEqual(page.context["finals"]["missing"], [])
+        self.assertContains(page, "st-card--slim")
+        self.assertNotContains(page, "z-ch-pending")
+        self.assertNotContains(page, "sin elegibilidad todavía")
 
     def test_league_block_summarises_the_last_round_and_who_is_missing(self):
         """«Liga» junta la última jornada, las jornadas jugadas y quién no llega a las fases finales, con lo que le falta."""
@@ -196,12 +209,16 @@ class LapiMatchTests(TestCase):
         league = page.context["league"]
         self.assertEqual((league["played"], league["last"]["label"], league["last"]["points"]), (1, "J4", 3))
         self.assertEqual(league["last"]["rival"], "Padel Norte")
-        self.assertContains(page, "Puntos última jornada")
+        self.assertContains(page, "puntos última jornada")
         missing = page.context["finals"]["missing"]
         self.assertEqual({m["name"] for m in missing[:6]}, {p.short_name for p in self.players[:6]})
         self.assertTrue(all(m["left"] == 1 for m in missing[:6]))
-        self.assertEqual(missing[-1], {"name": self.players[6].short_name, "left": 2})
+        self.assertEqual(missing[-1], {"name": self.players[6].short_name, "played": 0, "left": 2})
         self.assertContains(page, "le falta 1 jornada")
+        # Las marcas dicen cuántas de las jornadas exigidas lleva cada uno y, con más de seis pendientes, sale el botón.
+        self.assertContains(page, '<span class="z-ch-pips" aria-hidden="true"><i class="is-on"></i><i class=""></i></span>')
+        self.assertContains(page, f"Ver los {len(missing)}")
+        self.assertNotContains(page, "st-card--slim")
         # Sin no presentados ni lesiones no sale la tarjeta de ceros.
         self.assertFalse(page.context["walkovers"]["any"])
         self.assertNotContains(page, "No presentados y lesiones")
