@@ -128,9 +128,8 @@ button.z-ch-season[aria-pressed="true"] { background: rgba(255, 255, 255, .08); 
 .z-ch-won { width: var(--won); padding-left: 2px; }
 .is-head .z-ch-lost { border-color: transparent; }
 .z-ch-stack { display: flex; gap: 2px; min-width: 0; height: 100%; }
-.z-ch-stack b { display: flex; flex: 1 1 0; align-items: center; justify-content: center; min-width: 0; font: 400 var(--z-fs-base)/1 var(--z-display); }
+.z-ch-stack b { container-type: size; overflow: hidden; display: flex; flex: 1 1 0; align-items: center; justify-content: center; min-width: 0; font: 400 var(--z-fs-base)/1 var(--z-display); }
 /* El número solo se escribe si cabe en su tramo; el total va siempre a la derecha. */
-.z-ch-stack b { container-type: size; overflow: hidden; }
 @container (max-width: 15px) { .z-ch-axis .z-ch-stack b > span { display: none; } }
 .z-ch-lost .z-ch-stack b:first-child { border-radius: 9px 0 0 9px; }
 .z-ch-won .z-ch-stack b:last-child { border-radius: 0 9px 9px 0; }

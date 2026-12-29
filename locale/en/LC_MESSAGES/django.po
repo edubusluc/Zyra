@@ -19787,9 +19787,6 @@ msgstr "Previous page"
 msgid "Página siguiente"
 msgstr "Next page"
 
-msgid "Tabla por temporada"
-msgstr "Table by season"
-
 #, python-format
 msgid "Temporada %(season)s: media de %(avg)s puntos"
 msgstr "Season %(season)s: average of %(avg)s points"

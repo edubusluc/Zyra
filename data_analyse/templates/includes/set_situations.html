@@ -3,7 +3,7 @@
 {% if rows %}
 <ul class="z-ch-rates">
   {% for label, desc, r in rows %}
-  {% include 'includes/stat_bar_row.html' %}
+  <li class="z-ch-rate{% if r.empty %} is-empty{% endif %}">{% include 'includes/stat_bar_row.html' %}</li>
   {% endfor %}
 </ul>
 {% else %}

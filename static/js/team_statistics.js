@@ -22,7 +22,7 @@
     const pages = Math.ceil(rows.length / PAGE_SIZE);
     // Duración y curva de los tokens de style.css, para no repetirlas.
     const tokens = getComputedStyle(document.documentElement);
-    const timing = { duration: parseFloat(tokens.getPropertyValue('--z-dur-3')) || 0, easing: tokens.getPropertyValue('--z-ease').trim() || 'ease' };
+    const timing = { duration: Number.parseFloat(tokens.getPropertyValue('--z-dur-3')) || 0, easing: tokens.getPropertyValue('--z-ease').trim() || 'ease' };
     let page = 0;
 
     const slide = (el, before) => {

@@ -116,7 +116,7 @@
           {% include 'includes/season_chart.html' %}
           <details class="z-ch-table">
           <summary>{% translate "Ver en tabla" %}</summary>
-          <div class="st-table-wrap" tabindex="0" role="region" aria-label="{% translate 'Tabla por temporada' %}">
+          <div class="st-table-wrap">
             <table class="st-table">
               <caption class="visually-hidden">{% translate "Detalle por temporada" %}</caption>
               <thead>
@@ -133,7 +133,7 @@
               <tbody>
                 {% for r in s.seasons reversed %}
                   <tr>
-                    <th scope="row">{{ r.season }}</th>
+                    <th scope="row"><a href="{% url 'pair_statistics' %}?p1={{ p1.public_id }}&amp;p2={{ p2.public_id }}&amp;season={{ r.season|urlencode:'' }}{{ match_type_qs }}">{{ r.season }}</a></th>
                     <td>{{ r.matches }}</td>
                     <td>{{ r.played }}</td>
                     <td>{{ r.wins }}-{{ r.losses }}</td>
