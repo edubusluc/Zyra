@@ -3,6 +3,15 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 29/12/2026 · Gráficos más visuales
+
+- **Todos los gráficos de Estadísticas** se eligen con el ratón, el dedo o las flechas y enseñan debajo a qué enfrentamiento, partido o temporada corresponde cada cifra, con su enlace. Lima es ganado y rojo es perdido en todos (`static/charts.css`, `static/js/charts.js`).
+- **Equipo:** los puntos por enfrentamiento se comparan con la mitad de los que hay en juego (con «Todas», la media de cada temporada); la asistencia vuelve a ser de columnas, con la media marcada; el balance por jugador parte de un eje común, perdidos a un lado y ganados al otro, y las filas se deslizan al ordenar.
+- **Yo:** los sets de cada competición van en la misma escala, «Local y visitante» se dibuja sobre media pista y las líneas por temporada enseñan los partidos de cada una.
+- **Ficha del jugador y de la pareja:** «Temporada a temporada» reúne el % de victorias y los partidos ganados y perdidos (con la tabla plegada debajo), «Por número de partido» incluye el anillo, los compañeros llevan un cuadro por partido y «Frente a la plantilla» un punto por compañero, sin nombre.
+- **Inicio, «Mi forma»:** las derrotas salen en rojo en el anillo, cada partido dice rival, sets y compañero, y las cifras de los puntos SNP ya no pisan la línea.
+- Chart.js deja de usarse y se retira de la web.
+
 ## 26/12/2026 · Los escudos llegan a la app
 
 - **App:** cada enfrentamiento dice el escudo de los dos equipos (`crest` en `local` y `visiting`) y la lista de rivales al crear uno, el de cada rival. Con ellos la próxima versión de la app enseña la foto del equipo en lugar de sus iniciales (`api/views_home.py`, `api/views_create_match.py`).
