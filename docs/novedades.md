@@ -3,6 +3,14 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 29/12/2026 · Estadísticas, segunda vuelta
+
+- **Una sola barra** para sets, partidos, compañeros y convocatorias, con la cifra dentro de cada tramo. Es igual con cuatro sets que con seiscientos. Los sets estrenan la fila «Sets ganados».
+- **Yo:** «Convocatorias» dice cuántas jugaste, a cuántas te apuntaste sin jugar y a cuántas no te apuntaste. Va con «Local y visitante», ahora más bajo, al lado de los sets. En móvil los gráficos salen desplegados.
+- **Ficha del jugador y de la pareja:** «Temporada a temporada» es una columna por temporada repartida entre ganados y perdidos, con el % encima y el detalle al lado. «Forma reciente» dice el año.
+- **Equipo:** las columnas llenan su carril y la plantilla enseña los cinco primeros, con enlace a la tabla completa.
+- **Jugadores y Rivales:** el buscador va en la barra de «Filtrar» y la tabla empieza más arriba. El % de victorias solo sale en lima desde el 50 %, la evolución SNP se lee también en móvil y cada rival ocupa una línea por resultado.
+
 ## 29/12/2026 · Gráficos más visuales
 
 - **Todos los gráficos de Estadísticas** se eligen con el ratón, el dedo o las flechas y enseñan debajo a qué enfrentamiento, partido o temporada corresponde cada cifra, con su enlace. Lima es ganado y rojo es perdido en todos (`static/charts.css`, `static/js/charts.js`).

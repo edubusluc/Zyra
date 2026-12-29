@@ -270,7 +270,7 @@ def _form_panel(reports, st):
 
 def _sets_table(reports, st):
     """Sets de las situaciones de la web, con una columna por competición (V-D y %) y sus totales de sets y juegos."""
-    keys = [(str(label), key) for key, label, _hint in SET_ROWS if key != "bagels"]
+    keys = [(str(label), key) for key, label, _hint in SET_ROWS if key not in ("sets", "bagels")]  # los sets ganados ya van en su fila
     rows = []
     for label, key in keys:
         cells = [Paragraph(esc(label), st["cell"])]

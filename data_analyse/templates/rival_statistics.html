@@ -6,15 +6,8 @@
 {% block content %}
   <div class="st-page">
     {% include 'includes/stats_head.html' %}
-    {% include 'includes/stats_filters.html' %}
+    {% include 'includes/stats_filters.html' with bar_search='includes/rival_search.html' %}
 
-    <form method="get" class="st-search" role="search" data-live-search action="{% url 'rival_statistics' %}">
-      {% for name, value in season_keep_fields %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
-      <label class="visually-hidden" for="rival-q">{% translate "Buscar rival por nombre" %}</label>
-      <input class="st-input" type="search" id="rival-q" name="q" value="{{ search }}" placeholder="{% translate 'Buscar rival por nombre…' %}" autocomplete="off">
-      <noscript><button class="st-btn" type="submit">{% translate "Buscar" %}</button></noscript>
-      <span id="rival-clear" data-live-part>{% if search %}<a class="st-chip" href="{% url 'rival_statistics' %}?match_type={{ match_type_param }}{% if selected_season %}&amp;season={{ selected_season|urlencode:'' }}{% endif %}">{% translate "Quitar búsqueda" %}</a>{% endif %}</span>
-    </form>
     <output class="visually-hidden" id="rival-status" data-live-part>{% if search %}{% blocktranslate trimmed count n=total_rivals %}{{ n }} rival encontrado{% plural %}{{ n }} rivales encontrados{% endblocktranslate %}{% endif %}</output>
 
     <div id="rival-results" data-live-part>
@@ -34,7 +27,7 @@
         {% for link in sort_links %}<a class="st-chip" href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>{{ link.label }}</a>{% endfor %}
       </nav>
       <div class="st-table-fit">
-        <table class="st-table st-table--fit st-table--cards">
+        <table class="st-table st-table--fit st-table--cards st-table--oneline">
           <caption class="visually-hidden">{% translate "Balance contra cada rival" %}</caption>
           <thead>
             <tr>
@@ -58,7 +51,7 @@
               <td class="st-nw st-c-record" data-label="{% if current_club.rules.has_draws %}{% translate 'G-E-P' %}{% else %}{% translate 'G-P' %}{% endif %}">{% if current_club.rules.has_draws %}{{ r.won }}-{{ r.drawn }}-{{ r.lost }}{% else %}{{ r.won }}-{{ r.lost }}{% endif %}</td>
               <td class="st-nw st-c-pct" data-label="{% translate '% victorias' %}">{{ r.pct }}%</td>
               {% if current_club.rules.league_type %}<td class="st-nw st-c-points" data-label="{% translate 'Liga' %}">{{ r.league_points }}</td>{% else %}<td class="st-nw st-c-points" data-label="{% translate 'Puntos' %}">{{ r.points_for }}-{{ r.points_against }}</td>{% endif %}
-              <td class="st-last st-c-last">{% include 'includes/rival_outcome.html' with e=r.last %}<small class="st-muted d-block">{{ r.last.date|date_day }}</small></td>
+              <td class="st-last st-c-last"><small class="st-muted">{{ r.last.date|date_day }}</small> {% include 'includes/rival_outcome.html' with e=r.last %}</td>
             </tr>
             {% endfor %}
           </tbody>

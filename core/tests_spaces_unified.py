@@ -338,19 +338,19 @@ class UnifiedSpacesTests(TestCase):
         self.assertContains(page, "js/charts.js")
         # Diseño aprobado: tres situaciones de sets, ganados/perdidos por competición y fila de competición.
         # Las mismas situaciones que en Equipo y Jugador; las que no tienen casos en ninguna competición no salen.
-        self.assertEqual([r["key"] for r in page.context["set_rows"]], ["first_set", "comeback", "tiebreak", "third", "bagels"])
+        self.assertEqual([r["key"] for r in page.context["set_rows"]], ["sets", "first_set", "comeback", "tiebreak", "third", "bagels"])
         self.assertEqual([(t["pct_local"], t["pct_visiting"]) for t in chart["totals"]], [(100, None), (100, None)])
         # Cada situación lleva su descripción (no un «i») y Roscos a favor se calcula sobre los sets jugados.
-        self.assertEqual(page.context["set_rows"][4]["hint"], "Sets ganados por 6-0.")
-        self.assertEqual([c["r"]["pct"] for c in page.context["set_rows"][4]["comps"]], [None, None])
+        self.assertEqual(page.context["set_rows"][5]["hint"], "Sets ganados por 6-0.")
+        self.assertEqual([c["r"]["pct"] for c in page.context["set_rows"][5]["comps"]], [None, None])
         self.assertContains(page, "z-ch-court")
         self.assertContains(page, 'id="stats-filters"')
         # Con una temporada elegida no hay victorias por temporada, pero sí las convocatorias de esa temporada.
         chosen = self.client.get(reverse("my_statistics") + f"?season={season}")
         self.assertNotContains(chosen, "% de victorias por temporada")
-        # Con una sola temporada no hay línea: la cifra de convocatorias por competición.
+        # Con una temporada no hay líneas: la barra de convocatorias de cada competición.
         self.assertNotContains(chosen, "z-ch-plot")
-        self.assertContains(chosen, "z-commit-list")
+        self.assertContains(chosen, "z-ch-calls")
         self.assertEqual(chosen.context["spaces_chart"]["attendance"]["labels"], [season])
 
     def test_my_statistics_of_one_competition_opens_own_sheet(self):

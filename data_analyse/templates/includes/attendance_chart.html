@@ -7,7 +7,7 @@
   <li><i class="is-w2"></i>{% translate "Por debajo" %}</li>
   <li><i class="is-dash"></i>{% translate "Media" %}</li>
 </ul>
-<div data-chart>
+<div data-chart{% if attendance.mode != 'calls' and attendance.rows|length < 8 %} class="z-ch-aside" style="--n: {{ attendance.rows|length }}"{% endif %}>
   <div class="z-ch-cols{% if attendance.rows|length > 24 %} is-packed{% elif attendance.rows|length > 12 %} is-dense{% endif %}" role="group" aria-label="{% translate 'Asistencia a las convocatorias' %}">
     {% for r in attendance.rows %}
     <button type="button" class="z-ch-col" data-chart-item aria-pressed="{{ forloop.last|yesno:'true,false' }}" aria-label="{{ r.label }}: {{ r.pct }}%">
@@ -20,12 +20,17 @@
   <div class="z-ch-details" aria-live="polite">
     {% for r in attendance.rows %}
     <div class="z-ch-detail" data-chart-detail{% if not forloop.last %} hidden{% endif %}>
-      <b class="z-ch-figure">{{ r.pct }}%</b>
-      {% if attendance.mode == 'calls' %}
+      {% if attendance.mode == 'calls' %}<b class="z-ch-figure">{{ r.pct }}%</b>
       <p><strong>{{ r.rival }}</strong><small>{% blocktranslate with s=r.signed e=r.eligible %}{{ s }} apuntados de {{ e }}{% endblocktranslate %} · {{ r.date|date_day }}</small></p>
       <a href="{% url 'call_for_match' r.match %}">{% translate "Ver enfrentamiento" %} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
       {% else %}
-      <p><strong>{% blocktranslate with season=r.label %}Temporada {{ season }}{% endblocktranslate %}</strong><small>{% blocktranslate with s=r.signed e=r.eligible %}{{ s }} apuntados de {{ e }}{% endblocktranslate %} · {% blocktranslate count n=r.calls %}{{ n }} convocatoria{% plural %}{{ n }} convocatorias{% endblocktranslate %}</small></p>
+      <p><strong>{% blocktranslate with season=r.label %}Temporada {{ season }}{% endblocktranslate %}</strong></p>
+      <ul class="z-ch-facts">
+        <li><b>{{ r.pct }}%</b>{% translate "de asistencia" %}</li>
+        <li><b>{{ r.calls }}</b>{% blocktranslate count n=r.calls %}convocatoria{% plural %}convocatorias{% endblocktranslate %}</li>
+        <li><b>{{ r.signed }}</b>{% translate "apuntados" %}</li>
+        <li><b>{{ r.eligible }}</b>{% translate "posibles" %}</li>
+      </ul>
       {% endif %}
     </div>
     {% endfor %}

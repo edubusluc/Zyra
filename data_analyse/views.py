@@ -564,30 +564,31 @@ def players_charts(players, logs, season, match_type):
             row["won"] += g["won"]
             row["played"] += 1
         years.append(per_year if not season else {})
-        present, total = {}, {}
+        present, total, aligned = {}, {}, {}
         for player in group["players"]:
+            for key, value in aligned_by_season(player, match_type).items():
+                aligned[key] = aligned.get(key, 0) + value
             p, t = calls_by_season(player, match_type)
             for key, value in p.items():
                 present[key] = present.get(key, 0) + value
             for key, value in t.items():
                 total[key] = total.get(key, 0) + value
         if season:
-            present, total = {season: present.get(season, 0)}, {season: total.get(season, 0)}
+            present, total, aligned = ({season: d.get(season, 0)} for d in (present, total, aligned))
         attendance.append({s: {"pct": round(present.get(s, 0) / n * 100), "signed": present.get(s, 0), "total": n}
                            for s, n in total.items() if n})
-        comp_calls.append({"code": code, "name": str(first.rules.name), "calls": signup_summary(present, total)})
+        comp_calls.append({"code": code, "name": str(first.rules.name), "calls": signup_summary(present, total),
+                           "lineup": lineup_summary(present, aligned)})
 
     # Las mismas situaciones de set que en Equipo, Jugador y Pareja (data_analyse.comparison.SET_ROWS).
     set_rows = [{
         "key": key, "label": label, "hint": hint,
         "comps": [{"code": c["code"], "name": c["name"],
-                   "r": dict(comparison.bagels_situation(st) if key == "bagels" else st[key],
-                             unit=comparison.SET_UNITS[key])}
+                   "r": dict(comparison.situation(st, key), key=key, unit=comparison.SET_UNITS[key])}
                   for c, st in zip(comps, sets_by_comp)],
     } for key, label, hint in comparison.SET_ROWS]
     # Las filas sin ningún caso en ninguna competición no se enseñan.
-    set_compare = [{**row, "span": comparison.dumbbell(row["comps"])} for row in set_rows
-                   if any(c["r"]["total"] for c in row["comps"])]
+    set_compare = [row for row in set_rows if any(c["r"]["total"] for c in row["comps"])]
 
     # % de victorias en casa y fuera de cada competición (None sin partidos), para «Local y visitante».
     pct = lambda r: round(100 * r["won"] / (r["won"] + r["lost"])) if r["won"] + r["lost"] else None
@@ -1180,6 +1181,7 @@ def _player_page(request, player_id, history=False):
     affinity = degree_of_affinity(player, match_type, selected_season)
     snp_updated = player.snp_history.order_by('-date').values_list('date', flat=True).first()
     snp_seasons = player_card.snp_by_season(player)
+    snp_chart = comparison.score_chart(snp_seasons['labels'], snp_seasons['scores'])
     games = season_games(player, selected_season, match_type)
     is_me = bool(request.user.id in (player.user_id, player.past_user_id))
     context = {
@@ -1197,7 +1199,9 @@ def _player_page(request, player_id, history=False):
         'league': player_card.league_rounds(player, selected_season),
         # La elegibilidad para fases finales es de la temporada en curso, como en la tarjeta del equipo (``finals_roster``).
         'finals_eligibility': player_card.league_rounds(player, current_season()),
-        'snp_chart': comparison.score_chart(snp_seasons['labels'], snp_seasons['scores']),
+        'snp_chart': snp_chart,
+        # «Puntos SNP por temporada» compara temporadas: no sale con una elegida.
+        'snp_by_season': bool(snp_chart) and player.club.rules.has_snp and not selected_season,
         **stats_filter_context(request, all_seasons, selected_season, match_type, by_type=True),
         'players': players,
         'history_view': history,

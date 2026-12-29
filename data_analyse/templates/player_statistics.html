@@ -17,24 +17,12 @@
     {% else %}
     {% include 'includes/stats_head.html' %}
     {% endif %}
-    {% include 'includes/stats_filters.html' %}
-    {% if not history_view %}<form class="st-picker st-picker--bar" method="GET" action="{% url 'player_statistics' %}">
-      <label class="st-label" for="player">{% translate "Jugador" %}</label>
-      <select class="st-select" name="player" id="player" onchange="this.form.submit()" data-picker data-picker-toggle data-placeholder="{% translate 'Busca o elige un jugador' %}">
-        <option value="">{% translate "Elige un jugador" %}</option>
-        {% for p in players %}
-          <option value="{{ p.public_id }}" {% if p.public_id == selected_player %}selected{% endif %}>{{ p.full_name }}</option>
-        {% endfor %}
-      </select>
-      {% if selected_season %}<input type="hidden" name="season" value="{{ selected_season }}">{% endif %}
-      <input type="hidden" name="match_type" value="{{ match_type_param }}">
-      <noscript><button class="st-btn" type="submit">{% translate "Ver" %}</button></noscript>
-    </form>{% endif %}
+    {% if history_view %}{% include 'includes/stats_filters.html' %}{% else %}{% include 'includes/stats_filters.html' with bar_search='includes/stats_player_search.html' %}{% endif %}
 
     {% if not selected_player %}
 
       <section id="sec-plantilla" aria-labelledby="roster-title" class="st-section" data-level="understand">
-        <h2 class="st-section-title" id="roster-title">{% translate "Plantilla" context "equipo" %}{% if selected_season %} · {{ selected_season }}{% endif %}</h2>
+        <h2 class="visually-hidden" id="roster-title">{% translate "Plantilla" context "equipo" %}{% if selected_season %} · {{ selected_season }}{% endif %}</h2>
         {% include 'includes/roster_table.html' %}
       </section>
       <script src="{% static 'js/stats-tips.js' %}"></script>
@@ -87,7 +75,13 @@
           {% include 'includes/form_chart.html' %}
         </article>
 
+        <div class="z-ch-stack-col">
         {% include 'includes/venue_split.html' %}
+          <article class="st-card">
+            <h3 class="st-card-title">{% translate "Convocatorias" %}</h3>
+            {% include 'includes/signup_funnel.html' %}
+          </article>
+        </div>
       </div>
 
       {% if squad_compare %}{% include 'includes/squad_compare.html' %}{% endif %}
@@ -117,29 +111,26 @@
         </div>
       </section>
 
+      {% if partners or snp_by_season %}
       <section aria-labelledby="att-title" class="st-section" data-level="compare">
-        <h2 class="st-section-title" id="att-title">{% translate "Asistencia y compañeros" %}</h2>
+        <h2 class="st-section-title" id="att-title">{% if not snp_by_season %}{% translate "Compañeros" %}{% elif partners %}{% translate "Compañeros y puntos SNP" %}{% else %}{% translate "Puntos SNP" %}{% endif %}</h2>
         <div class="st-row st-row--pair">
+          {% if snp_by_season %}
           <article class="st-card">
-            <h3 class="st-card-title">{% translate "Apuntado y alineado" %}</h3>
-            {% include 'includes/signup_funnel.html' %}
+            <span class="z-comp-badge z-comp-badge--snp st-only">{% translate "Solo SNP" %}</span>
+            <h3 class="st-card-title">{% translate "Puntos SNP por temporada" %}</h3>
+            {% include 'includes/score_chart.html' %}
           </article>
+          {% endif %}
           {% if partners %}
           <article class="st-card">
-            <h3 class="st-card-title">{% translate "Compañeros" %}</h3>
+            {% if snp_by_season %}<h3 class="st-card-title">{% translate "Compañeros" %}</h3>{% endif %}
             {% include 'includes/partners.html' %}
           </article>
           {% endif %}
         </div>
-
-        {% if current_club.rules.has_snp and not selected_season and snp_chart %}
-        <article class="st-card">
-          <span class="z-comp-badge z-comp-badge--snp st-only">{% translate "Solo SNP" %}</span>
-          <h3 class="st-card-title">{% translate "Puntos SNP por temporada" %}</h3>
-          {% include 'includes/score_chart.html' %}
-        </article>
-        {% endif %}
       </section>
+      {% endif %}
 
       <section aria-labelledby="games-title" class="st-section" id="temporadas" data-level="compare">
       {% if selected_season %}
@@ -185,7 +176,7 @@
         <h2 class="st-section-title" id="games-title">{% translate "Por temporadas" %}</h2>
         {% if season_chart %}
         <article class="st-card">
-          {% blocktranslate asvar tip_text with n=min_trend_games %}Punto hueco: temporada con menos de {{ n }} partidos.{% endblocktranslate %}
+          {% translate "La línea marca el 50 %." as tip_text %}
           <h3 class="st-card-title">{% translate "Temporada a temporada" %}{% include 'includes/stat_tip.html' with tip=tip_text %}</h3>
           {% include 'includes/season_chart.html' %}
           <details class="z-ch-table">

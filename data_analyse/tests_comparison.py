@@ -26,13 +26,14 @@ class SetSituationTests(SimpleTestCase):
             first_set=_situation(3, 1), comeback=_situation(1, 1), tiebreak=_situation(2, 0),
             third=_situation(1, 2), sets_won=10, sets_lost=6, bagels_for=2))
         self.assertEqual([str(label) for label, _hint, _r in rows],
-                         ["Tras ganar el 1.er set", "Tras perder el 1.er set", "Tie-breaks", "Set decisivo", "Roscos a favor"])
+                         ["Sets ganados", "Tras ganar el 1.er set", "Tras perder el 1.er set", "Tie-breaks", "Set decisivo", "Roscos a favor"])
+        self.assertEqual((rows[0][2]['wins'], rows[0][2]['total'], rows[0][2]['pct']), (10, 16, 62))
         self.assertEqual(rows[-1][2], {'wins': 2, 'losses': 14, 'total': 16, 'pct': 12, 'key': 'bagels', 'unit': 'sets', 'empty': False})
-        self.assertEqual([r['unit'] for _l, _h, r in rows], ['games', 'games', 'sets', 'games', 'sets'])
+        self.assertEqual([r['unit'] for _l, _h, r in rows], ['sets', 'games', 'games', 'sets', 'games', 'sets'])
 
     def test_rows_without_cases_are_marked_empty(self):
         rows = comparison.set_situation_rows(self.stats(tiebreak=_situation(1, 1)))
-        self.assertEqual(len(rows), 5)
+        self.assertEqual(len(rows), 6)
         self.assertEqual([str(l) for l, _h, r in rows if not r['empty']], ["Tie-breaks"])
         self.assertEqual(comparison.set_situation_rows(self.stats()), [])
 
@@ -109,13 +110,13 @@ class VisibleBaseTests(SimpleTestCase):
         from django.template.loader import render_to_string
         return render_to_string(template, ctx)
 
-    def test_set_bar_shows_n_of_m_with_unit(self):
+    def test_set_bar_shows_its_cases_with_unit(self):
         html = self.render('includes/stat_bar_row.html', label='Tie-breaks', desc='x',
                            r=dict(_situation(2, 1), unit='sets'))
-        self.assertIn('<small>2 de 3 sets<', html)
+        self.assertIn('<small>3 sets<', html)
         html = self.render('includes/stat_bar_row.html', label='Set decisivo', desc='x',
                            r=dict(_situation(1, 0), unit='games'))
-        self.assertIn('1 de 1 partido<', html)
+        self.assertIn('<small>1 partido<', html)
 
     def test_game_number_row_shows_balance_and_games(self):
         r = {'n': 1, 'value': 3, 'played': 3, 'wins': 2, 'losses': 1, 'pct': 67}

@@ -1,29 +1,34 @@
 {% load i18n l10n zyra_format %}
-{# «Temporada a temporada» (fichas de jugador y pareja): % de victorias arriba y, en el mismo eje, ganados y perdidos. Recibe season_chart (data_analyse.comparison.season_chart), min_trend_games y sheet_base (inicio de los enlaces a otra temporada; vacío en la pareja). Detalle de la elegida: static/js/charts.js. #}
+{# «Temporada a temporada» (fichas de jugador y pareja): una columna por temporada repartida entre ganados y perdidos, con el % encima, la marca del 50 % y el detalle de la elegida al lado (static/js/charts.js). Recibe season_chart (data_analyse.comparison.season_chart), min_trend_games y sheet_base (inicio de los enlaces a otra temporada; vacío en la pareja). #}
 <ul class="z-ch-legend">
-  <li><i class="is-dot"></i>{% translate "% de victorias" %}</li>
   <li><i class="is-w"></i>{% translate "Ganados" %}</li>
   <li><i class="is-l"></i>{% translate "Perdidos" %}</li>
+  <li><i class="is-dash"></i>50%</li>
 </ul>
-<div class="z-ch-lines" data-chart>
-  <div class="z-ch-plot is-seasons{% if season_chart.cols|length > 8 %} is-dense{% endif %}" role="group" aria-label="{% translate 'Temporada a temporada' %}">
-    <span class="z-ch-grid is-half" aria-hidden="true"><i>50%</i></span>
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">{% for l in season_chart.links %}<line class="z-ch-line{% if l.dotted %} is-dotted{% endif %}" x1="{{ l.x1 }}" y1="{{ l.y1 }}" x2="{{ l.x2 }}" y2="{{ l.y2 }}" vector-effect="non-scaling-stroke"/>{% endfor %}</svg>
-    {% for r in season_chart.cols %}
-    <button type="button" class="z-ch-season" data-chart-item aria-pressed="{{ forloop.last|yesno:'true,false' }}" aria-label="{% blocktranslate with season=r.season pct=r.pct|floatformat:0 w=r.wins l=r.losses %}{{ season }}: {{ pct }}% de victorias, {{ w }} ganados y {{ l }} perdidos{% endblocktranslate %}">
-      <span class="z-ch-zone"><i class="z-ch-mark{% if r.few %} is-few{% endif %}" style="top: {{ r.y }}%"></i><b style="top: {{ r.y }}%">{{ r.pct|floatformat:0 }}%</b></span>
-      <span class="z-ch-up"><i class="is-w" style="height: {{ r.won_height }}%">{% if r.won_in %}{{ r.wins }}{% endif %}</i>{% if not r.won_in %}<b style="bottom: {{ r.won_height }}%">{{ r.wins }}</b>{% endif %}</span>
-      <span class="z-ch-down"><i class="is-l" style="height: {{ r.lost_height }}%">{% if r.lost_in %}{{ r.losses }}{% endif %}</i>{% if not r.lost_in %}<b style="top: {{ r.lost_height }}%">{{ r.losses }}</b>{% endif %}</span>
+<div data-chart{% if season_chart|length < 8 %} class="z-ch-aside" style="--n: {{ season_chart|length }}"{% endif %}>
+  <div class="z-ch-cols is-seasons{% if season_chart|length > 12 %} is-dense{% endif %}" role="group" aria-label="{% translate 'Temporada a temporada' %}">
+    {% for r in season_chart %}
+    <button type="button" class="z-ch-col" data-chart-item aria-pressed="{{ forloop.last|yesno:'true,false' }}" aria-label="{% blocktranslate with season=r.season pct=r.pct|floatformat:0 w=r.wins l=r.losses %}{{ season }}: {{ pct }}% de victorias, {{ w }} ganados y {{ l }} perdidos{% endblocktranslate %}">
+      <b class="z-ch-top">{{ r.pct|floatformat:0 }}%</b>
+      <span class="z-ch-track">{% if r.losses %}<i class="is-l" style="flex-grow: {{ r.losses|unlocalize }}">{{ r.losses }}</i>{% endif %}{% if r.wins %}<i class="is-w" style="flex-grow: {{ r.wins|unlocalize }}">{{ r.wins }}</i>{% endif %}</span>
       <span class="z-ch-label">{{ r.season|season_short }}</span>
     </button>
     {% endfor %}
   </div>
   <div class="z-ch-details" aria-live="polite">
-    {% for r in season_chart.cols %}
+    {% for r in season_chart %}
     <div class="z-ch-detail" data-chart-detail{% if not forloop.last %} hidden{% endif %}>
-      <b class="z-ch-figure">{{ r.wins }}-{{ r.losses }}</b>
-      <p><strong>{% blocktranslate with season=r.season %}Temporada {{ season }}{% endblocktranslate %}</strong><small>{% if sheet_base %}{% blocktranslate count n=r.points %}{{ n }} punto{% plural %}{{ n }} puntos{% endblocktranslate %}{% if r.calls_total %} · {% blocktranslate with present=r.calls_present total=r.calls_total %}se apuntó a {{ present }} de {{ total }}{% endblocktranslate %}{% if r.calls_present %} · {% blocktranslate with aligned=r.aligned present=r.calls_present %}alineado {{ aligned }} de {{ present }}{% endblocktranslate %}{% endif %}{% endif %}{% else %}{% blocktranslate count n=r.matches %}{{ n }} enfrentamiento{% plural %}{{ n }} enfrentamientos{% endblocktranslate %}{% if current_club.rules.ordered_pairs %} · {% blocktranslate count n=r.points %}{{ n }} punto{% plural %}{{ n }} puntos{% endblocktranslate %}{% endif %}{% endif %}</small></p>
+      <p><strong>{% blocktranslate with season=r.season %}Temporada {{ season }}{% endblocktranslate %}</strong></p>
       {% if r.few %}<span class="z-ch-pill is-d">{% blocktranslate with n=min_trend_games %}Menos de {{ n }} partidos{% endblocktranslate %}</span>{% endif %}
+      <ul class="z-ch-facts">
+        <li><b>{{ r.wins }}-{{ r.losses }}</b>{% translate "ganados y perdidos" %}</li>
+        {% if not sheet_base %}<li><b>{{ r.matches }}</b>{% blocktranslate count n=r.matches %}enfrentamiento{% plural %}enfrentamientos{% endblocktranslate %}</li>{% endif %}
+        {% if sheet_base or current_club.rules.ordered_pairs %}<li><b>{{ r.points }}</b>{% blocktranslate count n=r.points %}punto{% plural %}puntos{% endblocktranslate %}</li>{% endif %}
+        {% if sheet_base and r.calls_total %}
+        <li><b>{% blocktranslate with w=r.calls_present t=r.calls_total %}{{ w }} de {{ t }}{% endblocktranslate %}</b>{% translate "se apuntó" %}</li>
+        {% if r.calls_present %}<li><b>{% blocktranslate with w=r.aligned t=r.calls_present %}{{ w }} de {{ t }}{% endblocktranslate %}</b>{% translate "jugó" %}</li>{% endif %}
+        {% endif %}
+      </ul>
       {% if sheet_base %}<a href="{{ sheet_base }}&amp;season={{ r.season|urlencode:'' }}{{ match_type_qs }}#temporadas">{% translate "Ver temporada" %} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>{% endif %}
     </div>
     {% endfor %}

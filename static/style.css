@@ -1770,7 +1770,7 @@ a.z-location:hover span { text-decoration: underline; }
 }
 .st-subtitle { margin: 6px 0 0; font-size: var(--z-fs-base); color: var(--st-muted); }
 
-.st-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.st-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
 .st-subtitle + .st-picker { margin-top: 12px; }
 .st-label { margin: 0; }
 .st-select { min-width: 240px; width: auto; }
@@ -3648,8 +3648,6 @@ a.z-eyebrow { display: inline-flex; align-items: center; min-height: 24px; }
 
 /* Ficha de jugador (diseño aprobado «Módulo estadísticas»): cabecera lima, cifras, forma, local y visitante, barras */
 .st-pill-note { display: inline-block; margin: 0 0 8px; padding: 8px 16px; font-size: var(--z-fs-sm); color: var(--z-muted); background: var(--z-surface-2); border-radius: 999px; }
-.st-picker--bar { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 6px 16px; background: var(--z-surface-2); border-radius: 999px; }
-.st-picker--bar .st-label { margin: 0; color: var(--z-muted); }
 .st-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 18px; margin: 0 0 12px; padding: 22px 28px; color: var(--z-ink); background: var(--z-lime); border-radius: var(--z-radius-lg); }
 .st-hero-kicker { margin: 0; font-size: var(--z-fs-xs); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .st-hero-name { margin: 8px 0 4px; font-family: var(--z-display); font-size: clamp(2rem, 6vw, 3.6rem); font-weight: 400; line-height: 1.15; text-transform: uppercase; color: var(--z-ink); overflow-wrap: anywhere; }
@@ -3841,27 +3839,46 @@ a.z-eyebrow { display: inline-flex; align-items: center; min-height: 24px; }
 .st-roster-table .st-roster-evo b.st-up { color: var(--st-win); }
 .st-roster-table .st-roster-evo b.st-down { color: var(--st-loss); }
 
-/* Fase 6 · comparar: compañeros y convocatorias. */
+/* Bajo 50 % el % no va en lima. En móvil la evolución baja junto a los puntos. */
+.st-roster-table b.is-low { color: var(--z-text); }
+.st-roster-delta { display: none; }
+.st-roster-controls .st-snp-updated { margin: 0 0 0 auto; }
+.st-roster-all { display: inline-flex; align-items: center; align-self: flex-start; gap: 8px; min-height: 44px; margin-top: 8px; font-weight: 700; text-decoration: none; }
+.st-roster-all i { font-size: .7em; }
+@media (max-width: 575.98px) {
+  .st-roster-evo { display: none; }
+  .st-roster-delta { display: block; font-size: var(--z-fs-xs); font-weight: 700; }
+  .st-roster-controls .st-snp-updated { margin: 0; }
+}
+
+/* Rivales: fecha y resultado en una línea. */
+.st-table--oneline .st-score { display: inline; margin-left: 6px; }
+@media (min-width: 768px) {
+  .st-table--oneline th, .st-table--oneline td { padding-block: 13px; white-space: nowrap; }
+  .st-table--oneline .st-last small { margin-right: 10px; }
+}
+@media (max-width: 767.98px) {
+  .st-table--oneline th small { display: block; }
+  .st-table--cards.st-table--oneline th[scope="row"] { grid-column: 1 / 2; }
+  .st-table--cards.st-table--oneline .st-c-last { grid-column: 2 / 4; white-space: nowrap; }
+  .st-table--cards.st-table--oneline .st-c-played { display: none; }
+  .st-table--cards.st-table--oneline .st-c-pct { grid-row: 2; text-align: center; font-size: var(--z-fs-sm); color: var(--z-muted); }
+  .st-table--cards.st-table--oneline .st-c-pct::before { content: ""; }
+  .st-table--cards.st-table--oneline .st-c-record { text-align: left; }
+}
+
+/* Fase 6 · comparar: compañeros. */
 .st-partner-tag { margin-left: 6px; padding: 1px 8px; font-size: var(--z-fs-xs); font-weight: 800; border-radius: 999px; }
 .st-partner-tag--best { color: #151515; background: var(--z-lime); }
 .st-partner-tag--worst { color: #FFFFFF; background: var(--z-danger, #FF5C63); }
-.z-commit-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
-.z-commit-list li { display: grid; grid-template-columns: 1fr auto auto; align-items: baseline; gap: 12px; }
-.z-commit-list b { font-family: var(--z-display); font-size: var(--z-fs-xl); font-weight: 400; color: #FFFFFF; }
-/* Una sola temporada: barras apiladas por competición (ganados lima, perdidos gris, récord dentro). */
+/* Una sola temporada: la barra común (charts.css, .z-ch-split) por competición. */
 .z-yr-rows[hidden] { display: none; }
 .z-yr-rows { display: flex; flex-direction: column; gap: 10px; }
 .z-yr-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 64px; gap: 10px; align-items: center; }
 .z-yr-comp { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 12px; letter-spacing: .06em; }
-.z-yr-bar { display: flex; gap: 2px; height: 30px; }
-.z-yr-seg { display: flex; align-items: center; justify-content: center; min-width: 0; font-weight: 800; font-size: 13px; }
-.z-yr-w { background: var(--z-lime); color: var(--z-ink); border-radius: 5px 2px 2px 5px; }
-.z-yr-l { background: #4B4E46; color: #ECECE6; border-radius: 2px 5px 5px 2px; }
-.z-yr-seg:only-child { border-radius: 5px; }
 .z-yr-pct { text-align: right; line-height: 1.1; }
 .z-yr-pct b { display: block; font-size: 17px; font-weight: 800; color: #FFFFFF; font-variant-numeric: tabular-nums; }
 .z-yr-pct small { font-size: 11px; color: var(--st-muted); }
-.z-commit-list small { min-width: 3.4rem; text-align: right; color: var(--st-muted); }
 
 /* Fase 7 · ficha de rival: resumen en una línea. */
 .st-rival-line { margin-bottom: 16px; }
@@ -4494,8 +4511,10 @@ html:has(body.z-app) { scroll-padding-top: 12px; scroll-padding-bottom: 24px; }
 
 /* Estadísticas: cinco pestañas. En móvil ocupan la primera línea; «Filtrar» y el ámbito, la segunda */
 .st-page .z-ml-bar { margin-bottom: 16px; }
+.z-ml-bar .st-search, .st-picker--inbar { flex: 0 1 270px; margin: 0; }
 @media (max-width: 767.98px) {
     .z-ml-bar .st-tabs { flex: 1 1 100%; }
+    .z-ml-bar .st-search, .st-picker--inbar { flex: 1 1 100%; }
     .st-page .z-ml-filter-btn { flex: 0 0 auto; }
     .st-page .z-ml-scope { flex: 1 1 0; }
 }

@@ -1,0 +1,11 @@
+{% load i18n l10n charts %}
+{# Convocatorias de una ficha: cuántas hubo, a cuántas se apunta y en cuántas juega, con la barra común. Recibe calls (views.signup_summary), lineup (views.lineup_summary) y, en «Yo», code y name de la competición (textos en segunda persona). #}
+<div class="z-ch-calls">
+  <p class="z-ch-calls-figs">
+    {% if code %}<span class="z-ch-calls-comp"><i class="z-dot z-dot--{{ code }}" aria-hidden="true"></i>{{ name }}</span>{% endif %}
+    <span><b>{{ calls.total }}</b><small>{% blocktranslate count n=calls.total %}convocatoria{% plural %}convocatorias{% endblocktranslate %}</small></span>
+    <span><b>{{ calls.signed }}</b><small>{% if code %}{% translate "te apuntaste" %}{% else %}{% translate "se apunta" %}{% endif %} · {{ calls.pct }}%</small></span>
+    <span><b>{{ lineup.aligned }}</b><small>{% if code %}{% translate "jugaste" %}{% else %}{% translate "juega" %}{% endif %}{% if lineup.pct is not None %} · {{ lineup.pct }}%{% endif %}</small></span>
+  </p>
+  {% split_bar 'is-w' lineup.aligned 'is-w2' lineup.benched 'is-off' calls.missed %}
+</div>

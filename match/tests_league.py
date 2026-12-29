@@ -332,11 +332,11 @@ class LapiMatchTests(TestCase):
         params = {"p1": self.players[0].public_id, "p2": self.players[1].public_id, "season": "all"}
         page = self.client.get(reverse("pair_statistics"), params)
         self.assertTrue(page.context["compact"])
-        self.assertNotContains(page, "Sets de la pareja")
+        self.assertNotContains(page, "Forma reciente")
         self._close(self._match(round_number=2, days=1), 2, 1)
         page = self.client.get(reverse("pair_statistics"), params)
         self.assertFalse(page.context["compact"])
-        self.assertContains(page, "Sets de la pareja")
+        self.assertContains(page, "Forma reciente")
 
     def test_injury_from_all_results_screen(self):
         from core.models import UserPreference

@@ -13,9 +13,10 @@ MIN_TREND_GAMES = 5
 # Partidos juntos que necesita una pareja para que su ficha enseñe más que el resumen y los últimos partidos.
 MIN_PAIR_SHEET_GAMES = 2
 
-# Situaciones de set que ve cada vista: (clave de set_stats, título literal, explicación). «bagels» no sale de
-# set_stats: su % es sobre los sets jugados (ver set_situation_rows).
+# Situaciones de set que ve cada vista: (clave de set_stats, título literal, explicación). «sets» y «bagels» no
+# salen de set_stats: su % es sobre los sets jugados (ver situation).
 SET_ROWS = (
+    ('sets', _("Sets ganados"), _("De todos los sets jugados.")),
     ('first_set', _("Tras ganar el 1.er set"), _("Partidos ganados tras ganar el primer set.")),
     ('comeback', _("Tras perder el 1.er set"), _("Partidos ganados tras perder el primer set.")),
     ('tiebreak', _("Tie-breaks"), _("Sets que llegan a 6-6 y acaban 7-6.")),
@@ -35,8 +36,22 @@ def bagels_situation(st):
             'pct': round(100 * wins / total) if total else None}
 
 
+def sets_situation(st):
+    """Sets ganados sobre los jugados, con el formato de una situación de set, a partir de un set_stats ``st``."""
+    wins, losses = st['sets_won'], st['sets_lost']
+    total = wins + losses
+    return {'wins': wins, 'losses': losses, 'total': total, 'pct': round(100 * wins / total) if total else None}
+
+
+def situation(st, key):
+    """Situación de set ``key`` (``SET_ROWS``) de un set_stats ``st``: las que no trae se calculan aquí."""
+    own = {'sets': sets_situation, 'bagels': bagels_situation}
+    return own[key](st) if key in own else st[key]
+
+
 # Unidad sobre la que se cuenta cada situación de set («N de M <unidad>»): partidos o sets.
-SET_UNITS = {'first_set': 'games', 'comeback': 'games', 'third': 'games', 'tiebreak': 'sets', 'bagels': 'sets'}
+SET_UNITS = {'sets': 'sets', 'first_set': 'games', 'comeback': 'games', 'third': 'games', 'tiebreak': 'sets',
+             'bagels': 'sets'}
 
 
 def set_situation_rows(st):
@@ -47,8 +62,8 @@ def set_situation_rows(st):
     """
     rows = []
     for key, label, hint in SET_ROWS:
-        situation = bagels_situation(st) if key == 'bagels' else st[key]
-        rows.append((label, hint, dict(situation, key=key, unit=SET_UNITS[key], empty=not situation['total'])))
+        row = situation(st, key)
+        rows.append((label, hint, dict(row, key=key, unit=SET_UNITS[key], empty=not row['total'])))
     return rows if any(not r['empty'] for _l, _h, r in rows) else []
 
 
@@ -98,30 +113,13 @@ def _center(i, n):
     return 100 * (i + .5) / n
 
 
-# Parte mínima de la barra más alta para que su cifra quepa dentro.
-INSIDE = .3
-
-
 def season_chart(rows):
     """
-    «Temporada a temporada» de las fichas de jugador y pareja: el % de victorias y, en el mismo eje, los partidos
-    ganados (hacia arriba) y perdidos (hacia abajo). ``rows``: temporadas ascendentes con ``season``, ``played``,
-    ``wins``, ``losses`` y ``pct``. Salen todas las temporadas: las que tienen menos de ``MIN_TREND_GAMES`` partidos
-    llevan ``few`` (punto hueco) y sus tramos de línea, ``dotted``.
-
-    Devuelve ``{'cols', 'links'}``: ``cols`` son las filas con ``y`` (altura del punto), ``won_height`` y
-    ``lost_height`` (% de la barra más alta) y ``won_in``/``lost_in`` (la cifra cabe dentro); ``links``, los tramos
-    (``x1``, ``y1``, ``x2``, ``y2``, en % del lienzo). None sin temporadas.
+    «Temporada a temporada» de las fichas de jugador y pareja. ``rows``: temporadas ascendentes con ``season``,
+    ``played``, ``wins``, ``losses`` y ``pct``. Salen todas: las que tienen menos de ``MIN_TREND_GAMES`` partidos llevan
+    ``few`` (su detalle lo avisa).
     """
-    if not rows:
-        return None
-    top = max(max(r['wins'], r['losses']) for r in rows) or 1
-    cols = [{**r, 'y': _css(100 - r['pct']), 'few': not is_reliable(r['played']),
-             'won_height': _css(100 * r['wins'] / top), 'lost_height': _css(100 * r['losses'] / top),
-             'won_in': r['wins'] >= INSIDE * top, 'lost_in': r['losses'] >= INSIDE * top} for r in rows]
-    links = [{'x1': _css(_center(i, len(cols))), 'y1': a['y'], 'x2': _css(_center(i + 1, len(cols))), 'y2': b['y'],
-              'dotted': a['few'] or b['few']} for i, (a, b) in enumerate(zip(cols, cols[1:]))]
-    return {'cols': cols, 'links': links}
+    return [{**r, 'few': not is_reliable(r['played'])} for r in rows]
 
 
 def score_chart(labels, scores):
@@ -166,27 +164,15 @@ def season_lines(labels, comps, values, extra):
     return {'cols': cols, 'lines': lines}
 
 
-def dumbbell(comps):
-    """
-    Una situación de set con todas las competiciones en la misma escala de 0 a 100: ``{'left', 'width', 'close'}`` del
-    tramo que une los puntos (``close``: casi iguales, se colocan uno sobre otro). ``comps``: dicts con ``r['pct']``.
-    """
-    pcts = [c['r']['pct'] for c in comps if c['r']['pct'] is not None]
-    if not pcts:
-        return {'left': 0, 'width': 0, 'close': False}
-    low, high = min(pcts), max(pcts)
-    return {'left': low, 'width': high - low, 'close': len(pcts) > 1 and high - low < OVERLAP}
-
-
 def partner_rows(affinity, limit=None):
     """
     Compañeros para la lista «Compañeros» de la ficha: los que siguen en el equipo, con su balance y su % real de
     victorias (la afinidad suavizada solo ordena a igualdad de partidos). Más partidos primero, así que el
     primero es la pareja habitual del encabezado. ``affinity``: salida de ``degree_of_affinity``.
-    Cada fila añade ``pct`` y ``pips`` (un valor por partido, True los ganados) a lo que ya trae; ``best``/``worst`` marcan el mejor y el peor % entre quienes
+    Cada fila añade ``pct`` a lo que ya trae; ``best``/``worst`` marcan el mejor y el peor % entre quienes
     tienen ``MIN_TREND_GAMES`` partidos o más (si hay al menos dos).
     """
-    rows = [dict(a, pct=_share(a['wins'], a['games']), pips=[True] * a['wins'] + [False] * a['losses']) for a in affinity if a.get('in_team')]
+    rows = [dict(a, pct=_share(a['wins'], a['games'])) for a in affinity if a.get('in_team')]
     rows.sort(key=lambda r: (-r['games'], -r['affinity'], r['name']))
     valid = [r for r in rows if is_reliable(r['games'])]
     if len(valid) >= 2:

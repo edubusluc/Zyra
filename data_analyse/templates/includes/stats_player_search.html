@@ -1,0 +1,14 @@
+{% load i18n %}
+{# Selector de jugador de la barra común (bar_search de includes/filter_bar.html), con static/js/player-picker.js. #}
+    <form class="st-picker st-picker--inbar" method="GET" action="{% url 'player_statistics' %}">
+      <label class="visually-hidden" for="player">{% translate "Jugador" %}</label>
+      <select class="st-select" name="player" id="player" onchange="this.form.submit()" data-picker data-picker-toggle data-placeholder="{% translate 'Busca o elige un jugador' %}">
+        <option value="">{% translate "Elige un jugador" %}</option>
+        {% for p in players %}
+          <option value="{{ p.public_id }}" {% if p.public_id == selected_player %}selected{% endif %}>{{ p.full_name }}</option>
+        {% endfor %}
+      </select>
+      {% if selected_season %}<input type="hidden" name="season" value="{{ selected_season }}">{% endif %}
+      <input type="hidden" name="match_type" value="{{ match_type_param }}">
+      <noscript><button class="st-btn" type="submit">{% translate "Ver" %}</button></noscript>
+    </form>

@@ -71,24 +71,19 @@
 
       <div class="st-row st-row--pair">
         <article class="st-card">
+          <h2 class="st-card-title">{% translate "Sets" %}</h2>
+          {% include 'includes/set_situations.html' with rows=set_rows %}
+        </article>
+        <div class="z-ch-stack-col">
+        <article class="st-card">
           {% translate "Más alto si acabó en dos sets, más corto si llegó al tercero." as tip_text %}
           <h2 class="st-card-title">{% translate "Forma reciente" %}{% include 'includes/stat_tip.html' with tip=tip_text %}</h2>
           {% include 'includes/form_chart.html' %}
         </article>
 
         {% include 'includes/venue_split.html' %}
-      </div>
-
-      {# ============ 1b. SETS ============ #}
-      <section aria-labelledby="pair-sets-title" class="st-section" data-level="compare">
-        <h2 class="st-section-title" id="pair-sets-title">{% translate "Sets de la pareja" %}</h2>
-        <div class="st-row">
-          <article class="st-card">
-            <h3 class="st-card-title">{% translate "Sets" %}</h3>
-            {% include 'includes/set_situations.html' with rows=set_rows %}
-          </article>
         </div>
-      </section>
+      </div>
 
       {% endif %}
 
@@ -111,7 +106,7 @@
         </article>
         {% elif s.seasons|length > 1 %}
         <article class="st-card">
-          {% blocktranslate asvar tip_text with n=min_trend_games %}Punto hueco: temporada con menos de {{ n }} partidos.{% endblocktranslate %}
+          {% translate "La línea marca el 50 %." as tip_text %}
           <h3 class="st-card-title">{% translate "Temporada a temporada" %}{% include 'includes/stat_tip.html' with tip=tip_text %}</h3>
           {% include 'includes/season_chart.html' %}
           <details class="z-ch-table">

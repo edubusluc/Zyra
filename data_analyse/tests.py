@@ -476,7 +476,7 @@ class SeasonFilterTests(TestCase):
         self.assertEqual(response.context["s"]["played"], 1)
         self.assertEqual(response.context["selected_season"], "2025-2026")
         # La evolución por temporadas sigue mostrando todas
-        self.assertEqual(len(response.context["season_chart"]["cols"]), 4)
+        self.assertEqual(len(response.context["season_chart"]), 4)
         self.assertEqual(response.context["season_all"]["url"], f"{url}?player={self.a.public_id}&season=all&match_type={pair_stats.COMPETITIVE}")
 
     def test_degree_of_affinity_by_season(self):

@@ -19871,3 +19871,98 @@ msgstr "Away"
 msgctxt "abreviatura de empate"
 msgid "E"
 msgstr "D"
+
+#, python-format
+msgid "La línea marca el 50 %%."
+msgstr "The line marks 50%%."
+
+msgid "de asistencia"
+msgstr "attendance"
+
+msgid "Jugaste"
+msgstr "You played"
+
+msgid "Sets ganados"
+msgstr "Sets won"
+
+msgid "jugó"
+msgstr "played"
+
+msgid "Compañeros y puntos SNP"
+msgstr "Partners and SNP points"
+
+msgid "se apunta"
+msgstr "signs up"
+
+msgid "Convocatorias por temporada"
+msgstr "Call-ups by season"
+
+msgid "puntos de media"
+msgstr "points on average"
+
+msgid "se apuntó"
+msgstr "signed up"
+
+msgid "No se apunta"
+msgstr "Does not sign up"
+
+#, python-format
+msgid "%% de las convocatorias cerradas a las que te apuntas."
+msgstr "%% of closed call-ups you sign up for."
+
+msgid "jugaste"
+msgstr "you played"
+
+msgid "te apuntaste"
+msgstr "you signed up"
+
+msgid "Te apuntaste y no jugaste"
+msgstr "You signed up and did not play"
+
+msgid "Se apunta y no juega"
+msgstr "Signs up and does not play"
+
+msgid "De todos los sets jugados."
+msgstr "Of all the sets played."
+
+msgid "juega"
+msgstr "plays"
+
+msgid "No te apuntaste"
+msgstr "You did not sign up"
+
+msgid "posibles"
+msgstr "possible"
+
+msgid "apuntados"
+msgstr "signed up"
+
+msgid "ganados y perdidos"
+msgstr "won and lost"
+
+#, python-format
+msgid "%(n)s set"
+msgid_plural "%(n)s sets"
+msgstr[0] "%(n)s set"
+msgstr[1] "%(n)s sets"
+
+msgid "enfrentamiento"
+msgid_plural "enfrentamientos"
+msgstr[0] "match"
+msgstr[1] "matches"
+
+msgid "convocatoria"
+msgid_plural "convocatorias"
+msgstr[0] "call-up"
+msgstr[1] "call-ups"
+
+msgid "punto"
+msgid_plural "puntos"
+msgstr[0] "point"
+msgstr[1] "points"
+
+msgctxt "recuento"
+msgid "ganado"
+msgid_plural "ganados"
+msgstr[0] "won"
+msgstr[1] "won"
