@@ -184,13 +184,13 @@ class ClubSetsTests(ClubDataMixin, TestCase):
     def test_player_page_all_seasons_shows_charts_and_detail(self):
         url = reverse('player_statistics')
         response = self.client.get(url, {'player': self.a.public_id})
-        self.assertContains(response, 'id="chartPlayed"')
-        self.assertContains(response, "Detalle por temporada")
+        self.assertContains(response, "Temporada a temporada")
+        self.assertContains(response, "Ver en tabla")
         self.assertNotContains(response, 'st-table--links')
         response = self.client.get(url, {'player': self.a.public_id, 'season': '2025-2026'})
         self.assertContains(response, 'st-table--links')
-        self.assertNotContains(response, 'id="chartPlayed"')
-        self.assertNotContains(response, "Detalle por temporada")
+        self.assertNotContains(response, "Temporada a temporada")
+        self.assertNotContains(response, "Ver en tabla")
 
     def test_pair_page_without_best_pairs_and_season_detail(self):
         url = reverse('pair_statistics')

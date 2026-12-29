@@ -1,0 +1,40 @@
+{% load i18n l10n zyra_format %}
+{# «Puntos por enfrentamiento» (o de liga): una columna por enfrentamiento o, con «Todas», la media de cada temporada. Recibe points_card (data_analyse.team_card.points_series). El detalle de la columna elegida va debajo (static/js/charts.js). #}
+<p class="z-ch-big">{% if points_card.by_season %}<strong>{{ points_card.average|floatformat:1 }}</strong> <span>{% blocktranslate count n=points_card.played with total=points_card.total %}puntos de media · {{ total }} en {{ n }} enfrentamiento{% plural %}puntos de media · {{ total }} en {{ n }} enfrentamientos{% endblocktranslate %}</span>{% else %}<strong>{{ points_card.total }}</strong> <span>{% blocktranslate with max=points_card.stake avg=points_card.average|floatformat:1 %}puntos de {{ max }} posibles · media {{ avg }}{% endblocktranslate %}</span>{% endif %}</p>
+<ul class="z-ch-legend">
+  {% if points_card.by_season %}
+  <li><i class="is-w"></i>{% translate "La mitad de los puntos o más" %}</li>
+  <li><i class="is-l"></i>{% translate "Menos de la mitad" %}</li>
+  {% else %}
+  <li><i class="is-w"></i>{% blocktranslate count n=points_card.won %}{{ n }} ganado{% plural %}{{ n }} ganados{% endblocktranslate %}</li>
+  {% if points_card.drawn %}<li><i class="is-d"></i>{% blocktranslate count n=points_card.drawn %}{{ n }} empatado{% plural %}{{ n }} empatados{% endblocktranslate %}</li>{% endif %}
+  <li><i class="is-l"></i>{% blocktranslate count n=points_card.lost %}{{ n }} perdido{% plural %}{{ n }} perdidos{% endblocktranslate %}</li>
+  {% endif %}
+  <li><i class="is-dash"></i>{% translate "La mitad" %}</li>
+</ul>
+<div data-chart>
+  <div class="z-ch-cols{% if points_card.bars|length > 24 %} is-packed{% elif points_card.bars|length > 12 %} is-dense{% endif %}" role="group" aria-label="{{ points_title }}">
+    {% for r in points_card.bars %}
+    <button type="button" class="z-ch-col" data-chart-item aria-pressed="{{ forloop.last|yesno:'true,false' }}" aria-label="{% if points_card.by_season %}{% blocktranslate with season=r.season avg=r.value|floatformat:1 %}Temporada {{ season }}: media de {{ avg }} puntos{% endblocktranslate %}{% else %}{% blocktranslate with date=r.date|date_day rival=r.rival n=r.value %}{{ date }}, {{ rival }}: {{ n }} puntos{% endblocktranslate %}{% endif %}">
+      <span class="z-ch-track"><i class="z-ch-bar is-{{ r.tone }}" style="height: {{ r.height }}%"></i><b class="z-ch-num{% if r.inside %} is-in{% endif %}" style="bottom: {% if r.inside %}0{% else %}{{ r.height }}%{% endif %}">{% if points_card.by_season %}{{ r.value|floatformat:1 }}{% else %}{{ r.value }}{% endif %}</b></span>
+      <span class="z-ch-label">{% if points_card.by_season %}{{ r.season|season_short }}{% else %}{{ r.date|date:"j" }}<br>{{ r.date|date:"b" }}{% endif %}</span>
+    </button>
+    {% endfor %}
+    <span class="z-ch-ref" style="--ref: 50" aria-hidden="true"></span>
+  </div>
+  <div class="z-ch-details" aria-live="polite">
+    {% for r in points_card.bars %}
+    <div class="z-ch-detail" data-chart-detail{% if not forloop.last %} hidden{% endif %}>
+      {% if points_card.by_season %}
+      <b class="z-ch-figure">{{ r.value|floatformat:1 }}</b>
+      <p><strong>{% blocktranslate with season=r.season %}Temporada {{ season }}{% endblocktranslate %}</strong><small>{% blocktranslate count n=r.played with total=r.total %}{{ total }} puntos en {{ n }} enfrentamiento{% plural %}{{ total }} puntos en {{ n }} enfrentamientos{% endblocktranslate %} · {% blocktranslate count n=r.won %}{{ n }} ganado{% plural %}{{ n }} ganados{% endblocktranslate %}</small></p>
+      {% else %}
+      {% if r.own is not None %}<b class="z-ch-figure">{{ r.own }}-{{ r.other }}</b>{% endif %}
+      <span class="z-ch-pill is-{{ r.tone }}">{% if r.tone == 'w' %}{% translate "Ganado" %}{% elif r.tone == 'l' %}{% translate "Perdido" %}{% else %}{% translate "Empatado" %}{% endif %}</span>
+      <p><strong>{{ r.rival }}</strong><small>{{ r.date|date_day }} · {% if r.neutral %}{% translate "sede neutral" %}{% elif r.local %}{% translate "en casa" %}{% else %}{% translate "fuera" %}{% endif %}{% if points_card.league %} · {% blocktranslate count n=r.value %}{{ n }} punto de liga{% plural %}{{ n }} puntos de liga{% endblocktranslate %}{% endif %}</small></p>
+      <a href="{% url 'call_for_match' r.match %}">{% translate "Ver enfrentamiento" %} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>

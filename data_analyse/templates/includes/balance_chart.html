@@ -1,0 +1,37 @@
+{% load i18n l10n %}
+{# «Balance de partidos por jugador»: lo perdido a la izquierda y lo ganado a la derecha de un eje común. Recibe balance (data_analyse.team_card.balance_rows). static/js/team_statistics.js ordena y pagina; el gráfico es decorativo y la tabla oculta lleva los datos. #}
+<div data-balance style="--lost: {{ balance.lost_side }}%; --won: {{ balance.won_side }}%">
+  <div class="st-balance-sort" role="group" aria-label="{% translate 'Ordenar por' %}">
+    <span class="st-filter-label">{% translate "Ordenar por" %}</span>
+    <button type="button" class="st-chip" data-sort="played" aria-pressed="true">{% translate "Partidos jugados" %}</button>
+    <button type="button" class="st-chip" data-sort="won" aria-pressed="false">{% translate "Victorias" %}</button>
+    <button type="button" class="st-chip" data-sort="name" aria-pressed="false">{% translate "Nombre" %}</button>
+  </div>
+  <ul class="z-ch-legend">
+    <li><i class="is-w"></i><i class="is-l"></i>{% translate "3 puntos" %}</li>
+    <li><i class="is-w2"></i><i class="is-l2"></i>{% translate "2 puntos" %}</li>
+  </ul>
+  <div class="z-ch-balance" aria-hidden="true">
+    <div class="z-ch-balance-row is-head"><span></span><span class="z-ch-axis"><span class="z-ch-lost">{% translate "Perdidos" %}</span><span class="z-ch-won">{% translate "Ganados" %}</span></span><span></span></div>
+    {% for r in balance.rows %}
+    <div class="z-ch-balance-row" data-row data-name="{{ r.name }}" data-played="{{ r.played|unlocalize }}" data-won="{{ r.won|unlocalize }}">
+      <span class="z-ch-name" title="{{ r.name }}"><span>{{ r.name }}</span><span>{{ r.initial }}</span></span>
+      <span class="z-ch-axis">
+        <span class="z-ch-lost"><span class="z-ch-stack" style="width: {{ r.lost_width }}%">{% if r.lost2 %}<b class="is-l2" style="flex-grow: {{ r.lost2|unlocalize }}"><span>{{ r.lost2 }}</span></b>{% endif %}{% if r.lost3 %}<b class="is-l" style="flex-grow: {{ r.lost3|unlocalize }}"><span>{{ r.lost3 }}</span></b>{% endif %}</span></span>
+        <span class="z-ch-won"><span class="z-ch-stack" style="width: {{ r.won_width }}%">{% if r.won3 %}<b class="is-w" style="flex-grow: {{ r.won3|unlocalize }}"><span>{{ r.won3 }}</span></b>{% endif %}{% if r.won2 %}<b class="is-w2" style="flex-grow: {{ r.won2|unlocalize }}"><span>{{ r.won2 }}</span></b>{% endif %}</span></span>
+      </span>
+      <span class="z-ch-total">{% if r.played %}<small>{{ r.won }}-{{ r.lost }}</small>{{ r.pct }}%{% else %}<small>{% translate "sin jugar" %}</small>{% endif %}</span>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="visually-hidden"><table>
+    <caption>{% translate "Balance de partidos por jugador" %}</caption>
+    <thead><tr><th scope="col">{% translate "Jugador" %}</th><th scope="col">{% translate "3 puntos ganados" %}</th><th scope="col">{% translate "2 puntos ganados" %}</th><th scope="col">{% translate "3 puntos perdidos" %}</th><th scope="col">{% translate "2 puntos perdidos" %}</th></tr></thead>
+    <tbody>{% for r in balance.rows %}<tr><th scope="row">{{ r.name }}</th><td>{{ r.won3 }}</td><td>{{ r.won2 }}</td><td>{{ r.lost3 }}</td><td>{{ r.lost2 }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <nav class="st-pager" aria-label="{% translate 'Páginas de jugadores' %}" hidden>
+    <button type="button" class="st-pager-btn" data-step="-1" aria-label="{% translate 'Anterior' %}"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+    <span class="st-pager-info" aria-live="polite"></span>
+    <button type="button" class="st-pager-btn" data-step="1" aria-label="{% translate 'Siguiente' %}"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+  </nav>
+</div>

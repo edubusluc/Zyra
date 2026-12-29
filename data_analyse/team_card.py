@@ -7,8 +7,9 @@ resto de la página.
 """
 from django.db.models import Q
 
+from core.templatetags.zyra_format import season_short
 from match.models import Game, Match, Result
-from players.models import Player
+from players.models import Player, proper_name
 
 from . import rivals
 from .pairs import match_type_lookup
@@ -17,10 +18,34 @@ from .pairs import match_type_lookup
 LAST_BARS = 7
 
 
-def _short_season(season):
-    """«2025-2026» → «25-26» para las etiquetas de las barras."""
-    parts = str(season).split('-')
-    return '-'.join(p[-2:] for p in parts) if len(parts) == 2 else str(season)
+# Clase de cada columna según el resultado: ganado, perdido o empatado.
+TONES = {rivals.WIN: 'w', rivals.LOSS: 'l', rivals.DRAW: 'd'}
+# Parte mínima de la columna para que su cifra quepa dentro de la barra.
+INSIDE = .2
+
+
+def _height(value, top):
+    """Alto de una barra en % de ``top``, con punto decimal (apto para CSS en cualquier idioma)."""
+    return f"{100 * value / top:.1f}" if top else "0"
+
+
+def _match_bar(m, points, top):
+    """Columna de un enfrentamiento de «Puntos por enfrentamiento»: sus puntos, su resultado y su detalle."""
+    own, other = rivals.own_points(m)
+    outcome = rivals.outcome(m)
+    return {'value': points, 'height': _height(points, top), 'inside': points >= INSIDE * top, 'tone': TONES[outcome], 'outcome': outcome,
+            'date': m.start_date, 'rival': m.rival_label, 'own': own, 'other': other, 'local': m.own_is_local,
+            'neutral': m.neutral_venue, 'match': str(m.public_id)}
+
+
+def _season_bar(season, rows, top):
+    """Columna de una temporada: media de puntos por enfrentamiento (las temporadas no tienen los mismos)."""
+    total = sum(points for _m, points in rows)
+    average = total / len(rows)
+    return {'value': round(average, 1), 'height': _height(average, top), 'inside': average >= INSIDE * top,
+            'tone': 'w' if 2 * average >= top else 'l',
+            'season': season, 'total': total, 'played': len(rows),
+            'won': sum(rivals.outcome(m) == rivals.WIN for m, _points in rows)}
 
 
 def points_series(club, season=None, match_type=None, last=LAST_BARS):
@@ -28,11 +53,13 @@ def points_series(club, season=None, match_type=None, last=LAST_BARS):
     Puntos ganados en cada enfrentamiento cerrado (los que dan puntos de liga si la competición tiene liga).
 
     Devuelve ``{'league', 'by_season', 'labels', 'values', 'total', 'played', 'average', 'possible',
-    'best'}``. Con una temporada elegida hay una barra por jornada o enfrentamiento («J1»…, «E1»…); con
+    'best', 'max', 'stake', 'won', 'lost', 'drawn', 'bars'}``. Con una temporada elegida hay una barra por jornada o enfrentamiento («J1»…, «E1»…); con
     «Todas», una barra por temporada (la suma de sus puntos, las ``last`` últimas). Con liga (LAPI) son
     puntos de liga; sin ella (SNP), los de cada enfrentamiento de los ``possible`` en juego. ``total``,
     ``played`` (jornadas o enfrentamientos), ``average`` (por jornada o enfrentamiento) y ``best``
-    (mejor barra y su etiqueta) usan todos. None si no hay ninguno.
+    (mejor barra y su etiqueta) usan todos. ``max`` son los puntos más altos de un enfrentamiento y ``stake``, los que había
+    en juego en todos. ``bars`` es lo que dibuja la web: una columna por enfrentamiento (``_match_bar``) o, con «Todas»,
+    la media por enfrentamiento de cada temporada (``_season_bar``). None si no hay ninguno.
     """
     rules = club.rules
     league = bool(rules.league_type)
@@ -44,17 +71,21 @@ def points_series(club, season=None, match_type=None, last=LAST_BARS):
     if not rows:
         return None
     by_season = not season
+    top = rules.league_points[0] if league else rules.total_points
     if by_season:
-        sums = {}
+        per_season = {}
         for m, points in rows:
-            sums[m.season] = sums.get(m.season, 0) + points
-        ordered = sorted(sums, key=lambda s: int(str(s).split('-')[0]))
-        labels = [_short_season(s) for s in ordered]
-        values = [sums[s] for s in ordered]
+            per_season.setdefault(m.season, []).append((m, points))
+        ordered = sorted(per_season, key=lambda s: int(str(s).split('-')[0]))
+        labels = [season_short(s) for s in ordered]
+        values = [sum(points for _m, points in per_season[s]) for s in ordered]
+        bars = [_season_bar(s, per_season[s], top) for s in ordered[-last:]]
     else:
         labels = [f"{'J' if league else 'E'}{m.round_number if league and m.round_number else i}"
                   for i, (m, _points) in enumerate(rows, start=1)]
         values = [points for _m, points in rows]
+        bars = [_match_bar(m, points, top) for m, points in rows]
+    outcomes = [rivals.outcome(m) for m, _points in rows]
     best = max(range(len(values)), key=lambda i: values[i])
     total = sum(points for _m, points in rows)
     return {
@@ -67,7 +98,50 @@ def points_series(club, season=None, match_type=None, last=LAST_BARS):
         'average': round(total / len(rows), 1),
         'possible': None if league else rules.total_points,
         'best': {'value': values[best], 'label': labels[best]},
+        'max': top,
+        'stake': top * len(rows),
+        'won': outcomes.count(rivals.WIN),
+        'lost': outcomes.count(rivals.LOSS),
+        'drawn': outcomes.count(rivals.DRAW),
+        'bars': bars,
     }
+
+
+# Partículas que no sirven como apellido al abreviar un nombre.
+PARTICLES = {'de', 'del', 'la', 'las', 'los', 'y', 'da', 'do', 'dos', 'van', 'von'}
+
+
+def initial_name(player):
+    """Inicial y primer apellido de un jugador («Eduardo», «de la Torre Gil» → «E. Torre»), para las filas del móvil."""
+    surname = next((w for w in player.last_name.split() if w.lower() not in PARTICLES), None)
+    return proper_name(f"{player.name[0]}. {surname}") if surname and player.name else player.full_name
+
+
+def balance_rows(chart, players=()):
+    """
+    «Balance de partidos por jugador» a partir de ``views.format_for_chart`` y de los jugadores, para su nombre corto: ``{'rows', 'lost_side', 'won_side'}``. Lo
+    perdido crece hacia la izquierda y lo ganado hacia la derecha desde un eje común, con la misma escala en los dos
+    lados: ``lost_side`` y ``won_side`` son el ancho de cada lado (%) y cada fila lleva ``lost_width`` y ``won_width``
+    (% de su lado), los partidos de 3 y 2 puntos (``won3``, ``won2``, ``lost3``, ``lost2``), ``won``, ``lost``,
+    ``played`` y ``pct``. De más a menos partidos. None sin jugadores.
+    """
+    short = {p.full_name: initial_name(p) for p in players}
+    rows = []
+    for item in chart:
+        won2, lost2, won3, lost3 = item['data']
+        won, lost = won2 + won3, lost2 + lost3
+        rows.append({'name': item['player'], 'initial': short.get(item['player'], item['player']), 'won3': won3, 'won2': won2,
+                     'lost3': lost3, 'lost2': lost2, 'won': won, 'lost': lost, 'played': won + lost,
+                     'pct': round(100 * won / (won + lost)) if won + lost else None})
+    if not rows:
+        return None
+    most_won = max(r['won'] for r in rows) or 1
+    most_lost = max(r['lost'] for r in rows) or 1
+    for r in rows:
+        r['won_width'], r['lost_width'] = _height(r['won'], most_won), _height(r['lost'], most_lost)
+    rows.sort(key=lambda r: (-r['played'], -r['won'], r['name'].casefold()))
+    return {'rows': rows, 'lost_side': _height(most_lost, most_lost + most_won),
+            'won_side': _height(most_won, most_lost + most_won)}
 
 
 def venue_matches(club, season=None, match_type=None):

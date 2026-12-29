@@ -109,7 +109,8 @@ def compare_to_squad(player, squad, log, signup, snp_rows=None, league=None):
     medida que no se puede calcular trae solo ``key``, ``label``, ``tip``, ``empty`` (True) y ``reader`` («Sin datos
     suficientes»); las demás, con ``empty`` False, traen ``key``, ``label``, ``tip``, ``value`` (texto), ``base`` (texto), ``rank``, ``of``, ``top``, ``tone``
     (up/down/eq), ``arrow``, ``delta``, ``mean``, ``low``, ``high`` (textos), las cuatro posiciones de la barra
-    en tanto por ciento entero (``pos_low``, ``pos_high``, ``pos_mean``, ``pos_me``, más ``range_width``) y ``reader`` (texto para
+    en tanto por ciento entero (``pos_low``, ``pos_high``, ``pos_mean``, ``pos_me``, más ``range_width``), ``spread`` (posición de cada
+    compañero, sin decir quién es, de la media y del jugador entre el menor y el mayor) y ``reader`` (texto para
     lectores de pantalla). ``above`` son las medidas por encima de la media y ``count`` las que se han podido calcular.
     """
     if player.id not in {p.id for p in squad}:
@@ -167,6 +168,13 @@ def compare_to_squad(player, squad, log, signup, snp_rows=None, league=None):
             """Posición de ``x`` en la barra, en tanto por ciento entero y sin salirse de los bordes."""
             return round(max(2, min(98, 100 * (x - lo_axis) / (hi_axis - lo_axis))))
 
+        span = high - low
+
+        def spread(x):
+            """Posición de ``x`` entre el menor (0) y el mayor (100) de la plantilla; centrada si todos son iguales."""
+            return round(100 * (x - low) / span) if span else 50
+
+        others = [value(p) for p in squad if counts(p) and p.id != player.id]
         diff = mine - mean
         near = abs(diff) < NEAR[unit]
         if near:
@@ -183,6 +191,7 @@ def compare_to_squad(player, squad, log, signup, snp_rows=None, league=None):
             "rank": rank, "of": len(values), "top": rank == 1, "tone": tone, "arrow": arrow, "delta": delta,
             "mean": fmt(mean), "low": fmt(low), "high": fmt(high),
             "pos_low": pos(low), "pos_high": pos(high), "range_width": pos(high) - pos(low), "pos_mean": pos(mean), "pos_me": pos(mine),
+            "spread": {"others": sorted(spread(v) for v in others), "mean": spread(mean), "me": spread(mine)},
             "reader": _("%(label)s: %(value)s, puesto %(rank)s de %(of)s, media %(mean)s") % {
                 "label": LABELS[key], "value": fmt(mine), "rank": rank, "of": len(values), "mean": fmt(mean)},
         })

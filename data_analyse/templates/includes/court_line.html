@@ -1,0 +1,6 @@
+{% load i18n l10n %}
+{# Una fila de media pista de «Local y visitante»: % de victorias, balance y barra que nace en la red. Recibe r (won, lost, drawn, pct; pct None sin partidos), code (competición o vacío) y name. #}
+<div class="z-ch-court-line{% if r.pct is None %} is-empty{% endif %}">
+  <p>{% if code %}<i class="z-dot z-dot--{{ code }}" aria-hidden="true"></i><span class="visually-hidden">{{ name }}:</span>{% endif %}{% if r.pct is None %}<small>{% translate "Sin partidos todavía" %}</small>{% else %}<b>{{ r.pct }}%</b> <small>{{ r.won }}{% translate "V" context "abreviatura de victoria" %}{% if r.drawn %} – {{ r.drawn }}{% translate "E" context "abreviatura de empate" %}{% endif %} – {{ r.lost }}{% translate "D" context "abreviatura de derrota" %}</small>{% endif %}</p>
+  <div class="z-ch-court-bar" aria-hidden="true"><i class="{% if code %}z-dot--{{ code }}{% else %}is-w{% endif %}" style="width: {{ r.pct|default:0|unlocalize }}%"></i></div>
+</div>

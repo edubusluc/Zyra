@@ -1,0 +1,24 @@
+{% load i18n l10n zyra_format %}
+{# Líneas por temporada de «Yo», una por competición, sin cifras encima: las de la temporada elegida salen debajo (static/js/charts.js). Recibe chart (data_analyse.comparison.season_lines), kind ('games' o 'calls') y name. #}
+<div class="z-ch-lines" data-chart>
+  <div class="z-ch-plot{% if chart.cols|length > 8 %} is-dense{% endif %}" role="group" aria-label="{{ name }}">
+    <span class="z-ch-grid" aria-hidden="true"><i>100%</i><i>50%</i><i>0%</i></span>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">{% for l in chart.lines %}<polyline class="z-ch-line is-{{ l.code }}" points="{{ l.points }}" vector-effect="non-scaling-stroke"/>{% endfor %}</svg>
+    {% for col in chart.cols %}
+    <button type="button" class="z-ch-season" data-chart-item aria-pressed="{{ forloop.last|yesno:'true,false' }}" aria-label="{{ col.season }}{% for m in col.marks %}{% if m.y %}, {{ m.name }}: {{ m.value }}%{% endif %}{% endfor %}">
+      <span class="z-ch-zone">{% for m in col.marks %}{% if m.y %}<i class="z-ch-mark z-dot--{{ m.code }}{% if m.close %} is-close-{{ forloop.counter }}{% endif %}" style="top: {{ m.y }}%"></i>{% endif %}{% endfor %}</span>
+      <span class="z-ch-label">{{ col.season|season_short }}</span>
+    </button>
+    {% endfor %}
+  </div>
+  <div class="z-ch-details" aria-live="polite">
+    {% for col in chart.cols %}
+    <div class="z-ch-detail" data-chart-detail{% if not forloop.last %} hidden{% endif %}>
+      <p><strong>{{ col.season|season_short }}</strong>{% if col.season == current %}<small>{% translate "en curso" %}</small>{% endif %}</p>
+      {% for m in col.marks %}
+      <span class="z-ch-detail-comp"><i class="z-dot z-dot--{{ m.code }}" aria-hidden="true"></i><b class="z-ch-figure">{% if m.y %}{{ m.value }}%{% else %}—{% endif %}</b><small>{{ m.name }}<br>{% if kind == 'games' %}{% if m.y %}{{ m.won }}{% translate "V" context "abreviatura de victoria" %} – {{ m.lost }}{% translate "D" context "abreviatura de derrota" %}{% else %}{% translate "sin jugar" %}{% endif %}{% elif m.y %}{% blocktranslate with w=m.signed t=m.total %}{{ w }} de {{ t }}{% endblocktranslate %}{% else %}{% translate "sin convocatorias" %}{% endif %}</small></span>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+</div>

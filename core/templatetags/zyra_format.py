@@ -20,6 +20,12 @@ def snp_points(value, empty=None):
     return number_format(points, use_l10n=True, force_grouping=True)
 
 
+@register.filter
+def abs_points(value):
+    """Puntos SNP sin signo («29» para -29), para las bajadas que ya llevan su flecha."""
+    return snp_points(abs(value))
+
+
 def _date(value, fmt):
     """Fecha con el formato ``fmt``; en español el día y el mes van en minúscula («dom 4 oct»). Vacío sin dato."""
     if not value:
@@ -50,6 +56,13 @@ def date_day(value):
 def date_day_time(value):
     """Día, mes, año y hora: «4 oct 2026 12:20»."""
     return _date(value, "j M Y H:i")
+
+
+@register.filter
+def season_short(season):
+    """Temporada abreviada para los gráficos: «2025-2026» → «25-26» (otro texto, tal cual)."""
+    parts = str(season).split("-")
+    return "-".join(p[-2:] for p in parts) if len(parts) == 2 else str(season)
 
 
 @register.filter

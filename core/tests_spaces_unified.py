@@ -329,13 +329,13 @@ class UnifiedSpacesTests(TestCase):
         self.assertEqual(chart["years"]["pct"], [[100], [100]])
         self.assertEqual(chart["years"]["played"], [[1], [1]])
         self.assertEqual(chart["years"]["won"], [[1], [1]])
-        self.assertContains(page, 'id="spacesYearsRows"')
+        self.assertContains(page, "% de victorias por temporada")
         self.assertEqual(len(chart["attendance"]["series"]), 2)
         # El tooltip del gráfico enseña apuntadas/totales de cada temporada: cada serie lleva sus cifras.
         att = chart["attendance"]
         self.assertEqual([len(att[k]) for k in ("series", "signed", "total")], [2, 2, 2])
         self.assertEqual([c["code"] for c in page.context["set_rows"][0]["comps"]], ["snp", "lapi"])
-        self.assertContains(page, "js/stats_spaces.js")
+        self.assertContains(page, "js/charts.js")
         # Diseño aprobado: tres situaciones de sets, ganados/perdidos por competición y fila de competición.
         # Las mismas situaciones que en Equipo y Jugador; las que no tienen casos en ninguna competición no salen.
         self.assertEqual([r["key"] for r in page.context["set_rows"]], ["first_set", "comeback", "tiebreak", "third", "bagels"])
@@ -343,14 +343,13 @@ class UnifiedSpacesTests(TestCase):
         # Cada situación lleva su descripción (no un «i») y Roscos a favor se calcula sobre los sets jugados.
         self.assertEqual(page.context["set_rows"][4]["hint"], "Sets ganados por 6-0.")
         self.assertEqual([c["r"]["pct"] for c in page.context["set_rows"][4]["comps"]], [None, None])
-        self.assertContains(page, 'id="spacesSidesChart"')
+        self.assertContains(page, "z-ch-court")
         self.assertContains(page, 'id="stats-filters"')
         # Con una temporada elegida no hay victorias por temporada, pero sí las convocatorias de esa temporada.
         chosen = self.client.get(reverse("my_statistics") + f"?season={season}")
-        self.assertNotContains(chosen, "spacesYearsChart")
         self.assertNotContains(chosen, "% de victorias por temporada")
         # Con una sola temporada no hay línea: la cifra de convocatorias por competición.
-        self.assertNotContains(chosen, "spacesAttendanceChart")
+        self.assertNotContains(chosen, "z-ch-plot")
         self.assertContains(chosen, "z-commit-list")
         self.assertEqual(chosen.context["spaces_chart"]["attendance"]["labels"], [season])
 

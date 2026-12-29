@@ -1,0 +1,25 @@
+{% load i18n zyra_format %}
+{# «Forma reciente»: últimos partidos, los ganados hacia arriba y los perdidos hacia abajo, más cortos si llegaron al tercer set. Recibe form_games (views.form_columns, del más antiguo al más reciente) y history_view. Detalle del elegido: static/js/charts.js. #}
+{% if form_games %}
+<div data-chart>
+  <div class="z-ch-cols is-form" role="group" aria-label="{% translate 'Últimos partidos, el más reciente a la derecha' %}">
+    {% for g in form_games %}
+    <button type="button" class="z-ch-col" data-chart-item aria-pressed="{{ forloop.last|yesno:'true,false' }}" aria-label="{% if g.won %}{% translate 'Victoria' %}{% else %}{% translate 'Derrota' %}{% endif %}, {{ g.rival }}, {{ g.sets }}">
+      <span class="z-ch-track"><i class="z-ch-result is-{{ g.won|yesno:'w,l' }}{% if g.three_sets %} is-short{% endif %}">{% if g.won %}{% translate "V" context "abreviatura de victoria" %}{% else %}{% translate "D" context "abreviatura de derrota" %}{% endif %}</i></span>
+      <span class="z-ch-label">{{ g.date|date:"j" }}<br>{{ g.date|date:"b" }}</span>
+    </button>
+    {% endfor %}
+  </div>
+  <div class="z-ch-details" aria-live="polite">
+    {% for g in form_games %}
+    <div class="z-ch-detail" data-chart-detail{% if not forloop.last %} hidden{% endif %}>
+      {% if g.sets %}<b class="z-ch-figure is-sets">{{ g.sets }}</b>{% endif %}
+      <p><strong>{{ g.rival }}</strong><small>{{ g.date|date_day }}{% if g.partner %} · {% blocktranslate with name=g.partner.short_name %}con {{ name }}{% endblocktranslate %}{% endif %}</small></p>
+      <a href="{% if history_view %}{% url 'history_match' g.match_public_id %}{% else %}{% url 'call_for_match' g.match_public_id %}{% endif %}#partido-{{ g.n_game }}">{% translate "Ver enfrentamiento" %} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% else %}
+<p class="st-muted st-nodata">{% translate "Todavía no hay partidos." %}</p>
+{% endif %}

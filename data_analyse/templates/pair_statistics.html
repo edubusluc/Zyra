@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% load static i18n l10n %}{% load zyra_format %}
 {% block page_title %}{% if s %}{{ p1.short_name }} / {{ p2.short_name }}{% else %}{% translate "Estadísticas por parejas" %}{% endif %} · {% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'charts.css' %}">{% endblock %}
 
 
 {% block content %}
@@ -70,12 +71,9 @@
 
       <div class="st-row st-row--pair">
         <article class="st-card">
-          <h2 class="st-card-title">{% translate "Forma reciente" %}</h2>
-          <ol class="st-form st-form--lg">
-            {% for r in s.form %}
-              <li class="st-pip {% if r %}st-pip--w{% else %}st-pip--l{% endif %}" title="{% if r %}{% translate 'Victoria' %}{% else %}{% translate 'Derrota' %}{% endif %}">{% if r %}{% translate "V" context "abreviatura de victoria" %}{% else %}{% translate "D" context "abreviatura de derrota" %}{% endif %}</li>
-            {% endfor %}
-          </ol>
+          {% translate "Más alto si acabó en dos sets, más corto si llegó al tercero." as tip_text %}
+          <h2 class="st-card-title">{% translate "Forma reciente" %}{% include 'includes/stat_tip.html' with tip=tip_text %}</h2>
+          {% include 'includes/form_chart.html' %}
         </article>
 
         {% include 'includes/venue_split.html' %}
@@ -106,24 +104,6 @@
       {% if not compact %}
       <section aria-labelledby="seasons-title" class="st-section" data-level="compare">
         <h2 class="st-section-title" id="seasons-title">{% translate "Rendimiento por temporada" %}</h2>
-        {% if chart_seasons.labels|length > 1 or chart_seasons.trend %}
-        <div class="st-row{% if chart_seasons.labels|length > 1 and chart_seasons.trend %} st-row--pair{% endif %}">
-          {% if chart_seasons.labels|length > 1 %}
-          <article class="st-card">
-            <h3 class="st-card-title">{% translate "Partidos jugados" %}</h3>
-            <div class="st-chart st-chart--mine" role="img" aria-label="{% translate 'Partidos jugados' %}"><canvas id="chartPlayed" aria-hidden="true"></canvas></div>
-          </article>
-          {% endif %}
-          {% if chart_seasons.trend %}
-          <article class="st-card">
-            {% blocktranslate asvar tip_text with n=min_trend_games %}Solo temporadas con {{ n }} partidos o más; debajo de cada una, los partidos jugados.{% endblocktranslate %}
-            <h3 class="st-card-title">{% translate "% de victorias por temporada" %}{% include 'includes/stat_tip.html' with tip=tip_text %}</h3>
-            <div class="st-chart st-chart--mine" role="img" aria-label="{% translate '% de victorias por temporada' %}"><canvas id="chartPct" aria-hidden="true"></canvas></div>
-          </article>
-          {% endif %}
-        </div>
-        {% endif %}
-
         {% if selected_season %}
         <article class="st-card">
           <h3 class="st-card-title">{% translate "Detalle por temporada" %}</h3>
@@ -131,9 +111,14 @@
         </article>
         {% elif s.seasons|length > 1 %}
         <article class="st-card">
-          <h3 class="st-card-title">{% translate "Detalle por temporada" %}</h3>
-          <div class="st-table-wrap">
+          {% blocktranslate asvar tip_text with n=min_trend_games %}Punto hueco: temporada con menos de {{ n }} partidos.{% endblocktranslate %}
+          <h3 class="st-card-title">{% translate "Temporada a temporada" %}{% include 'includes/stat_tip.html' with tip=tip_text %}</h3>
+          {% include 'includes/season_chart.html' %}
+          <details class="z-ch-table">
+          <summary>{% translate "Ver en tabla" %}</summary>
+          <div class="st-table-wrap" tabindex="0" role="region" aria-label="{% translate 'Tabla por temporada' %}">
             <table class="st-table">
+              <caption class="visually-hidden">{% translate "Detalle por temporada" %}</caption>
               <thead>
                 <tr>
                   <th scope="col">{% translate "Temporada" %}</th>
@@ -165,15 +150,13 @@
               </tbody>
             </table>
           </div>
+          </details>
         </article>
         {% endif %}
       </section>
       {% endif %}
 
-      {{ chart_seasons|json_script:"data-seasons" }}
-      <script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
-<script src="{% static 'js/chart-style.js' %}"></script>
-      {% if not compact %}<script src="{% static 'js/pair_statistics.js' %}"></script>{% endif %}
+      <script src="{% static 'js/charts.js' %}"></script>
       {% endif %}
     {% endif %}
 

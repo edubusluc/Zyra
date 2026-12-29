@@ -33,7 +33,7 @@ from . import records
 from . import comparison, player_card, roster_table, squad_compare, team_card
 from .attendance import signup_attendance
 from .game_share import game_share
-from .sets import by_game_number, filled_of, own_sets, set_stats
+from .sets import by_game_number, filled_of, most_played, own_sets, set_stats
 
 def _zero_state(request, title):
     """
@@ -441,11 +441,11 @@ def team_statistics(request):
         'percentage_won': percentage_won,
         "seasons": seasons,
         "selected_season": selected_season,
-        "column_chart_data": column_chart_data,
     }
     context.update(team_extra_context(request.club, selected_season, match_type, log))
     context.update(roster_context(request, squad, log, selected_season, match_type, context['snp']))
     context['attendance'] = signup_attendance(request.club, selected_season, match_type)
+    context['balance'] = team_card.balance_rows(column_chart_data, squad)
     context.update(team_card_context(request.club, selected_season, match_type, context))
 
     return render(request, 'team_statistics.html', context)
@@ -507,6 +507,7 @@ def my_statistics(request):
         **stats_filter_context(request, seasons, selected_season, match_type),
         **mine_chips(request, players, None),
         **charts,
+        **season_line_charts(charts['spaces_chart']),
         'selected_season': selected_season,
         'rows': rows,
         'me': me,
@@ -533,8 +534,7 @@ def players_charts(players, logs, season, match_type):
     cada jugador de ``players`` (build_game_log, ya filtrados por temporada).
 
     Devuelve ``set_rows`` (cada situación de sets con el % de cada competición), ``set_compare`` (las que tienen casos, para
-    la tabla de stats_mine.html) y ``spaces_chart``
-    para stats_spaces.js: competiciones, % de victorias como local y como visitante,
+    la tarjeta de stats_mine.html) y ``spaces_chart``: competiciones, % de victorias como local y como visitante,
     partidos ganados por temporada (sin temporada elegida) y % de convocatorias en las que se apuntó
     por temporada (con una temporada elegida, solo esa: se dibuja con barras).
     """
@@ -586,7 +586,8 @@ def players_charts(players, logs, season, match_type):
                   for c, st in zip(comps, sets_by_comp)],
     } for key, label, hint in comparison.SET_ROWS]
     # Las filas sin ningún caso en ninguna competición no se enseñan.
-    set_compare = [row for row in set_rows if any(c["r"]["total"] for c in row["comps"])]
+    set_compare = [{**row, "span": comparison.dumbbell(row["comps"])} for row in set_rows
+                   if any(c["r"]["total"] for c in row["comps"])]
 
     # % de victorias en casa y fuera de cada competición (None sin partidos), para «Local y visitante».
     pct = lambda r: round(100 * r["won"] / (r["won"] + r["lost"])) if r["won"] + r["lost"] else None
@@ -595,7 +596,8 @@ def players_charts(players, logs, season, match_type):
               for a, b in zip(local, visiting)]
 
     # Una línea por competición con su balance en casa y fuera, para el texto bajo la gráfica.
-    venue_notes = [{"code": c["code"], "name": c["name"], "local": a, "visiting": b}
+    venue_notes = [{"code": c["code"], "name": c["name"], "local": a, "visiting": b,
+                    "home": {**a, "pct": pct(a)}, "away": {**b, "pct": pct(b)}}
                    for c, a, b in zip(comps, local, visiting) if a["won"] + a["lost"] + b["won"] + b["lost"]]
 
     by_start = lambda s: int(s.split('-')[0])
@@ -634,6 +636,19 @@ def players_charts(players, logs, season, match_type):
     }
 
 
+def season_line_charts(chart):
+    """
+    Los dos gráficos de líneas de «Yo» (``comparison.season_lines``) a partir del ``spaces_chart`` de ``players_charts``:
+    ``years_chart`` (% de victorias, con ganados y perdidos) y ``calls_chart`` (% de convocatorias, con apuntadas y totales).
+    """
+    comps, years, calls = chart["comps"], chart["years"], chart["attendance"]
+    balance = [[{"won": w, "lost": p - w, "played": p} for w, p in zip(won, played)]
+               for won, played in zip(years["won"], years["played"])]
+    signed = [[{"signed": s, "total": t} for s, t in zip(a, b)] for a, b in zip(calls["signed"], calls["total"])]
+    return {"years_chart": comparison.season_lines(years["labels"], comps, years["pct"], balance),
+            "calls_chart": comparison.season_lines(calls["labels"], comps, calls["series"], signed)}
+
+
 def team_card_context(club, season, match_type, context):
     """
     Datos de las tarjetas de «Equipo» del diseño: puntos de liga o de cada enfrentamiento, plantilla y
@@ -663,6 +678,7 @@ def team_extra_context(club, season, match_type, log):
     snp = records.snp_ranking(club, season or current_season())
     return {
         'game_numbers': numbers,
+        'game_top': most_played(numbers),
         'set_stats': set_stats(log),
         'records': records.team_records(club, season, match_type, log),
         'snp': snp,
@@ -812,12 +828,26 @@ def _sets_text(game, is_local):
     )
 
 
+# Partidos que enseña «Forma reciente» en las fichas de jugador y de pareja.
+FORM_GAMES = 10
+
+
+def form_columns(games):
+    """Últimos ``FORM_GAMES`` partidos de ``season_games`` o ``pair_last_games`` para «Forma reciente», del más antiguo al más reciente."""
+    return games[:FORM_GAMES][::-1]
+
+
+def _went_to_three(game):
+    """True si el partido llegó al tercer set. Usa game.results prefetched."""
+    return len(own_sets(next(iter(game.results.all()), None), True)) > 2
+
+
 def season_games(player, season, match_type=None):
     """
     Partidos (Game) cerrados del jugador en una temporada (``season`` None = todas), del más reciente al más antiguo.
     Solo partidos de enfrentamientos de su club: los enlaces llevan a call_for_match,
     que también exige que el enfrentamiento sea del club activo.
-    Cada elemento: {'match_id', 'match_public_id', 'n_game', 'date', 'rival', 'local', 'partner', 'sets', 'won', 'points'}
+    Cada elemento: {'match_id', 'match_public_id', 'n_game', 'date', 'rival', 'local', 'partner', 'sets', 'three_sets', 'won', 'points'}
     """
     games = (
         Game.objects
@@ -855,6 +885,7 @@ def season_games(player, season, match_type=None):
             'neutral': g.match.neutral_venue,
             'partner': partner,
             'sets': _sets_text(g, is_local),
+            'three_sets': _went_to_three(g),
             'type_label': g.match.type_label,
             'round': g.match.round_number,
             'won': won,
@@ -1148,6 +1179,8 @@ def _player_page(request, player_id, history=False):
     clutch = set_stats(season_log)
     affinity = degree_of_affinity(player, match_type, selected_season)
     snp_updated = player.snp_history.order_by('-date').values_list('date', flat=True).first()
+    snp_seasons = player_card.snp_by_season(player)
+    games = season_games(player, selected_season, match_type)
     is_me = bool(request.user.id in (player.user_id, player.past_user_id))
     context = {
         'hero': {
@@ -1164,7 +1197,7 @@ def _player_page(request, player_id, history=False):
         'league': player_card.league_rounds(player, selected_season),
         # La elegibilidad para fases finales es de la temporada en curso, como en la tarjeta del equipo (``finals_roster``).
         'finals_eligibility': player_card.league_rounds(player, current_season()),
-        'snp_seasons': player_card.snp_by_season(player),
+        'snp_chart': comparison.score_chart(snp_seasons['labels'], snp_seasons['scores']),
         **stats_filter_context(request, all_seasons, selected_season, match_type, by_type=True),
         'players': players,
         'history_view': history,
@@ -1177,18 +1210,10 @@ def _player_page(request, player_id, history=False):
         'selected_season': selected_season,
         's': summary,
         'd': detail,
-        'games': season_games(player, selected_season, match_type),
-        'seasons_asc': rows,
+        'games': games,
+        'form_games': form_columns(games),
         'seasons_desc': list(reversed(rows)),
-        'chart_seasons': {
-            'labels': [r['season'] for r in rows],
-            'wins': [r['wins'] for r in rows],
-            'losses': [r['losses'] for r in rows],
-            'pct': [r['pct'] for r in rows],
-            'played': [r['played'] for r in rows],
-            # Evolución del % solo con temporadas de muestra suficiente; None si no hay tendencia que dibujar.
-            'trend': comparison.trend(rows),
-        },
+        'season_chart': comparison.season_chart(rows),
         # enteros para anchos de barra (evita comas decimales en style="")
         'pct_w': round(summary['pct']),
         'local_pct_w': round(summary['local_pct']),
@@ -1198,6 +1223,7 @@ def _player_page(request, player_id, history=False):
         'lineup_rate': lineup_rate,
         'signup_rate': signup_rate,
         'game_numbers': player_numbers,
+        'game_top': most_played(player_numbers),
         'game_share': game_share(player_numbers),
         'clutch': clutch,
         'clutch_rows': comparison.set_situation_rows(clutch),
@@ -1290,6 +1316,7 @@ def statistics_per_pair(request):
             summary = pair_stats.pair_summary(log, p1.id, p2.id)
             pair_log = [g for g in log if g['pair'] == pair_stats.pair_key(p1.id, p2.id)]
             pair_sets = set_stats(pair_log)
+            recent = pair_last_games(request.club, p1, p2, n=FORM_GAMES, match_type=match_type, season=selected_season)
             numbers = Counter(g['n_game'] for g in pair_log)
             context.update({
                 # Con un solo partido juntos la ficha es solo el resumen y el partido (comparison.MIN_PAIR_SHEET_GAMES).
@@ -1303,7 +1330,8 @@ def statistics_per_pair(request):
                 'p1': p1,
                 'p2': p2,
                 's': summary,
-                'last_games': pair_last_games(request.club, p1, p2, match_type=match_type, season=selected_season),
+                'last_games': recent[:PAIR_LAST_GAMES],
+                'form_games': form_columns(recent),
                 # Con una temporada elegida, «Detalle por temporada» lista todos los partidos de la pareja en ella.
                 'season_games': (pair_last_games(request.club, p1, p2, n=None, match_type=match_type, season=selected_season)
                                  if selected_season else None),
@@ -1311,14 +1339,7 @@ def statistics_per_pair(request):
                 'pct_w': round(summary['pct']),
                 'local_pct_w': round(summary['local_pct']),
                 'visiting_pct_w': round(summary['visiting_pct']),
-                'chart_seasons': {
-                    'labels': [r['season'] for r in summary['seasons']],
-                    'wins': [r['wins'] for r in summary['seasons']],
-                    'losses': [r['losses'] for r in summary['seasons']],
-                    'pct': [r['pct'] for r in summary['seasons']],
-                    'played': [r['played'] for r in summary['seasons']],
-                    'trend': comparison.trend(summary['seasons']),
-                },
+                'season_chart': comparison.season_chart(summary['seasons']),
             })
     else:
         context.update(pair_list_context(request, pair_stats.all_pairs(log, club_players)))
@@ -1364,7 +1385,7 @@ PAIR_LAST_GAMES = 5
 def pair_last_games(club, p1, p2, n=PAIR_LAST_GAMES, match_type=None, season=None):
     """
     Últimos `n` partidos (Game) cerrados de la pareja en el club (de una temporada si se indica), del más reciente al más antiguo.
-    Cada elemento: {'match_id', 'match_public_id', 'n_game', 'date', 'season', 'rival', 'local', 'sets', 'type_label', 'round', 'won', 'points'}
+    Cada elemento: {'match_id', 'match_public_id', 'n_game', 'date', 'season', 'rival', 'local', 'sets', 'three_sets', 'type_label', 'round', 'won', 'points'}
     """
     together = (
         Q(player_1_local=p1, player_2_local=p2) | Q(player_1_local=p2, player_2_local=p1) |
@@ -1395,6 +1416,7 @@ def pair_last_games(club, p1, p2, n=PAIR_LAST_GAMES, match_type=None, season=Non
             'local': is_local,
             'neutral': g.match.neutral_venue,
             'sets': _sets_text(g, is_local),
+            'three_sets': _went_to_three(g),
             'type_label': g.match.type_label,
             'round': g.match.round_number,
             'won': won,

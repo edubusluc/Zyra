@@ -1,18 +1,10 @@
-{% load i18n l10n %}
-{# Local y visitante con su unidad explícita. Recibe venue (data_analyse.comparison.venue_split: unit 'matches' o 'games', rows con label, won, lost, drawn, total, pct). #}
+{% load i18n %}
+{# «Local y visitante» de las fichas: media pista para cada sitio y la red como eje. Recibe venue (data_analyse.comparison.venue_split: rows con won, lost, drawn, total y pct; primero en casa y luego fuera). #}
 <article class="st-card">
   <h2 class="st-card-title">{% translate "Local y visitante" %}</h2>
-  <div class="st-venue-split">
+  <div class="z-ch-court">
     {% for row in venue.rows %}
-    <div class="st-rate">
-      <div class="st-split-head"><span>{{ row.label }}</span><b>{% if row.total %}{{ row.pct }}%{% else %}–{% endif %}</b></div>
-      {% if row.total %}
-      <div class="st-meter" role="img" aria-label="{% blocktranslate with pct=row.pct label=row.label %}{{ label }}: {{ pct }}% de victorias{% endblocktranslate %}"><span style="width: {{ row.pct|unlocalize }}%"></span></div>
-      <p class="st-split-foot">{{ row.won }}V{% if row.drawn %} – {{ row.drawn }}E{% endif %} – {{ row.lost }}D · {% if venue.unit == 'matches' %}{% blocktranslate count n=row.total %}{{ n }} enfrentamiento{% plural %}{{ n }} enfrentamientos{% endblocktranslate %}{% else %}{% blocktranslate count n=row.total %}{{ n }} partido{% plural %}{{ n }} partidos{% endblocktranslate %}{% endif %}</p>
-      {% else %}
-      <p class="st-split-foot">{% if venue.unit == 'matches' %}{% translate "Sin enfrentamientos todavía" %}{% else %}{% translate "Sin partidos todavía" %}{% endif %}</p>
-      {% endif %}
-    </div>
+    <div class="z-ch-court-half"><h3>{% if forloop.first %}{% translate "En casa" %}{% else %}{% translate "Fuera" context "partidos fuera de casa" %}{% endif %}</h3>{% include 'includes/court_line.html' with r=row %}</div>
     {% endfor %}
   </div>
 </article>

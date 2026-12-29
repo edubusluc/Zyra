@@ -57,7 +57,6 @@ class GameSharePageTests(ClubDataMixin, TestCase):
 
     def test_card_is_on_the_sheet_next_to_the_existing_chart(self):
         res = self.sheet()
-        self.assertContains(res, "Reparto por partidos")
         self.assertContains(res, "Por número de partido")
         self.assertContains(res, "game-share.js")
         share_ctx = res.context["game_share"]
@@ -71,4 +70,4 @@ class GameSharePageTests(ClubDataMixin, TestCase):
     def test_player_without_matches_shows_the_empty_state(self):
         res = self.client.get(reverse("player_statistics"), {"player": self.e.public_id, "season": "2025-2026"})
         self.assertEqual(res.context["game_share"]["state"], "empty")
-        self.assertContains(res, "Reparto por partidos")
+        self.assertContains(res, "Por número de partido")

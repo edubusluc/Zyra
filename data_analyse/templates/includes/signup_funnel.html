@@ -1,0 +1,10 @@
+{% load i18n l10n %}
+{# «Apuntado y alineado»: convocatorias, a cuántas se apunta y en cuántas juega, con la misma escala. Recibe signup_rate (views.signup_summary) y lineup_rate (views.lineup_summary). #}
+{% if signup_rate.total %}
+<ol class="z-ch-funnel">
+  <li><p><b>{% translate "Convocatorias" %}</b></p><div class="is-d" style="width: 100%">{{ signup_rate.total }}</div></li>
+  <li><p><b>{% translate "Se apunta" %}</b> <small>{% blocktranslate with pct=signup_rate.pct %}{{ pct }}% de las convocatorias{% endblocktranslate %}</small></p><div class="is-w2{% if not signup_rate.signed %} is-none{% endif %}" style="width: {% widthratio signup_rate.signed signup_rate.total 100 %}%">{{ signup_rate.signed }}</div></li>
+  {% if lineup_rate.signed %}<li><p><b>{% translate "Juega" %}</b> <small>{% blocktranslate with pct=lineup_rate.pct %}{{ pct }}% de las veces que se apunta{% endblocktranslate %}</small></p><div class="is-w{% if not lineup_rate.aligned %} is-none{% endif %}" style="width: {% widthratio lineup_rate.aligned signup_rate.total 100 %}%">{{ lineup_rate.aligned }}</div></li>{% endif %}
+</ol>
+{% endif %}
+{% if not lineup_rate.signed %}<p class="st-muted mt-3 mb-0">{% translate "Todavía no se ha apuntado a ninguna convocatoria cerrada." %}</p>{% endif %}

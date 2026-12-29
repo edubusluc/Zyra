@@ -1,0 +1,12 @@
+{% load i18n l10n %}
+{# Sets de «Yo»: cada situación con un punto por competición en la misma escala de 0 a 100. Recibe set_compare (views.players_charts). Los roscos se cuentan, sin escala. #}
+<ul class="z-ch-rates">
+  {% for item in set_compare %}
+  <li class="z-ch-rate">
+    <div class="z-ch-rate-head"><b>{{ item.label }}</b>{% include 'includes/stat_tip.html' with tip=item.hint %}
+      <span class="z-ch-rate-value">{% for c in item.comps %}<span><i class="z-dot z-dot--{{ c.code }}" aria-hidden="true"></i><span class="visually-hidden">{{ c.name }}:</span> {% if not c.r.total %}—{% elif item.key == 'bagels' %}{{ c.r.wins }}{% else %}{{ c.r.pct }}%{% endif %}{% if c.r.total %} <small>{% if item.key == 'bagels' %}{% blocktranslate count n=c.r.total %}en {{ n }} set{% plural %}en {{ n }} sets{% endblocktranslate %}{% else %}{% blocktranslate with w=c.r.wins t=c.r.total %}{{ w }} de {{ t }}{% endblocktranslate %}{% endif %}</small>{% endif %}</span>{% endfor %}</span>
+    </div>
+    {% if item.key != 'bagels' %}<div class="z-ch-scale is-thin{% if item.span.close %} is-close{% endif %}" aria-hidden="true"><i class="z-ch-span" style="left: {{ item.span.left|unlocalize }}%; width: {{ item.span.width|unlocalize }}%"></i><i class="z-ch-half"></i>{% for c in item.comps %}{% if c.r.pct is not None %}<i class="z-ch-point z-dot--{{ c.code }}" style="left: {{ c.r.pct|unlocalize }}%"></i>{% endif %}{% endfor %}</div>{% endif %}
+  </li>
+  {% endfor %}
+</ul>

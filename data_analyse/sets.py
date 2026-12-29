@@ -169,6 +169,11 @@ def by_game_number(games):
     return rows
 
 
+def most_played(rows):
+    """Partidos del número más jugado de ``by_game_number`` (1 como mínimo): la escala de las barras de sus filas."""
+    return max(r['played'] for r in rows) or 1
+
+
 def best_and_worst_number(rows, min_games=2):
     """(mejor, peor) fila de ``by_game_number`` con al menos ``min_games`` partidos; None si no hay dos."""
     ranked = [r for r in rows if r['played'] >= min_games]

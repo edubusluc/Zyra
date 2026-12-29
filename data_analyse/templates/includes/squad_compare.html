@@ -1,4 +1,4 @@
-{% load i18n %}{# «Frente a la plantilla»: recibe squad_compare (data_analyse.squad_compare.compare_to_squad) con legend. La barra es decorativa; cada fila lleva su texto para lectores de pantalla. #}
+{% load i18n l10n %}{# «Frente a la plantilla»: recibe squad_compare (data_analyse.squad_compare.compare_to_squad) con legend. El gráfico (un punto por compañero, sin nombre, la media y el jugador) es decorativo; cada fila lleva su texto para lectores de pantalla. #}
 <section aria-labelledby="squad-title" class="st-section" data-level="understand" id="sec-plantilla-comparada">
   <article class="st-card st-squad">
     <div class="st-squad-head">
@@ -9,7 +9,7 @@
       <div class="st-squad-legend" aria-hidden="true">
         <span><i class="st-squad-dot"></i>{{ squad_compare.legend }}</span>
         <span><i class="st-squad-avg"></i>{% translate "Media" %}</span>
-        <span><i class="st-squad-band"></i>{% translate "Plantilla" context "equipo" %}</span>
+        <span><i class="st-squad-mate"></i>{% translate "Compañeros" %}</span>
       </div>
     </div>
     <ul class="st-squad-rows">
@@ -35,11 +35,11 @@
           <span class="st-squad-delta is-{{ r.tone }}">{{ r.arrow }} {{ r.delta }}</span>
         </div>
         <div class="st-squad-track" aria-hidden="true">
-          <span class="st-squad-range" style="left: {{ r.pos_low }}%; width: {{ r.range_width }}%"></span>
-          <span class="st-squad-mean" style="left: {{ r.pos_mean }}%"></span>
-          <span class="st-squad-me" style="left: {{ r.pos_me }}%"></span>
+          {% for x in r.spread.others %}<i style="left: {{ x|unlocalize }}%"></i>{% endfor %}
+          <span class="st-squad-mean" style="left: {{ r.spread.mean|unlocalize }}%"></span>
+          <span class="st-squad-me" style="left: {{ r.spread.me|unlocalize }}%"></span>
         </div>
-        <div class="st-squad-scale" aria-hidden="true">
+        <div class="st-squad-scale" aria-hidden="true" style="--mean: {{ r.spread.mean|unlocalize }}%">
           <span>{% translate "mín." %} <b>{{ r.low }}</b></span><span>{% translate "media" %} <b>{{ r.mean }}</b></span><span>{% translate "máx." %} <b>{{ r.high }}</b></span>
         </div>
         <span class="st-sr">{{ r.reader }}</span>

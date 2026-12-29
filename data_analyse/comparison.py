@@ -48,7 +48,7 @@ def set_situation_rows(st):
     rows = []
     for key, label, hint in SET_ROWS:
         situation = bagels_situation(st) if key == 'bagels' else st[key]
-        rows.append((label, hint, dict(situation, unit=SET_UNITS[key], empty=not situation['total'])))
+        rows.append((label, hint, dict(situation, key=key, unit=SET_UNITS[key], empty=not situation['total'])))
     return rows if any(not r['empty'] for _l, _h, r in rows) else []
 
 
@@ -88,15 +88,105 @@ def trend(rows):
     return {'labels': [r['season'] for r in valid], 'pct': [r['pct'] for r in valid], 'played': [r['played'] for r in valid]}
 
 
+def _css(value):
+    """Número con punto decimal, apto para CSS y SVG en cualquier idioma."""
+    return f"{value:.2f}"
+
+
+def _center(i, n):
+    """Centro de la columna ``i`` de ``n`` columnas iguales, en % del ancho."""
+    return 100 * (i + .5) / n
+
+
+# Parte mínima de la barra más alta para que su cifra quepa dentro.
+INSIDE = .3
+
+
+def season_chart(rows):
+    """
+    «Temporada a temporada» de las fichas de jugador y pareja: el % de victorias y, en el mismo eje, los partidos
+    ganados (hacia arriba) y perdidos (hacia abajo). ``rows``: temporadas ascendentes con ``season``, ``played``,
+    ``wins``, ``losses`` y ``pct``. Salen todas las temporadas: las que tienen menos de ``MIN_TREND_GAMES`` partidos
+    llevan ``few`` (punto hueco) y sus tramos de línea, ``dotted``.
+
+    Devuelve ``{'cols', 'links'}``: ``cols`` son las filas con ``y`` (altura del punto), ``won_height`` y
+    ``lost_height`` (% de la barra más alta) y ``won_in``/``lost_in`` (la cifra cabe dentro); ``links``, los tramos
+    (``x1``, ``y1``, ``x2``, ``y2``, en % del lienzo). None sin temporadas.
+    """
+    if not rows:
+        return None
+    top = max(max(r['wins'], r['losses']) for r in rows) or 1
+    cols = [{**r, 'y': _css(100 - r['pct']), 'few': not is_reliable(r['played']),
+             'won_height': _css(100 * r['wins'] / top), 'lost_height': _css(100 * r['losses'] / top),
+             'won_in': r['wins'] >= INSIDE * top, 'lost_in': r['losses'] >= INSIDE * top} for r in rows]
+    links = [{'x1': _css(_center(i, len(cols))), 'y1': a['y'], 'x2': _css(_center(i + 1, len(cols))), 'y2': b['y'],
+              'dotted': a['few'] or b['few']} for i, (a, b) in enumerate(zip(cols, cols[1:]))]
+    return {'cols': cols, 'links': links}
+
+
+def score_chart(labels, scores):
+    """
+    «Puntos SNP por temporada»: ``{'cols', 'line'}`` con una columna por temporada (``season``, ``score``, ``change``
+    respecto a la anterior, None en la primera, e ``y``, su altura entre el menor y el mayor) y los puntos de la línea.
+    None con menos de dos temporadas.
+    """
+    if len(scores) < 2:
+        return None
+    low, high = min(scores), max(scores)
+    span = high - low
+    cols = [{'season': season, 'score': score, 'change': round(score - scores[i - 1]) if i else None,
+             'y': _css(100 * (high - score) / span if span else 50)}
+            for i, (season, score) in enumerate(zip(labels, scores))]
+    return {'cols': cols, 'line': ' '.join(f"{_css(_center(i, len(cols)))},{c['y']}" for i, c in enumerate(cols))}
+
+
+# Diferencia (en puntos de %) por debajo de la cual dos puntos de una misma escala se separan para que se vean los dos.
+OVERLAP = 5
+
+
+def season_lines(labels, comps, values, extra):
+    """
+    Gráfico de líneas por temporada de «Yo», una línea por competición. ``values[c][i]`` es el % (o None) de la
+    competición ``c`` en la temporada ``i`` y ``extra[c][i]``, los datos que se añaden a su detalle.
+
+    Devuelve ``{'cols', 'lines'}``: cada columna lleva ``season`` y ``marks`` (una por competición: ``code``, ``name``,
+    ``value``, ``y``, ``close``, si se pisa con otra, y lo de ``extra``); cada línea, ``code`` y ``points``.
+    """
+    n = len(labels)
+    cols = []
+    for i, season in enumerate(labels):
+        shown = [v[i] for v in values if v[i] is not None]
+        close = len(shown) > 1 and max(shown) - min(shown) < OVERLAP
+        cols.append({'season': season, 'marks': [
+            {**extra[c][i], 'code': comp['code'], 'name': comp['name'], 'value': values[c][i], 'close': close,
+             'y': None if values[c][i] is None else _css(100 - values[c][i])} for c, comp in enumerate(comps)]})
+    lines = [{'code': comp['code'], 'points': ' '.join(
+        f"{_css(_center(i, n))},{_css(100 - v)}" for i, v in enumerate(values[c]) if v is not None)}
+        for c, comp in enumerate(comps)]
+    return {'cols': cols, 'lines': lines}
+
+
+def dumbbell(comps):
+    """
+    Una situación de set con todas las competiciones en la misma escala de 0 a 100: ``{'left', 'width', 'close'}`` del
+    tramo que une los puntos (``close``: casi iguales, se colocan uno sobre otro). ``comps``: dicts con ``r['pct']``.
+    """
+    pcts = [c['r']['pct'] for c in comps if c['r']['pct'] is not None]
+    if not pcts:
+        return {'left': 0, 'width': 0, 'close': False}
+    low, high = min(pcts), max(pcts)
+    return {'left': low, 'width': high - low, 'close': len(pcts) > 1 and high - low < OVERLAP}
+
+
 def partner_rows(affinity, limit=None):
     """
     Compañeros para la lista «Compañeros» de la ficha: los que siguen en el equipo, con su balance y su % real de
     victorias (la afinidad suavizada solo ordena a igualdad de partidos). Más partidos primero, así que el
     primero es la pareja habitual del encabezado. ``affinity``: salida de ``degree_of_affinity``.
-    Cada fila añade ``pct`` a lo que ya trae; ``best``/``worst`` marcan el mejor y el peor % entre quienes
+    Cada fila añade ``pct`` y ``pips`` (un valor por partido, True los ganados) a lo que ya trae; ``best``/``worst`` marcan el mejor y el peor % entre quienes
     tienen ``MIN_TREND_GAMES`` partidos o más (si hay al menos dos).
     """
-    rows = [dict(a, pct=_share(a['wins'], a['games'])) for a in affinity if a.get('in_team')]
+    rows = [dict(a, pct=_share(a['wins'], a['games']), pips=[True] * a['wins'] + [False] * a['losses']) for a in affinity if a.get('in_team')]
     rows.sort(key=lambda r: (-r['games'], -r['affinity'], r['name']))
     valid = [r for r in rows if is_reliable(r['games'])]
     if len(valid) >= 2:
