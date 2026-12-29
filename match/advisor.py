@@ -169,11 +169,9 @@ class PairForm:
     def complementary(self):
         """1 si es una pareja derecha + revés, -1 si los dos juegan del mismo lado, 0 en otro caso."""
         positions = {self.a.player.position, self.b.player.position}
-        if positions == {"Derecha", "Revés"}:
-            return 1
-        if len(positions) == 1 and positions <= {"Derecha", "Revés"}:
-            return -1  # dos jugadores del mismo lado
-        return 0
+        if not positions <= {"Derecha", "Revés"}:
+            return 0  # «Mixto» o sin indicar
+        return 1 if len(positions) == 2 else -1  # -1: dos jugadores del mismo lado
 
     @property
     def strength(self):

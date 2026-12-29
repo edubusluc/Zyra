@@ -98,7 +98,7 @@
   // (no mientras el indicador se desliza: al cargar la fuente se cortaría la animación)
   function relayout() { bars.forEach(function (bar) { if (!bar.moving) settle(bar, true); }); }
   window.addEventListener('resize', relayout);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+  if (document.fonts) document.fonts.ready.then(relayout).catch(function () { /* sin fuentes: se queda como está */ });
 
   init();
   // nav.js se carga justo tras la cabecera: la barra inferior aún no existe, se prepara al terminar el HTML
