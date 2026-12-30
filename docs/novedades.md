@@ -8,7 +8,7 @@ añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la docume
 - **Partidos y sets** (Equipo, ficha del jugador, «Yo» y pareja): tres tarjetas en vez de dos. «Por número de partido» va a todo el ancho, también con anillo en Equipo, donde reparte los partidos ganados. «Set a set» es nueva: cuántos primeros, segundos y terceros sets se ganan. «Análisis de sets» conserva las situaciones; el set decisivo es ahora la columna del tercero.
 - **Convocatorias** (Equipo, ficha y «Yo»): quien no está en la lista se separa según lo que respondió: «Sí», pendiente, «No» o sin respuesta. En Equipo cada columna dice además cuántos juegan. Los nombres de quienes dijeron «Sí» y se quedaron fuera solo los ven capitán y gestores, y las respuestas de un jugador, solo él y quien gestiona.
 - **Puntos SNP** (ficha): una curva con cada actualización, los partidos jugados entre una y otra y el puesto en el equipo. Con todas las temporadas es continua y cada una lleva su resumen. Sustituye a «Puntos SNP por temporada».
-- **Parejas:** «Mapa de parejas» para capitán y gestores, con lo que ha hecho cada pareja de la plantilla y las que faltan por probar. En móvil se elige un jugador.
+- **Parejas:** «Mapa de parejas» para capitán y gestores, con lo que ha hecho cada pareja de la plantilla y las que faltan por probar. En móvil se elige un jugador. Los nombres largos se leen enteros.
 - **Yo, todas las competiciones:** primero «Local y visitante» y «Convocatorias», después los sets y al final los gráficos por temporadas.
 
 ## 30/12/2026 · «Mi forma» alineada y convocatorias por meses
