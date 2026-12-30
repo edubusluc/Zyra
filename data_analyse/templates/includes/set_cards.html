@@ -1,0 +1,12 @@
+{% load i18n %}
+{# Las dos tarjetas de sets de Equipo, ficha del jugador y pareja. Recibe set_columns (data_analyse.sets.by_set) y rows (data_analyse.comparison.set_situation_rows). #}
+{% if set_columns %}
+<article class="st-card z-ch-setcard">
+  <h3 class="st-card-title">{% translate "Set a set" %}</h3>
+  {% include 'includes/set_columns.html' with cols=set_columns %}
+</article>
+{% endif %}
+<article class="st-card z-ch-setcard">
+  <h3 class="st-card-title">{% translate "Análisis de sets" %}</h3>
+  {% include 'includes/set_situations.html' %}
+</article>

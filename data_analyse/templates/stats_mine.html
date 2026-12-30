@@ -36,16 +36,7 @@
       <ul class="z-comp-legend z-comp-legend--dots" aria-label="{% translate 'Competiciones' %}">
         {% for c in spaces_chart.comps %}<li><i class="z-dot z-dot--{{ c.code }}" aria-hidden="true"></i> {{ c.name }}</li>{% endfor %}
       </ul>
-      <div class="z-ch-split-row">
-        <article class="st-card">
-          <h3 class="st-card-title">{% translate "Sets" %}</h3>
-          {% if set_compare %}
-          {% include 'includes/set_compare.html' %}
-          {% else %}
-          <p class="st-muted st-nodata">{% translate "Todavía no hay resultados set a set." %}</p>
-          {% endif %}
-        </article>
-        <div class="z-ch-stack-col">
+      <div class="st-row st-row--pair">
         {% if has_local or has_visiting %}
         <section class="st-card">
           <h3 class="st-card-title">{% translate "Local y visitante" %}</h3>
@@ -58,18 +49,40 @@
         {% if spaces_chart.attendance.labels %}
         <section class="st-card">
           <h3 class="st-card-title">{% translate "Convocatorias" %}</h3>
-          <ul class="z-ch-legend">
-            <li><i class="is-w"></i>{% translate "Jugaste" %}</li>
-            <li><i class="is-w2"></i>{% translate "Te apuntaste y no jugaste" %}</li>
-            <li><i class="is-off"></i>{% translate "No te apuntaste" %}</li>
-          </ul>
+          {% include 'includes/calls_legend.html' with answers=missed_answers missed=1 you=True %}
           {% for c in comp_calls %}{% if c.calls.total %}{% include 'includes/calls_card.html' with code=c.code name=c.name calls=c.calls lineup=c.lineup %}{% endif %}{% endfor %}
         </section>
         {% endif %}
-        </div>
       </div>
-      {% if spaces_chart.years.labels or spaces_chart.attendance.labels|length > 1 %}
-      <div class="st-row st-row--pair mt-3">
+    </section>
+
+    {% if set_compare %}
+    <section aria-labelledby="mine-sets-title" class="st-section" data-level="understand">
+      <h2 class="st-section-title" id="mine-sets-title">{% translate "Sets" %}</h2>
+      <div class="st-row st-row--pair">
+        <article class="st-card z-ch-setcard is-mine">
+          <h3 class="st-card-title">{% translate "Set a set" %}</h3>
+          <div class="z-ch-sets-duel">
+            {% for c in set_columns %}{% if c.rows %}
+            <div>
+              <p class="z-ch-sets-comp"><i class="z-dot z-dot--{{ c.code }}" aria-hidden="true"></i>{{ c.name }}</p>
+              {% include 'includes/set_columns.html' with cols=c.rows name=c.name %}
+            </div>
+            {% endif %}{% endfor %}
+          </div>
+        </article>
+        <article class="st-card z-ch-setcard" style="--comps: {{ spaces_chart.comps|length }}">
+          <h3 class="st-card-title">{% translate "Análisis de sets" %}</h3>
+          {% include 'includes/set_compare.html' %}
+        </article>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if spaces_chart.years.labels or spaces_chart.attendance.labels|length > 1 %}
+    <section aria-labelledby="mine-seasons-title" class="st-section" data-level="understand">
+      <h2 class="st-section-title" id="mine-seasons-title">{% translate "Por temporadas" %}</h2>
+      <div class="st-row st-row--pair">
         {% if spaces_chart.years.labels %}
         <section class="st-card">
           <h3 class="st-card-title">{% translate "% de victorias por temporada" %}</h3>
@@ -100,8 +113,8 @@
         </section>
         {% endif %}
       </div>
-      {% endif %}
     </section>
+    {% endif %}
 </div>
 <script src="{% static 'js/charts.js' %}"></script>
 <script src="{% static 'js/stats-tips.js' %}"></script>

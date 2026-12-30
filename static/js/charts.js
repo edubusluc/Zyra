@@ -1,6 +1,6 @@
 // Gráficos de Estadísticas e «Inicio»: se elige una columna, un partido o una temporada (ratón, toque o flechas) y su
 // detalle sale debajo. La plantilla ya trae todo dibujado: aquí solo se cambia cuál está elegido.
-// Contenedor [data-chart]; dentro, un botón [data-chart-item] por elemento y su [data-chart-detail], en el mismo orden.
+// Contenedor [data-chart] (con «first» empieza por el primero en vez de por el último); dentro, un botón [data-chart-item] por elemento y su [data-chart-detail], en el mismo orden.
 (function () {
   const STEP = { ArrowRight: 1, ArrowLeft: -1 };
 
@@ -36,10 +36,20 @@
         items[next].focus();
       });
     });
-    choose(items.length - 1);
+    choose(chart.dataset.chart === 'first' ? 0 : items.length - 1);
   }
 
   document.querySelectorAll('[data-chart]').forEach(setup);
+
+  // Botones que cambian lo que se ve en la misma tarjeta: el n.º n enseña el [data-panel] n.º n.
+  document.querySelectorAll('[data-switch]').forEach((box) => {
+    const buttons = Array.from(box.querySelectorAll('.z-ch-switch button'));
+    const panels = Array.from(box.querySelectorAll('[data-panel]'));
+    buttons.forEach((button, i) => button.addEventListener('click', () => {
+      buttons.forEach((other, k) => other.setAttribute('aria-pressed', String(k === i)));
+      panels.forEach((panel, k) => { panel.hidden = k !== i; });
+    }));
+  });
 
   // Con muchas temporadas las columnas se deslizan (de derecha a izquierda): el borde se difumina mientras queden anteriores.
   document.querySelectorAll('.z-ch-scroll').forEach((scroller) => {

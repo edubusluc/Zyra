@@ -7,5 +7,5 @@
     <span><b>{{ calls.signed }}</b><small>{% if code %}{% translate "te apuntaste" %}{% else %}{% translate "se apunta" %}{% endif %} · {{ calls.pct }}%</small></span>
     <span><b>{{ lineup.aligned }}</b><small>{% if code %}{% translate "jugaste" %}{% else %}{% translate "juega" %}{% endif %}{% if lineup.pct is not None %} · {{ lineup.pct }}%{% endif %}</small></span>
   </p>
-  {% split_bar 'is-w' lineup.aligned 'is-w2' lineup.benched 'is-off' calls.missed %}
+  {% if calls.answers %}{% split_bar 'is-w' lineup.aligned 'is-w2' lineup.benched 'is-d' calls.answers.yes 'is-p' calls.answers.maybe 'is-no' calls.answers.no 'is-off' calls.answers.none %}{% else %}{% split_bar 'is-w' lineup.aligned 'is-w2' lineup.benched 'is-off' calls.missed %}{% endif %}
 </div>

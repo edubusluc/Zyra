@@ -1,6 +1,6 @@
 {% load i18n l10n %}
-{# «Por número de partido» de la ficha del jugador (solo SNP): el anillo dice cuánto juega en cada número y cada fila, cómo le va. Recibe game_share (data_analyse.game_share.game_share: state, total, circumference, single, segments), game_numbers y game_top. El anillo es decorativo; static/js/game-share.js resalta el sector de la fila. #}
-{% translate "Partidos jugados en cada número de partido de la alineación SNP, con la temporada y el tipo elegidos." as tip_text %}
+{# «Por número de partido» de la ficha del jugador y de Equipo (solo SNP): el anillo dice cuánto juega en cada número (con won_share, en Equipo, de qué números salen los partidos ganados) y cada fila, cómo le va. Recibe game_share (data_analyse.game_share.game_share: state, total, circumference, single, segments), game_numbers y game_top. El anillo es decorativo; static/js/game-share.js resalta el sector de la fila. #}
+{% if won_share %}{% translate "El anillo reparte los partidos ganados entre los cinco números y cada fila es el balance de ese número. Las parejas se alinean por puntos SNP." as tip_text %}{% else %}{% translate "Partidos jugados en cada número de partido de la alineación SNP, con la temporada y el tipo elegidos." as tip_text %}{% endif %}
 <article class="st-card st-card--gshare">
   <span class="z-comp-badge z-comp-badge--snp st-only">{% translate "Solo SNP" %}</span>
   <h3 class="st-card-title">{% translate "Por número de partido" %}{% include 'includes/stat_tip.html' with tip=tip_text %}</h3>
@@ -15,8 +15,8 @@
         {% endif %}
       </svg>
       <div class="st-gs-mid" data-gs-mid>
-        {% if game_share.total %}<b>{{ game_share.total }}</b><small>{% blocktranslate count n=game_share.total %}partido{% plural %}partidos{% endblocktranslate %}</small>
-        {% else %}<b>—</b><small>{% translate "Sin partidos todavía" %}</small>{% endif %}
+        {% if game_share.total %}<b>{{ game_share.total }}</b><small>{% if won_share %}{% blocktranslate count n=game_share.total context "recuento" %}ganado{% plural %}ganados{% endblocktranslate %}{% else %}{% blocktranslate count n=game_share.total %}partido{% plural %}partidos{% endblocktranslate %}{% endif %}</small>
+        {% else %}<b>—</b><small>{% if won_share %}{% translate "Sin victorias todavía" %}{% else %}{% translate "Sin partidos todavía" %}{% endif %}</small>{% endif %}
       </div>
     </div>
     <ul class="z-ch-games">

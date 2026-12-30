@@ -1,0 +1,57 @@
+{% load i18n l10n zyra_format %}
+{# «Puntos SNP» de la ficha: cada actualización de puntos con el puesto en el equipo y los partidos jugados desde la anterior. Con todas las temporadas, una curva continua y el resumen de cada una al lado. Recibe snp_curve (data_analyse.snp_curve.snp_curve). Los botones Puntos y Puesto cambian de curva ([data-switch], static/js/charts.js). #}
+<span class="z-comp-badge z-comp-badge--snp st-only">{% translate "Solo SNP" %}</span>
+<h3 class="st-card-title">{% translate "Puntos SNP" %}{% if not snp_curve.seasons %} · {{ snp_curve.season }}{% endif %}</h3>
+<p class="z-ch-big"><strong>{{ snp_curve.score|snp_points }}</strong>
+  <span>{% if snp_curve.change %}{% if snp_curve.change > 0 %}<b class="st-up">▲ {{ snp_curve.change|snp_points }}</b>{% else %}<b class="st-down">▼ {{ snp_curve.change|abs_points }}</b>{% endif %}
+  {% if snp_curve.seasons %}{% blocktranslate with season=snp_curve.first_season %}desde {{ season }}{% endblocktranslate %}{% else %}{% translate "desde el inicio" %}{% endif %} · {% endif %}{% blocktranslate with n=snp_curve.rank %}{{ n }}.º del equipo{% endblocktranslate %}{% if snp_curve.first_rank != snp_curve.rank %}, {% blocktranslate with n=snp_curve.first_rank %}empezó {{ n }}.º{% endblocktranslate %}{% endif %}</span></p>
+<div class="z-snp{% if snp_curve.seasons %} is-all{% endif %}">
+  <div data-switch>
+    <div class="z-ch-switch" role="group" aria-label="{% translate 'Qué enseña el gráfico' %}">
+      {% for mode in snp_curve.modes %}<button type="button" class="st-chip" aria-pressed="{{ forloop.first|yesno:'true,false' }}">{{ mode.name }}</button>{% endfor %}
+    </div>
+    {% for mode in snp_curve.modes %}
+    <div data-chart data-panel{% if not forloop.first %} hidden{% endif %} style="--n: {{ snp_curve.size|unlocalize }}">
+      <div class="z-ch-scroll"><div class="z-ch-plot is-weeks{% if snp_curve.seasons %} is-long{% endif %}" role="group" aria-label="{% blocktranslate with name=mode.name %}{{ name }} en cada actualización{% endblocktranslate %}">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polyline class="z-ch-line is-lime" points="{{ mode.line }}" vector-effect="non-scaling-stroke"/></svg>
+        {% for r in mode.rows %}
+        <button type="button" class="z-ch-season {{ r.edge }}{% if r.new_season %} is-start{% endif %}" data-chart-item aria-pressed="{{ forloop.last|yesno:'true,false' }}" aria-label="{{ r.date|date_day }}: {% blocktranslate with p=r.score|snp_points n=r.rank %}{{ p }} puntos, {{ n }}.º del equipo{% endblocktranslate %}">
+          <span class="z-ch-zone"><i class="z-ch-mark is-w" style="top: {{ r.y }}%"></i><b style="top: {{ r.y }}%">{% if mode.key == 'rank' %}{% blocktranslate with n=r.rank %}{{ n }}.º{% endblocktranslate %}{% else %}{{ r.score|snp_points }}{% endif %}</b></span>
+          <span class="z-ch-week">{% for g in r.games %}<i class="{% if g.won %}is-w{% else %}is-l{% endif %}"></i>{% endfor %}</span>
+          {% if snp_curve.seasons and forloop.first or r.new_season %}<span class="z-snp-tag">{{ r.season|season_short }}</span>{% endif %}
+          <span class="z-ch-label">{% if r.month %}{{ r.date|date:"b" }}{% endif %}</span>
+        </button>
+        {% endfor %}
+      </div></div>
+      <ul class="z-ch-legend">
+        <li><i class="is-w"></i>{% translate "Partido ganado" %}</li>
+        <li><i class="is-l"></i>{% translate "Partido perdido" %}</li>
+      </ul>
+      <div class="z-ch-details" aria-live="polite">
+        {% for r in mode.rows %}
+        <div class="z-ch-detail" data-chart-detail{% if not forloop.last %} hidden{% endif %}>
+          <b class="z-ch-figure">{{ r.score|snp_points }}</b>
+          <p><strong>{% if r.change is None %}{% translate "Primera actualización" %}{% elif r.change > 0 %}<span class="st-up">▲ {{ r.change|snp_points }}</span>{% elif r.change < 0 %}<span class="st-down">▼ {{ r.change|abs_points }}</span>{% else %}{% translate "Sin cambios" %}{% endif %} · {% blocktranslate with n=r.rank %}{{ n }}.º del equipo{% endblocktranslate %}</strong>
+          <small>{{ r.date|date_day }}{% for g in r.games %} · {% if g.won %}{% blocktranslate with rival=g.rival %}Ganó ante {{ rival }}{% endblocktranslate %}{% else %}{% blocktranslate with rival=g.rival %}Perdió ante {{ rival }}{% endblocktranslate %}{% endif %}{% endfor %}</small></p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% if snp_curve.seasons %}
+  <ul class="z-snp-seasons">
+    {% for s in snp_curve.seasons %}
+    <li>
+      <p><strong>{{ s.season }}</strong>{% if s.current %}<small>{% translate "en curso" %}</small>{% endif %}</p>
+      <p class="z-snp-end"><b>{{ s.score|snp_points }}</b>{% if s.change > 0 %}<span class="st-up">▲ {{ s.change|snp_points }}</span>{% elif s.change < 0 %}<span class="st-down">▼ {{ s.change|abs_points }}</span>{% endif %}</p>
+      <dl>
+        <div><dt>{% translate "Máximo" %}</dt><dd>{{ s.top|snp_points }}</dd></div>
+        <div><dt>{% translate "Mejor puesto" %}</dt><dd>{% blocktranslate with n=s.best_rank %}{{ n }}.º{% endblocktranslate %}</dd></div>
+        <div><dt>{% if s.current %}{% translate "Puesto ahora" %}{% else %}{% translate "Acabó" %}{% endif %}</dt><dd>{% blocktranslate with n=s.rank %}{{ n }}.º{% endblocktranslate %}</dd></div>
+      </dl>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>

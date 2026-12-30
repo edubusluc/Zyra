@@ -87,15 +87,12 @@
 
       <section aria-labelledby="clutch-title" class="st-section" data-level="compare">
         <h2 class="st-section-title" id="clutch-title">{% if league %}{% translate "Sets y fases finales" %}{% else %}{% translate "Partidos y sets" %}{% endif %}</h2>
-        <div class="st-row st-row--pair{% if not league and current_club.rules.ordered_pairs %} z-ch-row{% endif %}">
-          {% if not league and current_club.rules.ordered_pairs %}
-          {% include 'includes/game_share.html' %}
-          {% endif %}
-          <article class="st-card">
-            <h3 class="st-card-title">{% translate "Sets" %}</h3>
-            {% include 'includes/set_situations.html' with rows=clutch_rows %}
-          </article>
-          {% if finals_eligibility %}
+        {% if not league and current_club.rules.ordered_pairs %}{% include 'includes/game_share.html' %}{% endif %}
+        <div class="st-row st-row--pair">
+          {% include 'includes/set_cards.html' with rows=clutch_rows %}
+        </div>
+        {% if finals_eligibility %}
+        <div class="st-row st-row--pair">
           <article class="st-card st-card--slim">
             <span class="z-comp-badge z-comp-badge--lapi st-only">{% translate "Solo LAPI" %}</span>
             {% blocktranslate asvar tip_text with n=finals_eligibility.minimum %}Reglamento 8.2: mínimo {{ n }} enfrentamientos de liga.{% endblocktranslate %}
@@ -106,24 +103,20 @@
               <small>{% blocktranslate with n=finals_eligibility.played total=finals_eligibility.total %}Ha jugado {{ n }} de {{ total }} jornadas de liga.{% endblocktranslate %}</small></p>
             </div>
           </article>
-          {% endif %}
         </div>
+        {% endif %}
       </section>
 
-      {% if partners or snp_by_season %}
+      {% if partners or snp_curve %}
       <section aria-labelledby="att-title" class="st-section" data-level="compare">
-        <h2 class="st-section-title" id="att-title">{% if not snp_by_season %}{% translate "Compañeros" %}{% elif partners %}{% translate "Compañeros y puntos SNP" %}{% else %}{% translate "Puntos SNP" %}{% endif %}</h2>
-        <div class="st-row st-row--pair">
-          {% if snp_by_season %}
-          <article class="st-card">
-            <span class="z-comp-badge z-comp-badge--snp st-only">{% translate "Solo SNP" %}</span>
-            <h3 class="st-card-title">{% translate "Puntos SNP por temporada" %}</h3>
-            {% include 'includes/score_chart.html' %}
-          </article>
+        <h2 class="st-section-title" id="att-title">{% if not snp_curve %}{% translate "Compañeros" %}{% elif partners %}{% translate "Compañeros y puntos SNP" %}{% else %}{% translate "Puntos SNP" %}{% endif %}</h2>
+        <div class="st-row{% if snp_curve.seasons %} is-wide{% else %} st-row--pair{% endif %}">
+          {% if snp_curve %}
+          <article class="st-card">{% include 'includes/snp_curve.html' %}</article>
           {% endif %}
           {% if partners %}
           <article class="st-card">
-            {% if snp_by_season %}<h3 class="st-card-title">{% translate "Compañeros" %}</h3>{% endif %}
+            {% if snp_curve %}<h3 class="st-card-title">{% translate "Compañeros" %}</h3>{% endif %}
             {% include 'includes/partners.html' %}
           </article>
           {% endif %}

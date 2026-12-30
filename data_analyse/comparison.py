@@ -122,22 +122,6 @@ def season_chart(rows):
     return [{**r, 'few': not is_reliable(r['played'])} for r in rows]
 
 
-def score_chart(labels, scores):
-    """
-    «Puntos SNP por temporada»: ``{'cols', 'line'}`` con una columna por temporada (``season``, ``score``, ``change``
-    respecto a la anterior, None en la primera, e ``y``, su altura entre el menor y el mayor) y los puntos de la línea.
-    None con menos de dos temporadas.
-    """
-    if len(scores) < 2:
-        return None
-    low, high = min(scores), max(scores)
-    span = high - low
-    cols = [{'season': season, 'score': score, 'change': round(score - scores[i - 1]) if i else None,
-             'y': _css(100 * (high - score) / span if span else 50)}
-            for i, (season, score) in enumerate(zip(labels, scores))]
-    return {'cols': cols, 'line': ' '.join(f"{_css(_center(i, len(cols)))},{c['y']}" for i, c in enumerate(cols))}
-
-
 # Diferencia (en puntos de %) por debajo de la cual dos puntos de una misma escala se separan para que se vean los dos.
 OVERLAP = 5
 

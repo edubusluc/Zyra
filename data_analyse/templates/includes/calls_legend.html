@@ -1,0 +1,15 @@
+{% load i18n %}
+{# Leyenda de las barras de calls_card.html: jugadas, apuntadas sin jugar y, si no estuvo en la convocatoria, lo que respondió. Recibe answers (data_analyse.attendance.answers_of), you (en «Yo», en segunda persona) y missed (cuántas en las que no estuvo). #}
+<ul class="z-ch-legend">
+  <li><i class="is-w"></i>{% if you %}{% translate "Jugaste" %}{% else %}{% translate "Juega" %}{% endif %}</li>
+  <li><i class="is-w2"></i>{% if you %}{% translate "Te apuntaste y no jugaste" %}{% else %}{% translate "Se apunta y no juega" %}{% endif %}</li>
+  {% if answers %}
+  {% if missed %}<li class="z-ch-out">{% if you %}{% translate "No te apuntaste:" %}{% else %}{% translate "No se apunta:" %}{% endif %}</li>{% endif %}
+  {% if answers.yes %}<li><i class="is-d"></i>{% if you %}{% translate "Dijiste «Sí»" %}{% else %}{% translate "Dijo «Sí»" %}{% endif %}</li>{% endif %}
+  {% if answers.maybe %}<li><i class="is-p"></i>{% translate "Pendiente" %}</li>{% endif %}
+  {% if answers.no %}<li><i class="is-no"></i>{% if you %}{% translate "Dijiste «No»" %}{% else %}{% translate "Dijo «No»" %}{% endif %}</li>{% endif %}
+  {% if answers.none %}<li><i class="is-off"></i>{% translate "Sin respuesta" %}</li>{% endif %}
+  {% else %}
+  <li><i class="is-off"></i>{% translate "No se apunta" %}</li>
+  {% endif %}
+</ul>

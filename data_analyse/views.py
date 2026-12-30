@@ -31,9 +31,10 @@ from . import pairs as pair_stats
 from . import rivals as rival_stats
 from . import records
 from . import comparison, player_card, roster_table, squad_compare, team_card
-from .attendance import signup_attendance
+from .attendance import answers_of, attendance_card
 from .game_share import game_share
-from .sets import by_game_number, filled_of, most_played, own_sets, set_stats
+from .snp_curve import snp_curve
+from .sets import by_game_number, by_set, filled_of, most_played, own_sets, set_stats
 
 def _zero_state(request, title):
     """
@@ -444,7 +445,7 @@ def team_statistics(request):
     }
     context.update(team_extra_context(request.club, selected_season, match_type, log))
     context.update(roster_context(request, squad, log, selected_season, match_type, context['snp']))
-    context['attendance'] = signup_attendance(request.club, selected_season, match_type)
+    context['attendance'] = attendance_card(request.club, selected_season, match_type, names=request.membership.can_manage)
     context['balance'] = team_card.balance_rows(column_chart_data, squad)
     context.update(team_card_context(request.club, selected_season, match_type, context))
 
@@ -534,7 +535,8 @@ def players_charts(players, logs, season, match_type):
     cada jugador de ``players`` (build_game_log, ya filtrados por temporada).
 
     Devuelve ``set_rows`` (cada situación de sets con el % de cada competición), ``set_compare`` (las que tienen casos, para
-    la tarjeta de stats_mine.html) y ``spaces_chart``: competiciones, % de victorias como local y como visitante,
+    la tarjeta de stats_mine.html), ``set_columns`` (primer, segundo y tercer set de cada competición), ``comp_calls`` y
+    ``missed_answers`` (qué respondió cuando no estuvo en la convocatoria) y ``spaces_chart``: competiciones, % de victorias como local y como visitante,
     partidos ganados por temporada (sin temporada elegida) y % de convocatorias en las que se apuntó
     por temporada (con una temporada elegida, solo esa: se dibuja con barras).
     """
@@ -573,11 +575,12 @@ def players_charts(players, logs, season, match_type):
                 present[key] = present.get(key, 0) + value
             for key, value in t.items():
                 total[key] = total.get(key, 0) + value
+        missed = [answers_of(player, season, match_type) for player in group["players"]]
         if season:
             present, total, aligned = ({season: d.get(season, 0)} for d in (present, total, aligned))
         attendance.append({s: {"pct": round(present.get(s, 0) / n * 100), "signed": present.get(s, 0), "total": n}
                            for s, n in total.items() if n})
-        comp_calls.append({"code": code, "name": str(first.rules.name), "calls": signup_summary(present, total),
+        comp_calls.append({"code": code, "name": str(first.rules.name), "calls": {**signup_summary(present, total), "answers": {key: sum(m[key] for m in missed) for key in missed[0]}},
                            "lineup": lineup_summary(present, aligned)})
 
     # Las mismas situaciones de set que en Equipo, Jugador y Pareja (data_analyse.comparison.SET_ROWS).
@@ -607,7 +610,9 @@ def players_charts(players, logs, season, match_type):
     return {
         "set_rows": set_rows,
         "comp_calls": comp_calls,
+        "missed_answers": {key: sum(c["calls"]["answers"][key] for c in comp_calls) for key in ("yes", "maybe", "no", "none")},
         "set_compare": set_compare,
+        "set_columns": [{**c, "rows": by_set(g["log"])} for c, g in zip(comps, groups.values())],
         "sets_played": any(st["played"] for st in sets_by_comp),
         "venue_notes": venue_notes,
         "has_local": any(r["won"] or r["lost"] for r in local),
@@ -679,6 +684,8 @@ def team_extra_context(club, season, match_type, log):
     snp = records.snp_ranking(club, season or current_season())
     return {
         'game_numbers': numbers,
+        'game_share': game_share(numbers, key='wins'),
+        'set_columns': by_set(log),
         'game_top': most_played(numbers),
         'set_stats': set_stats(log),
         'records': records.team_records(club, season, match_type, log),
@@ -1167,17 +1174,18 @@ def _player_page(request, player_id, history=False):
             'aligned': aligned.get(selected_season, 0),
         })
 
-    # Puntos SNP de la temporada elegida (o de la actual), uno por actualización semanal
-    snp_season = selected_season or current_season()
-    snp_history = list(player.snp_history.filter(season=snp_season))
-
     clutch = set_stats(season_log)
     affinity = degree_of_affinity(player, match_type, selected_season)
     snp_updated = player.snp_history.order_by('-date').values_list('date', flat=True).first()
-    snp_seasons = player_card.snp_by_season(player)
-    snp_chart = comparison.score_chart(snp_seasons['labels'], snp_seasons['scores'])
+    curve = None
+    if player.club.rules.has_snp:
+        club_log = pair_stats.club_game_log(player.club, selected_season, match_type)
+        curve = snp_curve(player, selected_season, [g for g in club_log if player.id in g['pair']])
     games = season_games(player, selected_season, match_type)
     is_me = bool(request.user.id in (player.user_id, player.past_user_id))
+    # Lo que respondió a las convocatorias en las que no está solo lo ven él y quien gestiona el equipo.
+    if is_me or request.membership.can_manage:
+        signup_rate['answers'] = answers_of(player, selected_season, match_type)
     context = {
         'hero': {
             'role': player_card.role_label(player),
@@ -1193,9 +1201,7 @@ def _player_page(request, player_id, history=False):
         'league': player_card.league_rounds(player, selected_season),
         # La elegibilidad para fases finales es de la temporada en curso, como en la tarjeta del equipo (``finals_roster``).
         'finals_eligibility': player_card.league_rounds(player, current_season()),
-        'snp_chart': snp_chart,
-        # «Puntos SNP por temporada» compara temporadas: no sale con una elegida.
-        'snp_by_season': bool(snp_chart) and player.club.rules.has_snp and not selected_season,
+        'snp_curve': curve,
         **stats_filter_context(request, all_seasons, selected_season, match_type, by_type=True),
         'players': players,
         'history_view': history,
@@ -1223,19 +1229,13 @@ def _player_page(request, player_id, history=False):
         'game_numbers': player_numbers,
         'game_top': most_played(player_numbers),
         'game_share': game_share(player_numbers),
+        'set_columns': by_set(season_log),
         'clutch': clutch,
         'clutch_rows': comparison.set_situation_rows(clutch),
         'venue': comparison.venue_split(
             {'won': summary['local_wins'], 'lost': summary['local_losses']},
             {'won': summary['visiting_wins'], 'lost': summary['visiting_losses']}, 'games'),
         'partners': comparison.partner_rows(affinity),
-        'snp_season': snp_season,
-        'chart_snp': {
-            'labels': [h.date.strftime('%d/%m') for h in snp_history],
-            'scores': [h.score for h in snp_history],
-            # variación de cada punto respecto al anterior (None en el primero)
-            'changes': [None] + [round(b.score - a.score, 1) for a, b in zip(snp_history, snp_history[1:])],
-        },
     }
     # «Frente a la plantilla»: con los mismos filtros que el resto de la ficha; no en fichas de equipos anteriores.
     if not history:
@@ -1334,6 +1334,7 @@ def statistics_per_pair(request):
                 'season_games': (pair_last_games(request.club, p1, p2, n=None, match_type=match_type, season=selected_season)
                                  if selected_season else None),
                 'pair_sets': pair_sets,
+                'set_columns': by_set(pair_log),
                 'pct_w': round(summary['pct']),
                 'local_pct_w': round(summary['local_pct']),
                 'visiting_pct_w': round(summary['visiting_pct']),
@@ -1341,6 +1342,9 @@ def statistics_per_pair(request):
             })
     else:
         context.update(pair_list_context(request, pair_stats.all_pairs(log, club_players)))
+        # El mapa enseña qué parejas faltan por probar: es una herramienta de quien hace la alineación.
+        if request.membership.can_manage:
+            context['pair_map'] = pair_stats.pair_map(log, [p for p in club_players if p.in_team])
 
     return render(request, 'pair_statistics.html', context)
 

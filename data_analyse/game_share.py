@@ -1,6 +1,6 @@
 """
-Tarjeta «Reparto por partidos» de la ficha del jugador (solo SNP): gráfico circular con los partidos que ha
-jugado como partido 1, 2, 3, 4 y 5 de la alineación. Parte de ``sets.by_game_number`` y solo prepara la
+Tarjeta «Por número de partido» de la ficha del jugador y de Equipo (solo SNP): gráfico circular con los partidos que ha
+jugado (en Equipo, ganado) como partido 1, 2, 3, 4 y 5 de la alineación. Parte de ``sets.by_game_number`` y solo prepara la
 geometría del anillo; la vista no calcula nada y la plantilla solo dibuja.
 
 Estados: ``empty`` (ningún partido), ``few`` (menos de ``MIN_SAMPLE``: anillo gris con el total y los recuentos,
@@ -22,9 +22,10 @@ def _num(value):
     return f"{value:.2f}"
 
 
-def game_share(rows):
+def game_share(rows, key='played'):
     """
-    Reparto de partidos por número de partido a partir de ``sets.by_game_number``.
+    Reparto de partidos por número de partido a partir de ``sets.by_game_number``. ``key`` es lo que se reparte: los
+    jugados (ficha del jugador) o los ganados, ``wins`` (Equipo, donde se juegan todos los números en cada enfrentamiento).
 
     Devuelve ``{'state', 'total', 'min', 'circumference', 'single', 'segments'}``. Cada elemento de ``segments``
     (uno por partido del 1 al 5, aunque sea 0) lleva ``n``, ``value`` (puntos en juego), ``played``, ``pct``
@@ -32,17 +33,17 @@ def game_share(rows):
     ``dash`` y ``offset`` (trazo del círculo) y ``label_x``/``label_y`` (donde va el número dentro; no existen
     si el sector es muy pequeño). ``single`` indica que solo hay un partido con datos (anillo completo, sin huecos).
     """
-    total = sum(r['played'] for r in rows)
+    total = sum(r[key] for r in rows)
     state = 'empty' if not total else ('few' if total < MIN_SAMPLE else 'full')
-    used = sum(1 for r in rows if r['played'])
+    used = sum(1 for r in rows if r[key])
     gap = GAP if used > 1 else 0
     segments, done = [], 0.0
     for r in rows:
-        seg = {'n': r['n'], 'value': r['value'], 'played': r['played'], 'pct': None, 'dash': None}
+        seg = {'n': r['n'], 'value': r['value'], 'played': r[key], 'pct': None, 'dash': None}
         if state == 'full':
-            share = r['played'] / total
+            share = r[key] / total
             seg['pct'] = round(share * 100)
-            if r['played']:
+            if r[key]:
                 seg['dash'] = _num(max(share * CIRCUMFERENCE - gap, 0.1))
                 seg['offset'] = _num(-done * CIRCUMFERENCE)
                 angle = (done + share / 2) * 2 * math.pi - math.pi / 2
