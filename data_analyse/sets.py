@@ -16,6 +16,8 @@ tuplas (juegos propios, juegos del rival) de los sets jugados, sin el tercero si
 jugó y sin los rellenados al completar un partido por lesión (``filled`` dice cuántos eran: el partido
 cuenta como jugado y su victoria o derrota se mantiene, pero esos sets no entran en ninguna situación). Los resultados antiguos guardan el tercer set sin jugar como 0-0: se ignora.
 """
+from django.utils.translation import gettext_lazy as _
+
 from match import scoring
 
 GAME_NUMBERS = (1, 2, 3, 4, 5)
@@ -138,6 +140,31 @@ def set_stats(games):
         'bagels_for': bagels_for,
         'bagels_against': bagels_against,
     }
+
+
+# Nombre de cada set y de lo que se cuenta en él («Set a set»).
+SET_NAMES = ((_("1.er set"), _("Primeros sets ganados")), (_("2.º set"), _("Segundos sets ganados")),
+             (_("3.er set"), _("Terceros sets ganados")))
+
+
+def by_set(games):
+    """
+    «Set a set»: ganados y perdidos del primer, el segundo y el tercer set de una lista de partidos. Un set a medias por
+    lesión y empatado no cuenta, y los puntos de un super tie-break no son juegos (como en ``set_stats``).
+
+    Devuelve tres filas ``{'name', 'title', 'won', 'lost', 'total', 'pct', 'games_won', 'games_lost'}``, o una lista
+    vacía si no hay ningún set.
+    """
+    rows = []
+    for i, (name, title) in enumerate(SET_NAMES):
+        sets = [g['sets'][i] for g in games if len(g.get('sets') or []) > i]
+        sets = [(own, rival) for own, rival in sets if own != rival]
+        won = sum(own > rival for own, rival in sets)
+        plain = [s for s in sets if not (i == 2 and is_super_tiebreak(*s))]
+        rows.append({'name': name, 'title': title, 'won': won, 'lost': len(sets) - won, 'total': len(sets),
+                     'pct': _pct(won, len(sets)), 'games_won': sum(own for own, _rival in plain),
+                     'games_lost': sum(rival for _own, rival in plain)})
+    return rows if any(r['total'] for r in rows) else []
 
 
 def by_game_number(games):

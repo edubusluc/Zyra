@@ -1,0 +1,23 @@
+{% load i18n l10n %}
+{# «Set a set»: el primer, el segundo y el tercer set lado a lado, lo ganado abajo y lo perdido encima, con la línea del 50 %. Recibe cols (data_analyse.sets.by_set) y name (la competición, si se comparan varias). Detalle del elegido: static/js/charts.js. #}
+{% translate "Set a set" as chart_name %}
+<div data-chart="first">
+  <div class="z-ch-cols is-sets" role="group" aria-label="{{ chart_name }}{% if name %}: {{ name }}{% endif %}">
+    {% for c in cols %}
+    <button type="button" class="z-ch-col" data-chart-item aria-pressed="{{ forloop.first|yesno:'true,false' }}" aria-label="{{ c.name }}: {% blocktranslate with w=c.won l=c.lost %}{{ w }} ganados y {{ l }} perdidos{% endblocktranslate %}">
+      <b class="z-ch-pct">{% if c.pct is None %}—{% else %}{{ c.pct }}%{% endif %}</b>
+      <span class="z-ch-track"><span class="z-ch-parts">{% if c.won %}<i class="is-w" style="flex-grow: {{ c.won|unlocalize }}">{{ c.won }}</i>{% endif %}{% if c.lost %}<i class="is-l" style="flex-grow: {{ c.lost|unlocalize }}">{{ c.lost }}</i>{% endif %}</span></span>
+      <span class="z-ch-label">{{ c.name }}</span>
+    </button>
+    {% endfor %}
+    <span class="z-ch-ref" aria-hidden="true"></span>
+  </div>
+  <div class="z-ch-details" aria-live="polite">
+    {% for c in cols %}
+    <div class="z-ch-detail" data-chart-detail{% if not forloop.first %} hidden{% endif %}>
+      <b class="z-ch-figure">{% blocktranslate with n=c.won total=c.total %}{{ n }} de {{ total }}{% endblocktranslate %}</b>
+      <p><strong>{{ c.title }}</strong><small>{% blocktranslate with w=c.games_won l=c.games_lost %}{{ w }} juegos a favor y {{ l }} en contra{% endblocktranslate %}</small></p>
+    </div>
+    {% endfor %}
+  </div>
+</div>

@@ -19707,8 +19707,6 @@ msgstr "Won: %(w)s. Lost: %(l)s."
 msgid "Juega"
 msgstr "Plays"
 
-msgid "La media o más"
-msgstr "Average or more"
 
 msgid "La mitad"
 msgstr "Half"
@@ -19726,8 +19724,6 @@ msgstr "Fewer than %(n)s matches"
 msgid "Menos de la mitad"
 msgstr "Less than half"
 
-msgid "Por debajo"
-msgstr "Below"
 
 #, python-format
 msgid "Punto hueco: temporada con menos de %(n)s partidos."
@@ -19884,8 +19880,6 @@ msgstr "Of all the sets played."
 msgid "juega"
 msgstr "plays"
 
-msgid "No te apuntaste"
-msgstr "You did not sign up"
 
 msgid "posibles"
 msgstr "possible"
@@ -19973,3 +19967,195 @@ msgid "jugada"
 msgid_plural "jugadas"
 msgstr[0] "played"
 msgstr[1] "played"
+
+#: data_analyse/attendance.py
+msgid "Dijo «Sí»"
+msgstr "Said “Yes”"
+
+#: data_analyse/attendance.py
+msgid "Dijo «No»"
+msgstr "Said “No”"
+
+#: data_analyse/sets.py
+msgid "1.er set"
+msgstr "1st set"
+
+#: data_analyse/sets.py
+msgid "2.º set"
+msgstr "2nd set"
+
+#: data_analyse/sets.py
+msgid "3.er set"
+msgstr "3rd set"
+
+#: data_analyse/sets.py
+msgid "Primeros sets ganados"
+msgstr "First sets won"
+
+#: data_analyse/sets.py
+msgid "Segundos sets ganados"
+msgstr "Second sets won"
+
+#: data_analyse/sets.py
+msgid "Terceros sets ganados"
+msgstr "Third sets won"
+
+#: data_analyse/snp_curve.py
+msgid "Puesto en el equipo"
+msgstr "Position in the team"
+
+#: data_analyse/templates/includes/attendance_chart.html
+msgid "No se apuntan:"
+msgstr "Not signed up:"
+
+#: data_analyse/templates/includes/attendance_chart.html
+msgid "Dijeron «Sí» y no están en la convocatoria:"
+msgstr "Said “Yes” and are not in the call-up:"
+
+#: data_analyse/templates/includes/attendance_chart.html
+msgid "juegan"
+msgstr "play"
+
+#: data_analyse/templates/includes/game_share.html
+msgid "El anillo reparte los partidos ganados entre los cinco números y cada fila es el balance de ese número. Las parejas se alinean por puntos SNP."
+msgstr "The ring splits the matches won between the five numbers and each row is the record of that number. Pairs are lined up by SNP points."
+
+#: data_analyse/templates/includes/game_share.html
+msgid "Sin victorias todavía"
+msgstr "No wins yet"
+
+#: data_analyse/templates/includes/set_cards.html
+msgid "Set a set"
+msgstr "Set by set"
+
+#: data_analyse/templates/includes/set_cards.html
+msgid "Análisis de sets"
+msgstr "Set analysis"
+
+#: data_analyse/templates/includes/answers_legend.html
+msgid "No te apuntaste:"
+msgstr "Not signed up:"
+
+#: data_analyse/templates/includes/answers_legend.html
+msgid "No se apunta:"
+msgstr "Does not sign up:"
+
+#: data_analyse/templates/includes/answers_legend.html
+msgid "Dijiste «Sí»"
+msgstr "You said “Yes”"
+
+#: data_analyse/templates/includes/answers_legend.html
+msgid "Dijiste «No»"
+msgstr "You said “No”"
+
+#: data_analyse/templates/includes/pair_map.html
+msgid "Mapa de parejas"
+msgstr "Pair map"
+
+#: data_analyse/templates/includes/pair_map.html
+msgid "Sin probar"
+msgstr "Not tried"
+
+#: data_analyse/templates/includes/pair_map.html
+msgid "Gana más"
+msgstr "Wins more"
+
+#: data_analyse/templates/includes/pair_map.html
+msgid "Igualada"
+msgstr "Even"
+
+#: data_analyse/templates/includes/pair_map.html
+msgid "Pierde más"
+msgstr "Loses more"
+
+#: data_analyse/templates/includes/pair_map.html
+msgid "Ha jugado con"
+msgstr "Has played with"
+
+#: data_analyse/templates/includes/pair_map.html
+msgid "Con nadie todavía"
+msgstr "With nobody yet"
+
+#: data_analyse/templates/includes/pair_map.html
+#, python-format
+msgid "de %(total)s parejas posibles ha jugado junta"
+msgid_plural "de %(total)s parejas posibles han jugado juntas"
+msgstr[0] "of %(total)s possible pairs has played together"
+msgstr[1] "of %(total)s possible pairs have played together"
+
+#: data_analyse/templates/includes/set_columns.html
+#, python-format
+msgid "%(w)s juegos a favor y %(l)s en contra"
+msgstr "%(w)s games won and %(l)s lost"
+
+#: data_analyse/templates/includes/snp_curve.html
+msgid "desde el inicio"
+msgstr "since the start"
+
+#: data_analyse/templates/includes/snp_curve.html
+msgid "Qué enseña el gráfico"
+msgstr "What the chart shows"
+
+#: data_analyse/templates/includes/snp_curve.html
+msgid "Partido ganado"
+msgstr "Match won"
+
+#: data_analyse/templates/includes/snp_curve.html
+msgid "Partido perdido"
+msgstr "Match lost"
+
+#: data_analyse/templates/includes/snp_curve.html
+msgid "Primera actualización"
+msgstr "First update"
+
+#: data_analyse/templates/includes/snp_curve.html
+msgid "Mejor puesto"
+msgstr "Best position"
+
+#: data_analyse/templates/includes/snp_curve.html
+msgid "Puesto ahora"
+msgstr "Position now"
+
+#: data_analyse/templates/includes/snp_curve.html
+msgid "Acabó"
+msgstr "Finished"
+
+#: data_analyse/templates/includes/snp_curve.html
+#, python-format
+msgid "desde %(season)s"
+msgstr "since %(season)s"
+
+#: data_analyse/templates/includes/snp_curve.html
+#, python-format
+msgid "%(n)s.º del equipo"
+msgstr "no. %(n)s in the team"
+
+#: data_analyse/templates/includes/snp_curve.html
+#, python-format
+msgid "empezó %(n)s.º"
+msgstr "started at no. %(n)s"
+
+#: data_analyse/templates/includes/snp_curve.html
+#, python-format
+msgid "%(name)s en cada actualización"
+msgstr "%(name)s at each update"
+
+#: data_analyse/templates/includes/snp_curve.html
+#, python-format
+msgid "%(p)s puntos, %(n)s.º del equipo"
+msgstr "%(p)s points, no. %(n)s in the team"
+
+#: data_analyse/templates/includes/snp_curve.html
+#, python-format
+msgid "%(n)s.º"
+msgstr "No. %(n)s"
+
+#: data_analyse/templates/includes/snp_curve.html
+#, python-format
+msgid "Ganó ante %(rival)s"
+msgstr "Won against %(rival)s"
+
+#: data_analyse/templates/includes/snp_curve.html
+#, python-format
+msgid "Perdió ante %(rival)s"
+msgstr "Lost to %(rival)s"

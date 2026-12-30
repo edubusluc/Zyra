@@ -1,7 +1,7 @@
 {% load i18n charts %}
-{# Sets de «Yo»: cada situación con una columna por competición (%, casos y la barra común). Recibe set_compare (views.players_charts). Los roscos se cuentan, sin barra. #}
+{# Sets de «Yo»: cada situación con una columna por competición (%, casos y la barra común). Recibe set_compare (views.players_charts). Los roscos se cuentan, sin barra. El set decisivo no se repite: es la columna del 3.er set de set_columns.html. #}
 <ul class="z-ch-duel">
-  {% for item in set_compare %}
+  {% for item in set_compare %}{% if item.key != 'third' %}
   <li>
     <span class="z-ch-duel-name"><b>{{ item.label }}</b>{% include 'includes/stat_tip.html' with tip=item.hint %}</span>
     {% for c in item.comps %}
@@ -11,5 +11,5 @@
     </span>
     {% endfor %}
   </li>
-  {% endfor %}
+  {% endif %}{% endfor %}
 </ul>

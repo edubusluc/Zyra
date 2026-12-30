@@ -83,21 +83,9 @@
   
       <section id="sec-numbers" aria-labelledby="numbers-title" class="st-section" data-level="compare">
         <h2 class="st-section-title" id="numbers-title">{% if current_club.rules.ordered_pairs %}{% translate "Partidos y sets" %}{% else %}{% translate "Sets y partidos" %}{% endif %}</h2>
+        {% if current_club.rules.ordered_pairs %}{% include 'includes/game_share.html' with won_share=True %}{% endif %}
         <div class="st-row st-row--pair">
-          {% if current_club.rules.ordered_pairs %}
-          <article class="st-card">
-            <span class="z-comp-badge z-comp-badge--snp st-only">{% translate "Solo SNP" %}</span>
-            {% translate "Las parejas se alinean por puntos SNP." as tip_text %}
-            <h3 class="st-card-title">{% translate "Por número de partido" %}{% include 'includes/stat_tip.html' with tip=tip_text %}</h3>
-            <ul class="z-ch-games">
-              {% for r in game_numbers %}<li class="z-ch-game">{% include 'includes/game_number_row.html' with top=game_top %}</li>{% endfor %}
-            </ul>
-          </article>
-          {% endif %}
-          <article class="st-card">
-            <h3 class="st-card-title">{% translate "Sets" %}</h3>
-            {% include 'includes/set_situations.html' with rows=set_rows %}
-          </article>
+          {% include 'includes/set_cards.html' with rows=set_rows %}
           {% if walkovers.any and not current_club.rules.ordered_pairs %}
           <article class="st-card">
             <span class="z-comp-badge z-comp-badge--lapi st-only">{% translate "Solo LAPI" %}</span>
@@ -156,6 +144,7 @@
   </div>
 
   <script src="{% static 'js/charts.js' %}"></script>
+  <script src="{% static 'js/game-share.js' %}" defer></script>
   <script src="{% static 'js/team_statistics.js' %}"></script>
   <script src="{% static 'js/stats-tips.js' %}"></script>
   <script src="{% static 'js/roster-table.js' %}" defer></script>

@@ -181,14 +181,15 @@ Todas con filtro Todos / Competitivos / Amistosos y selector de temporada
 ([`data_analyse.views`](referencia/data_analyse/views.md), [`data_analyse.pairs`](referencia/data_analyse/pairs.md)):
 
 - **Equipo**: eliminatorias 6-6 de Reto y Play Off a favor y en contra, victorias, empates y derrotas (en total y por temporada), local / visitante,
-  mejores jugadores y parejas, gráficos, % de victorias por número de partido (1 a 5), sets
+  mejores jugadores y parejas, gráficos, asistencia a las convocatorias (quién juega, quién se apunta sin jugar y qué respondió el resto), % de victorias por número de partido (1 a 5), sets
+  uno a uno y por situaciones
   (set decisivo, tie-breaks, remontadas, cerrar el partido, sets ajustados, roscos), récords
   ([`data_analyse.records`](referencia/data_analyse/records.md)) y ranking SNP de la plantilla con
   la media del equipo en cada actualización.
 - **Jugador**: balance, con quién juega mejor, grado de afinidad (en el equipo o incluyendo
-  antiguos), «Frente a la plantilla», temporada a temporada, evolución de puntos SNP, por número de partido, **sets clutch** y **apuntado y
+  antiguos), «Frente a la plantilla», temporada a temporada, puntos SNP y puesto en el equipo en cada actualización, por número de partido, **sets clutch** y **apuntado y
   alineado** (en cuántas convocatorias a las que se apunta acaba jugando).
-- **Parejas**: mejores y peores parejas y detalle de una pareja (rachas, temporadas, sets, últimos
+- **Parejas**: mapa de parejas de la plantilla (solo capitán y gestores: qué ha hecho cada pareja y cuáles faltan por probar), lista de todas y detalle de una pareja (rachas, temporadas, sets, últimos
   partidos).
 - **Rivales**: balance contra cada rival (jugados, ganados, empatados, perdidos, puntos y último resultado; todas las
   temporadas por defecto, ordenable, con buscador por nombre y paginado de 15 en 15, sin filtro de tipo) y ficha de cada uno con su historial paginado (con el tipo de enfrentamiento), filtro de tipo y sus mejores parejas contra él

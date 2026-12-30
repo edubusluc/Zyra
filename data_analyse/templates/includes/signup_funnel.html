@@ -4,7 +4,7 @@
 <ul class="z-ch-legend">
   <li><i class="is-w"></i>{% translate "Juega" %}</li>
   <li><i class="is-w2"></i>{% translate "Se apunta y no juega" %}</li>
-  <li><i class="is-off"></i>{% translate "No se apunta" %}</li>
+  {% include 'includes/answers_legend.html' with answers=signup_rate.answers missed=signup_rate.missed %}
 </ul>
 {% include 'includes/calls_card.html' with calls=signup_rate lineup=lineup_rate %}
 {% else %}

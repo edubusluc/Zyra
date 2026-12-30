@@ -191,6 +191,33 @@ def all_pairs(log, players):
     return rows
 
 
+def pair_map(log, players):
+    """
+    «Mapa de parejas»: todas las parejas posibles entre ``players`` con lo que han hecho juntas en ``log``.
+
+    Devuelve ``{'rows', 'tried', 'total', 'size'}``. Cada fila lleva ``player``, ``cells`` (una por jugador: ``player``,
+    ``own`` si es él mismo, ``won``, ``lost`` y ``css``, el color del balance, vacío si no han jugado), ``partners`` (con
+    quién ha jugado, de más a menos partidos) y ``untried`` (con quién no). None si ninguna pareja ha jugado.
+    """
+    balance = {}
+    for g in log:
+        won, lost = balance.get(g['pair'], (0, 0))
+        balance[g['pair']] = (won + g['won'], lost + (not g['won']))
+    rows, tried = [], 0
+    for a in players:
+        cells = []
+        for b in players:
+            won, lost = balance.get(pair_key(a.id, b.id), (0, 0))
+            css = '' if not won + lost else 'is-w' if won > lost else 'is-l' if lost > won else 'is-d'
+            cells.append({'player': b, 'own': a.id == b.id, 'won': won, 'lost': lost, 'css': css})
+            tried += bool(css) and a.id < b.id
+        rows.append({'player': a, 'cells': cells,
+                     'partners': sorted((c for c in cells if c['css']), key=lambda c: (-c['won'] - c['lost'], -c['won'])),
+                     'untried': [c['player'] for c in cells if not c['css'] and not c['own']]})
+    size = len(players)
+    return {'rows': rows, 'tried': tried, 'total': size * (size - 1) // 2, 'size': size} if tried else None
+
+
 # Parejas destacadas en la página de parejas (el resto se busca con el buscador).
 HIGHLIGHT_N = 3
 

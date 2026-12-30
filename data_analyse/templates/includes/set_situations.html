@@ -1,9 +1,9 @@
 {% load i18n l10n %}
-{# Situaciones de set iguales en todas las vistas. Recibe rows: (título, explicación, situación) de data_analyse.comparison.set_situation_rows (solo las que tienen casos). La marca de la barra es el 50 %; los roscos se cuentan, sin barra. #}
+{# Situaciones de set iguales en todas las vistas. Recibe rows: (título, explicación, situación) de data_analyse.comparison.set_situation_rows (solo las que tienen casos). La marca de la barra es el 50 %; los roscos se cuentan, sin barra. El set decisivo no se repite: es la columna del 3.er set de set_columns.html. #}
 {% if rows %}
 <ul class="z-ch-rates">
   {% for label, desc, r in rows %}
-  <li class="z-ch-rate{% if r.empty %} is-empty{% endif %}">{% include 'includes/stat_bar_row.html' %}</li>
+  {% if r.key != 'third' %}<li class="z-ch-rate{% if r.empty %} is-empty{% endif %}">{% include 'includes/stat_bar_row.html' %}</li>{% endif %}
   {% endfor %}
 </ul>
 {% else %}

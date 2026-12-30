@@ -1,0 +1,37 @@
+{% load i18n l10n charts %}
+{# «Mapa de parejas» (solo capitán y gestores): la plantilla cruzada consigo misma, con el balance de cada pareja y las que faltan por probar. Recibe pair_map (data_analyse.pairs.pair_map). En móvil la cuadrícula no cabe: se elige un jugador y salen sus parejas. Detalle de la elegida: static/js/pair-map.js. #}
+{% url 'pair_statistics' as pair_url %}
+<section class="st-section" aria-labelledby="map-title" data-level="understand">
+  <h2 class="st-section-title" id="map-title">{% translate "Mapa de parejas" %}{% if selected_season %} · {{ selected_season }}{% endif %}</h2>
+  <article class="st-card" data-pair-map data-untried="{% translate 'Sin probar' %}" data-url="{{ pair_url }}">
+    <p class="z-ch-big"><strong>{{ pair_map.tried }}</strong> <span>{% blocktranslate count n=pair_map.tried with total=pair_map.total %}de {{ total }} parejas posibles ha jugado junta{% plural %}de {{ total }} parejas posibles han jugado juntas{% endblocktranslate %}</span></p>
+    <ul class="z-ch-legend">
+      <li><i class="is-w"></i>{% translate "Gana más" %}</li>
+      <li><i class="is-d"></i>{% translate "Igualada" %}</li>
+      <li><i class="is-l"></i>{% translate "Pierde más" %}</li>
+      <li><i class="is-untried"></i>{% translate "Sin probar" %}</li>
+    </ul>
+    <div class="z-map" style="--n: {{ pair_map.size|unlocalize }}" role="group" aria-label="{% translate 'Mapa de parejas' %}">
+      <span></span>{% for r in pair_map.rows %}<span class="z-map-col">{{ r.player.short_name }}</span>{% endfor %}
+      {% for r in pair_map.rows %}<span class="z-map-row" data-id="{{ r.player.public_id }}" data-name="{{ r.player.full_name }}" data-position="{% if r.player.position != 'NONE' %}{{ r.player.get_position_display }}{% endif %}">{{ r.player.short_name }}</span>{% for c in r.cells %}{% if c.own %}<span class="z-map-self"></span>{% else %}<button type="button"{% if c.css %} class="{{ c.css }}"{% endif %} tabindex="-1" aria-label="{{ r.player.short_name }} / {{ c.player.short_name }}: {% if c.css %}{% blocktranslate with w=c.won l=c.lost %}{{ w }} ganados y {{ l }} perdidos{% endblocktranslate %}{% else %}{% translate 'Sin probar' %}{% endif %}">{% if c.css %}{{ c.won }}-{{ c.lost }}{% endif %}</button>{% endif %}{% endfor %}{% endfor %}
+    </div>
+    <div class="z-map-detail z-ch-details" aria-live="polite" hidden>
+      <div class="z-ch-detail"><b class="z-ch-figure"></b><p><strong></strong><small></small></p><a href="{{ pair_url }}">{% translate "Ver pareja" %} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a></div>
+    </div>
+    <div class="z-map-phone" data-switch>
+      <div class="z-ch-switch" role="group" aria-label="{% translate 'Elige un jugador' %}">{% for r in pair_map.rows %}<button type="button" class="st-chip" aria-pressed="{{ forloop.first|yesno:'true,false' }}">{{ r.player.short_name }}</button>{% endfor %}</div>
+      {% for r in pair_map.rows %}
+      <div data-panel{% if not forloop.first %} hidden{% endif %}>
+        <h3>{% translate "Ha jugado con" %}</h3>
+        {% if r.partners %}
+        <ul class="z-map-list">{% for c in r.partners %}<li><a href="{{ pair_url }}?p1={{ r.player.public_id }}&amp;p2={{ c.player.public_id }}">{{ c.player.short_name }}</a>{% split_bar 'is-w' c.won 'is-l' c.lost %}<b>{{ c.won }}-{{ c.lost }}</b></li>{% endfor %}</ul>
+        {% else %}<p class="st-muted">{% translate "Con nadie todavía" %}</p>{% endif %}
+        {% if r.untried %}
+        <h3>{% translate "Sin probar" %}</h3>
+        <ul class="z-map-todo">{% for p in r.untried %}<li>{{ p.short_name }}</li>{% endfor %}</ul>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </article>
+</section>

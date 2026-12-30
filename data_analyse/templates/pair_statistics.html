@@ -71,17 +71,14 @@
 
       <div class="st-row st-row--pair">
         <article class="st-card">
-          <h2 class="st-card-title">{% translate "Sets" %}</h2>
-          {% include 'includes/set_situations.html' with rows=set_rows %}
-        </article>
-        <div class="z-ch-stack-col">
-        <article class="st-card">
           <h2 class="st-card-title">{% translate "Forma reciente" %}</h2>
           {% include 'includes/form_chart.html' %}
         </article>
 
         {% include 'includes/venue_split.html' %}
-        </div>
+      </div>
+      <div class="st-row st-row--pair">
+        {% include 'includes/set_cards.html' with rows=set_rows %}
       </div>
 
       {% endif %}
@@ -156,6 +153,11 @@
 
     {# ============ TODAS LAS PAREJAS (solo sin pareja elegida) ============ #}
     {% if not s %}
+      {% if pair_map %}
+      {% include 'includes/pair_map.html' %}
+      <script src="{% static 'js/charts.js' %}"></script>
+      <script src="{% static 'js/pair-map.js' %}" defer></script>
+      {% endif %}
       <section aria-labelledby="pairs-title" class="st-section" data-level="understand">
         <h2 class="st-section-title" id="pairs-title">{% translate "Todas las parejas" %}</h2>
         {% if not pair_has_any %}

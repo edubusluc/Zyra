@@ -366,10 +366,10 @@ class SnpAccountTests(TestCase):
         SnpScoreHistory.objects.create(player=self.player, date=datetime.date(2020, 1, 1), score=1.0, season="2019-2020")
         self.client.login(username="admin", password="pass-12345")
         response = self.client.get(reverse("player_statistics"), {"player": self.player.public_id})
-        self.assertEqual(response.context["chart_snp"], {"labels": ["28/09", "05/10"], "scores": [100.0, 120.5], "changes": [None, 20.5]})
-        # La ficha rediseñada muestra los puntos SNP al cierre de cada temporada
-        self.assertEqual([(c["season"], c["score"]) for c in response.context["snp_chart"]["cols"]], [("2019-2020", 1.0), (current_season(), 120.5)])
-        self.assertContains(response, "Puntos SNP por temporada")
+        # Con una temporada, la curva de sus actualizaciones; con todas, además el resumen de cada una.
+        self.assertEqual([(r["score"], r["change"]) for r in response.context["snp_curve"]["modes"][0]["rows"]][-2:], [(100.0, 99), (120.5, 20)])
+        self.assertEqual([(c["season"], c["score"]) for c in response.context["snp_curve"]["seasons"]], [(current_season(), 120.5), ("2019-2020", 1.0)])
+        self.assertContains(response, "Puesto en el equipo")
 
     def test_home_shows_snp_notice_to_admin_until_account_exists(self):
         viewer = User.objects.create_user("viewer", password="pass-12345")
