@@ -11513,6 +11513,15 @@ msgstr "The match was already decided: it cannot end by injury."
 msgid "Calendario"
 msgstr "Calendar"
 
+#: match/templates/calendar_match.html:8 match/templates/list_match.html:8
+#, python-format
+msgid "Equipos de %(name)s"
+msgstr "%(name)s teams"
+
+#: match/templates/calendar_match.html:8 match/templates/list_match.html:8
+msgid "Todos tus equipos"
+msgstr "All your teams"
+
 #: match/templates/calendar_match.html:21
 msgid "Mes anterior"
 msgstr "Previous month"
@@ -19184,6 +19193,9 @@ msgstr "All positions"
 
 msgid "Incluye fuera del equipo"
 msgstr "Including players off the team"
+
+msgid "Todos mis equipos"
+msgstr "All my teams"
 
 msgid "Todos los partidos"
 msgstr "All matches"

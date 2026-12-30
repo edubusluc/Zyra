@@ -162,8 +162,9 @@ def my_stats_page(request):
 
 def space_filter_context(request, selected, allow_all=True):
     """
-    Opciones «Todos» (salvo sin ``allow_all``) y una por equipo (``space_chips``) del selector de la cabecera
-    (``includes/team_switcher.html``); vacío con un solo espacio. Cada enlace conserva el resto de la URL salvo la página.
+    Chips «Todas» (salvo sin ``allow_all``) y una por competición (``space_chips``) para la plantilla
+    ``match/templates/includes/match_filters_panel.html``; vacío con un solo espacio. Cada enlace conserva el resto de la
+    URL salvo la página.
     """
     if selected is None:
         return {"space_chips": [], "space_selected": None, "multi_space": False}
@@ -184,7 +185,11 @@ def space_filter_context(request, selected, allow_all=True):
         seen.add(club.competition)
         chips.append({"code": club.competition, "label": str(club.rules.name), "url": url(club.competition),
                       "club": club, "name": club.rules.name, "active": selected == club.competition})
-    return {"space_chips": chips, "space_selected": selected, "multi_space": True, "space_separate": not allow_all}
+    ctx = {"space_chips": chips, "space_selected": selected, "multi_space": True, "space_separate": not allow_all}
+    if allow_all and selected != ALL_SPACES:
+        # Un filtro que se recuerda entre páginas tiene que verse como filtro y poder quitarse (H-25).
+        ctx.update(space_only_name=next((c["label"] for c in chips if c["active"]), ""), space_all_url=url(ALL_SPACES))
+    return ctx
 
 
 def managed_clubs(request, clubs=None):

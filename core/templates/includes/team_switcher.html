@@ -1,7 +1,7 @@
 {% load i18n static %}
-{# Selector de equipo, el mismo en todas las secciones y debajo del título: un enlace por equipo, con su escudo, y «Todos» donde la página los une. Recibe items: dicts con code, club, name y active, y url (o code, para ?en=). En móvil solo el elegido enseña su nombre entero. #}
+{# Selector de equipo de Equipo, Miembros y Equipos rivales, debajo del título: un enlace por equipo, con su escudo. Recibe items: request.space_switcher (dicts con code, club, name y active). En móvil solo el elegido enseña su nombre. En el resto de secciones el equipo se elige en su filtro. #}
 <nav class="z-team-sw" aria-label="{% translate 'Equipo' %}">
   {% for item in items %}
-  <a href="{% if item.url %}{{ item.url }}{% else %}{{ request.path }}?en={{ item.code }}{% endif %}"{% if item.active %} aria-current="true"{% endif %}{% if item.club and not item.active %} title="{{ item.club.name }}"{% endif %}>{% if item.club %}{% with own=item.club.own_team %}<img src="{% if own.photo %}{{ own.photo.url }}{% else %}{% static 'zyra/team.svg' %}{% endif %}" alt="">{% endwith %}<span class="z-team-sw-name">{{ item.club.name }}</span>{% include 'includes/competition_badge.html' with code=item.code name=item.name %}{% else %}<span>{% translate "Todos" %}</span>{% endif %}</a>
+  <a href="{{ request.path }}?en={{ item.code }}"{% if item.active %} aria-current="true"{% endif %}{% if not item.active %} title="{{ item.club.name }}"{% endif %}>{% with own=item.club.own_team %}<img src="{% if own.photo %}{{ own.photo.url }}{% else %}{% static 'zyra/team.svg' %}{% endif %}" alt="">{% endwith %}<span class="z-team-sw-name">{{ item.club.name }}</span>{% include 'includes/competition_badge.html' with code=item.code name=item.name %}</a>
   {% endfor %}
 </nav>

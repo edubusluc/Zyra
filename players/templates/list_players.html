@@ -10,9 +10,8 @@
 {# Portada: título grande y cifras de la plantilla; barra común (includes/filter_bar.html) con las acciones; lista con índice. #}
 <div class="z-ml-head">
     <div>
-        {% if not space_options %}<span class="z-eyebrow">{{ current_club.name }}{% if request.space_switcher or request.space_current %} {% include 'includes/competition_badge.html' with code=current_club.competition name=current_club.rules.name short=True %}{% endif %}</span>{% endif %}
+        <span class="z-eyebrow">{{ current_club.name }}{% if request.space_switcher or request.space_current %} {% include 'includes/competition_badge.html' with code=current_club.competition name=current_club.rules.name short=True %}{% endif %}</span>
         <h1>{% translate "Plantilla" context "equipo" %}</h1>
-        {% if space_options %}{% include 'includes/team_switcher.html' with items=space_options %}{% endif %}
     </div>
     <dl class="z-ml-balance" aria-label="{% translate 'Jugadores del equipo' %}">
         <div><dd>{{ roster_total }}</dd><dt>{% translate "Jugadores" %}</dt></div>
@@ -106,6 +105,7 @@
         <button type="button" class="z-fdrawer-close" data-filters-close aria-label="{% translate 'Cerrar' %}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
     <div class="z-fdrawer-body">
+        {% if space_options %}{% translate "Competición" as facet_title %}{% include 'includes/filter_facet.html' with title=facet_title chips=space_options open=True %}{% endif %}
         {% if current_club.rules.has_snp %}
         {% translate "Ordenar por" as facet_title %}{% include 'includes/filter_facet.html' with title=facet_title chips=order_chips open=True %}
         {% endif %}

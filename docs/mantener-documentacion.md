@@ -88,7 +88,7 @@ enfrentamiento o Nuevo jugador para un formulario, Alinear parejas para repartir
 | Pieza | Norma |
 |---|---|
 | Cabecera de sección | `.z-ml-head` (o `.z-page-head.is-section` si vuelve a otra sección): el título en Anton, 80 px en escritorio y el mismo en todas, con el equipo encima y las cifras a la derecha. Ni más grande ni sin título |
-| Selector de equipo | `includes/team_switcher.html`, uno solo y siempre debajo del título: con más de un equipo sustituye al nombre de encima. Todos los equipos a la vista, con escudo, nombre e insignia, y «Todos» delante donde la página los une. El elegido va en blanco, porque el lima es de la sección activa y de las acciones. En móvil solo el elegido enseña su nombre. No es un filtro: ni va en el panel ni suma en el contador |
+| Selector de equipo | `includes/team_switcher.html`, debajo del título y solo en Equipo, Miembros y Equipos rivales, con más de un equipo: sustituye al nombre de encima. Todos los equipos a la vista, con escudo, nombre e insignia. El elegido va en blanco, porque el lima es de la sección activa y de las acciones. En móvil solo el elegido enseña su nombre. En Plantilla y Enfrentamientos el equipo es un filtro del panel, y en Estadísticas, los botones SNP y LAPI |
 | Cabecera de un enfrentamiento | `{% match_strip match %}` en sus subpantallas: los dos equipos, la competición y la fecha en una franja |
 | Botón principal (`btn-primary`) | Uno por zona, lima, píldora de 44 px. En móvil crece hasta llenar la fila |
 | Botón secundario (`btn-secondary`) y discreto (`btn-outline-secondary`) | Alternativas y filtros; «Cancelar» y acciones de fila |

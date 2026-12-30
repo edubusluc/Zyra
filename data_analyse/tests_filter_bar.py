@@ -61,10 +61,10 @@ class StatsFilterBarTests(RivalsBase):
     def test_warnings_only_offers_managed_teams(self):
         other = create_club("Club L", "Sevilla", self.user, competition="lapi")
         page = self.client.get(reverse("warnings_statistics") + "?en=snp")
-        self.assertContains(page, 'class="z-team-sw"')
+        self.assertContains(page, 'class="st-comps"')
         Membership.objects.filter(user=self.user, club=other).update(role=Membership.MEMBER)
         page = self.client.get(reverse("warnings_statistics") + f"?{spaces.SWITCH_PARAM}=snp")
-        self.assertNotContains(page, 'class="z-team-sw"')
+        self.assertNotContains(page, 'class="st-comps"')
 
     def test_search_marks_the_parts_that_change(self):
         for name, prefix in (("rival_statistics", "rival"), ("pair_statistics", "pair")):

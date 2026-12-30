@@ -164,10 +164,15 @@ def search_matches(matches, text):
     return matches.filter(query)
 
 
+def spaces_filtered(space):
+    """True si el listado se limita a un solo equipo (no es «Todas» ni hay un único espacio)."""
+    return space not in (None, spaces.ALL_SPACES)
+
+
 def _common_filters(request, space, club_matches, managed, today):
     """
     Filtros que comparten la lista y el calendario: equipo, tipo, estado y rival. Devuelve el contexto de la barra y del
-    panel (``common_count`` son los activos, sin el equipo, que se elige en la cabecera) y una función que los aplica a una consulta de enfrentamientos.
+    panel (``common_count`` son los activos) y una función que los aplica a una consulta de enfrentamientos.
     """
     rivals = rival_names(club_matches)
     rival = request.GET.get('rival', '').strip()
@@ -199,7 +204,7 @@ def _common_filters(request, space, club_matches, managed, today):
         'create_spaces': spaces.managed_clubs(request),
         'own_name': request.club.name,
         'view_urls': list_extras.view_urls(request),
-        'common_count': sum([bool(match_type), bool(rival), bool(status)]),
+        'common_count': sum([spaces_filtered(space), bool(match_type), bool(rival), bool(status)]),
     }, apply
 
 

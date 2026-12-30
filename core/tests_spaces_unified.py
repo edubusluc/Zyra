@@ -181,7 +181,7 @@ class UnifiedSpacesTests(TestCase):
     def test_calendar_joins_spaces(self):
         page = self.client.get(reverse("calendar_match") + "?month=" + self.lapi_match.start_date.strftime("%Y-%m"))
         self.assertContains(page, "z-cal-comp--lapi")
-        self.assertContains(page, 'aria-current="true"><span>Todos</span>')
+        self.assertContains(page, "Todos mis equipos</p>")
         self.assertContains(page, "espacio=lapi")
 
     def test_home_pending_only_where_managing(self):
@@ -205,40 +205,40 @@ class UnifiedSpacesTests(TestCase):
         self.assertNotContains(page, "z-team-sw")
         self.assertEqual(self.client.get(reverse("club_home")).context["current_club"], self.snp)
 
-    def test_clear_filters_keeps_the_team_and_forgets_the_season(self):
-        """El equipo se elige en la cabecera: no cuenta como filtro ni lo quita «Borrar filtros»."""
+    def test_clear_filters_forgets_the_remembered_team_and_season(self):
         for name in ("list_match", "calendar_match"):
             page = self.client.get(reverse(name) + "?espacio=lapi&season=all")
             self.assertEqual(page.context["space_selected"], "lapi")
-            self.assertEqual(self.client.get(reverse(name) + "?espacio=lapi").context["filters_count"], 0 if name == "calendar_match" else 1)
             page = self.client.get(page.context["clear_url"])
-            self.assertEqual((page.context["space_selected"], page.context["filters_count"]), ("lapi", 0))
+            self.assertEqual((page.context["space_selected"], page.context["filters_count"]), ("todas", 0))
 
-    def test_captain_in_both_chooses_team_in_the_roster_head(self):
-        """En Plantilla el equipo se elige bajo el título, como en el resto, y conserva los filtros ya elegidos."""
+    def test_captain_in_both_chooses_competition_in_the_roster_panel(self):
+        """UI-23: en Plantilla la competición es una opción del panel de filtros, que conserva lo ya elegido."""
         Membership.objects.filter(user=self.user, club=self.lapi).update(role=Membership.MANAGER)
         page = self.client.get(reverse("list_players") + "?en=snp&hand=R")
-        self.assertEqual([(o["club"], o["url"], o["active"]) for o in page.context["space_options"]],
-                         [(self.snp, "/players/list_players?en=snp&hand=R", True),
-                          (self.lapi, "/players/list_players?en=lapi&hand=R", False)])
-        self.assertNotContains(page, "<summary><span>Competición</span></summary>")
+        self.assertNotContains(page, "z-team-sw")
+        self.assertEqual([(o["label"], o["url"], o["active"]) for o in page.context["space_options"]],
+                         [(f"{self.snp.name} · SNP", "/players/list_players?en=snp&hand=R", True),
+                          (f"{self.lapi.name} · LAPI", "/players/list_players?en=lapi&hand=R", False)])
+        self.assertContains(page, "<summary><span>Competición</span></summary>")
         page = self.client.get(reverse("list_players") + "?en=lapi")
         self.assertEqual(page.context["current_club"], self.lapi)
 
-    def test_team_switcher_is_the_same_under_every_title(self):
-        """Un solo selector por página, justo debajo del título, con un único equipo marcado."""
+    def test_team_switcher_only_in_the_team_section(self):
+        """El selector va bajo el título en Equipo, Miembros y Equipos rivales; el resto elige el equipo en su filtro."""
         Membership.objects.filter(user=self.user, club=self.lapi).update(role=Membership.MANAGER)
         self._close(self.snp_match)
-        for name in ("club_home", "club_members", "list_teams", "list_players", "team_statistics", "list_match", "calendar_match"):
+        for name in ("club_home", "club_members", "list_teams"):
             html = self.client.get(reverse(name)).content.decode()
             self.assertEqual(html.count('class="z-team-sw"'), 1, name)
-            after_title = html[html.index("</h1>"):]
-            switch = after_title[after_title.index('class="z-team-sw"'):]
+            switch = html[html.index("</h1>"):]
+            switch = switch[switch.index('class="z-team-sw"'):]
             switch = switch[:switch.index("</nav>")]
             self.assertEqual(switch.count('aria-current="true"'), 1, name)
             self.assertIn(self.snp.name, switch)
             self.assertIn(self.lapi.name, switch)
-            self.assertEqual("<span>Todos</span>" in switch, name in ("list_match", "calendar_match"), name)
+        for name in ("list_players", "list_match", "calendar_match", "team_statistics"):
+            self.assertNotContains(self.client.get(reverse(name)), "z-team-sw")
 
     def test_player_in_both_chooses_team_in_club(self):
         Membership.objects.filter(user=self.user, club=self.snp).update(role=Membership.MEMBER)
@@ -429,15 +429,18 @@ class UnifiedSpacesTests(TestCase):
             self.assertFalse(self.client.get(reverse("player_statistics") + f"?en=snp&player={other.public_id}").context["hero"]["is_me"])
 
     def test_competition_selector_shows_which_competition_is_open(self):
-        """El selector de debajo del título marca el equipo abierto, con su nombre y su insignia."""
+        """El título lleva el equipo con su insignia y el selector SNP | LAPI marca la competición abierta."""
         self._close(self.lapi_match)
-        html = self.client.get(reverse("team_statistics") + "?en=lapi").content.decode()
-        switch = html[html.index('class="z-team-sw"'):]
+        page = self.client.get(reverse("team_statistics") + "?en=lapi")
+        html = page.content.decode()
+        # El título lleva el equipo con su insignia y el panel «Filtrar» marca la competición abierta.
+        eyebrow = html[html.index('class="z-eyebrow"'):html.index("</h1>")]
+        self.assertIn("z-comp-badge--lapi", eyebrow)
+        self.assertIn(self.lapi.name, eyebrow)
+        # El selector junto al título marca la competición abierta.
+        switch = html[html.index('class="st-comps"'):]
         switch = switch[:switch.index("</nav>")]
-        active = switch[switch.index('aria-current="true"'):]
-        active = active[:active.index("</a>")]
-        self.assertIn(self.lapi.name, active)
-        self.assertIn("z-comp-badge--lapi", active)
+        self.assertRegex(switch, r'href="[^"]*" aria-current="page">LAPI')
 
     def test_player_statistics_has_competition_chips(self):
         self._close(self.snp_match)
@@ -587,7 +590,7 @@ class StatsEmptySpaceTests(TestCase):
         page = self.client.get(reverse("team_statistics") + "?en=lapi")
         self.assertTemplateUsed(page, "stats_empty.html")
         self.assertContains(page, "aún no tiene enfrentamientos cerrados")
-        self.assertContains(page, "z-team-sw")
+        self.assertContains(page, "st-comps")
         self.assertContains(page, "?en=snp")
         self.assertEqual(self.client.session[SESSION_KEY], self.lapi.id)
 

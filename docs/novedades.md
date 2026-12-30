@@ -3,10 +3,9 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
-## 30/12/2026 · Un solo selector de equipo
+## 30/12/2026 · Selector de equipo y «Forma reciente»
 
-- **Equipo, Plantilla, Miembros, Equipos rivales, Estadísticas y Enfrentamientos:** con más de un equipo, se cambia siempre igual: debajo del título, con todos los equipos a la vista, su escudo y su competición. Sustituye al desplegable «Competición», a los botones SNP y LAPI de Estadísticas y a las opciones que estaban dentro de los paneles de filtros.
-- **Enfrentamientos:** el equipo ya no cuenta como filtro, y «Borrar filtros» conserva el elegido.
+- **Equipo, Miembros y Equipos rivales:** con más de un equipo, se cambia debajo del título, con todos los equipos a la vista, su escudo y su competición. Sustituye al desplegable «Competición».
 - **Forma reciente** (ficha del jugador, «Yo» y pareja) y **Mi forma** (Inicio): todos los recuadros miden lo mismo y llenan su mitad de la columna.
 
 ## 29/12/2026 · Tarjeta «Liga» de Equipo (LAPI)
