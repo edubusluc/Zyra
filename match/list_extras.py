@@ -7,7 +7,7 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 
 from call.models import Availability, Call
-from core.spaces import ALL_SPACES, SPACE_PARAM
+from core.spaces import SPACE_PARAM
 from players.models import Player
 
 ORDER_PARAM = "orden"
@@ -52,21 +52,22 @@ def view_urls(request):
 
 def clear_url(request, context, **keep):
     """
-    Enlace «Borrar filtros». El equipo y la temporada se recuerdan en la sesión, así que quitarlos de la URL no basta:
-    vuelve de forma explícita a todos los equipos y a lo que diga ``keep`` (la temporada actual o el mes del calendario).
+    Enlace «Borrar filtros». La temporada se recuerda en la sesión, así que quitarla de la URL no basta: vuelve de forma
+    explícita a lo que diga ``keep`` (la temporada actual o el mes del calendario). El equipo no es un filtro del panel,
+    se elige en la cabecera: se queda el que esté.
     """
     params = {key: value for key, value in keep.items() if value}
     if context["multi_space"]:
-        params[SPACE_PARAM] = ALL_SPACES
+        params[SPACE_PARAM] = context["space_selected"]
     return f"{request.path}?{urlencode(params)}" if params else request.path
 
 
 def scope(context, *extra):
     """
-    Ámbito que resume la barra de Enfrentamientos: equipo y, si se eligieron, tipo, estado y rival. ``context`` es el
+    Ámbito que resume la barra de Enfrentamientos: el equipo (con varios lo dice el selector de la cabecera) y, si se eligieron, tipo, estado y rival. ``context`` es el
     de los filtros comunes (``match.views._common_filters``) y ``extra`` va delante (la temporada, solo en la lista).
     """
-    team = context.get("space_only_name") or (_("Todos mis equipos") if context["multi_space"] else context["own_name"])
+    team = "" if context["multi_space"] else context["own_name"]
     types = context["match_types"]
     chosen = next((option for option in types if option["active"]), types[0])
     kind = "" if chosen is types[0] else str(chosen["label"])

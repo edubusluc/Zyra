@@ -3,6 +3,12 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 30/12/2026 · Un solo selector de equipo
+
+- **Equipo, Plantilla, Miembros, Equipos rivales, Estadísticas y Enfrentamientos:** con más de un equipo, se cambia siempre igual: debajo del título, con todos los equipos a la vista, su escudo y su competición. Sustituye al desplegable «Competición», a los botones SNP y LAPI de Estadísticas y a las opciones que estaban dentro de los paneles de filtros.
+- **Enfrentamientos:** el equipo ya no cuenta como filtro, y «Borrar filtros» conserva el elegido.
+- **Forma reciente** (ficha del jugador, «Yo» y pareja) y **Mi forma** (Inicio): todos los recuadros miden lo mismo y llenan su mitad de la columna.
+
 ## 29/12/2026 · Tarjeta «Liga» de Equipo (LAPI)
 
 - **Equipo:** las cifras de la liga y la plantilla van sin caja, y los elegibles para las fases finales, en la barra común: lima quien ya puede jugar y ámbar quien está pendiente. Los pendientes se ven sin desplegar, con una marca por cada jornada exigida. Sin pendientes, o en una temporada pasada, la tarjeta es una franja a todo el ancho.

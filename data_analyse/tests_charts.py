@@ -1,4 +1,6 @@
 """Datos de los gráficos dibujados en plantilla (data_analyse.comparison, team_card, squad_compare y my_form)."""
+import re
+
 from django.template.loader import render_to_string
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
@@ -144,9 +146,12 @@ class ChartPagesTests(ClubDataMixin, TestCase):
         self.assertEqual((row['match'], row['date']), (self.m2.public_id, self.m2.start_date))
 
     def test_player_form_goes_from_oldest_to_newest(self):
-        games = self.client.get(reverse('player_statistics'), {'player': self.a.public_id}).context['form_games']
+        page = self.client.get(reverse('player_statistics'), {'player': self.a.public_id})
+        games = page.context['form_games']
         self.assertEqual(games, sorted(games, key=lambda g: g['date']))
-        self.assertTrue(all('three_sets' in g for g in games))
+        # Todos los recuadros miden lo mismo: solo cambia el lado, ganado o perdido.
+        self.assertEqual(set(re.findall(r'class="(z-ch-result[^"]*)"', page.content.decode()))
+                         - {'z-ch-result is-w', 'z-ch-result is-l'}, set())
 
     def test_squad_dots_never_name_a_teammate(self):
         page = self.client.get(reverse('player_statistics'), {'player': self.a.public_id})

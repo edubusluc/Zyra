@@ -51,10 +51,9 @@
 .z-ch-cols.is-form { --h: 112px; grid-auto-columns: minmax(0, 72px); --gap: 6px; }
 .is-form .z-ch-col[aria-pressed="true"] .z-ch-track { background-color: var(--z-ch-hover); box-shadow: none; }
 .is-form .z-ch-track { background-image: linear-gradient(var(--z-border-control), var(--z-border-control)); background-position: 0 50%; background-size: 100% 2px; background-repeat: no-repeat; }
-.z-ch-result { position: absolute; inset: auto 0; display: flex; align-items: center; justify-content: center; height: 48px; max-width: 48px; margin: auto; font: 400 var(--z-fs-lg)/1 var(--z-display); border-radius: 8px; }
-.z-ch-result.is-w { bottom: calc(50% + 1px); }
-.z-ch-result.is-l { top: calc(50% + 1px); }
-.z-ch-result.is-short { height: 32px; }
+.z-ch-result { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 400 var(--z-fs-lg)/1 var(--z-display); }
+.z-ch-result.is-w { bottom: calc(50% + 1px); border-radius: var(--z-radius-sm) var(--z-radius-sm) 0 0; }
+.z-ch-result.is-l { top: calc(50% + 1px); border-radius: 0 0 var(--z-radius-sm) var(--z-radius-sm); }
 
 .is-form.is-compact { justify-content: start; grid-auto-columns: minmax(0, 48px); }
 

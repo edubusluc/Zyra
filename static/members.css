@@ -4,9 +4,6 @@
 .z-mb-head { align-items: flex-end; gap: 12px; margin-bottom: 18px; }
 .z-mb-head > :first-child { margin-right: auto; }
 .z-mb-invite { display: inline-flex; align-items: center; min-height: 48px; padding-inline: 22px; }
-.z-mb-team .z-space-switcher { margin: 0; }
-.z-mb-team .z-fsel > summary { min-height: 48px; padding-inline: 20px; border-radius: 999px; }
-.z-mb-team .z-fsel-menu { left: auto; right: 0; }
 
 .z-mb-tabs { display: flex; gap: 26px; border-bottom: 1px solid var(--z-border); }
 .z-mb-tabs button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin-bottom: -1px; padding: 0 2px; font-weight: 800; color: var(--z-muted); background: none; border: 0; border-bottom: 3px solid transparent; transition: color var(--z-dur-1) var(--z-ease); }
@@ -87,7 +84,11 @@
     .z-mb-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; margin-bottom: 8px; }
     .z-mb-team { order: 3; grid-column: 1 / -1; min-width: 0; }
     .z-mb-team .z-fp-team { min-height: 44px; }
-    .z-mb-team .z-fsel-menu { left: 0; right: auto; }
+    /* Con selector de equipo: «Invitar» queda junto al título y el selector ocupa la fila de debajo */
+    .z-mb-head > div:has(> .z-team-sw) { display: contents; }
+    .z-mb-head:has(.z-team-sw) :is(.z-eyebrow, .z-team-sw) { grid-column: 1 / -1; justify-self: start; }
+    .z-mb-head:has(.z-team-sw) .z-mb-invite { grid-area: 2 / 2; }
+    .z-mb-head .z-team-sw { margin-top: 2px; }
     .z-mb-invite { min-height: 44px; padding-inline: 18px; }
     .z-mb-tabs { gap: 0; }
     .z-mb-tabs button { flex: 1; }

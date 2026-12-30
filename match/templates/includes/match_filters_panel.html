@@ -8,12 +8,6 @@
     <div class="z-fdrawer-body">
         {% if order_chips %}{% translate "Ordenar por" as facet_title %}{% include 'includes/filter_facet.html' with title=facet_title chips=order_chips open=True %}{% endif %}
         {% if season_chips %}{% include 'includes/filter_season.html' %}{% endif %}
-        {% if space_chips %}
-        <details class="z-facc">
-            <summary><span>{% translate "Equipo" %}</span></summary>
-            <div class="z-fchips">{% for item in space_chips %}<a class="z-fchip{% if item.active %} is-active{% endif %}" href="{{ item.url }}" {% if item.active %}aria-current="page"{% endif %}>{% if item.club %}{{ item.club.name }} · {{ item.name }}{% else %}{% translate "Todos mis equipos" %}{% endif %}</a>{% endfor %}</div>
-        </details>
-        {% endif %}
         {% include 'includes/filter_type.html' %}
         {% translate "Estado" as facet_title %}{% include 'includes/filter_facet.html' with title=facet_title chips=status_chips %}
         {% if rivals %}

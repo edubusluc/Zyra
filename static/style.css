@@ -3323,31 +3323,7 @@ a.z-eyebrow { display: inline-flex; align-items: center; min-height: 24px; }
 .z-space-rows-name > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .z-space-rows-nums { color: var(--st-muted); font-variant-numeric: tabular-nums; }
 .z-space-rows a { margin-left: auto; font-weight: 700; white-space: nowrap; }
-.z-space-switcher { margin: 0 0 16px; }
-.z-space-switcher 
-/* Filtros del listado: en escritorio siempre abiertos y sin botón; en móvil, plegados tras «Filtros» (H-24). */
-.z-filters > summary { list-style: none; cursor: pointer; margin-bottom: 8px; }
-.z-filters > summary::-webkit-details-marker { display: none; }
-@media (min-width: 768px) { .z-filters > summary { display: none; } }
 .z-space-note { margin: -4px 0 12px; }
-
-/* Filtros en una fila de desplegables (Competición, Temporada, Tipo; el rival en el listado): cada uno dice su valor
-   y se marca en lima si no es «Todas». Los menús son <details> con enlaces (static/js/filter-menu.js los cierra). */
-.z-fsel-wrap { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 10px 10px 0; vertical-align: top; }
-.z-fsel { position: relative; }
-.z-fsel > summary { list-style: none; cursor: pointer; display: flex; flex-direction: column; gap: 1px; min-width: 128px; padding: 6px 14px; border: 1px solid var(--z-border); border-radius: var(--z-radius-sm); background: var(--z-surface-2); color: var(--z-text); }
-.z-fsel > summary::-webkit-details-marker { display: none; }
-.z-fsel > summary small { font-size: var(--z-fs-xs); font-weight: 800; letter-spacing: .01em; color: var(--z-muted); }
-.z-fsel > summary > span { font-size: var(--z-fs-sm); font-weight: 700; }
-.z-fsel > summary > span::after { content: "\25BE"; margin-left: 8px; color: var(--z-muted); }
-.z-fsel > summary:hover, .z-fsel[open] > summary { border-color: var(--z-lime); }
-.z-fsel.is-active > summary { border-color: var(--z-lime); }
-.z-fsel.is-active > summary small { color: var(--z-lime); }
-.z-fsel-menu { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; min-width: 100%; width: max-content; max-width: 280px; margin: 0; padding: 6px; list-style: none; background: var(--z-surface); border: 1px solid var(--z-border); border-radius: var(--z-radius-sm); box-shadow: 0 12px 30px rgba(0, 0, 0, .5); }
-.z-fsel-menu a { display: block; padding: 8px 12px; border-radius: var(--z-radius-sm); color: var(--z-text); font-size: var(--z-fs-sm); font-weight: 600; text-decoration: none; }
-.z-fsel-menu a:hover, .z-fsel-menu a:focus-visible { background: var(--z-surface-2); }
-.z-fsel-menu a[aria-current="page"] { color: var(--z-lime); background: var(--z-surface-2); }
-.z-fsel-wrap .st-type-select, .z-fsel-wrap .st-season-search { margin: 0; }
 
 /* Idea «marco de competición, dato en lima»: cada competición tiene su marco (tinte suave y línea superior de su color) y
    los datos dentro van en lima, el color de Zyra. Los gráficos que comparan competiciones mantienen su color para distinguir series. */
@@ -4566,13 +4542,6 @@ button.z-fchip { font-family: inherit; cursor: pointer; background: transparent;
 }
 
 @layer screens {
-/* Selector de competición de Estadísticas (solo con más de un equipo): a la derecha del título. */
-.st-comps { display: flex; flex-wrap: wrap; gap: 8px; }
-.st-comps a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border: 1px solid var(--z-border-control, var(--z-border)); border-radius: 999px; font-weight: 700; color: inherit; text-decoration: none; transition: background-color var(--z-dur-1) var(--z-ease), color var(--z-dur-1) var(--z-ease); }
-.st-comps a:hover { background: var(--z-surface-2); }
-.st-comps a[aria-current="page"] { background: #F4F5F1; border-color: #F4F5F1; color: #0A0A0A; }
-@media (prefers-reduced-motion: reduce) { .st-comps a { transition: none; } }
-
 /* «Mis estadísticas · Todas»: una tarjeta por competición, con el % de victorias grande y su barra. */
 .st-compcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 767px) { .st-compcards { grid-template-columns: 1fr; } }
@@ -4587,4 +4556,31 @@ button.z-fchip { font-family: inherit; cursor: pointer; background: transparent;
 .st-compcards li.z-comp-frame--snp .st-compcard-bar i { background: var(--z-snp); }
 .st-compcards .z-space-rows-calls { order: 2; }
 .st-compcards li > a { order: 3; margin-left: 0; }
+}
+
+/* ---------- Selector de equipo (includes/team_switcher.html): debajo del título en todas las secciones ---------- */
+@layer components {
+.z-team-sw { display: flex; width: fit-content; max-width: 100%; gap: 2px; margin: 14px 0 0; padding: 3px; background: var(--z-surface); border: 1px solid var(--z-border); border-radius: 999px; }
+.z-team-sw a { display: flex; align-items: center; justify-content: center; flex: none; gap: 8px; min-width: 44px; min-height: 44px; padding: 5px 14px; font-size: var(--z-fs-sm); font-weight: 700; color: var(--z-text); text-decoration: none; border-radius: 999px; transition: background-color var(--z-dur-1) var(--z-ease); }
+.z-team-sw a:has(img) { padding-left: 6px; }
+.z-team-sw a:hover { background: var(--z-surface-2); }
+.z-team-sw a:focus-visible { outline: 2px solid var(--z-lime); outline-offset: 2px; }
+.z-team-sw a[aria-current] { flex: 0 1 auto; min-width: 0; color: var(--z-ink); background: var(--z-text); }
+.z-team-sw img { flex: none; width: 34px; height: 34px; padding: 2px; object-fit: contain; background: var(--z-bg); border-radius: 50%; }
+.z-team-sw-name { overflow: hidden; max-width: 24ch; text-overflow: ellipsis; white-space: nowrap; }
+:is(.z-ml-head, .z-page-head) > div:has(> .z-team-sw) { min-width: 0; max-width: 100%; }
+@media (max-width: 767.98px) {
+    .z-team-sw { margin-top: 10px; }
+    /* Solo el elegido enseña su nombre; los demás, su insignia (y su escudo si cabe) */
+    .z-team-sw a:not([aria-current]) .z-team-sw-name { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+    .z-team-sw a:not([aria-current]) { gap: 6px; padding-right: 10px; }
+    .z-team-sw > a[aria-current] { gap: 6px; padding-right: 8px; }
+    .z-team-sw:has(> :nth-child(3)) > a:not([aria-current]) > img { display: none; }
+    .z-team-sw:has(> :nth-child(3)) > a:not([aria-current]) { padding-inline: 8px; }
+}
+@media (max-width: 359.98px) {
+    .z-team-sw > a > img { display: none; }
+    .z-team-sw > a:has(img) { padding-inline: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .z-team-sw a { transition: none; } }
 }

@@ -12,11 +12,11 @@
     <div>
         <a href="{% url 'club_home' %}" class="z-eyebrow"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> {% translate "Equipo" %}</a>
         <h1>{% translate "Miembros" %}</h1>
+        {% if request.space_switcher %}{% include 'includes/team_switcher.html' with items=request.space_switcher %}{% endif %}
     </div>
-    <div class="z-mb-team">
-        {% if request.space_switcher %}{% include 'includes/competition_selector.html' with items=request.space_switcher %}
-        {% else %}<p class="z-fp-team">{% with own=request.club.own_team %}<img src="{% if own.photo %}{{ own.photo.url }}{% else %}{% static 'zyra/team.svg' %}{% endif %}" alt="">{% endwith %} <strong>{{ request.club.name }}</strong> {% include 'includes/competition_badge.html' with code=request.club.competition name=request.club.rules.name short=True %}</p>{% endif %}
-    </div>
+    {% if not request.space_switcher %}<div class="z-mb-team">
+        <p class="z-fp-team">{% with own=request.club.own_team %}<img src="{% if own.photo %}{{ own.photo.url }}{% else %}{% static 'zyra/team.svg' %}{% endif %}" alt="">{% endwith %} <strong>{{ request.club.name }}</strong> {% include 'includes/competition_badge.html' with code=request.club.competition name=request.club.rules.name short=True %}</p>
+    </div>{% endif %}
     <button type="button" class="btn btn-primary z-mb-invite" data-dialog-open="invitar" aria-haspopup="dialog"><i class="fa-solid fa-user-plus me-1" aria-hidden="true"></i> {% translate "Invitar" %}</button>
 </div>
 

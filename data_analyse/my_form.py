@@ -111,13 +111,13 @@ def _ring(wins, losses):
 def _form_games(entries, mine):
     """
     Los últimos partidos con lo que enseña la web al elegir cada uno: ``won``, ``code``, ``name`` (competición), ``rival``,
-    ``date``, ``match`` (id público), ``score`` (sets), ``three_sets`` y ``partner`` (compañero; ``mine``: ids del propio jugador).
+    ``date``, ``match`` (id público), ``score`` (sets) y ``partner`` (compañero; ``mine``: ids del propio jugador).
     """
     partner_of = {id(g): next((pid for pid in g["pair"] if pid not in mine), None) for g in entries}
     names = {p.id: p.short_name for p in Player.objects.filter(id__in=[pid for pid in partner_of.values() if pid])}
     return [{"won": g["won"], "code": g["code"], "name": g["name"], "rival": g["rival"], "date": g["date"],
              "match": str(g["match_public_id"]), "score": " ".join(f"{a}-{b}" for a, b in g["sets"]),
-             "three_sets": len(g["sets"]) > 2, "partner": names.get(partner_of[id(g)], "")} for g in entries]
+             "partner": names.get(partner_of[id(g)], "")} for g in entries]
 
 
 def _season_entries(club, player, season):
