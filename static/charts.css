@@ -178,10 +178,11 @@ button.z-ch-season[aria-pressed="true"] { background: rgba(255, 255, 255, .08); 
 .is-weeks svg { left: 20px; width: calc(100% - 40px); }
 .is-weeks .z-ch-season { position: relative; padding-inline: 0; }
 .is-weeks .z-ch-mark { width: 10px; height: 10px; margin: -5px 0 0 -5px; }
-.is-weeks .z-ch-zone b { left: 50%; right: auto; opacity: 0; transform: translateX(-50%); white-space: nowrap; }
-.is-weeks .is-first .z-ch-zone b { transform: translateX(-20%); }
-.is-weeks .is-last .z-ch-zone b { transform: translateX(-80%); }
-.is-weeks [aria-pressed="true"] .z-ch-zone b { opacity: 1; }
+/* La cifra solo existe en la columna elegida, y se coloca sin transform: con opacity y transform Safari dejaba restos al salir. */
+.is-weeks .z-ch-zone b { left: -40px; right: -40px; display: none; white-space: nowrap; pointer-events: none; }
+.is-weeks .is-first .z-ch-zone b { left: 0; right: auto; }
+.is-weeks .is-last .z-ch-zone b { left: auto; right: 0; }
+.is-weeks [aria-pressed="true"] .z-ch-zone b { display: block; }
 .is-weeks .z-ch-label { margin-top: 6px; }
 .z-ch-week { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; min-height: 12px; margin-top: 14px; }
 .z-ch-week i { width: 12px; height: 12px; border-radius: 3px; }
