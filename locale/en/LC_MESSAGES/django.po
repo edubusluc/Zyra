@@ -5283,7 +5283,6 @@ msgstr "Confirm your email on Zyra or we will delete your account"
 #: core/forms.py:46 core/models.py:119
 #: core/templates/includes/space_filter.html:4
 #: core/templates/includes/space_filter.html:6
-#: core/templates/includes/space_switcher.html:4
 #: data_analyse/templates/includes/stats_tabs.html:19
 #: data_analyse/templates/includes/stats_tabs.html:21
 #: data_analyse/templates/includes/stats_tabs.html:28
@@ -7786,7 +7785,7 @@ msgstr "Showing only %(name)s."
 msgid "Ver todas"
 msgstr "View all"
 
-#: core/templates/includes/space_switcher.html:10
+#: core/templates/includes/space_note.html:4
 #| msgid "Equipo"
 msgid "Equipo:"
 msgstr "Team:"
@@ -19749,9 +19748,6 @@ msgstr "Fewer than %(n)s matches"
 
 msgid "Menos de la mitad"
 msgstr "Less than half"
-
-msgid "Más alto si acabó en dos sets, más corto si llegó al tercero."
-msgstr "Taller if it ended in two sets, shorter if it went to a third."
 
 msgid "Por debajo"
 msgstr "Below"

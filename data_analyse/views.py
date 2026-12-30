@@ -838,17 +838,12 @@ def form_columns(games):
     return games[:FORM_GAMES][::-1]
 
 
-def _went_to_three(game):
-    """True si el partido llegó al tercer set. Usa game.results prefetched."""
-    return len(own_sets(next(iter(game.results.all()), None), True)) > 2
-
-
 def season_games(player, season, match_type=None):
     """
     Partidos (Game) cerrados del jugador en una temporada (``season`` None = todas), del más reciente al más antiguo.
     Solo partidos de enfrentamientos de su club: los enlaces llevan a call_for_match,
     que también exige que el enfrentamiento sea del club activo.
-    Cada elemento: {'match_id', 'match_public_id', 'n_game', 'date', 'rival', 'local', 'partner', 'sets', 'three_sets', 'won', 'points'}
+    Cada elemento: {'match_id', 'match_public_id', 'n_game', 'date', 'rival', 'local', 'partner', 'sets', 'won', 'points'}
     """
     games = (
         Game.objects
@@ -886,7 +881,6 @@ def season_games(player, season, match_type=None):
             'neutral': g.match.neutral_venue,
             'partner': partner,
             'sets': _sets_text(g, is_local),
-            'three_sets': _went_to_three(g),
             'type_label': g.match.type_label,
             'round': g.match.round_number,
             'won': won,
@@ -1389,7 +1383,7 @@ PAIR_LAST_GAMES = 5
 def pair_last_games(club, p1, p2, n=PAIR_LAST_GAMES, match_type=None, season=None):
     """
     Últimos `n` partidos (Game) cerrados de la pareja en el club (de una temporada si se indica), del más reciente al más antiguo.
-    Cada elemento: {'match_id', 'match_public_id', 'n_game', 'date', 'season', 'rival', 'local', 'sets', 'three_sets', 'type_label', 'round', 'won', 'points'}
+    Cada elemento: {'match_id', 'match_public_id', 'n_game', 'date', 'season', 'rival', 'local', 'sets', 'type_label', 'round', 'won', 'points'}
     """
     together = (
         Q(player_1_local=p1, player_2_local=p2) | Q(player_1_local=p2, player_2_local=p1) |
@@ -1420,7 +1414,6 @@ def pair_last_games(club, p1, p2, n=PAIR_LAST_GAMES, match_type=None, season=Non
             'local': is_local,
             'neutral': g.match.neutral_venue,
             'sets': _sets_text(g, is_local),
-            'three_sets': _went_to_three(g),
             'type_label': g.match.type_label,
             'round': g.match.round_number,
             'won': won,

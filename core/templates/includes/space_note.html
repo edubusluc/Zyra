@@ -1,0 +1,5 @@
+{% load i18n %}
+{# Equipo que se enseña en Equipo y Equipos rivales a quien gestiona unos equipos y en otros solo juega (core.spaces.management_view): no tiene selector. #}
+{% if request.space_current %}
+<p class="z-space-note">{% translate "Equipo:" %} {% include 'includes/competition_badge.html' with code=request.space_current.competition name=request.space_current.rules.name short=True %} <strong>{{ request.space_current.name }}</strong></p>
+{% endif %}

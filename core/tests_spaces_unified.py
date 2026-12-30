@@ -202,7 +202,7 @@ class UnifiedSpacesTests(TestCase):
         session.save()
         page = self.client.get(reverse("list_players"))
         self.assertEqual(page.context["current_club"], self.snp)
-        self.assertNotContains(page, "z-space-switcher")
+        self.assertNotContains(page, "z-team-sw")
         self.assertEqual(self.client.get(reverse("club_home")).context["current_club"], self.snp)
 
     def test_clear_filters_forgets_the_remembered_team_and_season(self):
@@ -216,7 +216,7 @@ class UnifiedSpacesTests(TestCase):
         """UI-23: en Plantilla la competición es una opción del panel de filtros, que conserva lo ya elegido."""
         Membership.objects.filter(user=self.user, club=self.lapi).update(role=Membership.MANAGER)
         page = self.client.get(reverse("list_players") + "?en=snp&hand=R")
-        self.assertNotContains(page, "z-space-switcher")
+        self.assertNotContains(page, "z-team-sw")
         self.assertEqual([(o["label"], o["url"], o["active"]) for o in page.context["space_options"]],
                          [(f"{self.snp.name} · SNP", "/players/list_players?en=snp&hand=R", True),
                           (f"{self.lapi.name} · LAPI", "/players/list_players?en=lapi&hand=R", False)])
@@ -224,17 +224,33 @@ class UnifiedSpacesTests(TestCase):
         page = self.client.get(reverse("list_players") + "?en=lapi")
         self.assertEqual(page.context["current_club"], self.lapi)
 
+    def test_team_switcher_only_in_the_team_section(self):
+        """El selector va bajo el título en Equipo, Miembros y Equipos rivales; el resto elige el equipo en su filtro."""
+        Membership.objects.filter(user=self.user, club=self.lapi).update(role=Membership.MANAGER)
+        self._close(self.snp_match)
+        for name in ("club_home", "club_members", "list_teams"):
+            html = self.client.get(reverse(name)).content.decode()
+            self.assertEqual(html.count('class="z-team-sw"'), 1, name)
+            switch = html[html.index("</h1>"):]
+            switch = switch[switch.index('class="z-team-sw"'):]
+            switch = switch[:switch.index("</nav>")]
+            self.assertEqual(switch.count('aria-current="true"'), 1, name)
+            self.assertIn(self.snp.name, switch)
+            self.assertIn(self.lapi.name, switch)
+        for name in ("list_players", "list_match", "calendar_match", "team_statistics"):
+            self.assertNotContains(self.client.get(reverse(name)), "z-team-sw")
+
     def test_player_in_both_chooses_team_in_club(self):
         Membership.objects.filter(user=self.user, club=self.snp).update(role=Membership.MEMBER)
         page = self.client.get(reverse("club_home"))
-        self.assertContains(page, "z-space-switcher")
+        self.assertContains(page, "z-team-sw")
         self.assertNotContains(page, "Nuevo enfrentamiento")
         lapi = self.client.get(reverse("club_home") + "?en=lapi")
         self.assertEqual(lapi.context["own_team"], self.lapi.own_team)
 
     def test_captain_in_both_has_switcher_in_rivals(self):
         Membership.objects.filter(user=self.user, club=self.lapi).update(role=Membership.MANAGER)
-        self.assertContains(self.client.get(reverse("list_teams")), "z-space-switcher")
+        self.assertContains(self.client.get(reverse("list_teams")), "z-team-sw")
 
     def test_home_banner_shows_every_team_whatever_the_active_one(self):
         for club in (self.snp, self.lapi):
@@ -555,8 +571,6 @@ class UniqueSelectorsTests(TestCase):
 
     def test_filters_use_the_single_row_of_dropdowns(self):
         for path in self._templates():
-            if path.name == "competition_selector.html":
-                continue
             self.assertNotIn("st-comp-chip", path.read_text(encoding="utf-8"), path)
             self.assertNotIn("st-type-chips", path.read_text(encoding="utf-8"), path)
 
@@ -598,7 +612,7 @@ class CaptainAndPlayerClubTabTests(UnifiedSpacesTests):
 
     def test_club_tab_offers_both_clubs(self):
         page = self.client.get(reverse("club_home"))
-        self.assertContains(page, "z-space-switcher")
+        self.assertContains(page, "z-team-sw")
         self.assertContains(page, "Gladiadores LAPI")
         self.assertEqual(self.client.session[SESSION_KEY], self.snp.id)
 

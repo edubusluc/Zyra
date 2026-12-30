@@ -218,7 +218,7 @@ class HistoricSheetAndMatchTests(TeamChangeStatsTests):
         self.assertContains(page, "Equipo anterior")
         self.assertContains(page, reverse("my_statistics"))
         self.assertNotContains(page, 'aria-current="page"><i class="fa-solid fa-id-badge')
-        self.assertNotContains(page, "z-space-switcher")
+        self.assertNotContains(page, "st-comps")
 
     def test_history_pages_highlight_statistics_in_the_menu(self):
         self._leave(self.club_a)
