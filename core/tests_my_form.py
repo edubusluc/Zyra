@@ -99,6 +99,38 @@ class CalculationTests(MyFormBase):
         data = my_form.my_form(self.club, self.me)
         self.assertEqual((data["called"], data["played"], data["played_pct"]), (1, 1, 100))
 
+    def test_calls_count_every_closed_call_of_the_season(self):
+        """Todas las convocatorias cerradas, con su estado: jugada, apuntado sin jugar y sin apuntarse."""
+        self.play(True)
+        bench = self.play(True, days_ago=2)
+        Game.objects.filter(match=bench).update(player_1_local=self.mate, player_2_local=None)
+        out = self.play(True, called=False, days_ago=3)
+        Game.objects.filter(match=out).update(player_1_local=self.mate, player_2_local=None)
+        Call.objects.create(match=out, draft_mode=False)
+        still_open = self.play(True, days_ago=4)
+        Match.objects.filter(pk=still_open.pk).update(draft_mode=True)
+        self.play(True, match_type=Match.AMISTOSO, days_ago=5)
+        calls = my_form.my_form(self.club, self.me)["calls"]
+        self.assertEqual([calls[k] for k in ("total", "played", "bench", "out")], [3, 1, 1, 1])
+        self.assertEqual(sum(len(m["states"]) for m in calls["months"]), 3)
+        self.assertEqual(calls["by_competition"], [])
+
+    def test_calls_only_while_in_the_team(self):
+        self.play(True, days_ago=1)
+        self.play(True, days_ago=5)
+        self.me.left_on = self.day - datetime.timedelta(days=3)
+        self.assertEqual(my_form.my_form(self.club, self.me)["calls"]["total"], 1)
+        self.me.left_on, self.me.joined_season = None, "2090-2091"
+        self.assertEqual(my_form.my_form(self.club, self.me)["calls"]["total"], 0)
+
+    def test_calls_by_month_keeps_the_months_without_calls(self):
+        day = datetime.date
+        calls = my_form._calls_by_month([(day(2026, 12, 3), "out"), (day(2026, 12, 9), "played"), (day(2027, 2, 1), "bench")])
+        self.assertEqual([(m["date"], m["states"]) for m in calls["months"]],
+                         [(day(2026, 12, 1), ["played", "out"]), (day(2027, 1, 1), []), (day(2027, 2, 1), ["bench"])])
+        self.assertEqual((calls["total"], calls["month_max"]), (3, 2))
+        self.assertEqual(my_form._calls_by_month([])["months"], [])
+
     def test_ring_arc_and_played_percentage(self):
         self.play(True, days_ago=2)
         self.play(False)
@@ -261,6 +293,7 @@ class SeveralCompetitionsTests(MyFormBase):
         self.assertEqual((data["called"], data["played"]), (3, 3))
         rows = {r["code"]: (r["wins"], r["losses"], r["called"]) for r in data["by_competition"]}
         self.assertEqual(rows, {"snp": (1, 0, 1), "lapi": (1, 1, 2)})
+        self.assertEqual([(c["code"], c["played"], c["total"]) for c in data["calls"]["by_competition"]], [("snp", 1, 1), ("lapi", 2, 2)])
         self.assertEqual(data["snp"]["score"], 436)  # puntos SNP del jugador de la SNP
 
     def test_home_card_does_not_follow_active_space(self):
@@ -276,3 +309,4 @@ class SeveralCompetitionsTests(MyFormBase):
             self.assertEqual((page.context["my_form"]["wins"], page.context["my_form"]["called"]), (2, 2))
             self.assertEqual(page.context["form_player"], self.me)
             self.assertContains(page, "z-dot z-dot--lapi")
+            self.assertContains(page, 'class="is-played"', count=2)  # un bloque por convocatoria

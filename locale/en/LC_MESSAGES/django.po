@@ -7492,22 +7492,6 @@ msgstr "You played, out of the call-ups you signed up for"
 msgid "de las %(total)s a las que te apuntaste"
 msgstr "of the %(total)s you signed up for"
 
-#: core/templates/home.html:335
-#, python-format
-msgid ""
-"Has jugado en %(played)s de las %(total)s convocatorias en las que te "
-"apuntaste"
-msgstr "You played in %(played)s of the %(total)s call-ups you signed up for"
-
-#: core/templates/home.html:336
-#, python-format
-msgid "%(competition)s: %(played)s de %(total)s"
-msgstr "%(competition)s: %(played)s of %(total)s"
-
-#: core/templates/home.html:344
-msgid "últimos 30 días"
-msgstr "last 30 days"
-
 #: core/templates/home.html:345
 msgid "respecto a la actualización anterior"
 msgstr "compared with the previous update"
@@ -19659,10 +19643,6 @@ msgid "%(date)s, %(rival)s: %(n)s puntos"
 msgstr "%(date)s, %(rival)s: %(n)s points"
 
 #, python-format
-msgid "%(n)s desde la última actualización"
-msgstr "%(n)s since the last update"
-
-#, python-format
 msgid "%(n)s empatado"
 msgid_plural "%(n)s empatados"
 msgstr[0] "%(n)s drawn"
@@ -19726,9 +19706,6 @@ msgstr "Won: %(w)s. Lost: %(l)s."
 
 msgid "Juega"
 msgstr "Plays"
-
-msgid "Jugaste, de las que te apuntaste"
-msgstr "Played, of those you signed up for"
 
 msgid "La media o más"
 msgstr "Average or more"
@@ -19970,3 +19947,29 @@ msgid "elegible"
 msgid_plural "elegibles"
 msgstr[0] "eligible"
 msgstr[1] "eligible"
+
+#: core/templates/home.html
+msgid "Las que has jugado esta temporada"
+msgstr "The ones you have played this season"
+
+#: core/templates/home.html
+msgid "Últimos 30 días"
+msgstr "Last 30 days"
+
+#: core/templates/home.html
+msgid "en la última actualización"
+msgstr "in the last update"
+
+#: core/templates/home.html
+msgid "Máximo"
+msgstr "Maximum"
+
+#: core/templates/home.html
+msgid "sin apuntarte"
+msgstr "not signed up"
+
+#: core/templates/home.html
+msgid "jugada"
+msgid_plural "jugadas"
+msgstr[0] "played"
+msgstr[1] "played"
