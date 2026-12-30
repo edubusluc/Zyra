@@ -16,8 +16,11 @@
       const column = i % (size - 1);
       return { row, column: column + (column >= row ? 1 : 0) };
     };
-    const at = (row, column) => (row === column || row < 0 || column < 0 || row >= size || column >= size
-      ? null : cells[row * (size - 1) + column - (column > row ? 1 : 0)]);
+    const inside = (i) => i >= 0 && i < size;
+    const at = (row, column) => {
+      if (row === column || !inside(row) || !inside(column)) return null;
+      return cells[row * (size - 1) + column - (column > row ? 1 : 0)];
+    };
     // La siguiente casilla en esa dirección, saltando la diagonal.
     const next = (cell, down, right) => {
       const { row, column } = place(cell);

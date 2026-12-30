@@ -20032,19 +20032,19 @@ msgstr "Set by set"
 msgid "Análisis de sets"
 msgstr "Set analysis"
 
-#: data_analyse/templates/includes/answers_legend.html
+#: data_analyse/templates/includes/calls_legend.html
 msgid "No te apuntaste:"
 msgstr "Not signed up:"
 
-#: data_analyse/templates/includes/answers_legend.html
+#: data_analyse/templates/includes/calls_legend.html
 msgid "No se apunta:"
 msgstr "Does not sign up:"
 
-#: data_analyse/templates/includes/answers_legend.html
+#: data_analyse/templates/includes/calls_legend.html
 msgid "Dijiste «Sí»"
 msgstr "You said “Yes”"
 
-#: data_analyse/templates/includes/answers_legend.html
+#: data_analyse/templates/includes/calls_legend.html
 msgid "Dijiste «No»"
 msgstr "You said “No”"
 

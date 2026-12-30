@@ -191,6 +191,22 @@ def all_pairs(log, players):
     return rows
 
 
+def _balance_css(won, lost):
+    """Color del balance de una pareja: ganado, perdido o igualado; vacío si no ha jugado."""
+    if won == lost:
+        return 'is-d' if won else ''
+    return 'is-w' if won > lost else 'is-l'
+
+
+def _pair_balances(log):
+    """``{pareja: (ganados, perdidos)}`` de un log de partidos."""
+    balance = {}
+    for g in log:
+        won, lost = balance.get(g['pair'], (0, 0))
+        balance[g['pair']] = (won + g['won'], lost + (not g['won']))
+    return balance
+
+
 def pair_map(log, players):
     """
     «Mapa de parejas»: todas las parejas posibles entre ``players`` con lo que han hecho juntas en ``log``.
@@ -199,18 +215,15 @@ def pair_map(log, players):
     ``own`` si es él mismo, ``won``, ``lost`` y ``css``, el color del balance, vacío si no han jugado), ``partners`` (con
     quién ha jugado, de más a menos partidos) y ``untried`` (con quién no). None si ninguna pareja ha jugado.
     """
-    balance = {}
-    for g in log:
-        won, lost = balance.get(g['pair'], (0, 0))
-        balance[g['pair']] = (won + g['won'], lost + (not g['won']))
+    balance = _pair_balances(log)
     rows, tried = [], 0
     for a in players:
         cells = []
         for b in players:
             won, lost = balance.get(pair_key(a.id, b.id), (0, 0))
-            css = '' if not won + lost else 'is-w' if won > lost else 'is-l' if lost > won else 'is-d'
-            cells.append({'player': b, 'own': a.id == b.id, 'won': won, 'lost': lost, 'css': css})
-            tried += bool(css) and a.id < b.id
+            cells.append({'player': b, 'own': a.id == b.id, 'won': won, 'lost': lost,
+                          'css': _balance_css(won, lost)})
+        tried += sum(1 for c in cells if c['css'] and a.id < c['player'].id)
         rows.append({'player': a, 'cells': cells,
                      'partners': sorted((c for c in cells if c['css']), key=lambda c: (-c['won'] - c['lost'], -c['won'])),
                      'untried': [c['player'] for c in cells if not c['css'] and not c['own']]})

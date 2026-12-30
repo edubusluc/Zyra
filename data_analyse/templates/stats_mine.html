@@ -49,11 +49,7 @@
         {% if spaces_chart.attendance.labels %}
         <section class="st-card">
           <h3 class="st-card-title">{% translate "Convocatorias" %}</h3>
-          <ul class="z-ch-legend">
-            <li><i class="is-w"></i>{% translate "Jugaste" %}</li>
-            <li><i class="is-w2"></i>{% translate "Te apuntaste y no jugaste" %}</li>
-            {% include 'includes/answers_legend.html' with answers=missed_answers missed=1 you=True %}
-          </ul>
+          {% include 'includes/calls_legend.html' with answers=missed_answers missed=1 you=True %}
           {% for c in comp_calls %}{% if c.calls.total %}{% include 'includes/calls_card.html' with code=c.code name=c.name calls=c.calls lineup=c.lineup %}{% endif %}{% endfor %}
         </section>
         {% endif %}

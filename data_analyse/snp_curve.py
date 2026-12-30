@@ -36,6 +36,13 @@ def _steps(heights):
     return " ".join(points)
 
 
+def _edge(i, n):
+    """Clase de las dos primeras y las dos últimas de ``n`` columnas."""
+    if i < 2:
+        return 'is-first'
+    return 'is-last' if i > n - 3 else ''
+
+
 def _updates(history, team, games):
     """
     Una fila por actualización: ``date``, ``season``, ``score``, ``change`` (None en la primera), ``rank``, ``games``,
@@ -53,7 +60,7 @@ def _updates(history, team, games):
             'games': [g for g in games if since < g['date'] <= h.date],
             'month': (previous is None or previous.date.month != h.date.month) and following == h.date.month,
             'new_season': previous is not None and previous.season != h.season,
-            'edge': 'is-first' if i < 2 else 'is-last' if i > len(history) - 3 else '',
+            'edge': _edge(i, len(history)),
         })
         previous = h
     return rows
