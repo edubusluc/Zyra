@@ -351,8 +351,8 @@
             <div class="z-myform-body">
                 <span class="z-myform-big">{% blocktranslate with played=my_form.calls.played total=my_form.calls.total %}{{ played }} de {{ total }}{% endblocktranslate %}</span>
                 <span class="z-myform-cap">{% translate "Las que has jugado esta temporada" %}</span>
-                {# Un bloque por convocatoria, apilados por meses. Decorativo: las cifras se leen encima y debajo. #}
-                <div class="z-myform-months" style="--n: {{ my_form.calls.month_max }}" aria-hidden="true">{% for m in my_form.calls.months %}<div><span>{% for state in m.states %}<i class="is-{{ state }}"></i>{% endfor %}</span><small>{% if my_form.calls.months|length > 6 %}{{ m.date|date:"b"|slice:":1"|upper }}{% else %}{{ m.date|date:"b" }}{% endif %}</small></div>{% endfor %}</div>
+                {# Una columna por mes, con las jugadas encima; su alto son todas las convocatorias de ese mes. #}
+                <ol class="z-myform-months" style="--n: {{ my_form.calls.month_max }}">{% for m in my_form.calls.months %}<li><span class="z-myform-month">{% if m.total %}<b>{{ m.played }}</b><span class="z-myform-stack" style="--t: {{ m.total }}">{% if m.out %}<i class="is-out" style="flex-grow: {{ m.out }}"></i>{% endif %}{% if m.bench %}<i class="is-bench" style="flex-grow: {{ m.bench }}"></i>{% endif %}{% if m.played %}<i class="is-played" style="flex-grow: {{ m.played }}"></i>{% endif %}</span>{% endif %}</span><small aria-hidden="true">{% if my_form.calls.months|length > 6 %}{{ m.date|date:"b"|slice:":1"|upper }}{% else %}{{ m.date|date:"b" }}{% endif %}</small><span class="visually-hidden">{{ m.date|date:"F" }}</span></li>{% endfor %}</ol>
             </div>
             <div class="z-myform-foot is-calls">
                 {% for c in my_form.calls.by_competition %}<span>{% include 'includes/competition_badge.html' with code=c.code name=c.name %} <strong>{% blocktranslate with played=c.played total=c.total %}{{ played }} de {{ total }}{% endblocktranslate %}</strong></span>

@@ -112,7 +112,7 @@ class CalculationTests(MyFormBase):
         self.play(True, match_type=Match.AMISTOSO, days_ago=5)
         calls = my_form.my_form(self.club, self.me)["calls"]
         self.assertEqual([calls[k] for k in ("total", "played", "bench", "out")], [3, 1, 1, 1])
-        self.assertEqual(sum(len(m["states"]) for m in calls["months"]), 3)
+        self.assertEqual(sum(m["total"] for m in calls["months"]), 3)
         self.assertEqual(calls["by_competition"], [])
 
     def test_calls_only_while_in_the_team(self):
@@ -126,8 +126,8 @@ class CalculationTests(MyFormBase):
     def test_calls_by_month_keeps_the_months_without_calls(self):
         day = datetime.date
         calls = my_form._calls_by_month([(day(2026, 12, 3), "out"), (day(2026, 12, 9), "played"), (day(2027, 2, 1), "bench")])
-        self.assertEqual([(m["date"], m["states"]) for m in calls["months"]],
-                         [(day(2026, 12, 1), ["played", "out"]), (day(2027, 1, 1), []), (day(2027, 2, 1), ["bench"])])
+        self.assertEqual([(m["date"], m["total"], m["played"], m["bench"], m["out"]) for m in calls["months"]],
+                         [(day(2026, 12, 1), 2, 1, 0, 1), (day(2027, 1, 1), 0, 0, 0, 0), (day(2027, 2, 1), 1, 0, 1, 0)])
         self.assertEqual((calls["total"], calls["month_max"]), (3, 2))
         self.assertEqual(my_form._calls_by_month([])["months"], [])
 
@@ -309,4 +309,4 @@ class SeveralCompetitionsTests(MyFormBase):
             self.assertEqual((page.context["my_form"]["wins"], page.context["my_form"]["called"]), (2, 2))
             self.assertEqual(page.context["form_player"], self.me)
             self.assertContains(page, "z-dot z-dot--lapi")
-            self.assertContains(page, 'class="is-played"', count=2)  # un bloque por convocatoria
+            self.assertContains(page, 'class="z-myform-stack"')

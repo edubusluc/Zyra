@@ -154,9 +154,12 @@ def _season_calls(player, season, played_ids):
 def _calls_by_month(calls):
     """
     Resumen de ``calls`` (``_season_calls``): ``total``, cuántas hay de cada estado, ``months`` (del primer mes al último, también
-    los que no tienen ninguna: ``date``, día 1, y ``states``, jugadas primero) y ``month_max`` (las del mes con más).
+    los que no tienen ninguna: ``date``, día 1, ``total`` y cuántas de cada estado) y ``month_max`` (las del mes con más).
     """
-    counts = {state: sum(s == state for _date, s in calls) for state in CALL_STATES}
+    def summary(states):
+        """Cuántas hay y cuántas de cada estado."""
+        return {"total": len(states), **{state: states.count(state) for state in CALL_STATES}}
+
     months = {}
     if calls:
         month, last = min(date for date, _s in calls).replace(day=1), max(date for date, _s in calls)
@@ -165,8 +168,8 @@ def _calls_by_month(calls):
             month = (month + datetime.timedelta(days=32)).replace(day=1)
         for date, state in calls:
             months[date.replace(day=1)].append(state)
-    return {"total": len(calls), **counts,
-            "months": [{"date": month, "states": sorted(states, key=CALL_STATES.index)} for month, states in months.items()],
+    return {**summary([state for _date, state in calls]),
+            "months": [{"date": month, **summary(states)} for month, states in months.items()],
             "month_max": max((len(states) for states in months.values()), default=0)}
 
 
