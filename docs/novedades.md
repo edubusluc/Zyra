@@ -3,6 +3,12 @@
 Registro de lo que entra en `main`, de lo más reciente a lo más antiguo. Cada pull request que
 añade o cambia una funcionalidad suma aquí una línea (ver [Mantener la documentación](mantener-documentacion.md)).
 
+## 30/12/2026 · «Mi forma» alineada y convocatorias por meses
+
+- **Inicio, «Mi forma»:** títulos, gráficos y pies de las cuatro zonas comparten las mismas líneas y ya no se pisan. En el anillo, las victorias quedan a la izquierda, como su cifra, y la racha pasa al balance.
+- **Convocatorias:** las que has jugado de todas las de la temporada, con una columna por mes, el número de jugadas encima y aparte las que no jugaste o en las que no te apuntaste.
+- **Puntos SNP:** el máximo y el mínimo van debajo de la gráfica.
+
 ## 30/12/2026 · Selector de equipo y «Forma reciente»
 
 - **Equipo, Miembros y Equipos rivales:** con más de un equipo, se cambia debajo del título, con todos los equipos a la vista, su escudo y su competición. Sustituye al desplegable «Competición».

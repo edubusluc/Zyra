@@ -55,7 +55,6 @@
 .z-ch-result.is-w { bottom: calc(50% + 1px); border-radius: var(--z-radius-sm) var(--z-radius-sm) 0 0; }
 .z-ch-result.is-l { top: calc(50% + 1px); border-radius: 0 0 var(--z-radius-sm) var(--z-radius-sm); }
 
-.is-form.is-compact { justify-content: start; grid-auto-columns: minmax(0, 48px); }
 
 /* Detalle del elemento elegido */
 .z-ch-details { min-height: 60px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--z-border); }

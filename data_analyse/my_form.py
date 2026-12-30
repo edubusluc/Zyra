@@ -9,7 +9,7 @@ import datetime
 
 from call.models import Call
 from match.models import Match
-from players.models import Player, current_season
+from players.models import Player, current_season, joined_by
 
 from . import pairs
 
@@ -22,6 +22,8 @@ CHART_PAD = 8
 RING_LENGTH = 163.4
 # Hueco entre victorias y derrotas en el anillo.
 RING_GAP = 3
+# Estados de una convocatoria, en el orden en que se apilan: jugada, apuntado sin jugar y sin apuntarse.
+CALL_STATES = ("played", "bench", "out")
 
 
 def _snp(player, today):
@@ -77,13 +79,8 @@ def _snp(player, today):
     # La web une las actualizaciones con una línea recta, con un punto en cada una; el último valor sigue hasta hoy.
     route = " ".join(f"{x:.1f},{y:.1f}" for x, y in [*zip(xs, ys), (CHART_WIDTH, ys[-1])])
 
-    def spot(i):
-        """Posición en % de la actualización ``i``, sin que su cifra se salga por los lados."""
-        return {"x": round(min(max(xs[i] / CHART_WIDTH * 100, 8), 92), 1), "y": round(ys[i] / CHART_HEIGHT * 100, 1)}
-
     data["chart"] = {
         "route": route, "route_area": f"{route} {CHART_WIDTH},{CHART_HEIGHT} {xs[0]:.1f},{CHART_HEIGHT}",
-        "high_at": spot(scores.index(high)), "low_at": spot(scores.index(low)),
         "line": line,
         "area": f"{line} {CHART_WIDTH},{CHART_HEIGHT} {path[0][0]:.1f},{CHART_HEIGHT}",
         "dot": {"x": 100.0, "y": round(ys[-1] / CHART_HEIGHT * 100, 1)},
@@ -131,6 +128,51 @@ def _season_entries(club, player, season):
     return season_log, called
 
 
+def _season_calls(player, season, played_ids):
+    """
+    Las convocatorias cerradas de la temporada mientras ``player`` estaba en el equipo (``joined_season`` y ``left_on``, como
+    ``views.calls_by_season``): lista de ``(fecha, estado)``, con el estado de ``CALL_STATES``.
+    """
+    if not joined_by(player.joined_season, season):
+        return []
+    calls = Call.objects.filter(
+        match__club=player.club, match__season=season, match__draft_mode=False, draft_mode=False, match__no_show="",
+        match__match_type__in=[value for value, _label in Match.COMPETITIVE_TYPES])
+    if player.left_on:
+        calls = calls.filter(match__start_date__lte=player.left_on)
+    signed = set(calls.filter(players=player).values_list("match_id", flat=True))
+
+    def state(match_id):
+        """Qué pasó con el jugador en ese enfrentamiento (si jugó sin haberse apuntado, cuenta como jugada)."""
+        if match_id in played_ids:
+            return "played"
+        return "bench" if match_id in signed else "out"
+
+    return [(date, state(match_id)) for match_id, date in calls.values_list("match_id", "match__start_date")]
+
+
+def _calls_by_month(calls):
+    """
+    Resumen de ``calls`` (``_season_calls``): ``total``, cuántas hay de cada estado, ``months`` (del primer mes al último, también
+    los que no tienen ninguna: ``date``, día 1, ``total`` y cuántas de cada estado) y ``month_max`` (las del mes con más).
+    """
+    def summary(states):
+        """Cuántas hay y cuántas de cada estado."""
+        return {"total": len(states), **{state: states.count(state) for state in CALL_STATES}}
+
+    months = {}
+    if calls:
+        month, last = min(date for date, _s in calls).replace(day=1), max(date for date, _s in calls)
+        while month <= last:
+            months[month] = []
+            month = (month + datetime.timedelta(days=32)).replace(day=1)
+        for date, state in calls:
+            months[date.replace(day=1)].append(state)
+    return {**summary([state for _date, state in calls]),
+            "months": [{"date": month, **summary(states)} for month, states in months.items()],
+            "month_max": max((len(states) for states in months.values()), default=0)}
+
+
 def my_form(club, player, today=None, others=()):
     """
     Datos de «Mi forma» de ``player``: ``last`` (últimos 5 partidos, True = victoria, del más antiguo al
@@ -142,20 +184,27 @@ def my_form(club, player, today=None, others=()):
     convocatorias se suman (son partidos ganados y perdidos, no puntos); entonces ``last_games`` dice la
     competición de cada uno de los últimos partidos (y siempre su enfrentamiento, ``match_id``) y ``by_competition`` trae el desglose (``code``,
     ``name``, ``wins``, ``losses``, ``called``, ``played``, ``called_pct``: tramo de la barra). Los puntos
-    SNP son del jugador de la SNP. Solo para la web: ``form_games`` (``_form_games``), ``ring`` (``_ring``) y ``squares`` (una por
-    convocatoria a la que se apuntó, con su competición y si jugó).
+    SNP son del jugador de la SNP. Solo para la web: ``form_games`` (``_form_games``), ``ring`` (``_ring``) y ``calls`` (todas las
+    convocatorias cerradas, también a las que no se apuntó: ``_calls_by_month``, con ``by_competition`` si hay varias).
     """
     today = today or datetime.date.today()
     season = current_season()
     entries, by_competition, called_total, played_total = [], [], 0, 0
+    season_calls, calls_by_competition = [], []
     for p in [player, *others]:
         season_log, called = _season_entries(p.club, p, season)
-        played = called & {g["match_id"] for g in season_log}
+        with_game = {g["match_id"] for g in season_log}
+        played = called & with_game
         code = p.club.competition
         entries += [{**g, "code": code, "name": p.club.rules.name} for g in season_log]
         wins = sum(g["won"] for g in season_log)
         by_competition.append({"code": code, "name": p.club.rules.name, "wins": wins,
                                "losses": len(season_log) - wins, "called": len(called), "played": len(played)})
+        own_calls = _season_calls(p, season, with_game)
+        season_calls += own_calls
+        if own_calls:
+            calls_by_competition.append({"code": code, "name": p.club.rules.name, "total": len(own_calls),
+                                         "played": sum(state == "played" for _date, state in own_calls)})
         called_total += len(called)
         played_total += len(played)
     entries.sort(key=lambda g: (g["date"], g["match_id"], g["n_game"]))
@@ -171,7 +220,7 @@ def my_form(club, player, today=None, others=()):
                        for g in entries[-LAST_GAMES:]],
         "form_games": _form_games(entries[-LAST_GAMES:], {p.id for p in [player, *others]}),
         "ring": _ring(wins, len(entries) - wins),
-        "squares": [{"code": row["code"], "played": i < row["played"]} for row in by_competition for i in range(row["called"])],
+        "calls": {**_calls_by_month(season_calls), "by_competition": calls_by_competition if others else []},
         "by_competition": by_competition if others else [],
         "run": pairs._current_run(results),
         "wins": wins,
